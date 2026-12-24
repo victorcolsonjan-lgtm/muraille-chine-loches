@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vorakh : La Fracture</title>
+<meta name="claude:search" content="Balade 3D dans l'univers de Vorakh : Le Dernier Roi. On dirige Vorakh à la troisième personne à travers deux mondes de dark fantasy qui se rejoignent : la Caldeira d'obsidienne, avec lave, volcan et forteresses, et l'Abîme gelé, avec neige, cristaux et citadelle. Un pont franchit la faille entre les deux. Exploration libre sans combat, au clavier, à la souris, à la manette ou au doigt.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Cinzel;src:url(pol/cinzel-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Cinzel;src:url(pol/cinzel-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Alegreya;src:url(pol/alegreya-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--cendre:#e6e0d3;--gris:#b3afa6;--braise:#ff8a45;--givre:#8fd6ec;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--cendre);font:18px/1.4 Alegreya,Georgia,serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--givre);outline-offset:3px}
+kbd{display:inline-block;min-width:1.7em;padding:0 .4em .05em;margin:0 .1em;border:1px solid rgba(230,224,211,.45);border-radius:3px;background:rgba(8,10,14,.6);font:.92em/1.45 Alegreya,serif;text-align:center}
+#charge{position:fixed;inset:0;z-index:9;background:#050506;display:grid;place-content:center;gap:16px;text-align:center;color:var(--gris);transition:opacity 1.2s;padding:24px}#charge.non{opacity:0;pointer-events:none}#charge b{font:400 44px/1 Cinzel,serif;color:var(--cendre)}#barre{width:min(300px,64vw);height:2px;margin:auto;background:#26262a;overflow:hidden}#barreF{height:100%;background:linear-gradient(90deg,var(--braise),var(--givre));transform:scaleX(0);transform-origin:0 0;transition:transform .3s}
+#titre{position:fixed;inset:0;z-index:5;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;background:linear-gradient(0deg,rgba(3,4,7,.82),rgba(3,4,7,.12) 58%,rgba(3,4,7,.25))}#titre.oui{opacity:1;visibility:visible;transition:opacity .9s}
+#titre>div{position:absolute;left:0;right:0;bottom:calc(clamp(20px,7vh,76px) + var(--b));display:grid;justify-items:center;text-align:center;padding:0 20px}
+#titre h1{margin:0;font:400 clamp(58px,min(14vw,22vh),168px)/.9 Cinzel,serif;color:#efe9dc;text-shadow:0 4px 40px rgba(0,0,0,.75)}#titre p{margin:10px 0 0;font-size:clamp(19px,2.2vw,27px);text-shadow:0 1px 8px #000;text-wrap:balance}
+#entrer{margin:clamp(14px,3.6vh,34px) 0 0;min-height:52px;padding:8px 38px 11px;font-size:22px;background:#e6e0d3;color:#14120f;border-radius:2px}#entrer:hover{background:#fff}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.6)}.enJeu #hud{opacity:1}.photo #hud{opacity:0;visibility:hidden}
+#lieu{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:min(92vw,720px);text-align:center;opacity:0;transition:opacity .9s}#lieu.oui{opacity:1}#lieu b{display:block;font:400 clamp(34px,6vw,68px)/1.05 Cinzel,serif;color:#f1ebde}#lieu span{display:block;margin-top:6px;font-size:1.15em}
+#haut{position:absolute;top:calc(14px + var(--h));left:calc(16px + var(--g));right:calc(16px + var(--d));display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#carte{position:relative;width:min(330px,56vw);pointer-events:auto;padding-top:9px}#carte::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:linear-gradient(90deg,var(--braise) 44%,#efe9dc 48.6%,var(--givre) 53%)}#curseur{position:absolute;top:4px;width:13px;height:13px;margin-left:-6.5px;transform:rotate(45deg);background:#fff;box-shadow:0 0 0 2px #0b0b0d}
+#carte div{display:flex;justify-content:space-between}#carte button{min-height:44px;padding:6px 2px;font-size:16px;text-shadow:inherit}#carte button:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#outils{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;pointer-events:auto}#outils button{min-height:44px;padding:6px 9px;font-size:16px;text-shadow:inherit}#outils button:hover{color:#fff}
+#aide{position:absolute;left:50%;bottom:calc(30px + var(--b));transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;transition:opacity 1.2s 1.5s}#aide.non{opacity:0}.doigt{display:none}
+#retourP{position:fixed;z-index:4;right:calc(14px + var(--d));top:calc(12px + var(--h));min-height:44px;padding:6px 14px;display:none;opacity:.55;text-shadow:0 1px 4px #000}.photo #retourP{display:block}
+#stick{position:fixed;z-index:3;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid rgba(230,224,211,.4);background:rgba(8,10,14,.22);pointer-events:none;opacity:0;transition:opacity .15s}#stick.oui{opacity:1}#stick.court{border-color:var(--braise)}#stick i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:rgba(230,224,211,.5)}
+#doigts{position:absolute;right:calc(18px + var(--d));bottom:calc(22px + var(--b));display:none;gap:12px;pointer-events:auto}#doigts button{width:74px;height:74px;border-radius:50%;border:1.5px solid rgba(230,224,211,.5);background:rgba(8,10,14,.5);font-size:16px}#doigts [aria-pressed=true]{border-color:var(--braise);color:#ffd0ae}
+@media(pointer:coarse){#doigts{display:flex}.doigt{display:inline}.clavier{display:none}#aide{bottom:calc(118px + var(--b));font-size:17px}}
+@media(max-width:620px){#haut{flex-direction:column}#carte{width:100%}#outils{align-self:flex-end;margin-top:-6px}#lieu{top:27%}}
+@media(max-height:430px){#lieu{top:24%}#titre h1{font-size:min(15vw,30vh)}#titre p{margin-top:4px}#aide{bottom:calc(14px + var(--b));max-width:50vw}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="jeu" tabindex="-1" aria-label="Vorakh marche entre la Caldeira de lave et l'Abîme gelé"></canvas>
+<div id="hud">
+  <div id="haut"><nav id="carte" aria-label="Se rendre à"><i id="curseur"></i><div><button type="button" data-lieu="0">Caldeira</button><button type="button" data-lieu="1">Fracture</button><button type="button" data-lieu="2">Abîme</button></div></nav>
+  <div id="outils"><button type="button" id="bSon" aria-pressed="true">Son</button><button type="button" id="bPhoto">Cacher l'interface</button><button type="button" id="bPlein">Plein écran</button></div></div>
+  <div id="lieu" role="status"><b></b><span></span></div>
+  <div id="aide"><span class="clavier"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher, <kbd>Maj</kbd> courir, <kbd>Espace</kbd> sauter, souris pour regarder, molette pour reculer</span><span class="doigt">Pouce gauche pour marcher, doigt droit pour regarder</span></div>
+  <div id="doigts"><button type="button" id="bCourse" aria-pressed="false">Courir</button><button type="button" id="bSaut">Sauter</button></div>
+</div>
+<div id="stick"><i></i></div><button type="button" id="retourP">Interface</button>
+<div id="titre"><div><h1>Vorakh</h1><p>La Fracture : deux mondes, un seul pont</p><button type="button" id="entrer">Entrer</button></div></div>
+<div id="charge"><b>Vorakh</b><div id="barre"><div id="barreF"></div></div><span id="etatC">Chargement…</span></div>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
