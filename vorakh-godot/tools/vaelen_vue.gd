@@ -4,6 +4,7 @@ extends Node3D
 
 func _ready() -> void:
 	MaterialLibrary.unpacked = true
+	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var a := OS.get_cmdline_user_args()
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -26,9 +27,11 @@ func _ready() -> void:
 	k._anim.pause()
 	k.rotation.y = float(a[3])
 	k.set_process(false)
-	k._sword.visible = a[1] == "atterrit"
-	if k._sword.visible:
-		k._sword.transform = Knight._held(Knight.FLAT_GRIP)
+	k.two_hands = a[1].ends_with("2") or a[1] in ["fauche", "fendoir"]
+	k._drawn = 5.0 if a[1] in SwordHold.OWN_WRIST and a[1] != "chute" or a.has("arme") else 0.0
+	for i in 20:
+		k._hold_sword(0.1)
+	k.hold.plant = false
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.fov = float(a[10])

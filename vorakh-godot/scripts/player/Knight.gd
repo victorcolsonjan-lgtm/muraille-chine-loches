@@ -2,8 +2,6 @@ class_name Knight
 extends Node3D
 ## Vaelen (1,80 m) : armure, épée au dos, cape au vent, marche captée. Regarde +Z.
 
-const GRIP := 38.0
-const FLAT_GRIP := 2.0
 const CAPE_SHADER := "shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tint : source_color, filter_linear_mipmap;
@@ -28,6 +26,12 @@ void fragment() {
 const STRIKES := {
 	&"leger1": { "hit": 0.3, "length": 0.85, "speed": 1.25 }, &"leger2": { "hit": 0.58, "length": 1.05, "speed": 1.6 },
 	&"leger3": { "hit": 0.42, "length": 1.0, "speed": 1.3 }, &"lourd": { "hit": 0.62, "length": 1.45, "speed": 1.15 },
+	# une main : épée longue
+	&"taille": { "hit": 0.34, "length": 1.0, "speed": 1.12 }, &"revers": { "hit": 0.35, "length": 1.0, "speed": 1.12 },
+	&"estoc": { "hit": 0.36, "length": 0.95, "speed": 1.05 }, &"estoc_long": { "hit": 0.62, "length": 1.2, "speed": 1.1 },
+	# deux mains : espadon
+	&"fauche": { "hit": 0.54, "length": 1.42, "speed": 1.25 }, &"fauche2": { "hit": 0.52, "length": 1.37, "speed": 1.25 },
+	&"fendoir": { "hit": 0.68, "length": 1.6, "speed": 1.1 },
 	&"atterrit": { "hit": 0.0, "length": 1.2, "speed": 1.0 },
 	&"parade": { "hit": 0.0, "length": 0.7, "speed": 1.5 }, &"bond": { "hit": 0.0, "length": 0.9, "speed": 1.7 },
 }
@@ -53,7 +57,12 @@ var _trails: Array[EmberTrail] = []
 var _joints := {}
 var _pending: Array = [] # [délai, os, force]
 var _skid := 0.0
-var _grip := GRIP
+
+## Tenue de l'épée. two_hands : espadon à deux mains ; sinon épée longue, main gauche libre.
+var hold := SwordHold.new()
+var two_hands := false
+var _long: Node3D
+var _arms := {}
 
 
 func _init() -> void:
@@ -70,13 +79,20 @@ func _init() -> void:
 			(node as MeshInstance3D).set_surface_override_material(i, _friction_material() if source.resource_name == "friction" else MaterialLibrary.body(source))
 	# l'épée suit la main, lame inclinée vers l'avant du poing
 	var hand: Node3D = sockets["hand_r"]
-	_sword.get_parent().remove_child(_sword)
-	_sword.owner = null
-	hand.add_child(_sword)
-	_sword.transform = _held(GRIP)
+	_long = model.find_child("EpeeLongue") as Node3D
+	for blade: Node3D in [_sword, _long]:
+		blade.get_parent().remove_child(blade)
+		blade.owner = null
+		hand.add_child(blade)
+		blade.transform = SwordHold.held()
+		blade.visible = false
 	_anim = model.find_child("AnimationPlayer") as AnimationPlayer
 	for clip in _anim.get_animation_list():
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if STRIKES.has(StringName(clip)) else Animation.LOOP_LINEAR
+	for pose: StringName in [&"garde1", &"pare1", &"garde2", &"pare2"]:
+		_arms[pose] = SwordHold.arms_of(_anim.get_animation(pose))
+	hold.carry_pose = (_arms[&"garde1"] as Dictionary).duplicate()
+	_skeleton.add_child(hold) # avant les plaques des jambes, qui suivent la flexion finale
 	_skeleton.add_child(legs)
 	for bone: String in ["genouD", "genouG", "orteilsD", "orteilsG", "tassetteD", "tassetteG", "mainD"]:
 		var at := BoneAttachment3D.new()
@@ -123,8 +139,18 @@ static func _cape_mesh() -> ArrayMesh:
 	return st.commit()
 
 
-static func _held(angle: float) -> Transform3D:
-	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(angle)), Vector3(0, -0.06, 0.02))
+## Change de posture ; l'arme change de main au geste suivant.
+func stance(two: bool) -> void:
+	two_hands = two
+	_drawn = maxf(_drawn, 4.0)
+
+
+func blade() -> Node3D:
+	return _sword if two_hands else _long
+
+
+func _stance_clip() -> StringName:
+	return &"%s%d" % ["pare" if _on_guard else "garde", 2 if two_hands else 1]
 
 
 func play(clip: StringName) -> void:
@@ -143,14 +169,10 @@ func walk(v: float) -> void:
 		return
 	var way := signf(v) if v != 0.0 else 1.0
 	v = absf(v)
-	if _on_guard:
-		if _anim.current_animation != &"garde":
-			play(&"garde")
-		_anim.speed_scale = 1.0
-		return
 	if v < 0.2:
-		if _anim.current_animation != &"repos":
-			play(&"repos")
+		var still: StringName = _stance_clip() if (_drawn > 0.0 or _on_guard) and not low else &"repos"
+		if _anim.current_animation != still:
+			play(still)
 		_anim.speed_scale = 1.0
 	elif v < 5.2:
 		if _anim.current_animation != &"marche" and v < 2.2:
@@ -257,10 +279,23 @@ func armed(on: bool) -> void:
 func _process(delta: float) -> void:
 	_busy -= delta
 	_drawn -= delta
-	_sword.visible = _drawn > 0.0
-	# poing au sol : la lame se couche en travers de la main
-	var flat := _anim.current_animation == &"atterrit" and _anim.current_animation_position < 0.8
-	_grip = lerpf(_grip, FLAT_GRIP if flat else GRIP, 1.0 - exp(-delta * 22.0))
-	_sword.transform = _held(_grip)
+	_hold_sword(delta)
 	legs.crouch = move_toward(legs.crouch, 1.0 if low and _busy <= 0.0 and not _on_guard else 0.0, delta * 5.0)
 	_legs_fx(delta)
+
+
+## Ce que la main tient, et ce que les pieds font.
+func _hold_sword(delta: float) -> void:
+	var out := _drawn > 0.0
+	_sword.visible = out and two_hands
+	_long.visible = out and not two_hands
+	var now := StringName(_anim.current_animation)
+	hold.clip = now
+	hold.two_hands = two_hands and now != &"atterrit" and now != &"chute" and now != &"bond" and now != &"selle"
+	hold.armed = move_toward(hold.armed, 1.0 if out else 0.0, delta * 6.0)
+	hold.plant = now in SwordHold.OWN_WRIST and now != &"atterrit" and now != &"chute"
+	var walking := out and _busy <= 0.0 and now in [&"marche", &"course", &"repos"]
+	hold.carry = move_toward(hold.carry, 1.0 if walking else 0.0, delta * 6.0)
+	var goal: Dictionary = _arms[_stance_clip()]
+	for bone: String in goal:
+		hold.carry_pose[bone] = (hold.carry_pose[bone] as Quaternion).slerp(goal[bone], 1.0 - exp(-delta * 10.0))

@@ -23,7 +23,7 @@ func _ready() -> void:
 	MercenaryManager.save_path = "user://essai_prime_%s.json" % args[0]
 	MercenaryManager.enabled = args.has("prime")
 	FortManager.save_path = "user://essai_forts_%s.json" % args[0]
-	FortManager.enabled = not args[0] in ["combat", "mercenaires", "chute", "cheval", "zones"] or args.has("forts")
+	FortManager.enabled = not args[0] in ["combat", "epees", "mercenaires", "chute", "cheval", "zones"] or args.has("forts")
 	Campaign.new_game()
 	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
 	_mode = args[0]
@@ -57,6 +57,8 @@ func _ready() -> void:
 			await _forts_everywhere()
 		elif args[0] == "infiltration":
 			await _infiltration()
+		elif args[0] == "epees":
+			await _swords()
 		elif args[0] == "chute":
 			await _falls_test()
 		elif args[0] == "combat":
@@ -631,7 +633,7 @@ func _settle() -> void:
 
 ## Le robot se défend : il frappe les spectres trop proches.
 func _physics_process(_delta: float) -> void:
-	if world == null or world.player == null or _mode in ["combat", "mercenaires", "chute", "forts", "infiltration"]:
+	if world == null or world.player == null or _mode in ["combat", "epees", "mercenaires", "chute", "forts", "infiltration", "epees"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:
@@ -1121,3 +1123,70 @@ func _infiltration() -> void:
 	p.global_position = Vector3(0, 0.2, 40)
 	await wait(60)
 	check(f.guards.is_empty() and f.room.ghosts.all(func(g: Variant) -> bool: return is_instance_valid(g)), "garnison renvoyée au loin")
+
+
+## Les deux postures : prise verrouillée, pieds plantés, coups qui portent, garde et transitions.
+func _swords() -> void:
+	var p := world.player
+	var c := p.combat
+	var k := p._knight
+	Campaign.complete_quest(&"q01_cathedral_choir")
+	var g := world.rooms[&"cite_neige"].ghosts[0]
+	for other: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		if other != g:
+			other.process_mode = Node.PROCESS_MODE_DISABLED
+	for two: bool in [false, true]:
+		await _settle()
+		if c.two_hands != two:
+			check(c.switch_stance(), "changement de posture")
+		g.reset()
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		_face_off(g, 3.6)
+		p.rotation.y = atan2(-(g.global_position - p.global_position).x, -(g.global_position - p.global_position).z)
+		await wait(30)
+		k._drawn = 9.0
+		await wait(40)
+		check(k.blade().visible and k._anim.current_animation == ("garde2" if two else "garde1"), "au repos, arme en main : %s" % k._anim.current_animation)
+		check(not (k._sword.visible and k._long.visible), "une seule lame visible")
+		var gap := 0.0
+		var slip := 0.0
+		var seen := {}
+		var dealt := 0.0
+		var life := g.hp
+		var out := []
+		for order in 7:
+			if order == 3:
+				await wait(75) # l'enchaînement retombe
+			c.light() if order < 6 else c.heavy()
+			for i in (100 if order == 6 else 34):
+				await get_tree().process_frame
+				seen[String(k._anim.current_animation)] = true
+				if two and k.hold._w >= 1.0:
+					gap = maxf(gap, k.hold.grip_gap)
+				slip = maxf(slip, k.hold.slide)
+			g.hp = g.max_hp if g.hp < 40.0 else g.hp
+			dealt += maxf(0.0, life - g.hp)
+			life = g.hp
+		out = seen.keys()
+		check(["fauche", "fauche2", "fendoir"].all(func(n: String) -> bool: return n in out) if two else ["taille", "revers", "estoc", "estoc_long"].all(func(n: String) -> bool: return n in out), "enchaînement : %s" % [out])
+		check(dealt > 0.0, "les coups portent (%.0f)" % dealt)
+		check(slip < 0.01, "pieds plantés : %.1f mm de glissement au plus" % (slip * 1000.0))
+		if two:
+			check(gap < 0.02, "main gauche sur la poignée : %.1f mm au plus" % (gap * 1000.0))
+		await _settle()
+		c.press_guard()
+		await wait(30)
+		check(k._anim.current_animation == ("pare2" if two else "pare1") and c.state == ACCombatController.State.GUARD, "garde tenue : %s" % k._anim.current_animation)
+		c.release_guard()
+		await wait(20)
+		# en marchant, l'arme reste tenue
+		p.auto_direction = Vector3(0, 0, 1)
+		gap = 0.0
+		for i in 60:
+			await get_tree().process_frame
+			k._drawn = 5.0
+			if i > 25 and two:
+				gap = maxf(gap, k.hold.grip_gap)
+		p.auto_direction = Vector3.ZERO
+		check(k.hold.carry > 0.9 and gap < 0.03, "arme tenue en course (écart %.1f mm)" % (gap * 1000.0))
+	check(c.switch_stance() and not c.two_hands, "retour à une main")

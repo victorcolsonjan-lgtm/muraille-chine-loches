@@ -10,7 +10,7 @@ const PROFILES := [
 	{ "normal": 0.0, "emission": 0.75, "scale": 0.6, "msaa": Viewport.MSAA_DISABLED, "shadow": 1024, "glow": false, "ssao": false, "fog": false, "aniso": Viewport.ANISOTROPY_DISABLED, "bias": 0.6, "lod": 4.0, "far": 140.0 },
 	{ "normal": 0.6, "emission": 0.85, "scale": 0.75, "msaa": Viewport.MSAA_DISABLED, "shadow": 2048, "glow": true, "ssao": false, "fog": false, "aniso": Viewport.ANISOTROPY_2X, "bias": 0.3, "lod": 2.5, "far": 200.0 },
 	{ "normal": 0.85, "emission": 1.0, "scale": 0.9, "msaa": Viewport.MSAA_2X, "shadow": 2048, "glow": true, "ssao": false, "fog": false, "aniso": Viewport.ANISOTROPY_4X, "bias": 0.0, "lod": 1.5, "far": 300.0 },
-	{ "normal": 1.0, "emission": 1.0, "scale": 1.0, "msaa": Viewport.MSAA_2X, "shadow": 4096, "glow": true, "ssao": true, "fog": true, "aniso": Viewport.ANISOTROPY_8X, "bias": 0.0, "lod": 1.0, "far": 420.0 },
+	{ "normal": 1.0, "emission": 1.0, "scale": 1.0, "msaa": Viewport.MSAA_4X, "shadow": 4096, "glow": true, "ssao": true, "fog": true, "aniso": Viewport.ANISOTROPY_8X, "bias": 0.0, "lod": 1.0, "far": 420.0 },
 ]
 
 var tier := Tier.HIGH

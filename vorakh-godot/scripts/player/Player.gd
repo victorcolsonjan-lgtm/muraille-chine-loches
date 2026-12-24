@@ -81,9 +81,9 @@ func _ready() -> void:
 static func _ensure_actions() -> void:
 	var keys := {
 		"vk_forward": [KEY_W, KEY_UP], "vk_back": [KEY_S, KEY_DOWN], "vk_left": [KEY_A, KEY_LEFT], "vk_right": [KEY_D, KEY_RIGHT],
-		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H], "vk_crouch": [KEY_CTRL, KEY_B], "vk_lure": [KEY_G], "vk_vial": [KEY_X],
+		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H], "vk_crouch": [KEY_CTRL, KEY_B], "vk_lure": [KEY_G], "vk_vial": [KEY_X], "vk_stance": [KEY_TAB],
 	}
-	var pads := { "vk_jump": JOY_BUTTON_A, "vk_run": JOY_BUTTON_LEFT_STICK, "vk_use": JOY_BUTTON_X, "vk_abandon": JOY_BUTTON_BACK, "vk_view": JOY_BUTTON_RIGHT_STICK, "vk_attack": JOY_BUTTON_RIGHT_SHOULDER, "vk_dodge": JOY_BUTTON_B, "vk_guard": JOY_BUTTON_LEFT_SHOULDER, "vk_eagle": JOY_BUTTON_Y, "vk_crouch": JOY_BUTTON_DPAD_DOWN, "vk_lure": JOY_BUTTON_DPAD_RIGHT, "vk_vial": JOY_BUTTON_DPAD_UP }
+	var pads := { "vk_jump": JOY_BUTTON_A, "vk_run": JOY_BUTTON_LEFT_STICK, "vk_use": JOY_BUTTON_X, "vk_abandon": JOY_BUTTON_BACK, "vk_view": JOY_BUTTON_RIGHT_STICK, "vk_attack": JOY_BUTTON_RIGHT_SHOULDER, "vk_dodge": JOY_BUTTON_B, "vk_guard": JOY_BUTTON_LEFT_SHOULDER, "vk_eagle": JOY_BUTTON_Y, "vk_crouch": JOY_BUTTON_DPAD_DOWN, "vk_lure": JOY_BUTTON_DPAD_RIGHT, "vk_vial": JOY_BUTTON_DPAD_UP, "vk_stance": JOY_BUTTON_DPAD_LEFT }
 	var axes := { "vk_forward": [JOY_AXIS_LEFT_Y, -1.0], "vk_back": [JOY_AXIS_LEFT_Y, 1.0], "vk_left": [JOY_AXIS_LEFT_X, -1.0], "vk_right": [JOY_AXIS_LEFT_X, 1.0], "vk_heavy": [JOY_AXIS_TRIGGER_RIGHT, 1.0] }
 	for action: String in keys:
 		if InputMap.has_action(action):
@@ -145,6 +145,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		go_home()
 	elif event.is_action_pressed(&"vk_crouch") and not hud.is_choosing():
 		crouch()
+	elif event.is_action_pressed(&"vk_stance") and not hud.is_choosing():
+		switch_stance()
 	elif event.is_action_pressed(&"vk_lure") and not hud.is_choosing():
 		throw_lure()
 	elif event.is_action_pressed(&"vk_vial") and not hud.is_choosing():
@@ -188,6 +190,11 @@ func go_home() -> void:
 func crouch() -> void:
 	if horse == null and stash == null and not locked:
 		crouched = not crouched
+
+
+func switch_stance() -> void:
+	if horse == null and stash == null and not locked and combat.switch_stance():
+		QuestManager.message.emit("Espadon à deux mains : large et lourd" if combat.two_hands else "Épée longue à une main : vive, l'autre main libre")
 
 
 ## Un caillou sonnant : il attire ceux qui l'entendent là où il tombe.

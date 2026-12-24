@@ -1,0 +1,241 @@
+"""Postures d'épée de Vaelen : une main (épée longue) et deux mains (espadon).
+Lit models/vaelen.glb, y ajoute l'épée longue et les gestes, puis le réécrit. Peut être relancé : il remplace son propre ajout.
+Chaque image est résolue par cinématique inverse : pieds plantés, lame droite dans le canal du poing, les deux mains sur la même poignée.
+Repère : +Z devant, -X à droite, sol à 0."""
+import json, struct, sys
+import numpy as np
+from pathlib import Path
+from scipy.interpolate import PchipInterpolator
+from scipy.spatial.transform import Rotation as R
+
+F = Path(__file__).parent.parent / "models" / "vaelen.glb"
+b = F.read_bytes(); n = struct.unpack("<I", b[12:16])[0]
+J = json.loads(b[20:20 + n]); B = bytearray(b[28 + n:28 + n + J["buffers"][0]["byteLength"]])
+X = J["asset"].get("extras")
+if X:  # retire l'ajout précédent
+    B = B[:X["bin"]]
+    for k in ("accessors", "bufferViews", "meshes", "animations", "nodes"):
+        J[k] = J[k][:X[k]]
+    J["nodes"][0]["children"] = J["nodes"][0]["children"][:X["enfants"]]
+while len(B) % 4:
+    B.append(0)
+J["asset"]["extras"] = {"bin": len(B), "enfants": len(J["nodes"][0]["children"]), **{k: len(J[k]) for k in ("accessors", "bufferViews", "meshes", "animations", "nodes")}}
+CT = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}; NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+
+def lire(i):
+    a = J["accessors"][i]; v = J["bufferViews"][a["bufferView"]]; c = NC[a["type"]]
+    return np.frombuffer(bytes(B), CT[a["componentType"]], a["count"] * c, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(a["count"], c)
+
+
+def ajoute(a, genre, cible=None, mm=False, modele=None):
+    a = np.ascontiguousarray(a)
+    while len(B) % 4:
+        B.append(0)
+    v = {"buffer": 0, "byteOffset": len(B), "byteLength": a.nbytes}
+    if cible:
+        v["target"] = cible
+    B.extend(a.tobytes()); J["bufferViews"].append(v)
+    o = {"bufferView": len(J["bufferViews"]) - 1, "componentType": 5126, "count": len(a), "type": genre}
+    if mm:
+        o["min"] = np.atleast_1d(a.min(0)).tolist(); o["max"] = np.atleast_1d(a.max(0)).tolist()
+    J["accessors"].append(o)
+    return len(J["accessors"]) - 1
+
+
+# ------------------------------------------------ épée longue, tirée de l'espadon : même forge, autres proportions
+Z0 = [-.367, -.284, .068, .221, 1.489]
+Z1 = [-.165, -.095, .068, .200, 1.010]
+esp = next(m for m in J["meshes"] if m["name"] == "Epee")
+prims = []
+for p in esp["primitives"]:
+    at = dict(p["attributes"]); q = lire(at["POSITION"]).copy(); nr = lire(at["NORMAL"]).copy()
+    z = q[:, 2].copy(); pente = np.interp(z, Z0, [.85, .54, .85, .75, .64])
+    q[:, 2] = np.interp(z, Z0, Z1)
+    larg = np.where(z > .2, .84, np.where(z > .07, .66, 1.))
+    q[:, 0] *= larg
+    nr[:, 2] /= pente; nr[:, 0] /= larg; nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-9
+    at["POSITION"] = ajoute(q.astype("float32"), "VEC3", 34962, True); at["NORMAL"] = ajoute(nr.astype("float32"), "VEC3", 34962)
+    prims.append({**p, "attributes": at})
+J["meshes"].append({"name": "EpeeLongue", "primitives": prims})
+J["nodes"].append({"name": "EpeeLongue", "mesh": len(J["meshes"]) - 1}); J["nodes"][0]["children"].append(len(J["nodes"]) - 1)
+
+# ------------------------------------------------ squelette
+BASSIN = np.array([0, 1., 0]); TORSE = np.array([0, .08, 0]); HAUT = np.array([0, .25, 0])
+EP = {"D": np.array([-.23, .285, -.005]), "G": np.array([.23, .285, -.005])}
+HA = {"D": np.array([-.1, -.06, 0]), "G": np.array([.1, -.06, 0])}
+BR, AV, CU, TI = .30, .265, .44, .40
+CANAL = np.array([0, -.07, .02])  # centre de la poignée dans le repère de la main ; la lame suit +Z, la tranche -Y
+GAUCHE = -.17  # place de la main gauche le long de l'espadon
+N = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
+mat = lambda x, y, z: R.from_matrix(np.stack([x, y, z], 1))
+tour = lambda y, p=0., r=0.: R.from_euler("YXZ", [y, p, r], degrees=True)
+
+
+def membre(S, C, l1, l2, pole, sens):
+    """Deux os de S à C. Rend (rotation du premier, flexion, erreur). sens : +1 genou (plie vers l'arrière), -1 coude."""
+    d = C - S; L = np.linalg.norm(d); e = max(0., L - (l1 + l2) * .9995); L = min(L, (l1 + l2) * .9995); u = N(d)
+    a = np.arccos(np.clip((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1))
+    fl = np.pi - np.arccos(np.clip((l1 * l1 + l2 * l2 - L * L) / (2 * l1 * l2), -1, 1))
+    p = N(pole - u * (pole @ u))
+    haut = u * np.cos(a) + p * np.sin(a)  # direction du premier os
+    x = N(np.cross(u, p)) * -sens  # charnière : une flexion positive autour de X ramène le second os
+    x = N(x - haut * (x @ haut)); y = -haut
+    return mat(x, y, np.cross(x, y)), fl * sens, e
+
+
+def bras(c, S, Q, G, lame, tranche, pole):
+    """Bras c depuis l'épaule S : poing refermé sur le point G, pouce le long de lame."""
+    lame = N(lame); av = N(G - S)
+    for _ in range(8):
+        t = N(av - lame * (av @ lame)); poids = np.linalg.norm(tranche) if tranche is not None else 0.
+        if poids > 0:  # lame à deux tranchants : celui que le poignet présente sans se tordre
+            e_ = tranche * (1 if tranche @ t >= 0 else -1); t = N(t * (1 - min(1., poids)) + e_)
+        t = N(t - lame * (t @ lame)); y = -t; x = np.cross(y, lame)
+        H = mat(x, y, lame); W = G - H.apply(CANAL)
+        r1, f, e = membre(S, W, BR, AV, pole, -1)
+        r2 = r1 * R.from_euler("x", f); av = r2.apply([0, -1., 0])
+    rel = r2.inv() * H  # la torsion passe dans l'avant-bras, le reste au poignet
+    q = rel.as_quat(); tw = 2 * np.arctan2(q[1], q[3]); tw = (tw + np.pi) % (2 * np.pi) - np.pi
+    vrille = R.from_euler("y", tw * .7)
+    poignet = np.degrees((R.from_euler("y", tw).inv() * rel).magnitude())
+    return {"bras" + c: Q.inv() * r1, "avant" + c: R.from_euler("x", f) * vrille, "main" + c: vrille.inv() * rel}, e, poignet
+
+
+def pose(k):
+    """k : valeurs interpolées d'une image. Rend rotations locales, bassin, mesures."""
+    out = {}; P = np.array([k["bx"], k["h"], k["bz"]]); Q = tour(k["by"], k["bp"])
+    out["bassin"] = Q
+    err = []
+    for c in "DG":
+        x, y, z, lacet, leve = k["pied" + c]
+        r, f, e = membre(P + Q.apply(HA[c]), np.array([x, y, z]), CU, TI, tour(lacet).apply([0, 0, 1.]) + [0, .15, 0], 1)
+        out["jambe" + c] = Q.inv() * r; out["tibia" + c] = R.from_euler("x", f); r2 = r * out["tibia" + c]
+        out["pied" + c] = r2.inv() * tour(lacet, leve); err.append(e)
+    a = tour(k["ty"] * .5, k["tp"] * .5, k["tr"] * .5); out["torse"] = a; out["haut"] = a
+    T = P + Q.apply(TORSE); QT = Q * a; U = T + QT.apply(HAUT); QU = QT * a
+    regard = tour(k["ry"], k["rp"]); out["tete"] = QU.inv() * regard
+    d, e, w = bras("D", U + QU.apply(EP["D"]), QU, k["g"], k["l"], k["e"], QU.apply(k["cd"]))
+    out.update(d); err.append(e); wr = [w]
+    if k["deux"] > .5:
+        G = k["g"] + N(k["l"]) * GAUCHE
+        d, e, w = bras("G", U + QU.apply(EP["G"]), QU, G, k["l"], None, QU.apply(k["cg"])); wr.append(w)
+    else:
+        d, e, _ = bras("G", U + QU.apply(EP["G"]), QU, U * [1, 0, 1] + k["m"], QU.apply(N([-.5, .5, .7])), None, QU.apply(k["cg"]))
+    out.update(d); err.append(e)
+    return out, P, err, wr
+
+
+BASE = dict(bx=0., h=.93, bz=0., by=0., bp=0., ty=0., tp=6., tr=0., ry=0., rp=4., e=(0, 0, 0), cd=(-.75, -.75, -.35), cg=(.75, -.75, -.35), m=(.34, 1.16, .30), deux=0.)
+D1 = (-.14, .10, .24, -6., 0.); G1 = (.16, .10, -.24, 42., 0.)  # une main : pied droit devant
+D2 = (-.18, .10, -.26, -46., 0.); G2 = (.15, .10, .25, 6., 0.)  # deux mains : pied gauche devant
+
+
+def k1(t, g, l, **q):
+    return t, {**BASE, "piedD": D1, "piedG": G1, "by": 8., "ty": 14., "g": g, "l": N(l), **q}
+
+
+def k2(t, g, l, **q):
+    return t, {**BASE, "piedD": D2, "piedG": G2, "h": .91, "by": -14., "ty": -4., "tp": 8., "deux": 1., "g": g, "l": N(l), "cd": (-.8, -.7, -.1), "cg": (.8, -.7, .0), **q}
+
+
+OS = ["bassin", "torse", "haut", "tete"] + [o + c for c in "DG" for o in ("jambe", "tibia", "pied", "bras", "avant", "main")]
+
+
+def clip(nom, cles, frappe=None):
+    T = np.arange(0, cles[-1][0] + 1e-6, 1 / 60); kt = np.array([c[0] for c in cles])
+    val = {}
+    for q in cles[0][1]:
+        v = np.array([np.atleast_1d(c[1][q]) for c in cles], float)
+        val[q] = PchipInterpolator(kt, v, axis=0)(T)
+    rot = {o: [] for o in OS}; dep = []; err = 0; poi = 0; oe = op = ''; pointe = []; tr = []
+    for i in range(len(T)):
+        k = {q: (v[i] if v.shape[1] > 1 else float(v[i, 0])) for q, v in val.items()}
+        r, P, e_, w = pose(k); e = max(e_)
+        if e > err: err = e; oe = "%.2f s %s" % (T[i], ("jambe D", "jambe G", "bras D", "bras G")[int(np.argmax(e_))])
+        if max(w) > poi: poi = max(w); op = "%.2f s %s" % (T[i], "DG"[int(np.argmax(w))])
+        for o in OS:
+            rot[o].append(r[o].as_quat())
+        dep.append(P)
+        # contrôle : on remonte la chaîne depuis les rotations écrites
+        Q = r["bassin"]; p = P + Q.apply(TORSE); Q = Q * r["torse"]; p = p + Q.apply(HAUT); Q = Q * r["haut"]
+        S = p + Q.apply(EP["D"]); q = Q * r["brasD"]; S = S + q.apply([0, -BR, 0]); q = q * r["avantD"]; S = S + q.apply([0, -AV, 0]); q = q * r["mainD"]
+        g = S + q.apply(CANAL); pointe.append(g + q.apply([0, 0, 1.4 if k["deux"] > .5 else .92])); tr.append(q.apply([0, -1., 0]))
+        assert np.linalg.norm(g - k["g"]) < .002 + e, (nom, T[i], np.linalg.norm(g - k["g"]))
+    pointe = np.array(pointe); bas = pointe[:, 1].min(); mot = "%-11s %.2f s  allonge manquante %.1f cm (%s)  poignet %d° (%s)  pointe au plus bas %.2f m" % (nom, T[-1], err * 100, oe, poi, op, bas)
+    if frappe:
+        i = int(frappe * 60); v = pointe[i + 1] - pointe[i - 1]; mot += "  vitesse %.0f m/s  tranche/coupe %d°" % (np.linalg.norm(v) * 30, np.degrees(np.arccos(min(1, abs(N(v) @ tr[i])))))
+    print(mot)
+    for o in OS:
+        a = np.array(rot[o])
+        for i in range(1, len(a)):
+            a[i] *= np.sign(a[i] @ a[i - 1]) or 1
+        rot[o] = a
+    t = ajoute(T.astype("float32")[:, None], "SCALAR", mm=True); ids = {x["name"]: i for i, x in enumerate(J["nodes"])}
+    an = {"name": nom, "samplers": [], "channels": []}
+    for o, v, ch, g in [(o, rot[o], "rotation", "VEC4") for o in OS] + [("bassin", np.array(dep), "translation", "VEC3")]:
+        an["samplers"].append({"input": t, "output": ajoute(v.astype("float32"), g), "interpolation": "LINEAR"})
+        an["channels"].append({"sampler": len(an["samplers"]) - 1, "target": {"node": ids[o], "path": ch}})
+    J["animations"].append(an)
+
+
+def pas(p, dz=0., dy=0., leve=0.):
+    return (p[0], p[1] + dy, p[2] + dz, p[3], leve)
+
+
+# ------------------------------------------------ une main : épée longue, main gauche libre
+g1 = ((-.27, 1.12, .40), (.10, .52, .85))
+A = lambda t, **q: k1(t, **{'g': g1[0], 'l': g1[1], **q})
+clip("garde1", [A(0), A(1., h=.918, tp=7.5, g=(-.27, 1.105, .40), m=(.34, 1.145, .31)), A(2.)])
+clip("pare1", [k1(t, (-.20, 1.30 + d, .44), (.62, .74, .24), h=.89 + d, tp=9., m=(.26, 1.30, .36), bz=-.02) for t, d in ((0, 0), (.8, -.01), (1.6, 0))])
+clip("taille", [A(0),
+    k1(.17, (-.40, 1.50, .02), (-.38, .80, -.46), by=-8., ty=-34., bz=-.05, h=.94, tr=-3., m=(.22, 1.28, .42), piedD=pas(D1, .03, .05, -8)),
+    k1(.34, (-.06, 1.24, .56), (.02, .12, .99), e=(.72, -.69, 0), by=10., ty=22., bz=.07, h=.90, tp=11., m=(.40, 1.12, .14), piedD=pas(D1, .10)),
+    k1(.46, (.20, .98, .42), (.80, -.22, .55), by=16., ty=42., bz=.08, h=.89, tp=13., m=(.46, 1.05, -.04), piedD=pas(D1, .10)),
+    k1(.60, (.20, .96, .40), (.82, -.20, .53), by=15., ty=40., bz=.07, h=.895, tp=12., m=(.46, 1.06, -.02), piedD=pas(D1, .10)),
+    k1(.80, (-.10, 1.05, .45), (.40, .35, .85), by=10., ty=22., bz=.03, h=.92, piedD=pas(D1, .05, .03)), A(1.)], .34)
+clip("revers", [A(0),
+    k1(.18, (.16, 1.34, .34), (.70, .55, -.45), by=14., ty=46., bz=-.03, h=.92, m=(.40, 1.10, .02), cd=(-.5, -.5, .4), piedD=pas(D1, .03, .05, -8)),
+    k1(.35, (-.12, 1.22, .56), (.0, .06, 1.), e=(-.88, -.47, 0), by=8., ty=10., bz=.07, h=.90, tp=10., m=(.38, 1.12, .20), piedD=pas(D1, .10)),
+    k1(.48, (-.46, 1.12, .34), (-.86, -.05, .50), by=-4., ty=-22., bz=.07, h=.895, tp=9., m=(.26, 1.20, .38), piedD=pas(D1, .10)),
+    k1(.62, (-.46, 1.11, .32), (-.86, -.03, .50), by=-4., ty=-20., bz=.06, h=.90, m=(.27, 1.19, .37), piedD=pas(D1, .10)),
+    k1(.82, (-.36, 1.12, .40), (-.30, .32, .90), by=4., ty=4., bz=.03, h=.92, piedD=pas(D1, .05, .03)), A(1.)], .35)
+estoc = lambda t0, t1, h: [A(0),
+    k1(t0, (-.34, 1.08, .06), (.10, .14, .98), by=-14., ty=-28., bz=-.08, h=.90, m=(.20, 1.24, .46), piedD=pas(D1, .04, .06, -10)),
+    k1(t1, (-.05, 1.08, .66), (.02, .10, 1.), by=16., ty=34., bz=.16, h=h, tp=12., m=(.44, 1.10, -.22), piedD=pas(D1, .26), piedG=pas(G1, 0, .03, 22)),
+    k1(t1 + .14, (-.05, 1.08, .66), (.02, .10, 1.), by=16., ty=34., bz=.16, h=h, tp=12., m=(.44, 1.10, -.22), piedD=pas(D1, .26), piedG=pas(G1, 0, .03, 22)),
+    k1(t1 + .36, (-.20, 1.18, .46), (.08, .30, .95), by=10., ty=18., bz=.06, h=.90, piedD=pas(D1, .12, .04)), A(t1 + .60)]
+clip("estoc", estoc(.18, .36, .84)); clip("estoc_long", estoc(.42, .62, .78))
+
+# ------------------------------------------------ deux mains : espadon, les deux gantelets sur la poignée
+g2 = ((-.06, 1.15, .37), (.06, .80, .60))
+C = lambda t, **q: k2(t, **{'g': g2[0], 'l': g2[1], **q})
+clip("garde2", [C(0), C(1.1, h=.897, tp=9.5, g=(-.06, 1.132, .37)), C(2.2)])
+clip("pare2", [k2(t, (-.02, 1.27 + d, .40), (-.52, .82, .22), h=.85 + d, tp=6., by=-6., ty=0., bz=-.03) for t, d in ((0, 0), (.9, -.012), (1.8, 0))])
+clip("fauche", [C(0),
+    k2(.34, (-.32, 1.22, .20), (-.86, .22, -.46), by=-28., ty=-46., bz=-.07, h=.91, tp=7., piedG=pas(G2, .03, .05, -8)),
+    k2(.54, (-.02, 1.16, .52), (.0, .02, 1.), e=(1, -.04, 0), by=2., ty=6., bz=.08, h=.875, tp=12., piedG=pas(G2, .14)),
+    k2(.70, (.26, 1.14, .34), (.93, .04, .36), by=22., ty=44., bz=.09, h=.87, tp=11., piedG=pas(G2, .14), piedD=pas(D2, 0, .03, 20)),
+    k2(.90, (.26, 1.15, .32), (.94, .08, .33), by=22., ty=44., bz=.08, h=.875, tp=10., piedG=pas(G2, .14), piedD=pas(D2, 0, .03, 20)),
+    k2(1.16, (.04, 1.17, .42), (.55, .58, .60), by=2., ty=16., bz=.03, h=.90, piedG=pas(G2, .07, .03)), C(1.42)], .54)
+clip("fauche2", [C(0),
+    k2(.15, (-.02, 1.28, .33), (.20, .97, -.12), by=-8., ty=-2., bz=-.02, piedG=pas(G2, .01, .02, -4)),
+    k2(.32, (.08, 1.34, .27), (.50, .66, -.56), by=6., ty=6., bz=-.05, h=.91, tp=7., piedG=pas(G2, .03, .05, -8)),
+    k2(.52, (-.02, 1.16, .48), (.0, .04, 1.), e=(-1, -.04, 0), by=2., ty=4., bz=.08, h=.875, tp=12., piedG=pas(G2, .14)),
+    k2(.68, (-.34, 1.14, .32), (-.92, .04, .39), by=-18., ty=-36., bz=.09, h=.87, tp=11., piedG=pas(G2, .14)),
+    k2(.86, (-.34, 1.15, .30), (-.93, .07, .36), by=-18., ty=-36., bz=.08, h=.875, tp=10., piedG=pas(G2, .14)),
+    k2(1.12, (-.24, 1.17, .38), (-.42, .66, .62), by=-14., ty=-16., bz=.03, h=.90, piedG=pas(G2, .07, .03)), C(1.38)], .52)
+clip("fendoir", [C(0),
+    k2(.26, (-.14, 1.52, .34), (.02, .97, -.05), by=-14., ty=-8., bz=-.06, h=.93, tp=0.),
+    k2(.46, (-.10, 1.80, .24), (.02, .60, -.80), by=-12., ty=-6., bz=-.09, h=.95, tp=-10., rp=0., cd=(-.8, .1, .3), cg=(.8, .1, .3), piedG=pas(G2, .05, .08, -12)),
+    k2(.56, (-.07, 1.72, .40), (.0, .93, .36), by=-6., ty=-2., bz=.02, h=.92, tp=2., cd=(-.8, -.2, .2), cg=(.8, -.2, .2), piedG=pas(G2, .16, .05, -6)),
+    k2(.66, (-.03, 1.24, .56), (.0, .34, .94), e=(0, -.94, .34), cd=(-.95, .25, .1), cg=(.95, .25, .1), by=0., ty=2., bz=.12, h=.86, tp=18., piedG=pas(G2, .22)),
+    k2(.76, (.0, .84, .52), (.0, -.38, .92), e=(0, -.92, -.38), cd=(-.95, .25, .1), cg=(.95, .25, .1), by=2., ty=4., bz=.13, h=.75, tp=34., rp=10., piedG=pas(G2, .22), piedD=pas(D2, 0, .04, 24)),
+    k2(1.04, (.0, .845, .515), (.0, -.375, .92), cd=(-.95, .25, .1), cg=(.95, .25, .1), by=2., ty=4., bz=.12, h=.755, tp=33., rp=10., piedG=pas(G2, .22), piedD=pas(D2, 0, .04, 24)),
+    k2(1.32, (-.06, 1.08, .44), (.05, .30, .95), by=-6., ty=0., bz=.06, h=.87, tp=14., piedG=pas(G2, .10, .04)), C(1.62)], .66)
+while len(B) % 4:
+    B.append(0)
+J["buffers"][0]["byteLength"] = len(B)
+s = json.dumps(J, separators=(",", ":")).encode(); s += b" " * (-len(s) % 4)
+F.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(s) + len(B)) + struct.pack("<II", len(s), 0x4E4F534A) + s + struct.pack("<II", len(B), 0x004E4942) + bytes(B))
+print(F.name, round(F.stat().st_size / 1e6, 1), "Mo")

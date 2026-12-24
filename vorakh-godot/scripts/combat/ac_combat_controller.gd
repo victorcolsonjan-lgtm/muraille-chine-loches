@@ -7,9 +7,10 @@ signal parry_succeeded(ghost: Ghost)
 
 enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER }
 
-const LIGHTS: Array[StringName] = [&"leger1", &"leger2", &"leger3"]
+## Enchaînements de chaque posture ; le troisième coup conclut. À deux mains : plus lent, plus large, plus lourd.
+const ONE := { "lights": [&"taille", &"revers", &"estoc"], "heavy": &"estoc_long", "damage": 1.0, "posture": 1.0, "reach": 2.5, "arc": 0.1, "guard": 1.0, "parry": 0.0 }
+const TWO := { "lights": [&"fauche", &"fauche2", &"fendoir"], "heavy": &"fendoir", "damage": 1.4, "posture": 1.7, "reach": 3.0, "arc": -0.25, "guard": 0.7, "parry": -0.03 }
 const SIGHT := 9.0
-const REACH := 2.5
 const ADVANCE := 3.4 # distance maximale rattrapée par un coup
 const DODGE_TIME := 0.38
 const DODGE_SAFE := 0.32
@@ -22,6 +23,7 @@ var target: Ghost
 ## Garde tenue (bouton maintenu). Sa pression ouvre la fenêtre de parade.
 var guard_held := false
 var guard := 100.0
+var two_hands := false
 
 var _t := 0.0
 var _clip := &""
@@ -76,6 +78,21 @@ func _pick() -> void:
 ## Un spectre le chasse de près : posture de combat.
 func engaged() -> bool:
 	return is_instance_valid(target) and target.hunting()
+
+
+func style() -> Dictionary:
+	return TWO if two_hands else ONE
+
+
+## Passe de l'épée longue à une main à l'espadon à deux mains, et retour.
+func switch_stance() -> bool:
+	if not state in [State.FREE, State.GUARD]:
+		return false
+	two_hands = not two_hands
+	_combo = 0
+	player._knight.stance(two_hands)
+	Sfx.play(player, &"arme")
+	return true
 
 
 func _to_target() -> Vector3:
@@ -147,7 +164,7 @@ func _start_strike(what: StringName) -> void:
 		return
 	if _combo_left <= 0.0:
 		_combo = 0
-	_clip = &"lourd" if _heavy else LIGHTS[_combo % 3]
+	_clip = style()["heavy"] if _heavy else style()["lights"][_combo % 3]
 	_combo = 0 if _heavy else _combo + 1
 	var data: Dictionary = Knight.STRIKES[_clip]
 	var speed: float = data["speed"]
@@ -165,12 +182,12 @@ func _start_strike(what: StringName) -> void:
 func try_execute() -> bool:
 	if director.running:
 		return true
-	var clip := &"lourd" if _heavy else &"leger3"
+	var clip: StringName = style()["heavy"] if _heavy else style()["lights"][2]
 	if ACQuestDirector.chain_ready():
 		var next := _nearest(SIGHT, func(g: Ghost) -> bool: return g.hunting())
 		if next and director.stand_point(next) != Vector3.INF and ACQuestDirector.consume_chain_charge():
 			_enter(State.FINISHER)
-			return director.execute(next, LIGHTS[randi() % 3], true)
+			return director.execute(next, style()["lights"][randi() % 3], true)
 	var ready_ := _nearest(3.4, func(g: Ghost) -> bool: return g.executable() and (g.hunting() or (g.global_position - player.global_position).slide(Vector3.UP).normalized().dot(player.aim_direction()) > 0.2))
 	if ready_ == null or not director.execute(ready_, clip):
 		return false
@@ -209,6 +226,7 @@ func receive(ghost: Ghost) -> StringName:
 		return &"hit" # dans le dos
 	var window: float = ghost.stats["parry_window"]
 	window += 0.04 if MercenaryManager.has_trophy(&"duelliste") else 0.0
+	window += float(style()["parry"])
 	if ACQuestDirector.active_contract:
 		window += ACQuestDirector.active_contract.counter_window_bonus
 	if _guard_age <= window:
@@ -224,7 +242,7 @@ func receive(ghost: Ghost) -> StringName:
 		Sfx.play(player, &"parade")
 		parry_succeeded.emit(ghost)
 		return &"parry"
-	guard -= 26.0 if MercenaryManager.has_trophy(&"avantgarde") else 36.0
+	guard -= (26.0 if MercenaryManager.has_trophy(&"avantgarde") else 36.0) * float(style()["guard"])
 	player.shake(0.15)
 	Sfx.play(player, &"garde")
 	if guard <= 0.0:
@@ -325,14 +343,14 @@ func _strike_step(wish: Vector3) -> Vector3:
 
 
 func _land() -> void:
-	var damage := player.power() * (1.6 if _heavy else (1.25 if _clip == &"leger3" else 1.0))
+	var damage := player.power() * (1.6 if _heavy else (1.25 if _clip == style()["lights"][2] else 1.0)) * float(style()["damage"])
 	var any := false
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		var to := g.global_position - player.global_position
-		if not g.alive() or to.length() > REACH or absf(to.y) > 1.8 or to.slide(Vector3.UP).normalized().dot(_dir) < 0.1:
+		if not g.alive() or to.length() > float(style()["reach"]) or absf(to.y) > 1.8 or to.slide(Vector3.UP).normalized().dot(_dir) < (float(style()["arc"]) if _clip in [&"fauche", &"fauche2"] else 0.1):
 			continue
 		any = true
-		var out := g.take_hit(damage, player.global_position, 42.0 if _heavy else 14.0, _heavy)
+		var out := g.take_hit(damage, player.global_position, (42.0 if _heavy else 14.0) * float(style()["posture"]), _heavy)
 		director.burst(g.head_position() - Vector3(0, 0.5, 0), Color(1, 0.9, 0.7) if out == &"guard" else g.aura(), 10 if out == &"guard" else 20)
 		if out == &"break":
 			director.slow(0.25, 0.22)

@@ -25,7 +25,7 @@ func _ready() -> void:
 			k.position = Vector3((i - (n - 1) / 2.0) * 1.7, -row * 2.5, 0)
 			k.rotation.y = 0.7
 			k.set_process(false)
-			k._sword.visible = true
+			k._drawn = 99.0
 			k._anim.play(v[0])
 			k._anim.seek(lerpf(float(v[1]), float(v[2]), float(i) / (n - 1)), true)
 			k._anim.pause()
