@@ -83,7 +83,7 @@ float cote(vec3 d){return uBi.z;}
 vec3 brume(vec3 c,vec3 p,float k){vec3 v=p-uCam;float d=length(v);vec3 r=v/max(d,1e-3);float b=uBi.z;
 float de=mix(.00092,.00082,b)*k,ba=exp(-max(0.,p.y+1.)*.10)*(1.-b*.6),pr=0.,vi=0.;if(p.y<3.){pr=morte(bio(p))*smoothstep(3.,-32.,p.y);vi=violet(p.z);}
 float f=1.-exp(-d*de*(1.+ba*1.0+pr*5.));
-vec3 q=cielBas(normalize(vec3(r.x,abs(r.y)*.4+.03,r.z)),b)*.86;{float g=grotte(p);q=mix(q,vec3(.15,.118,.094)+vec3(.20,.21,.21)*rai(p),g);f=max(f,(1.-exp(-d*.0075))*g);}q=mix(q,mix(vec3(.72,.26,.055),vec3(.34,.10,.62),vi),pr*.8);
+vec3 q=cielBas(normalize(vec3(r.x,abs(r.y)*.4+.03,r.z)),b)*.86;{float g=grotte(p);q=mix(q,vec3(.088,.066,.052)+vec3(.24,.25,.25)*rai(p),g);f=max(f,(1.-exp(-d*.0050))*g);}q=mix(q,mix(vec3(.72,.26,.055),vec3(.34,.10,.62),vi),pr*.8);
 return mix(c,q,f);}
 float lireO(sampler2D t,vec2 u,float z){return step(z,texture2D(t,u).r);}
 float alea2(){return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}
@@ -106,7 +106,7 @@ vec3 eclairer(vec3 P,vec3 N,vec3 V,vec3 al,float ro,float me,float ao,float b,fl
 float an=alea2()*6.2831,nv=clamp(dot(N,V),.03,1.),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P;vec3 Ng=normalize(cross(dFdx(P),dFdy(P)));if(dot(Ng,V)<0.)Ng=-Ng;pd+=Ng*(.09+.34*(1.-abs(dot(Ng,uSB))));float oh=ombreH(pd,M);vec3 c=eclat(uSB,mix(vec3(3.0,3.15,3.35),vec3(3.6,2.75,2.0),uBi.z),N,V,df,F0,ro,nv,so)*ombreD(pd,M);
 c*=oh*gOmb;float gr=grotte(P);if(gr>0.)c*=mix(1.,rai(P)*1.3,gr);float vi=mix(mix(.88,1.12,jo),mix(.60,1.,jo),b);
 vec3 hi=mix(vec3(.46,.56,.66),vec3(.44,.39,.37),uBi.z),lo=mix(vec3(.22,.26,.30),vec3(.24,.18,.15),uBi.z);
-vec3 amb=mix(lo,hi,N.y*.5+.5)*ao*mix(vec3(1.),vec3(1.25,1.08,.95)+.6*rai(P),gr),lu=lueurs(P,N)*mix(.55,1.,ao);c+=df*(amb+lu);for(int i=0;i<4;i++){vec3 l=uLP[i].xyz-P;float d2=dot(l,l),w=max(0.,1.-d2/(uLP[i].w*uLP[i].w));if(w>0.){l*=inversesqrt(d2+1e-4);float at=w*w/(1.+d2*.30);c+=uLC[i]*at*(df*(max(0.,dot(N,l))*.8+.2)+F0*pow(max(0.,dot(N,normalize(l+V))),mix(60.,8.,ro))*(1.-ro)*1.5);}}
+vec3 amb=mix(lo,hi,N.y*.5+.5)*ao*mix(vec3(1.),vec3(1.55,1.34,1.20)+.6*rai(P),gr),lu=lueurs(P,N)*mix(.55,1.,ao)*(1.+1.1*gr);c+=df*(amb+lu);for(int i=0;i<4;i++){vec3 l=uLP[i].xyz-P;float d2=dot(l,l),w=max(0.,1.-d2/(uLP[i].w*uLP[i].w));if(w>0.){l*=inversesqrt(d2+1e-4);float at=w*w/(1.+d2*.30);c+=uLC[i]*at*(df*(max(0.,dot(N,l))*.8+.2)+F0*pow(max(0.,dot(N,normalize(l+V))),mix(60.,8.,ro))*(1.-ro)*1.5);}}
 vec3 R=reflect(-V,N),Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);vec3 en=cielBas(normalize(vec3(R.x,max(R.y,.02),R.z)),mix(b,cote(R),.5))*mix(.22,1.,jo);en*=1.-.6*gr;en=mix(en,mix(lo,hi,.5)*.7*(1.-.75*gr)+lu*.5,max(smoothstep(.25,-.25,R.y),ro*.45));
 
 #ifdef ENVI
