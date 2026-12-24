@@ -1,6 +1,6 @@
 // Ciels, fumées, vapeur, brume, flammes, rais de lumière, spores et cendres.
 import { THREE, U, MONDE, X_, Z_, alea, semer, lerp, matiere, TACTILE } from './base.js';
-import { solTerrain, FAILLE, PUITS, PUITS2, FEUX, CYANS, CITADELLE, LAGUNE } from './terrain.js';
+import { solTerrain, FAILLE, PUITS, PUITS2, FEUX, CYANS, CITADELLE, LAGUNE, CAP, HYDRE } from './terrain.js';
 import { FUMEES } from './batir.js';
 
 export function creerCiel(scene) {
@@ -22,8 +22,10 @@ export function creerFumees(scene) {
   semer(31); const A = [], C = [], f = (x, y, z, t, g, d, m) => { A.push(x, y, z, t); C.push(g, alea(0, 99), d, m); }, q = TACTILE ? .5 : 1;
   for (let i = 0; i < 90 * q; i++) { const k = alea(1.5, FAILLE.length - 2.2), j = k | 0, t = k - j, a = FAILLE[j], b = FAILLE[j + 1], w = lerp(a[2], b[2], t); f(lerp(a[0], b[0], t) + alea(-w, w) * .7, MONDE.LAVE + 1, lerp(a[1], b[1], t) + alea(-6, 6), alea(7, 13), 0, alea(14, 24), alea(26, 42)); }
   for (const [x, y, z, t = 7, h = 34] of FUMEES) for (let i = 0; i < 8; i++) f(x, y, z, t, 3, 16, h);
-  for (const [P, n, y] of [[PUITS, 16, -10], [PUITS2, 6, 3], [LAGUNE, 20, 1.2]]) for (let i = 0; i < n * q; i++) { const a = alea(0, 6.28), r = alea(0, .8); f(P.x + Math.cos(a) * P.a * r, y + alea(0, 2), P.z + Math.sin(a) * P.b * r, alea(7, 13), 2, alea(30, 50), 2.4); }
+  for (const [P, n, y] of [[PUITS, 16, -10], [PUITS2, 6, 3], [LAGUNE, 20, 1.2], [{ ...HYDRE, a: 40, b: 40 }, 20, 1]]) for (let i = 0; i < n * q; i++) { const a = alea(0, 6.28), r = alea(0, .8); f(P.x + Math.cos(a) * P.a * r, y + alea(0, 2), P.z + Math.sin(a) * P.b * r, alea(7, 13), 2, alea(30, 50), 2.4); }
   for (let i = 0; i < 44 * q; i++) { const a = alea(0, 6.28), r = alea(96, 116); f(CITADELLE.x + Math.cos(a) * r, alea(0, 3), CITADELLE.z + Math.sin(a) * r, alea(9, 17), 1, alea(12, 20), 15); } // embruns au pied de l'île
+  for (let i = 0; i < 34 * q; i++) { const a = alea(0, 6.28), r = alea(54, 70); f(CAP.x + Math.cos(a) * r, alea(0, 3), CAP.z + Math.sin(a) * r, alea(8, 15), 1, alea(12, 20), 13); }
+  for (let i = 0; i < 26 * q; i++) { const x = alea(-760, -500), z = alea(-230, 0); f(x, solTerrain(x, z) + 2, z, alea(12, 22), 2, alea(40, 60), 3); }
   for (let i = 0; i < 40 * q; i++) { const x = alea(X_(60), X_(520)), z = alea(Z_(90), Z_(330)); f(x, solTerrain(x, z) + 2, z, alea(12, 22), 2, alea(40, 60), 3); }
   const g = carre(A.length / 4, { aA: A, aC: C }), m = new THREE.Mesh(g, matiere(`
 attribute vec4 aA,aC;uniform float uT;varying vec2 vU;varying vec3 vP;varying vec4 vC;varying float vA,vS;
@@ -35,7 +37,7 @@ if(g<.5){c=mix(vec3(.050,.036,.034),mix(vec3(.75,.24,.05),vec3(.30,.10,.62),viol
 else if(g<1.5){c=vec3(.50,.57,.62)*(.55+.6*n);a*=.26;}
 else if(g<2.5){c=mix(vec3(.22,.27,.31),vec3(.50,.56,.60),n)+lueurs(vP,vec3(0.,1.,0.))*.09;a*=.20;}
 else{c=mix(vec3(.17,.165,.165),vec3(.50,.49,.48),smoothstep(-.4,1.,vU.y*.7+n-.4));a=smoothstep(1.,.25,r+(.5-n)*1.0)*vA*.42;}
-if(g>.5&&g<2.5)a*=smoothstep(0.,5.,vS-.1);if(a<.004)discard;gl_FragColor=vec4(brume(c,vP,g>2.5?.35:.6),a);}`, {}, { transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 10; m.userData.sansOmbre = 1; scene.add(m);
+c*=mix(vec3(1.),vec3(.42,.33,.27),grotte(vP));if(g>.5&&g<2.5)a*=smoothstep(0.,5.,vS-.1);if(a<.004)discard;gl_FragColor=vec4(brume(c,vP,g>2.5?.35:.6),a);}`, {}, { transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 10; m.userData.sansOmbre = 1; scene.add(m);
 }
 
 export function creerFlammes(scene) {
