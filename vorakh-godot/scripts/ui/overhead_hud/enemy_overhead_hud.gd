@@ -3,12 +3,12 @@ extends Node3D
 ## Au-dessus de la tête : niveau coloré, vie segmentée, posture, icône d'état. Un seul panneau dessiné par shader,
 ## sans SubViewport : une dizaine de spectres ne coûtent que quelques appels de dessin.
 
-enum Icon { NONE, ALERT, PARRY, DODGE, EXECUTE, GUARD, TARGET, HIDDEN }
+enum Icon { NONE, ALERT, PARRY, DODGE, EXECUTE, GUARD, TARGET, HIDDEN, DOUBT }
 
 const SHADER := "shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform float hp = 1.0; uniform float trail = 1.0; uniform float posture = 0.0; uniform float segments = 4.0;
-uniform int icon = 0; uniform bool skull = false; uniform float fade = 1.0; uniform vec2 icon_at = vec2(0.3, 0.1); uniform vec2 skull_at = vec2(-0.42, 0.08); uniform int arch = 0;
+uniform int icon = 0; uniform float doubt = 0.0; uniform vec3 doubt_color = vec3(1.0); uniform bool skull = false; uniform float fade = 1.0; uniform vec2 icon_at = vec2(0.3, 0.1); uniform vec2 skull_at = vec2(-0.42, 0.08); uniform int arch = 0;
 float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0]), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1]), INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
@@ -42,6 +42,13 @@ void fragment() {
 	else if (icon == 5) { k = vec3(0.7, 0.85, 1.0); d = max(box(i - vec2(0.0, 0.03), vec2(0.11, 0.1)), abs(i.x) * 0.9 - i.y - 0.13); d = max(d, -(max(box(i - vec2(0.0, 0.03), vec2(0.075, 0.07)), abs(i.x) * 0.9 - i.y - 0.09))); }
 	else if (icon == 7) { k = vec3(0.8, 0.8, 0.86); d = abs(length(i * vec2(1.0, 1.7)) - 0.14) - 0.02; d = min(d, length(i) - 0.04); d = min(d, box(vec2(i.x + i.y, i.x - i.y) * 0.707, vec2(0.014, 0.17))); }
 	else if (icon == 6) { k = vec3(1.0, 0.25, 0.3); d = abs(length(i) - 0.12) - 0.018; d = min(d, length(i) - 0.035); }
+	else if (icon == 8) { // anneau du doute, qui se remplit
+		float turn = atan(i.x, i.y) / 6.28318 + 0.5;
+		float rim = abs(length(i) - 0.13) - 0.03;
+		k = fract(turn + 0.5) < doubt ? doubt_color : vec3(0.18);
+		d = min(rim, length(i) - 0.045);
+		if (length(i) < 0.07) { k = doubt_color; }
+	}
 	if (d < 0.02) { float a = smoothstep(0.006, -0.004, d); c = mix(vec4(0.0, 0.0, 0.0, 0.75), vec4(k, 1.0), a); }
 	if (skull) {
 		vec2 s = p - skull_at;
@@ -101,13 +108,15 @@ func _ready() -> void:
 	_level.outline_render_priority = 5
 	_level.position = Vector3(0, 0.09, 0)
 	add_child(_level)
+	if _ghost.title() != "":
+		_level.font_size = 52
 	ACQuestDirector.target_marked.connect(func(target: Node3D, _v: bool) -> void:
 		if target == _ghost:
 			_marked = ACQuestDirector.eagle_pulse_duration)
 
 
 func caption() -> String:
-	return "Lv. %d" % _ghost.level
+	return "Lv. %d" % _ghost.level if _ghost.title() == "" else "Lv. %d • %s" % [_ghost.level, _ghost.title()]
 
 
 func icon() -> Icon:
@@ -116,6 +125,8 @@ func icon() -> Icon:
 	match _ghost.mood:
 		Ghost.Mood.WINDUP: return Icon.DODGE if _ghost.heavy else Icon.PARRY
 		Ghost.Mood.ALERT: return Icon.ALERT
+	if _ghost.mood == Ghost.Mood.PATROL and _ghost.suspicion >= 1.0:
+		return Icon.DOUBT
 	if _ghost.guarding:
 		return Icon.GUARD
 	return Icon.TARGET if ACQuestDirector.is_contract_target(_ghost) else Icon.NONE
@@ -142,6 +153,9 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("posture", clampf(_ghost.posture / _ghost.max_posture, 0.0, 1.0))
 	_mat.set_shader_parameter("segments", 4.0 + _ghost.stats["ai_tier"])
 	_mat.set_shader_parameter("icon", icon())
+	_mat.set_shader_parameter("doubt", _ghost.suspicion / 100.0)
+	var tone := FortHud.tone(_ghost.mind())
+	_mat.set_shader_parameter("doubt_color", Vector3(tone.r, tone.g, tone.b) * 1.3)
 	_mat.set_shader_parameter("skull", threat["skull"])
 	_mat.set_shader_parameter("fade", 1.0 if _marked > 0.0 else clampf((26.0 - far) / 6.0, 0.0, 1.0))
 	_level.text = caption()
@@ -151,4 +165,6 @@ func _process(delta: float) -> void:
 
 
 func _offset(skull: bool) -> Vector2:
+	if _ghost.title() != "":
+		return Vector2(0, 24)
 	return Vector2(0 if skull else -40, 0)

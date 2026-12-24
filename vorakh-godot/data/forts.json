@@ -1,0 +1,2893 @@
+{
+ "version": 1,
+ "reglages": {
+  "suspicion": {
+   "curieux": 20,
+   "soupconne": 45,
+   "hostile": 100,
+   "baisse_par_s": 14,
+   "baisse_en_fouille_par_s": 6,
+   "memoire_s": 1.6,
+   "chasse_s": 15,
+   "apres_chasse": 60
+  },
+  "vue": {
+   "montee_par_s": 210,
+   "face": 0.5,
+   "cotes": -0.05,
+   "facteur_cotes": 0.4,
+   "ombre": 0.35,
+   "pleine_lumiere": 1.15,
+   "accroupi": 0.45,
+   "course": 1.5,
+   "immobile": 0.7,
+   "hauteur_genee": 2.4,
+   "facteur_hauteur": 0.4,
+   "hauteur_aveugle": 5.0,
+   "facteur_contrebas": 0.7
+  },
+  "bruit": {
+   "accroupi": 0.0,
+   "marche": 3.2,
+   "course": 9.0,
+   "chute": 13.0,
+   "combat": 13.0,
+   "appat": 14.0,
+   "alarme": 60.0,
+   "mur": 0.5,
+   "suspicion": 50
+  },
+  "cachettes": {
+   "rayon": 1.35,
+   "delai_sans_etre_vu_s": 0.9,
+   "chance_de_fouille": 0.35
+  },
+  "alarme": {
+   "delai_coureur_s": 3.0,
+   "allumage_s": 1.8,
+   "vagues": 2,
+   "par_vague": 2,
+   "entre_vagues_s": 16,
+   "duree_s": 44,
+   "grille_s": 30,
+   "malus_s": 60,
+   "malus_vue": 1.25,
+   "prime": 12
+  },
+  "fort": {
+   "calme_s": 8,
+   "approche_m": 34,
+   "oubli_m": 62,
+   "decouverte_m": 4
+  }
+ },
+ "roles": {
+  "garde": [
+   62,
+   3.0,
+   13,
+   13,
+   1.0,
+   0
+  ],
+  "lieutenant": [
+   105,
+   3.1,
+   17,
+   14,
+   1.25,
+   1
+  ],
+  "capitaine": [
+   190,
+   3.0,
+   22,
+   15,
+   1.7,
+   2
+  ],
+  "renfort": [
+   48,
+   3.4,
+   12,
+   18,
+   0.8,
+   0
+  ]
+ },
+ "recompenses": {
+  "liberation_xp": 25,
+  "capitaine_xp": 10,
+  "prisonnier_xp": 8,
+  "document_xp": 2,
+  "coffre": {
+   "fioles": 1,
+   "appats": 2
+  },
+  "vie_par_eclat": 3
+ },
+ "forts": {
+  "tour_balise": {
+   "genre": "Tour de guet",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Maelis la Veilleuse",
+    "corps": "duelliste",
+    "echelle": 1.06,
+    "faiblesse": "Elle ne se retourne jamais vers l'escalier."
+   },
+   "gardes": [
+    "penitent"
+   ],
+   "lieutenants": [
+    "neige"
+   ],
+   "renforts": [
+    "neige",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Registre de garde",
+     "texte": "Troisième nuit sans relève. Maelis reste face à la mer de neige et n'écoute plus les marches derrière elle."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Mèche de la première nuit",
+    "texte": "Elle brûle sans rien consumer."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat de Veille",
+   "taille": "petit",
+   "lieux": {
+    "capitaine": [
+     [
+      -0.17,
+      5.2,
+      -3.91,
+      1.57
+     ],
+     [
+      2.95,
+      5.35,
+      -6.35,
+      -1.57
+     ]
+    ],
+    "alarme": [
+     0.77,
+     5.2,
+     -2.34,
+     -3.14
+    ],
+    "lieutenants": [
+     [
+      [
+       -0.6,
+       10.2,
+       -2.54,
+       -3.14
+      ],
+      [
+       2.33,
+       10.2,
+       -6.73,
+       0.79
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       2.44,
+       0.2,
+       -6.68,
+       0.0
+      ],
+      [
+       -0.64,
+       0.2,
+       -1.04,
+       2.36
+      ]
+     ]
+    ],
+    "guet": [
+     2.33,
+     10.2,
+     -6.73,
+     0.79
+    ],
+    "coffres": [
+     [
+      -3.4,
+      10.2,
+      -7.07,
+      1.57
+     ],
+     [
+      -2.64,
+      0.2,
+      -7.4,
+      0.0
+     ]
+    ],
+    "prisonnier": [
+     0.52,
+     0.2,
+     -6.76,
+     -3.14
+    ],
+    "documents": [
+     [
+      -0.6,
+      0.2,
+      -4.8
+     ]
+    ],
+    "cachettes": [],
+    "renforts": [
+     [
+      -0.64,
+      0.2,
+      -1.04,
+      2.36
+     ],
+     [
+      2.44,
+      0.2,
+      -6.68,
+      0.0
+     ]
+    ],
+    "grille": [
+     -0.8,
+     0.2,
+     -0.4
+    ]
+   }
+  },
+  "cathedrale": {
+   "genre": "Lieu saint occupé",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Osric, Bedeau du Givre",
+    "corps": "penitent",
+    "echelle": 1.22,
+    "faiblesse": "Il compte ses pas à voix basse : on l'entend venir."
+   },
+   "gardes": [
+    "penitent"
+   ],
+   "lieutenants": [
+    "neige"
+   ],
+   "renforts": [
+    "neige",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Psaume raturé",
+     "texte": "Quelqu'un a remplacé chaque « lumière » par « silence ». L'écriture est celle d'Osric."
+    },
+    {
+     "titre": "Compte du bedeau",
+     "texte": "Quarante pas du chœur à la nef. Il s'arrête toujours au même endroit, tête basse."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "Le dernier enfant de chœur",
+    "texte": "Je n'ai pas chanté pour eux. Pas une note."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat de Givre",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      -6.85,
+      0.2,
+      -46.93,
+      1.57
+     ],
+     [
+      -0.36,
+      0.2,
+      -40.7,
+      0.0
+     ]
+    ],
+    "alarme": [
+     -3.46,
+     0.2,
+     -35.41,
+     -3.14
+    ],
+    "lieutenants": [
+     [
+      [
+       -9.76,
+       0.2,
+       -35.18,
+       1.57
+      ],
+      [
+       -8.96,
+       0.2,
+       -26.3,
+       1.57
+      ]
+     ],
+     [
+      [
+       -7.08,
+       0.2,
+       -17.47,
+       -0.79
+      ],
+      [
+       -0.4,
+       0.2,
+       -23.5,
+       1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       -0.27,
+       0.2,
+       -11.3,
+       1.57
+      ],
+      [
+       8.49,
+       0.2,
+       -11.08,
+       -1.57
+      ]
+     ],
+     [
+      [
+       5.7,
+       0.2,
+       -23.8,
+       1.57
+      ],
+      [
+       -2.93,
+       0.2,
+       -21.7,
+       -3.14
+      ]
+     ]
+    ],
+    "guet": [
+     -8.8,
+     8.2,
+     -2.9,
+     -3.14
+    ],
+    "coffres": [
+     [
+      9.88,
+      0.2,
+      -50.58,
+      0.0
+     ],
+     [
+      -9.72,
+      0.2,
+      -50.58,
+      0.0
+     ],
+     [
+      2.52,
+      0.5,
+      -50.58,
+      0.0
+     ]
+    ],
+    "prisonnier": [
+     10.6,
+     0.2,
+     -46.34,
+     -1.57
+    ],
+    "documents": [
+     [
+      3.6,
+      0.2,
+      -7.53,
+      0.0
+     ],
+     [
+      10.6,
+      0.2,
+      -28.3,
+      -1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      4.6,
+      0.2,
+      -3.7,
+      -2.36
+     ],
+     [
+      -7.08,
+      0.2,
+      -9.8,
+      -2.36
+     ],
+     [
+      -5.4,
+      0.2,
+      -28.22,
+      -3.14
+     ],
+     [
+      6.6,
+      8.2,
+      -5.5,
+      1.57
+     ]
+    ],
+    "renforts": [
+     [
+      0.67,
+      0.2,
+      -1.5,
+      -2.36
+     ],
+     [
+      2.36,
+      0.2,
+      -1.9,
+      -3.14
+     ]
+    ],
+    "grille": [
+     -0.15,
+     0.2,
+     -0.3
+    ]
+   }
+  },
+  "porte_statues": {
+   "genre": "Porte fortifiée",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Haldor Brise-Serment",
+    "corps": "avantgarde",
+    "echelle": 1.12,
+    "faiblesse": "Sa genouillère droite est fendue ; il boite en tournant."
+   },
+   "gardes": [
+    "avantgarde",
+    "penitent"
+   ],
+   "lieutenants": [
+    "penitent",
+    "revenant"
+   ],
+   "renforts": [
+    "avantgarde",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Ordre de Haldor",
+     "texte": "Que nul ne parle aux statues. Elles se souviennent de ce que nous avons juré."
+    },
+    {
+     "titre": "Note d'armurier",
+     "texte": "Genouillère fendue. Le capitaine refuse qu'on y touche."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Moitié de serment",
+    "texte": "Gravée dans le bronze. L'autre moitié est à l'intérieur de la porte."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat de Serment",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      -7.9,
+      7.8,
+      -3.4,
+      -3.14
+     ],
+     [
+      -0.6,
+      7.8,
+      -8.3,
+      0.0
+     ]
+    ],
+    "alarme": [
+     -1.84,
+     0.2,
+     -15.85,
+     0.79
+    ],
+    "lieutenants": [
+     [
+      [
+       6.67,
+       0.2,
+       -32.0,
+       -3.14
+      ],
+      [
+       0.07,
+       0.58,
+       -38.1,
+       0.0
+      ]
+     ],
+     [
+      [
+       -0.29,
+       0.2,
+       -11.3,
+       2.36
+      ],
+      [
+       8.46,
+       0.2,
+       -12.5,
+       -3.14
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       -0.29,
+       0.2,
+       -6.5,
+       0.79
+      ],
+      [
+       3.3,
+       0.2,
+       -14.6,
+       -3.14
+      ]
+     ],
+     [
+      [
+       1.2,
+       0.2,
+       -22.5,
+       -1.57
+      ],
+      [
+       -2.93,
+       0.2,
+       -30.41,
+       2.36
+      ]
+     ]
+    ],
+    "guet": [
+     7.23,
+     7.8,
+     -6.59,
+     2.36
+    ],
+    "coffres": [
+     [
+      -9.84,
+      7.8,
+      -9.17,
+      0.0
+     ],
+     [
+      -3.4,
+      7.8,
+      -8.64,
+      1.57
+     ],
+     [
+      3.6,
+      7.8,
+      -8.3,
+      -1.57
+     ]
+    ],
+    "prisonnier": [
+     6.72,
+     0.2,
+     -38.38,
+     0.0
+    ],
+    "documents": [
+     [
+      5.96,
+      0.2,
+      -8.84,
+      1.57
+     ],
+     [
+      -10.8,
+      0.2,
+      -24.37,
+      1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      4.4,
+      0.2,
+      -12.3,
+      0.79
+     ],
+     [
+      4.3,
+      0.2,
+      -15.6,
+      -2.36
+     ],
+     [
+      7.0,
+      0.2,
+      -23.5,
+      -3.14
+     ],
+     [
+      9.8,
+      0.2,
+      -35.56,
+      -1.57
+     ]
+    ],
+    "renforts": [
+     [
+      2.36,
+      0.2,
+      -2.94,
+      -2.36
+     ],
+     [
+      -2.47,
+      0.2,
+      -3.39,
+      1.57
+     ]
+    ],
+    "grille": []
+   }
+  },
+  "cite_neige": {
+   "genre": "Citadelle",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Sigrun Main-Blanche",
+    "corps": "duelliste",
+    "echelle": 1.1,
+    "faiblesse": "Elle se bat contre le vent : dos aux tours, elle n'entend rien."
+   },
+   "gardes": [
+    "avantgarde",
+    "penitent",
+    "neige"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "neige"
+   ],
+   "renforts": [
+    "avantgarde",
+    "neige"
+   ],
+   "documents": [
+    {
+     "titre": "Lettre non envoyée",
+     "texte": "Sigrun écrit qu'elle n'entend plus rien quand le vent tourne aux tours. Elle demande qu'on ne le dise à personne."
+    },
+    {
+     "titre": "Rôle des portes",
+     "texte": "Relève au brasier. Si la flamme monte, on baisse la herse et on ne discute pas."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "Une guetteuse de la tour nord",
+    "texte": "J'ai vu ton feu depuis la muraille. J'ai menti pour toi."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat de Rempart",
+   "taille": "grand",
+   "lieux": {
+    "capitaine": [
+     [
+      -26.3,
+      0.2,
+      -54.74,
+      1.57
+     ],
+     [
+      -27.8,
+      0.2,
+      -45.97,
+      1.57
+     ]
+    ],
+    "alarme": [
+     -13.06,
+     4.2,
+     -39.46,
+     -2.36
+    ],
+    "lieutenants": [
+     [
+      [
+       25.7,
+       0.2,
+       -37.13,
+       -1.57
+      ],
+      [
+       28.03,
+       0.2,
+       -45.67,
+       -1.57
+      ]
+     ],
+     [
+      [
+       17.66,
+       0.2,
+       -19.02,
+       -2.36
+      ],
+      [
+       19.1,
+       0.2,
+       -27.9,
+       1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       3.6,
+       0.2,
+       -21.63,
+       0.0
+      ],
+      [
+       5.27,
+       0.2,
+       -12.93,
+       0.0
+      ]
+     ],
+     [
+      [
+       21.51,
+       0.2,
+       -30.9,
+       -2.36
+      ],
+      [
+       22.72,
+       0.2,
+       -22.04,
+       -0.79
+      ]
+     ],
+     [
+      [
+       16.73,
+       0.2,
+       -54.73,
+       0.0
+      ],
+      [
+       11.65,
+       0.2,
+       -47.85,
+       -3.14
+      ]
+     ]
+    ],
+    "guet": [
+     -3.26,
+     9.2,
+     -44.4,
+     0.0
+    ],
+    "coffres": [
+     [
+      23.5,
+      0.2,
+      -60.6,
+      -1.57
+     ],
+     [
+      -27.93,
+      0.2,
+      -49.86,
+      1.57
+     ],
+     [
+      -22.3,
+      4.2,
+      -46.6,
+      -1.57
+     ]
+    ],
+    "prisonnier": [
+     25.7,
+     0.2,
+     -57.6,
+     0.0
+    ],
+    "documents": [
+     [
+      7.9,
+      0.2,
+      -15.4,
+      -3.14
+     ],
+     [
+      -17.1,
+      4.2,
+      -35.4,
+      -3.14
+     ]
+    ],
+    "cachettes": [
+     [
+      0.85,
+      0.2,
+      -17.25,
+      -0.79
+     ],
+     [
+      8.0,
+      0.2,
+      -25.2,
+      0.0
+     ],
+     [
+      23.34,
+      0.2,
+      -17.6,
+      -3.14
+     ],
+     [
+      26.53,
+      0.2,
+      -28.8,
+      -1.57
+     ],
+     [
+      10.3,
+      0.2,
+      -52.87,
+      1.57
+     ],
+     [
+      20.5,
+      0.2,
+      -58.84,
+      1.57
+     ]
+    ],
+    "renforts": [
+     [
+      -2.4,
+      0.2,
+      -6.45,
+      2.36
+     ],
+     [
+      1.23,
+      0.2,
+      -6.47,
+      -2.36
+     ]
+    ],
+    "grille": [
+     -0.84,
+     0.2,
+     -3.51
+    ]
+   }
+  },
+  "mines": {
+   "genre": "Mine fortifiée",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Contremaître Vorn",
+    "corps": "massacreur",
+    "echelle": 1.12,
+    "faiblesse": "Il est sourd d'une oreille depuis l'éboulement."
+   },
+   "gardes": [
+    "porteur",
+    "mineur"
+   ],
+   "lieutenants": [
+    "porteur",
+    "avantgarde"
+   ],
+   "renforts": [
+    "mineur",
+    "porteur"
+   ],
+   "documents": [
+    {
+     "titre": "Carnet d'éboulement",
+     "texte": "Vorn est resté deux jours sous la roche. Il n'entend plus du côté gauche."
+    },
+    {
+     "titre": "Tarif des chaînes",
+     "texte": "Un anneau par jour de retard. Personne ici ne finit jamais sa dette."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "Un mineur enchaîné",
+    "texte": "Trois coups sur la roche. C'est comme ça qu'on se dit qu'on est vivants."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat de Filon",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      14.16,
+      -5.8,
+      -43.52,
+      -1.57
+     ],
+     [
+      5.2,
+      -5.8,
+      -44.1,
+      -2.36
+     ]
+    ],
+    "alarme": [
+     3.66,
+     -5.8,
+     -38.75,
+     -3.14
+    ],
+    "lieutenants": [
+     [
+      [
+       -12.8,
+       -5.8,
+       -48.04,
+       1.57
+      ],
+      [
+       -4.63,
+       -5.8,
+       -51.73,
+       0.0
+      ]
+     ],
+     [
+      [
+       -12.92,
+       -5.8,
+       -30.95,
+       2.36
+      ],
+      [
+       -14.4,
+       -5.8,
+       -39.81,
+       1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       -13.48,
+       0.2,
+       -17.24,
+       0.0
+      ],
+      [
+       -5.2,
+       0.2,
+       -16.1,
+       -3.14
+      ]
+     ],
+     [
+      [
+       -13.0,
+       -5.8,
+       -23.42,
+       -3.14
+      ],
+      [
+       -4.19,
+       -5.8,
+       -22.17,
+       -3.14
+      ]
+     ]
+    ],
+    "guet": [
+     -3.57,
+     0.2,
+     -1.93,
+     -3.14
+    ],
+    "coffres": [
+     [
+      17.3,
+      -5.8,
+      -50.49,
+      -1.57
+     ],
+     [
+      17.2,
+      -5.8,
+      -46.47,
+      -1.57
+     ],
+     [
+      12.41,
+      -5.8,
+      -52.29,
+      0.0
+     ]
+    ],
+    "prisonnier": [
+     8.1,
+     -5.8,
+     -52.8,
+     0.0
+    ],
+    "documents": [
+     [
+      -5.7,
+      0.2,
+      -19.2,
+      0.0
+     ],
+     [
+      -17.3,
+      -5.8,
+      -42.1,
+      1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      -11.7,
+      0.2,
+      -13.8,
+      -3.14
+     ],
+     [
+      -17.3,
+      -5.8,
+      -30.4,
+      1.57
+     ],
+     [
+      -6.9,
+      -5.8,
+      -21.65,
+      0.0
+     ],
+     [
+      -8.31,
+      -5.8,
+      -51.84,
+      -0.79
+     ]
+    ],
+    "renforts": [
+     [
+      -1.43,
+      0.2,
+      -7.4,
+      0.0
+     ],
+     [
+      -2.95,
+      0.2,
+      -6.9,
+      0.79
+     ]
+    ],
+    "grille": [
+     -0.14,
+     0.2,
+     -4.2
+    ]
+   }
+  },
+  "crypte": {
+   "genre": "Nécropole gardée",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Aldric le Fossoyeur",
+    "corps": "ecorcheur",
+    "echelle": 1.1,
+    "faiblesse": "Il s'agenouille devant chaque tombe avant de reprendre sa ronde."
+   },
+   "gardes": [
+    "penitent",
+    "mineur"
+   ],
+   "lieutenants": [
+    "penitent",
+    "mineur"
+   ],
+   "renforts": [
+    "mineur",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Plan des fosses",
+     "texte": "Chaque tombe porte un nom, sauf une. Aldric s'y agenouille plus longtemps."
+    },
+    {
+     "titre": "Prière des racines",
+     "texte": "Ce qui pousse ici a des oreilles. Marche comme on enterre : lentement."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Anneau sans nom",
+    "texte": "Il va exactement au doigt de Vaelen."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat d'Os",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      15.82,
+      0.2,
+      -11.54,
+      -3.14
+     ],
+     [
+      16.31,
+      0.2,
+      -20.47,
+      -3.14
+     ]
+    ],
+    "alarme": [
+     18.27,
+     5.2,
+     -2.33,
+     -1.57
+    ],
+    "lieutenants": [
+     [
+      [
+       -8.3,
+       0.2,
+       -11.2,
+       -3.14
+      ],
+      [
+       0.27,
+       0.2,
+       -9.33,
+       -1.57
+      ]
+     ],
+     [
+      [
+       -13.6,
+       5.2,
+       -3.45,
+       -3.14
+      ],
+      [
+       -5.36,
+       5.2,
+       -6.72,
+       0.0
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       1.04,
+       5.2,
+       -2.7,
+       1.57
+      ],
+      [
+       0.8,
+       5.2,
+       -11.43,
+       -1.57
+      ]
+     ],
+     [
+      [
+       0.6,
+       5.2,
+       -26.37,
+       -1.57
+      ],
+      [
+       8.25,
+       5.2,
+       -30.92,
+       0.0
+      ]
+     ]
+    ],
+    "guet": [
+     2.3,
+     5.2,
+     -4.95,
+     0.0
+    ],
+    "coffres": [
+     [
+      17.04,
+      0.2,
+      -23.38,
+      0.0
+     ],
+     [
+      19.03,
+      0.2,
+      -19.8,
+      -1.57
+     ],
+     [
+      18.97,
+      0.2,
+      -8.83,
+      -3.14
+     ]
+    ],
+    "prisonnier": [
+     9.27,
+     0.2,
+     -23.38,
+     0.0
+    ],
+    "documents": [
+     [
+      -2.4,
+      5.2,
+      -6.4,
+      0.79
+     ],
+     [
+      -3.4,
+      5.2,
+      -30.77,
+      0.0
+     ]
+    ],
+    "cachettes": [
+     [
+      5.36,
+      5.2,
+      -6.72,
+      0.0
+     ],
+     [
+      -7.4,
+      5.2,
+      -4.96,
+      1.57
+     ],
+     [
+      -11.53,
+      0.2,
+      -16.13,
+      -1.57
+     ],
+     [
+      6.69,
+      0.2,
+      -9.22,
+      -3.14
+     ]
+    ],
+    "renforts": [
+     [
+      0.5,
+      12.4,
+      13.6,
+      -1.57
+     ],
+     [
+      0.32,
+      11.56,
+      12.26,
+      -1.57
+     ]
+    ],
+    "grille": []
+   }
+  },
+  "hameau": {
+   "genre": "Hameau occupé",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Kaspar le Bourreau",
+    "corps": "massacreur",
+    "echelle": 1.14,
+    "faiblesse": "La cagoule lui cache tout ce qui vient d'en haut."
+   },
+   "gardes": [
+    "avantgarde",
+    "porteur",
+    "banshee"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "revenant"
+   ],
+   "renforts": [
+    "avantgarde",
+    "banshee"
+   ],
+   "documents": [
+    {
+     "titre": "Sentence en blanc",
+     "texte": "Kaspar signe avant que le nom soit écrit. Sa cagoule n'a que deux fentes, tournées vers le sol."
+    },
+    {
+     "titre": "Liste des absents",
+     "texte": "Tout le hameau y est. Même celui qui l'a écrite."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "L'aubergiste",
+    "texte": "Ils ont pendu l'enseigne. Ils disaient que c'était pour s'entraîner."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat de Corde",
+   "taille": "grand",
+   "lieux": {
+    "capitaine": [
+     [
+      19.83,
+      0.2,
+      -50.31,
+      0.0
+     ],
+     [
+      12.96,
+      0.2,
+      -45.73,
+      1.57
+     ]
+    ],
+    "alarme": [
+     16.03,
+     0.2,
+     -34.6,
+     0.79
+    ],
+    "lieutenants": [
+     [
+      [
+       -11.2,
+       0.2,
+       -41.31,
+       2.36
+      ],
+      [
+       -9.8,
+       0.2,
+       -50.2,
+       -3.14
+      ]
+     ],
+     [
+      [
+       -17.65,
+       0.2,
+       -16.96,
+       -0.79
+      ],
+      [
+       -18.55,
+       0.2,
+       -8.04,
+       -3.14
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       -1.09,
+       0.2,
+       -18.44,
+       -1.57
+      ],
+      [
+       -9.92,
+       0.2,
+       -16.94,
+       2.36
+      ]
+     ],
+     [
+      [
+       -5.2,
+       0.2,
+       -32.43,
+       1.57
+      ],
+      [
+       -2.12,
+       0.2,
+       -24.0,
+       1.57
+      ]
+     ],
+     [
+      [
+       10.37,
+       4.6,
+       -19.7,
+       -3.14
+      ],
+      [
+       17.84,
+       4.6,
+       -24.6,
+       0.0
+      ]
+     ]
+    ],
+    "guet": [
+     17.2,
+     4.6,
+     -14.2,
+     -3.14
+    ],
+    "coffres": [
+     [
+      -23.92,
+      0.2,
+      -50.08,
+      1.57
+     ],
+     [
+      -20.6,
+      0.2,
+      -52.4,
+      0.0
+     ],
+     [
+      -6.89,
+      0.2,
+      -52.4,
+      0.0
+     ]
+    ],
+    "prisonnier": [
+     11.3,
+     4.6,
+     -25.8,
+     0.0
+    ],
+    "documents": [
+     [
+      -7.4,
+      0.2,
+      -8.8,
+      -2.36
+     ],
+     [
+      -23.0,
+      0.2,
+      -27.27,
+      0.0
+     ]
+    ],
+    "cachettes": [
+     [
+      3.47,
+      0.2,
+      -12.53,
+      -0.79
+     ],
+     [
+      11.11,
+      0.2,
+      -13.2,
+      0.0
+     ],
+     [
+      7.31,
+      0.2,
+      -22.2,
+      1.57
+     ],
+     [
+      5.09,
+      -3.8,
+      -18.43,
+      1.57
+     ],
+     [
+      11.69,
+      4.6,
+      -14.2,
+      -3.14
+     ],
+     [
+      4.6,
+      4.6,
+      -22.71,
+      1.57
+     ]
+    ],
+    "renforts": [
+     [
+      3.37,
+      0.2,
+      -6.31,
+      0.0
+     ],
+     [
+      4.83,
+      0.2,
+      -4.86,
+      -1.57
+     ]
+    ],
+    "grille": [
+     -0.51,
+     0.2,
+     -3.73
+    ]
+   }
+  },
+  "ruines": {
+   "genre": "Ruines tenues",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "L'Arpenteur Noir",
+    "corps": "voyant",
+    "echelle": 1.1,
+    "faiblesse": "Il regarde le ciel quand l'astrolabe se tait."
+   },
+   "gardes": [
+    "penitent",
+    "revenant"
+   ],
+   "lieutenants": [
+    "penitent",
+    "revenant"
+   ],
+   "renforts": [
+    "revenant",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Relevé impossible",
+     "texte": "Le précipice est plus large de l'intérieur. L'Arpenteur lève les yeux chaque fois que l'aiguille s'arrête."
+    },
+    {
+     "titre": "Dernière borne",
+     "texte": "Ici finit la carte. On a rayé « ici » et « finit »."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Aiguille d'astrolabe",
+    "texte": "Elle indique toujours l'endroit que l'on vient de quitter."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat de Borne",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      0.42,
+      10.15,
+      -25.65,
+      0.0
+     ],
+     [
+      -2.55,
+      10.05,
+      -19.65,
+      -3.14
+     ]
+    ],
+    "alarme": [
+     8.25,
+     0.15,
+     -26.24,
+     1.57
+    ],
+    "lieutenants": [
+     [
+      [
+       -17.4,
+       4.15,
+       -21.5,
+       -0.79
+      ],
+      [
+       -22.9,
+       3.88,
+       -18.7,
+       0.0
+      ]
+     ],
+     [
+      [
+       -9.62,
+       0.15,
+       -15.44,
+       1.57
+      ],
+      [
+       -12.5,
+       0.15,
+       -7.0,
+       1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       0.38,
+       0.15,
+       -6.61,
+       0.0
+      ],
+      [
+       -1.14,
+       0.15,
+       2.24,
+       0.0
+      ]
+     ],
+     [
+      [
+       -9.88,
+       0.15,
+       -24.58,
+       1.57
+      ],
+      [
+       -1.03,
+       0.15,
+       -24.67,
+       -1.57
+      ]
+     ]
+    ],
+    "guet": [
+     -2.59,
+     10.15,
+     -23.12,
+     -3.14
+    ],
+    "coffres": [
+     [
+      3.9,
+      10.15,
+      -21.86,
+      -1.57
+     ],
+     [
+      -12.9,
+      4.15,
+      -28.89,
+      1.57
+     ],
+     [
+      -12.74,
+      4.15,
+      -20.0,
+      -3.14
+     ]
+    ],
+    "prisonnier": [
+     -11.4,
+     0.15,
+     -30.4,
+     0.0
+    ],
+    "documents": [
+     [
+      12.8,
+      0.15,
+      2.6,
+      -1.57
+     ],
+     [
+      10.83,
+      0.15,
+      -30.4,
+      0.0
+     ]
+    ],
+    "cachettes": [
+     [
+      -9.73,
+      0.15,
+      -9.49,
+      1.57
+     ],
+     [
+      -12.78,
+      0.15,
+      -12.95,
+      1.57
+     ],
+     [
+      -6.63,
+      0.15,
+      -28.6,
+      -1.57
+     ],
+     [
+      -12.9,
+      0.15,
+      -27.43,
+      1.57
+     ]
+    ],
+    "renforts": [
+     [
+      -3.76,
+      0.15,
+      11.26,
+      1.57
+     ],
+     [
+      5.29,
+      0.15,
+      12.53,
+      -2.36
+     ]
+    ],
+    "grille": [
+     -0.07,
+     0.15,
+     13.29
+    ]
+   }
+  },
+  "forteresse": {
+   "genre": "Forteresse",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Brannoc, Maître de forge",
+    "corps": "massacreur",
+    "echelle": 1.18,
+    "faiblesse": "Le feu l'a rendu presque aveugle : l'ombre lui échappe."
+   },
+   "gardes": [
+    "avantgarde",
+    "braises"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "braises"
+   ],
+   "renforts": [
+    "braises",
+    "avantgarde"
+   ],
+   "documents": [
+    {
+     "titre": "Journal de forge",
+     "texte": "Brannoc fixe le métal blanc sans verre fumé. Il ne distingue plus une ombre d'un homme."
+    },
+    {
+     "titre": "Consigne du brasier",
+     "texte": "Celui qui l'allume ferme la herse derrière lui. Il n'y a pas d'exception."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "Une forgeronne",
+    "texte": "C'est moi qui ai trempé leurs lames. Mal, exprès."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat d'Enclume",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      -1.1,
+      5.15,
+      -24.3,
+      2.36
+     ],
+     [
+      -0.2,
+      5.2,
+      -15.8,
+      1.57
+     ]
+    ],
+    "alarme": [
+     -5.89,
+     5.2,
+     -14.24,
+     0.0
+    ],
+    "lieutenants": [
+     [
+      [
+       6.82,
+       5.2,
+       -11.35,
+       1.57
+      ],
+      [
+       0.7,
+       5.2,
+       -17.44,
+       -2.36
+      ]
+     ],
+     [
+      [
+       -0.72,
+       0.2,
+       -3.32,
+       0.0
+      ],
+      [
+       3.88,
+       0.2,
+       4.38,
+       -3.14
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       2.21,
+       0.2,
+       3.56,
+       -3.14
+      ],
+      [
+       0.8,
+       0.2,
+       12.26,
+       -1.57
+      ]
+     ],
+     [
+      [
+       6.89,
+       0.2,
+       -5.71,
+       -1.57
+      ],
+      [
+       -1.92,
+       0.2,
+       -5.12,
+       0.0
+      ]
+     ]
+    ],
+    "guet": [
+     4.0,
+     5.2,
+     -11.35,
+     1.57
+    ],
+    "coffres": [
+     [
+      -11.8,
+      5.18,
+      -18.57,
+      1.57
+     ],
+     [
+      6.34,
+      5.11,
+      -26.52,
+      -1.57
+     ],
+     [
+      11.34,
+      5.18,
+      -19.35,
+      -1.57
+     ]
+    ],
+    "prisonnier": [
+     -4.0,
+     5.2,
+     -8.4,
+     -1.57
+    ],
+    "documents": [
+     [
+      -2.0,
+      0.2,
+      7.4,
+      1.57
+     ],
+     [
+      -4.0,
+      5.2,
+      -20.0,
+      1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      4.8,
+      0.2,
+      6.8,
+      -3.14
+     ],
+     [
+      7.47,
+      0.2,
+      0.8,
+      0.79
+     ],
+     [
+      4.0,
+      0.2,
+      -7.6,
+      0.0
+     ],
+     [
+      8.38,
+      0.2,
+      -2.64,
+      -1.57
+     ]
+    ],
+    "renforts": [
+     [
+      0.8,
+      0.2,
+      15.23,
+      -1.57
+     ],
+     [
+      -4.59,
+      0.2,
+      25.13,
+      1.57
+     ]
+    ],
+    "grille": [
+     0.1,
+     0.2,
+     18.4
+    ]
+   }
+  },
+  "cite_lave": {
+   "genre": "Citadelle",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Ysolde Cendre-Vive",
+    "corps": "duelliste",
+    "echelle": 1.12,
+    "faiblesse": "Elle surveille la lave, jamais les corniches."
+   },
+   "gardes": [
+    "avantgarde",
+    "braises",
+    "penitent"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "braises"
+   ],
+   "renforts": [
+    "braises",
+    "avantgarde"
+   ],
+   "documents": [
+    {
+     "titre": "Veille des coulées",
+     "texte": "Ysolde compte les bulles. Elle dit que la lave la prévient toujours. Les corniches, elle les laisse aux corbeaux."
+    },
+    {
+     "titre": "Impôt de cendre",
+     "texte": "Une poignée par foyer. Ceux qui n'ont plus de foyer paient double."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "Un porteur d'eau",
+    "texte": "De l'eau, ici. Ils ont trouvé ça suspect."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat de Scorie",
+   "taille": "grand",
+   "lieux": {
+    "capitaine": [
+     [
+      -21.47,
+      0.2,
+      -69.36,
+      1.57
+     ],
+     [
+      -21.47,
+      0.2,
+      -60.38,
+      1.57
+     ]
+    ],
+    "alarme": [
+     -21.47,
+     0.2,
+     -58.14,
+     1.57
+    ],
+    "lieutenants": [
+     [
+      [
+       20.4,
+       0.2,
+       -58.35,
+       1.57
+      ],
+      [
+       16.2,
+       0.2,
+       -50.4,
+       0.0
+      ]
+     ],
+     [
+      [
+       -4.44,
+       0.2,
+       -38.32,
+       -3.14
+      ],
+      [
+       -13.25,
+       0.2,
+       -36.67,
+       0.79
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       5.02,
+       0.2,
+       -23.48,
+       -1.57
+      ],
+      [
+       3.12,
+       0.2,
+       -32.27,
+       -3.14
+      ]
+     ],
+     [
+      [
+       4.97,
+       0.2,
+       -47.44,
+       -1.57
+      ],
+      [
+       -4.0,
+       0.2,
+       -47.3,
+       -2.36
+      ]
+     ],
+     [
+      [
+       20.4,
+       0.2,
+       -67.93,
+       1.57
+      ],
+      [
+       18.85,
+       0.2,
+       -59.13,
+       1.57
+      ]
+     ]
+    ],
+    "guet": [
+     1.15,
+     6.2,
+     -54.2,
+     0.79
+    ],
+    "coffres": [
+     [
+      -14.5,
+      6.2,
+      -69.9,
+      -3.14
+     ],
+     [
+      -13.23,
+      6.2,
+      -66.07,
+      0.0
+     ],
+     [
+      17.3,
+      0.2,
+      -70.87,
+      1.57
+     ]
+    ],
+    "prisonnier": [
+     23.5,
+     0.2,
+     -70.12,
+     -1.57
+    ],
+    "documents": [
+     [
+      5.81,
+      0.2,
+      -17.09,
+      -3.14
+     ],
+     [
+      23.06,
+      0.2,
+      -47.62,
+      -1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      9.93,
+      0.2,
+      -20.37,
+      0.0
+     ],
+     [
+      3.7,
+      0.2,
+      -27.6,
+      0.0
+     ],
+     [
+      -11.5,
+      0.2,
+      -33.67,
+      1.57
+     ],
+     [
+      10.08,
+      0.2,
+      -50.9,
+      2.36
+     ],
+     [
+      23.5,
+      0.2,
+      -62.7,
+      -1.57
+     ],
+     [
+      23.5,
+      0.2,
+      -53.8,
+      -1.57
+     ]
+    ],
+    "renforts": [
+     [
+      0.76,
+      0.2,
+      -4.0,
+      -1.57
+     ],
+     [
+      -0.57,
+      0.2,
+      -4.73,
+      1.57
+     ]
+    ],
+    "grille": [
+     0.14,
+     0.2,
+     -0.63
+    ]
+   }
+  },
+  "port": {
+   "genre": "Port fortifié",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Rourke, Capitaine sans mer",
+    "corps": "avantgarde",
+    "echelle": 1.14,
+    "faiblesse": "Il tourne le dos au quai dès que la brume monte."
+   },
+   "gardes": [
+    "alchimiste",
+    "porteur"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "ciel"
+   ],
+   "renforts": [
+    "ciel",
+    "porteur"
+   ],
+   "documents": [
+    {
+     "titre": "Livre de bord",
+     "texte": "Aucun navire depuis onze ans. Rourke note encore le vent, puis tourne le dos à la brume."
+    },
+    {
+     "titre": "Manifeste",
+     "texte": "Cargaison : des ancres. Destination : en haut."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Boussole d'Aeryn",
+    "texte": "L'aiguille pointe vers le ciel."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat d'Ancre",
+   "taille": "moyen",
+   "lieux": {
+    "capitaine": [
+     [
+      -0.29,
+      0.2,
+      -48.89,
+      0.0
+     ],
+     [
+      8.27,
+      0.2,
+      -46.47,
+      0.0
+     ]
+    ],
+    "alarme": [
+     5.24,
+     0.2,
+     -39.41,
+     -1.57
+    ],
+    "lieutenants": [
+     [
+      [
+       -3.59,
+       0.2,
+       -45.74,
+       0.79
+      ],
+      [
+       4.82,
+       0.2,
+       -42.66,
+       0.0
+      ]
+     ],
+     [
+      [
+       10.67,
+       0.2,
+       -27.94,
+       -2.36
+      ],
+      [
+       5.2,
+       0.2,
+       -20.98,
+       -1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       -5.71,
+       0.2,
+       -20.04,
+       0.79
+      ],
+      [
+       -14.05,
+       0.2,
+       -16.7,
+       -2.36
+      ]
+     ],
+     [
+      [
+       14.06,
+       0.2,
+       -33.27,
+       0.0
+      ],
+      [
+       6.33,
+       0.2,
+       -37.83,
+       -0.79
+      ]
+     ]
+    ],
+    "guet": [
+     1.31,
+     0.2,
+     -1.62,
+     -0.79
+    ],
+    "coffres": [
+     [
+      -12.77,
+      0.2,
+      -46.75,
+      -2.36
+     ],
+     [
+      9.98,
+      0.2,
+      -49.62,
+      2.36
+     ],
+     [
+      35.31,
+      0.2,
+      -34.09,
+      -1.57
+     ]
+    ],
+    "prisonnier": [
+     35.35,
+     0.2,
+     -24.85,
+     -1.57
+    ],
+    "documents": [
+     [
+      -11.22,
+      0.2,
+      -15.02,
+      -2.36
+     ],
+     [
+      -8.06,
+      0.2,
+      -41.34,
+      2.36
+     ]
+    ],
+    "cachettes": [
+     [
+      -8.62,
+      0.2,
+      -9.18,
+      0.79
+     ],
+     [
+      -6.42,
+      0.2,
+      -25.98,
+      1.57
+     ],
+     [
+      9.68,
+      0.2,
+      -37.37,
+      -0.79
+     ],
+     [
+      -6.78,
+      0.2,
+      -47.4,
+      0.0
+     ]
+    ],
+    "renforts": [
+     [
+      0.51,
+      -1.12,
+      3.16,
+      0.0
+     ],
+     [
+      0.48,
+      0.2,
+      -8.92,
+      -2.36
+     ]
+    ],
+    "grille": [
+     -2.79,
+     0.2,
+     -2.61
+    ]
+   }
+  },
+  "grand_pont": {
+   "genre": "Pont fortifié",
+   "alarme": "cloche",
+   "capitaine": {
+    "nom": "Le Péager",
+    "corps": "avantgarde",
+    "echelle": 1.2,
+    "faiblesse": "Il compte ses pièces, dos au vide."
+   },
+   "gardes": [
+    "ciel"
+   ],
+   "lieutenants": [
+    "penitent"
+   ],
+   "renforts": [
+    "ciel",
+    "penitent"
+   ],
+   "documents": [
+    {
+     "titre": "Barème du péage",
+     "texte": "Pour un vivant : un souvenir. Pour un mort : le silence. Le Péager recompte toujours deux fois."
+    }
+   ],
+   "prisonnier": {
+    "genre": "relique",
+    "nom": "Pièce à une seule face",
+    "texte": "Elle retombe toujours sur ce que l'on craint."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme"
+   ],
+   "eclat": "Éclat de Péage",
+   "taille": "petit",
+   "lieux": {
+    "capitaine": [
+     [
+      -0.2,
+      0.2,
+      -58.0,
+      0.0
+     ],
+     [
+      -0.57,
+      0.2,
+      -49.27,
+      1.57
+     ]
+    ],
+    "alarme": [
+     3.8,
+     0.2,
+     -48.5,
+     0.0
+    ],
+    "lieutenants": [
+     [
+      [
+       -0.43,
+       0.2,
+       -43.8,
+       1.57
+      ],
+      [
+       2.23,
+       0.2,
+       -35.3,
+       -1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       0.7,
+       0.2,
+       -18.77,
+       -1.57
+      ],
+      [
+       -0.83,
+       0.2,
+       -27.43,
+       1.57
+      ]
+     ]
+    ],
+    "guet": [
+     2.23,
+     0.2,
+     -9.32,
+     -1.57
+    ],
+    "coffres": [
+     [
+      -3.0,
+      0.2,
+      -48.41,
+      1.57
+     ],
+     [
+      2.2,
+      0.2,
+      -3.55,
+      -1.57
+     ]
+    ],
+    "prisonnier": [
+     2.2,
+     0.2,
+     -61.09,
+     -1.57
+    ],
+    "documents": [
+     [
+      -2.2,
+      0.2,
+      -2.2,
+      1.57
+     ]
+    ],
+    "cachettes": [
+     [
+      -2.36,
+      0.2,
+      -10.9,
+      1.57
+     ],
+     [
+      0.4,
+      0.2,
+      -61.09,
+      -3.14
+     ]
+    ],
+    "renforts": [
+     [
+      2.23,
+      0.2,
+      -6.17,
+      -1.57
+     ],
+     [
+      0.7,
+      0.2,
+      -6.17,
+      -1.57
+     ]
+    ],
+    "grille": [
+     -0.09,
+     0.2,
+     -3.41
+    ]
+   }
+  },
+  "citadelle_celeste": {
+   "genre": "Palais fortifié",
+   "alarme": "brasier",
+   "capitaine": {
+    "nom": "Le Chambellan Creux",
+    "corps": "heraut",
+    "echelle": 1.16,
+    "faiblesse": "Il s'incline devant un trône vide, longuement."
+   },
+   "gardes": [
+    "avantgarde",
+    "ciel",
+    "penitent"
+   ],
+   "lieutenants": [
+    "avantgarde",
+    "ciel"
+   ],
+   "renforts": [
+    "ciel",
+    "avantgarde"
+   ],
+   "documents": [
+    {
+     "titre": "Étiquette de la cour",
+     "texte": "Le Chambellan salue le trône toutes les heures. Personne n'ose lui dire qu'il est vide."
+    },
+    {
+     "titre": "Édit inversé",
+     "texte": "Il est interdit de tomber sans autorisation."
+    }
+   ],
+   "prisonnier": {
+    "genre": "prisonnier",
+    "nom": "La gardienne des lanternes",
+    "texte": "Ils ont retourné toutes les lumières. Je suis la seule à l'avoir remarqué."
+   },
+   "liberation": [
+    "capitaine",
+    "alarme",
+    "prisonnier"
+   ],
+   "eclat": "Éclat de Voûte",
+   "taille": "grand",
+   "lieux": {
+    "capitaine": [
+     [
+      -18.88,
+      0.2,
+      -58.93,
+      -3.14
+     ],
+     [
+      -17.32,
+      0.2,
+      -50.12,
+      0.0
+     ]
+    ],
+    "alarme": [
+     -21.76,
+     0.2,
+     -47.3,
+     -3.14
+    ],
+    "lieutenants": [
+     [
+      [
+       24.28,
+       0.2,
+       -50.12,
+       -0.79
+      ],
+      [
+       25.1,
+       0.2,
+       -41.18,
+       1.57
+      ]
+     ],
+     [
+      [
+       -23.35,
+       0.2,
+       -25.52,
+       0.0
+      ],
+      [
+       -30.79,
+       0.2,
+       -30.55,
+       1.57
+      ]
+     ]
+    ],
+    "gardes": [
+     [
+      [
+       11.37,
+       0.2,
+       -20.39,
+       2.36
+      ],
+      [
+       2.81,
+       0.2,
+       -23.03,
+       0.0
+      ]
+     ],
+     [
+      [
+       -27.76,
+       0.2,
+       -31.28,
+       1.57
+      ],
+      [
+       -19.91,
+       0.2,
+       -35.01,
+       0.79
+      ]
+     ],
+     [
+      [
+       13.37,
+       0.2,
+       -60.43,
+       1.57
+      ],
+      [
+       7.48,
+       0.2,
+       -66.81,
+       -3.14
+      ]
+     ]
+    ],
+    "guet": [
+     4.88,
+     0.2,
+     -9.1,
+     -3.14
+    ],
+    "coffres": [
+     [
+      0.45,
+      0.2,
+      -68.27,
+      0.0
+     ],
+     [
+      5.2,
+      0.2,
+      -68.27,
+      0.0
+     ],
+     [
+      -4.29,
+      0.2,
+      -68.27,
+      0.0
+     ]
+    ],
+    "prisonnier": [
+     2.75,
+     0.2,
+     -65.36,
+     -3.14
+    ],
+    "documents": [
+     [
+      -17.43,
+      0.2,
+      -8.14,
+      2.36
+     ],
+     [
+      15.77,
+      0.2,
+      -46.43,
+      0.79
+     ]
+    ],
+    "cachettes": [
+     [
+      6.53,
+      0.2,
+      -17.15,
+      -2.36
+     ],
+     [
+      6.17,
+      0.2,
+      -22.83,
+      0.79
+     ],
+     [
+      -29.66,
+      0.2,
+      -19.86,
+      2.36
+     ],
+     [
+      -32.43,
+      0.2,
+      -35.1,
+      1.57
+     ],
+     [
+      29.81,
+      0.2,
+      -52.15,
+      -0.79
+     ],
+     [
+      15.01,
+      0.2,
+      -66.95,
+      -0.79
+     ]
+    ],
+    "renforts": [
+     [
+      -3.3,
+      0.2,
+      -6.03,
+      1.57
+     ],
+     [
+      -0.68,
+      0.2,
+      -8.03,
+      2.36
+     ]
+    ],
+    "grille": [
+     -1.19,
+     0.2,
+     -4.27
+    ]
+   }
+  }
+ }
+}

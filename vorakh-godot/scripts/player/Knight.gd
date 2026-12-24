@@ -47,6 +47,7 @@ var _on_guard := false
 var legs := ArticulatedLegs.new()
 var biome: StringName = &"interieur"
 var strain := 0.0
+var low := false
 var _friction: StandardMaterial3D
 var _trails: Array[EmberTrail] = []
 var _joints := {}
@@ -261,4 +262,5 @@ func _process(delta: float) -> void:
 	var flat := _anim.current_animation == &"atterrit" and _anim.current_animation_position < 0.8
 	_grip = lerpf(_grip, FLAT_GRIP if flat else GRIP, 1.0 - exp(-delta * 22.0))
 	_sword.transform = _held(_grip)
+	legs.crouch = move_toward(legs.crouch, 1.0 if low and _busy <= 0.0 and not _on_guard else 0.0, delta * 5.0)
 	_legs_fx(delta)

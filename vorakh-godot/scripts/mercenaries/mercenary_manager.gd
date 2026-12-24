@@ -8,7 +8,7 @@ signal mercenary_engaged(mercenary: MercenaryAI)
 signal mercenary_defeated(mercenary: MercenaryAI, xp_gained: int, trophy: String)
 
 ## Ce que coûte chaque méfait.
-const CRIMES := { &"kill": 9.0, &"silent_kill": 3.0, &"relic": 26.0, &"spotted": 5.0 }
+const CRIMES := { &"kill": 9.0, &"silent_kill": 3.0, &"relic": 26.0, &"spotted": 5.0, &"alarm": 12.0, &"liberation": -40.0 }
 const STEP := 20.0
 const FORGET_AFTER := 40.0
 const REST_BETWEEN := 14.0

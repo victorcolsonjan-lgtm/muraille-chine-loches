@@ -12,6 +12,8 @@ const TOE_MAX := 1.05
 var flex := [0.0, 0.0]
 var speed := [0.0, 0.0]
 var toes := [0.0, 0.0]
+## Marche accroupie, 0 à 1 : bassin bas, genoux pliés, buste penché, tête relevée.
+var crouch := 0.0
 
 var _ids := {}
 var _last := [0.0, 0.0]
@@ -31,6 +33,8 @@ func _process_modification() -> void:
 		for c: String in SIDES:
 			for b: String in LAMES.keys() + ["orteils", "tassette", "jambe", "tibia", "pied"]:
 				_ids[b + c] = s.find_bone(b + c)
+	if crouch > 0.001:
+		_lower(s)
 	for i in 2:
 		var c: String = SIDES[i]
 		var q := s.get_bone_pose_rotation(_ids["tibia" + c])
@@ -49,3 +53,19 @@ func _process_modification() -> void:
 		var lift := atan2(down.z, -down.y)
 		var out := (1.0 if c == "G" else -1.0) * (0.05 + 0.20 * smoothstep(0.2, 1.4, absf(lift))) + 0.6 * asin(clampf(down.x, -1.0, 1.0))
 		s.set_bone_pose_rotation(_ids["tassette" + c], Quaternion(Vector3.BACK, out) * Quaternion(Vector3.RIGHT, -lift * (0.80 if lift > 0.0 else 0.45)))
+
+
+## Plie les deux jambes d'autant que le bassin descend : les pieds restent où l'animation les pose.
+func _lower(s: Skeleton3D) -> void:
+	var a := deg_to_rad(46.0) * crouch
+	var hip := s.find_bone("bassin")
+	var thigh := s.get_bone_rest(_ids["tibiaD"]).origin.length()
+	var shin := s.get_bone_rest(_ids["piedD"]).origin.length()
+	s.set_bone_pose_position(hip, s.get_bone_pose_position(hip) - Vector3(0, (thigh + shin) * (1.0 - cos(a)), 0))
+	for c: String in SIDES:
+		for q: Array in [["jambe", -a], ["tibia", 2.0 * a], ["pied", -a]]:
+			var id: int = _ids[q[0] + c]
+			s.set_bone_pose_rotation(id, Quaternion(Vector3.RIGHT, q[1]) * s.get_bone_pose_rotation(id))
+	for q: Array in [["torse", 0.42], ["tete", -0.34]]:
+		var id := s.find_bone(q[0])
+		s.set_bone_pose_rotation(id, Quaternion(Vector3.RIGHT, float(q[1]) * crouch) * s.get_bone_pose_rotation(id))

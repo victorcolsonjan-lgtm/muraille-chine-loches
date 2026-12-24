@@ -80,6 +80,24 @@ func flash() -> void:
 	create_tween().tween_property(veil, ^"modulate:a", 0.0, 0.7)
 
 
+## Menu simple : [[texte, action], ...]
+func ask(options: Array) -> void:
+	for child in choice_box.get_children():
+		choice_box.remove_child(child)
+		child.queue_free()
+	for q: Array in options + [["Pas maintenant", func() -> void: pass]]:
+		var button := Button.new()
+		button.text = q[0]
+		button.custom_minimum_size = Vector2(460, 48)
+		button.pressed.connect(func() -> void:
+			_close()
+			(q[1] as Callable).call())
+		choice_box.add_child(button)
+	panel.show()
+	(choice_box.get_child(0) as Button).grab_focus.call_deferred()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _on_choice_requested(quest_id: StringName, _anchor: StringName, options: Array) -> void:
 	for child in choice_box.get_children():
 		choice_box.remove_child(child)

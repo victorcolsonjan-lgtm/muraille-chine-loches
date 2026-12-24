@@ -3,10 +3,13 @@ extends Being
 ## Corps d'un mercenaire : silhouette sculptée sur le squelette de Vaelen, donc ses gestes captés aussi.
 
 static var _moves: AnimationLibrary
+static var _liveries := {}
 
 ## Clip d'attaque choisi par l'IA, et temps voulu avant l'impact.
 var strike_clip := &"leger1"
 var strike_time := 0.6
+## Teinte de garnison : les mêmes corps, sous un autre uniforme.
+var livery := Color.WHITE
 
 var _meshes: Array[MeshInstance3D] = []
 var _flash := StandardMaterial3D.new()
@@ -28,7 +31,14 @@ func _ready() -> void:
 		var m := node as MeshInstance3D
 		_meshes.append(m)
 		for i in m.mesh.get_surface_count():
-			m.set_surface_override_material(i, MaterialLibrary.body(m.mesh.surface_get_material(i) as StandardMaterial3D))
+			var look := MaterialLibrary.body(m.mesh.surface_get_material(i) as StandardMaterial3D)
+			if livery != Color.WHITE:
+				var key := "%d_%s" % [look.get_instance_id(), livery.to_html()]
+				if not _liveries.has(key):
+					_liveries[key] = look.duplicate()
+					(_liveries[key] as StandardMaterial3D).albedo_color *= livery
+				look = _liveries[key]
+			m.set_surface_override_material(i, look)
 	if _moves == null:
 		var source := (load("res://models/vaelen.glb") as PackedScene).instantiate()
 		_moves = (source.find_child("AnimationPlayer") as AnimationPlayer).get_animation_library(&"").duplicate(true)

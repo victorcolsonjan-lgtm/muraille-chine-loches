@@ -66,6 +66,20 @@ func _draw() -> void:
 		var away := "%d m" % roundi(_target.distance_to(player.global_position))
 		draw_string_outline(font, Vector2(x - 30, 70), away, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 4, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(x - 30, 70), away, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1.0, 0.9, 0.7))
+	var f := FortManager.fort_at(player.global_position, 3.0) # objectifs repérés du fort, une fois observé
+	if f and f.save["observe"] and f.state != Fort.State.LIBERE:
+		var marks: Array = []
+		for g in f.guards:
+			if is_instance_valid(g) and g.alive() and g.role == &"capitaine":
+				marks.append([g.global_position, Color(1.0, 0.45, 0.35)])
+		for q in f.props:
+			if q.label != "" and q._hint.visible and not q.kind == &"guet":
+				marks.append([q.global_position, Color(1.0, 0.85, 0.5) if q.kind != f.alarm.kind else Color(1.0, 0.6, 0.3)])
+		for q: Array in marks:
+			var x := _x(q[0])
+			if absf(x) < WIDE:
+				draw_circle(Vector2(x, 34), 5.0, Color(0, 0, 0, 0.6))
+				draw_circle(Vector2(x, 34), 3.4, q[1])
 	for m in MercenaryManager.trackers():
 		var x := clampf(_x(m.global_position), -WIDE, WIDE)
 		var c := Color(1.0, 0.2, 0.15) if m.hunting() else Color(1.0, 0.55, 0.2)

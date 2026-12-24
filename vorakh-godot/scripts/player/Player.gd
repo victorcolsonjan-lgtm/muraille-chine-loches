@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 const WALK := 4.6
 const RUN := 7.6
+const SNEAK := 2.3
 const JUMP := 5.2
 const REACH := 2.7
 const STEP := 0.35
@@ -31,6 +32,7 @@ var _safe := Vector3.ZERO
 var _safe_timer := 0.0
 var _focus: InteractableAnchor
 var _near_horse: Horse
+@onready var _lantern_power := lantern.light_energy
 
 var hp := 100.0
 var combat := ACCombatController.new()
@@ -47,6 +49,10 @@ var _drop := 0.0
 var _air := 0.0
 ## Secondes restantes de réception lourde : il glisse au lieu de marcher. Un saut ou une esquive l'interrompt.
 var recovering := 0.0
+## Accroupi : lent, silencieux, lanterne étouffée. stash : malle où il est couché.
+var crouched := false
+var stash: FortProp
+var _pace := 0.0
 
 
 func _ready() -> void:
@@ -75,9 +81,9 @@ func _ready() -> void:
 static func _ensure_actions() -> void:
 	var keys := {
 		"vk_forward": [KEY_W, KEY_UP], "vk_back": [KEY_S, KEY_DOWN], "vk_left": [KEY_A, KEY_LEFT], "vk_right": [KEY_D, KEY_RIGHT],
-		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H],
+		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H], "vk_crouch": [KEY_CTRL, KEY_B], "vk_lure": [KEY_G], "vk_vial": [KEY_X],
 	}
-	var pads := { "vk_jump": JOY_BUTTON_A, "vk_run": JOY_BUTTON_LEFT_STICK, "vk_use": JOY_BUTTON_X, "vk_abandon": JOY_BUTTON_BACK, "vk_view": JOY_BUTTON_RIGHT_STICK, "vk_attack": JOY_BUTTON_RIGHT_SHOULDER, "vk_dodge": JOY_BUTTON_B, "vk_guard": JOY_BUTTON_LEFT_SHOULDER, "vk_eagle": JOY_BUTTON_Y }
+	var pads := { "vk_jump": JOY_BUTTON_A, "vk_run": JOY_BUTTON_LEFT_STICK, "vk_use": JOY_BUTTON_X, "vk_abandon": JOY_BUTTON_BACK, "vk_view": JOY_BUTTON_RIGHT_STICK, "vk_attack": JOY_BUTTON_RIGHT_SHOULDER, "vk_dodge": JOY_BUTTON_B, "vk_guard": JOY_BUTTON_LEFT_SHOULDER, "vk_eagle": JOY_BUTTON_Y, "vk_crouch": JOY_BUTTON_DPAD_DOWN, "vk_lure": JOY_BUTTON_DPAD_RIGHT, "vk_vial": JOY_BUTTON_DPAD_UP }
 	var axes := { "vk_forward": [JOY_AXIS_LEFT_Y, -1.0], "vk_back": [JOY_AXIS_LEFT_Y, 1.0], "vk_left": [JOY_AXIS_LEFT_X, -1.0], "vk_right": [JOY_AXIS_LEFT_X, 1.0], "vk_heavy": [JOY_AXIS_TRIGGER_RIGHT, 1.0] }
 	for action: String in keys:
 		if InputMap.has_action(action):
@@ -137,6 +143,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		dodge()
 	elif event.is_action_pressed(&"vk_home") and not hud.is_choosing():
 		go_home()
+	elif event.is_action_pressed(&"vk_crouch") and not hud.is_choosing():
+		crouch()
+	elif event.is_action_pressed(&"vk_lure") and not hud.is_choosing():
+		throw_lure()
+	elif event.is_action_pressed(&"vk_vial") and not hud.is_choosing():
+		drink()
 	elif event.is_action_pressed(&"vk_use") and not hud.is_choosing():
 		use()
 	elif event.is_action_pressed(&"vk_view"):
@@ -149,7 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Une seule touche : descendre, interagir, ou monter.
 func use() -> void:
-	if horse:
+	if stash:
+		leave_stash()
+	elif horse:
 		dismount()
 	elif _focus:
 		_focus.interact()
@@ -159,6 +173,8 @@ func use() -> void:
 
 ## Retour à la place centrale : aucune situation ne peut bloquer la partie.
 func go_home() -> void:
+	leave_stash()
+	crouched = false
 	if horse:
 		dismount()
 	hud.flash()
@@ -167,15 +183,117 @@ func go_home() -> void:
 	_safe = global_position
 
 
+# ---- discrétion
+
+func crouch() -> void:
+	if horse == null and stash == null and not locked:
+		crouched = not crouched
+
+
+## Un caillou sonnant : il attire ceux qui l'entendent là où il tombe.
+func throw_lure() -> Vector3:
+	if FortManager.lures <= 0 or horse or locked or stash:
+		return Vector3.INF
+	FortManager.add_loot(0, -1)
+	var from := global_position + Vector3(0, 1.5, 0)
+	var space := get_world_3d().direct_space_state
+	var end := from + aim_direction() * 10.0
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, end, 1))
+	if wall:
+		end = wall["position"] - aim_direction() * 0.4
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(end, end - Vector3(0, 12, 0), 1))
+	var at: Vector3 = ground["position"] if ground else end
+	var stone := MeshInstance3D.new()
+	stone.mesh = InteriorBuilder.unit_mesh("rock")
+	stone.scale = Vector3.ONE * 0.12
+	stone.material_override = InteriorBuilder.glow_material(Color(1.0, 0.78, 0.4), 1.6)
+	get_parent().add_child(stone)
+	stone.global_position = from
+	var mid := (from + at) / 2.0 + Vector3(0, 1.6, 0)
+	var t := stone.create_tween()
+	t.tween_method(func(k: float) -> void: stone.global_position = from.lerp(mid, k).lerp(mid.lerp(at, k), k), 0.0, 1.0, 0.55)
+	t.tween_callback(func() -> void:
+		Sfx.play(stone, &"parade")
+		FortManager.noise(at, FortManager.hear["appat"]))
+	t.tween_interval(3.0)
+	t.tween_callback(stone.queue_free)
+	return at
+
+
+func drink() -> void:
+	if FortManager.vials > 0 and hp > 0.0 and hp < max_hp() and not locked:
+		FortManager.add_loot(-1, 0)
+		hp = minf(max_hp(), hp + max_hp() * 0.45)
+		Sfx.play(self, &"aigle")
+
+
+func hide_in(prop: FortProp) -> void:
+	crouched = false
+	stash = prop
+	velocity = Vector3.ZERO
+
+
+func leave_stash() -> void:
+	stash = null
+
+
+## On vient de le trouver dans sa cachette.
+func flush_out() -> void:
+	leave_stash()
+	crouched = false
+
+
+func travel_to(f: Fort) -> void:
+	hud.flash()
+	leave_stash()
+	velocity = Vector3.ZERO
+	var g: Vector3 = f.room.to_global(Fort.at(f.data["lieux"]["guet"]))
+	global_position = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, g + f.room.global_basis.z * 0.9) + Vector3(0, 0.15, 0)
+	_safe = global_position
+	checkpoint = global_position
+	Campaign.save_checkpoint(global_position)
+
+
+## Synchronisation : le regard s'élève et fait le tour des lieux.
+func survey(at: Vector3) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 72
+	get_parent().add_child(cam)
+	var up := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.8, 0), at + Vector3(0, 6.5, 0), 1))
+	var top: Vector3 = up["position"] - Vector3(0, 0.6, 0) if up else at + Vector3(0, 6.5, 0)
+	locked = true
+	cam.make_current()
+	var yaw := rotation.y
+	var t := cam.create_tween()
+	t.tween_method(func(k: float) -> void:
+		cam.global_position = (at + Vector3(0, 1.8, 0)).lerp(top, smoothstep(0.0, 0.25, k))
+		cam.global_rotation = Vector3(-0.32, yaw + TAU * smoothstep(0.08, 1.0, k), 0), 0.0, 1.0, 5.0)
+	t.tween_callback(func() -> void:
+		locked = false
+		_camera.make_current()
+		cam.queue_free())
+
+
+## Le bruit de ses pas, deux fois par seconde.
+func _footsteps(delta: float) -> void:
+	_pace -= delta
+	if _pace > 0.0 or horse:
+		return
+	_pace = 0.5
+	var v := velocity.slide(Vector3.UP).length()
+	if v > 0.8 and is_on_floor():
+		FortManager.noise(global_position, FortManager.hear["accroupi" if crouched else ("course" if v > 5.5 else "marche")])
+
+
 # ---- combat
 
 ## Les spectres peuvent-ils le voir ?
 func is_target() -> bool:
-	return hp > 0.0 and horse == null and not locked and not hud.is_choosing()
+	return hp > 0.0 and horse == null and not locked and not hud.is_choosing() and not FortManager.concealed
 
 
 func attack(heavy := false) -> void:
-	if horse or locked:
+	if horse or locked or stash:
 		return
 	if heavy:
 		combat.heavy()
@@ -184,13 +302,13 @@ func attack(heavy := false) -> void:
 
 
 func guard() -> void:
-	if horse == null and not locked:
+	if horse == null and not locked and stash == null:
 		combat.press_guard()
 
 
 func dodge() -> void:
 	recovering = 0.0
-	if horse == null and not locked:
+	if horse == null and not locked and stash == null:
 		combat.dodge()
 
 
@@ -200,7 +318,7 @@ func eagle() -> void:
 
 
 func max_hp() -> float:
-	return DifficultyScaler.player_health(Campaign.level())
+	return DifficultyScaler.player_health(Campaign.level()) + FortManager.bonus_health()
 
 
 func power() -> float:
@@ -226,8 +344,9 @@ func is_loud() -> bool:
 
 ## Coup d'un spectre. Renvoie "parry", "block", "dodge" ou "hit".
 func take_hit(damage: float, from: Vector3, ghost: Ghost = null) -> StringName:
-	if hp <= 0.0 or locked:
+	if hp <= 0.0 or locked or stash:
 		return &"dodge"
+	FortManager.noise(global_position, FortManager.hear["combat"])
 	var out := combat.receive(ghost)
 	if out in [&"dodge", &"parry"]:
 		return out
@@ -250,6 +369,8 @@ func shake(amount: float) -> void:
 
 
 func _fall() -> void:
+	crouched = false
+	leave_stash()
 	locked = true
 	fell.emit()
 	DifficultyScaler.on_fall()
@@ -266,6 +387,7 @@ func _fall() -> void:
 
 
 func mount(target: Horse) -> void:
+	crouched = false
 	horse = target
 	horse.mount(self)
 	($Shape as CollisionShape3D).set_deferred(&"disabled", true)
@@ -316,14 +438,19 @@ func _physics_process(delta: float) -> void:
 		global_position = horse.global_position
 		_find_focus()
 		return
+	if stash:
+		wish = Vector3.ZERO
+	if running() and wish.length() > 0.5:
+		crouched = false
 	_wish = wish
+	_footsteps(delta)
 	if combat.director.running:
 		return
 	_calm += delta
 	if _calm > 5.0 and hp > 0.0:
 		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0)))
 	slowed -= delta
-	var speed := RUN if running() or auto_direction != Vector3.ZERO else WALK
+	var speed := SNEAK if crouched else (RUN if running() or auto_direction != Vector3.ZERO else WALK)
 	if QuestManager.has_reward(&"carillon_givre"):
 		speed *= 1.1
 	if slowed > 0.0:
@@ -375,6 +502,7 @@ func _touch_down(delta: float) -> void:
 	_knight.global_position = global_position
 	_knight.biome = _biome()
 	_knight.land(force)
+	FortManager.noise(global_position, float(FortManager.hear["chute"]) * force * (0.4 if crouched else 1.0))
 	if force > 0.6:
 		recovering = 0.5
 		shake(0.35 + 0.4 * force)
@@ -412,9 +540,11 @@ func _step_up(wish: Vector3, delta: float) -> void:
 func _process(delta: float) -> void:
 	var inside_view := first_person and horse == null
 	arm.spring_length = move_toward(arm.spring_length, 0.0 if inside_view else (5.6 if horse else 3.3), delta * 12.0)
-	head.position.y = lerpf(head.position.y, 2.35 if horse else 1.65, 1.0 - exp(-delta * 8.0))
+	head.position.y = lerpf(head.position.y, 2.35 if horse else (1.12 if crouched or stash else 1.65), 1.0 - exp(-delta * 8.0))
 	arm.position.x = lerpf(arm.position.x, 0.0 if inside_view or horse else 0.45, 1.0 - exp(-delta * 8.0))
-	_knight.visible = horse == null and arm.get_hit_length() > 0.8
+	_knight.visible = horse == null and stash == null and arm.get_hit_length() > 0.8
+	_knight.low = crouched
+	lantern.light_energy = lerpf(lantern.light_energy, _lantern_power * (0.18 if crouched or stash else 1.0), 1.0 - exp(-delta * 6.0))
 	if horse: # caméra coincée contre un mur : on ne montre pas l'intérieur du cavalier
 		horse.visible = arm.get_hit_length() > 1.9
 	_knight.global_position = _knight.global_position.lerp(global_position, 1.0 - exp(-delta * 30.0)) if _knight.global_position.distance_to(global_position) < 2.0 else global_position
@@ -461,13 +591,16 @@ func _find_focus() -> void:
 	var best := REACH
 	_focus = null
 	_near_horse = null
+	if stash:
+		hud.set_prompt("Sortir de la malle")
+		return
 	if horse:
 		hud.set_prompt("Descendre de cheval" if horse.speed < 2.0 else "")
 		return
 	for node in get_tree().get_nodes_in_group(&"interactables"):
 		var anchor := node as InteractableAnchor
 		var to := anchor.global_position - global_position
-		if absf(to.y) < 2.0 and to.length() < best:
+		if anchor.label != "" and absf(to.y) < 2.0 and to.length() < best:
 			best = to.length()
 			_focus = anchor
 	for node in get_tree().get_nodes_in_group(&"horses"):

@@ -746,6 +746,7 @@ func light(p: Vector3, color: Color, energy := 2.0, reach := 9.0, id: StringName
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45.0
 	l.distance_fade_length = 12.0
+	l.add_to_group(&"feux")
 	add_child(l)
 	if id != &"":
 		named[id] = l

@@ -337,6 +337,7 @@ func _land() -> void:
 		if out == &"break":
 			director.slow(0.25, 0.22)
 	if any:
+		FortManager.noise(player.global_position, FortManager.hear["combat"])
 		player.shake(0.24 if _heavy else 0.1)
 		if Engine.time_scale == 1.0:
 			director.slow(0.06, 0.09 if _heavy else 0.05) # arrêt sur l'impact

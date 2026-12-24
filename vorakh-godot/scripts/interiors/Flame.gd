@@ -73,6 +73,7 @@ func setup(size: float, color: Color, smoke: bool) -> void:
 	_light.position.y = 0.7 * size
 	_light.distance_fade_enabled = true
 	_light.distance_fade_begin = 45.0
+	_light.add_to_group(&"feux")
 	add_child(_light)
 	if smoke:
 		var p := CPUParticles3D.new()

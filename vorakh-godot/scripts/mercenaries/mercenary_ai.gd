@@ -138,7 +138,24 @@ func _notices(to: Vector3, flat: Vector3) -> bool:
 		_cloak(false)
 		_cooldown = 0.0
 		return true
-	return super(to, flat)
+	if absf(to.y) > 2.4 or flat.length() > float(base()[3]) * (float(FortManager.see["accroupi"]) + 0.2 if _player.crouched else 1.0):
+		return false
+	var seen := flat.normalized().dot(global_basis.z) > 0.05
+	var heard := flat.length() < 1.5 or flat.length() < 7.0 and _player.is_loud()
+	return (seen or heard) and _sees(_player)
+
+
+## Un traqueur n'hésite pas : il voit ou il ne voit pas.
+func _perceive(watched: bool, to: Vector3, flat: Vector3, _delta: float) -> bool:
+	return watched and _notices(to, flat)
+
+
+func _calm_step(speed: float, delta: float) -> Vector3:
+	return _patrol_step(speed, delta)
+
+
+func hear(at: Vector3) -> void:
+	inform(at)
 
 
 func _enter(m: Mood) -> void:

@@ -22,6 +22,8 @@ func _ready() -> void:
 	Campaign.combat_path = "user://essai_combat_%s.json" % args[0]
 	MercenaryManager.save_path = "user://essai_prime_%s.json" % args[0]
 	MercenaryManager.enabled = args.has("prime")
+	FortManager.save_path = "user://essai_forts_%s.json" % args[0]
+	FortManager.enabled = not args[0] in ["combat", "mercenaires", "chute", "cheval", "zones"] or args.has("forts")
 	Campaign.new_game()
 	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
 	_mode = args[0]
@@ -51,6 +53,10 @@ func _ready() -> void:
 			await _horse()
 		elif args[0] == "mercenaires":
 			await _mercenaries()
+		elif args[0] == "forts":
+			await _forts_everywhere()
+		elif args[0] == "infiltration":
+			await _infiltration()
 		elif args[0] == "chute":
 			await _falls_test()
 		elif args[0] == "combat":
@@ -65,6 +71,8 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Campaign.combat_path)
 	if FileAccess.file_exists(MercenaryManager.save_path):
 		DirAccess.remove_absolute(MercenaryManager.save_path)
+	if FileAccess.file_exists(FortManager.save_path):
+		DirAccess.remove_absolute(FortManager.save_path)
 	print("== %s : %s" % [args[0], "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
 	get_tree().quit(mini(fails, 1))
 
@@ -623,7 +631,7 @@ func _settle() -> void:
 
 ## Le robot se défend : il frappe les spectres trop proches.
 func _physics_process(_delta: float) -> void:
-	if world == null or world.player == null or _mode in ["combat", "mercenaires", "chute", "forts"]:
+	if world == null or world.player == null or _mode in ["combat", "mercenaires", "chute", "forts", "infiltration"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:
@@ -886,3 +894,230 @@ func _materials() -> void:
 			var formats: Array = c.get_value("remap", "metadata", {}).get("imported_formats", [])
 			check(c.get_value("params", "mipmaps/generate") and "etc2_astc" in formats and "s3tc_bptc" in formats, "%s : ASTC + BPTC, mipmaps" % file.get_basename())
 	old.queue_free()
+
+
+# ---------------- forts
+
+## Chaque lieu : tout est atteignable à pied, la garnison se présente, et le fort peut être libéré.
+func _forts_everywhere() -> void:
+	var map := world.get_world_3d().navigation_map
+	var p := world.player
+	check(FortManager.forts().size() == 13, "treize lieux fortifiés")
+	for f in FortManager.forts():
+		var start := f.room.to_global(f.room.plan.spawn()["pos"])
+		var lost := PackedStringArray()
+		for q in f.props:
+			var path := NavigationServer3D.map_get_path(map, start, q.global_position, true)
+			var gap := path[-1].distance_to(q.global_position) if path.size() else INF
+			if gap > (1.2 if q.kind == &"buisson" else 2.0):
+				lost.append("%s %d à %.1f m" % [q.kind, q.index, gap])
+		check(lost.is_empty(), "%s : %d objets atteignables %s" % [f.id, f.props.size(), ", ".join(lost)])
+		f._watch_off = true
+		f._dismiss()
+		p.global_position = start + Vector3(0, 0.2, 0)
+		p.locked = true
+		f._present = true
+		f._call_garrison()
+		await wait(12)
+		var want: int = 1 + f.data["lieux"]["lieutenants"].size() + f.data["lieux"]["gardes"].size()
+		var floor_ok := f.guards.all(func(g: FortGuard) -> bool: return NavigationServer3D.map_get_closest_point(map, g.global_position).distance_to(g.global_position) < 1.0)
+		check(f.guards.size() == want and floor_ok, "%s : garnison de %d debout sur le sol" % [f.id, f.guards.size()])
+		# libération : documents, chefs, alarme, prisonnier, puis la flamme blanche
+		for q in f.props:
+			if q.kind == &"document":
+				q.interact()
+		for g in f.guards.duplicate():
+			if g.role != &"garde":
+				if g.role == &"capitaine":
+					check(g.executable(), "%s : capitaine vulnérable une fois sa faiblesse lue" % f.id)
+				g.die(true)
+		f.alarm.interact()
+		check(not f.alarm_works(), "%s : alarme neutralisée" % f.id)
+		for q in f.props:
+			if not q.kind in [&"document", f.alarm.kind, &"malle", &"buisson"]:
+				q.interact()
+		check(f.ready_to_free(), "%s : prêt à être libéré" % f.id)
+		f.alarm.interact()
+		check(f.state == Fort.State.LIBERE and f.hunters() == 0 and f.goals().all(func(g: Dictionary) -> bool: return g["fait"]), "%s : libéré, tous les objectifs remplis" % f.id)
+		f._watch_off = false
+		p.locked = false
+		await wait(2)
+	check(FortManager.shards.size() == 13 and is_equal_approx(p.max_hp(), DifficultyScaler.player_health(Campaign.level()) + 39.0), "treize éclats, %d de vie" % p.max_hp())
+	# voyage
+	var from := world.rooms[&"cite_neige"].fort
+	var to := world.rooms[&"port"].fort
+	p.travel_to(to)
+	await wait(20)
+	check(p.global_position.distance_to(to.room.to_global(Fort.at(to.data["lieux"]["guet"]))) < 2.5 and p.is_on_floor() and FortManager.destinations(from).size() == 12, "voyage entre postes de guet")
+	# sauvegarde
+	var before := JSON.stringify(FortManager.places)
+	FortManager.load_game()
+	check(JSON.stringify(FortManager.places) == before and FortManager.shards.size() == 13, "forts relus du disque")
+	FileAccess.open(FortManager.save_path, FileAccess.WRITE).store_string('{"lieux":{"port":{"libre":"oui","coffres":[1,"x"]},"nulle_part":{}},"fioles":99,"eclats":["Faux"]}')
+	FortManager.load_game()
+	check(FortManager.vials == 3 and FortManager.shards.is_empty() and not FortManager.freed(&"port") and FortManager.places["port"]["coffres"] == [1] and not FortManager.places.has("nulle_part"), "sauvegarde abîmée corrigée")
+	check(QuestManager.quests.keys().all(func(q: StringName) -> bool: return QuestManager.state_of(q) == QuestData.State.NOT_STARTED), "aucune quête touchée, aucun sceau ouvert")
+	check(Campaign.block_reason(&"q03_sentinel_oath") != "", "les verrous de l'histoire tiennent")
+
+
+## Le jeu de chat et de souris, dans la Cité des Neiges.
+func _infiltration() -> void:
+	var p := world.player
+	var f := world.rooms[&"cite_neige"].fort
+	var fm := FortManager
+	Campaign.complete_quest(&"q01_cathedral_choir")
+	Campaign.complete_quest(&"q02_beacon_oil")
+	# 1. la vue, seule
+	var plain := fm.visibility(8.0, 13.0, 1.0, 0.0, false, 3.0, 1.0)
+	for q: Array in [["accroupi", fm.visibility(8.0, 13.0, 1.0, 0.0, true, 3.0, 1.0)], ["dans l'ombre", fm.visibility(8.0, 13.0, 1.0, 0.0, false, 3.0, 0.0)], ["plus loin", fm.visibility(12.0, 13.0, 1.0, 0.0, false, 3.0, 1.0)], ["de côté", fm.visibility(8.0, 13.0, 0.2, 0.0, false, 3.0, 1.0)], ["en hauteur", fm.visibility(8.0, 13.0, 1.0, 3.0, false, 3.0, 1.0)], ["immobile", fm.visibility(8.0, 13.0, 1.0, 0.0, false, 0.0, 1.0)]]:
+		check(q[1] < plain * 0.8 and q[1] > 0.0, "%s : vu %.0f %% moins vite" % [q[0], 100.0 * (1.0 - q[1] / plain)])
+	check(fm.visibility(8.0, 13.0, -0.5, 0.0, false, 3.0, 1.0) == 0.0 and fm.visibility(8.0, 13.0, 1.0, 6.0, false, 3.0, 1.0) == 0.0, "invisible dans le dos et très au-dessus")
+	check(fm.visibility(8.0, 13.0, 1.0, 0.0, false, 7.0, 1.0) > plain, "courir se voit davantage")
+	# 2. approche : la garnison se forme, le lieu est découvert
+	p.global_position = f.room.to_global(Vector3(0, 0.3, 1.5))
+	await wait(60)
+	check(f.state in [Fort.State.DECOUVERT, Fort.State.INFILTRATION] and f.guards.size() == 6, "découvert, garnison de %d" % f.guards.size())
+	for g in f.room.ghosts:
+		if not g is FortGuard:
+			g.process_mode = Node.PROCESS_MODE_DISABLED
+	var guard: FortGuard = f.guards.filter(func(g: FortGuard) -> bool: return g.role == &"garde")[1]
+	for g in f.guards:
+		if g != guard:
+			g.process_mode = Node.PROCESS_MODE_DISABLED
+	# 3. le doute monte par paliers
+	var steps := {}
+	guard.reset()
+	p.global_position = guard.global_position + guard.global_basis.z * 7.0 + Vector3(0, 0.2, 0)
+	var frames := 0
+	for i in 600:
+		p.hp = p.max_hp()
+		await get_tree().physics_frame
+		p.velocity = Vector3.ZERO
+		steps[guard.mind()] = true
+		frames = i
+		if guard.hunting():
+			break
+	check(steps.has(FortManager.Suspicion.CURIEUX) and steps.has(FortManager.Suspicion.SOUPCONNE) and guard.hunting(), "curieux, soupçonné puis hostile en %.1f s" % (frames / 60.0))
+	check(f.state == Fort.State.ALERTE, "le fort passe en alerte")
+	# 4. il court à l'alarme, la herse et les renforts suivent
+	var raised := -1
+	for i in 1800:
+		p.hp = p.max_hp()
+		if i % 60 == 0 and guard.errand == false and guard.mood == Ghost.Mood.PATROL:
+			guard._spot()
+		await get_tree().physics_frame
+		if f.state == Fort.State.CONFINEMENT:
+			raised = i
+			break
+	if raised <= 0:
+		print("     suite du chemin ", guard._path.slice(maxi(0, guard._step - 1), guard._step + 3), " vitesse ", guard.velocity)
+		for k in guard.get_slide_collision_count():
+			var c := guard.get_slide_collision(k)
+			print("     bute sur %s normale %s à %s" % [c.get_collider(), c.get_normal(), c.get_position()])
+		print("     garde %s doute %.0f humeur %d course %s chemin %d/%d but %s alarme %s" % [guard.global_position, guard.suspicion, guard.mood, guard.errand, guard._step, guard._path.size(), guard._goal, f.alarm.global_position])
+	check(raised > 0, "alarme donnée après %.1f s (garde à %.1f m)" % [raised / 60.0, guard.global_position.distance_to(f.alarm.global_position)])
+	var shut := f._bar != null
+	check(shut and fm.malus > 60.0 and not fm.can_travel(), "herse levée, garnison en éveil, voyage fermé")
+	check(f.props.filter(func(q: FortProp) -> bool: return q.kind == &"coffre" and q.interact()).is_empty(), "coffres verrouillés")
+	for i in 240:
+		p.hp = p.max_hp()
+		await get_tree().physics_frame
+	var fresh := f.guards.filter(func(g: FortGuard) -> bool: return g.role == &"renfort")
+	check(fresh.size() == 2, "première vague : %d renforts" % fresh.size())
+	for i in 1140:
+		p.hp = p.max_hp()
+		await get_tree().physics_frame
+	check(f.guards.filter(func(g: FortGuard) -> bool: return g.role == &"renfort").size() == 4 and f._waves == 0, "seconde vague, la dernière")
+	f.alarm.interact()
+	check(f.state == Fort.State.ALERTE and f._bar == null, "brasier étouffé : la herse s'ouvre")
+	# 5. semer ses poursuivants dans une malle
+	fm.places["cite_neige"]["alarme"] = true # sinon il court de nouveau donner l'alarme
+	var box: FortProp # la malle la plus éloignée de lui
+	for q in f.props:
+		if q.kind == &"malle" and (box == null or q.global_position.distance_to(guard.global_position) > box.global_position.distance_to(guard.global_position)):
+			box = q
+	for g in f.guards:
+		g.process_mode = Node.PROCESS_MODE_DISABLED if g != guard else Node.PROCESS_MODE_INHERIT
+	guard.reset()
+	for g in f.guards.duplicate():
+		if g.role == &"renfort":
+			f._drop(g)
+		elif g != guard:
+			g._enter(Ghost.Mood.PATROL)
+	p.global_position = guard.global_position + guard.global_basis.z * 6.0 + Vector3(0, 0.2, 0)
+	guard._spot()
+	await wait(30)
+	p.global_position = f.room.to_global(Fort.at(f.data["lieux"]["guet"])) + Vector3(0, 0.3, 0)
+	for i in 700:
+		await get_tree().physics_frame
+		if guard.mood == Ghost.Mood.PATROL:
+			break
+	print("     garde %s doute %.0f humeur %d chasse %.1f joueur %s éclairé %.2f" % [guard.global_position, guard.suspicion, guard.mood, guard._hunt, p.global_position, fm.light])
+	check(guard.mind() == FortManager.Suspicion.CHASSE, "perdu de vue : il fouille, en chasse")
+	var luck: float = fm.hiding["chance_de_fouille"]
+	fm.hiding["chance_de_fouille"] = 0.0 # sinon il peut le trouver, et c'est voulu
+	p.hide_in(box)
+	p.global_position = box.global_position + Vector3(0, 0.1, 0)
+	await wait(70)
+	check(fm.concealed and not p.is_target(), "caché dans la malle")
+	for i in 1500:
+		await get_tree().physics_frame
+		if guard.mind() == FortManager.Suspicion.NEUTRE:
+			break
+	print("     garde doute %.0f chasse %.1f vie %.0f/%.0f humeur %d joueur caché %s" % [guard.suspicion, guard._hunt, guard.hp, guard.max_hp, guard.mood, fm.concealed])
+	check(guard.mind() == FortManager.Suspicion.NEUTRE and guard.hp == guard.max_hp, "il renonce et reprend sa ronde")
+	fm.hiding["chance_de_fouille"] = luck
+	p.use()
+	check(p.stash == null, "sortir de la malle")
+	# 6. caillou sonnant
+	guard.reset()
+	p.global_position = guard.global_position - guard.global_basis.z * 9.0 + Vector3(0, 0.2, 0)
+	p.crouched = true
+	await wait(5)
+	var bait := guard.global_position + guard.global_basis.x * 6.0
+	bait = NavigationServer3D.map_get_closest_point(world.get_world_3d().navigation_map, bait)
+	p.global_position = f.room.to_global(Vector3(0, 0.3, 1.5))
+	fm.noise(bait, fm.hear["appat"])
+	check(guard.mind() == FortManager.Suspicion.SOUPCONNE, "le bruit l'intrigue")
+	var close := INF
+	for i in 500:
+		await get_tree().physics_frame
+		close = minf(close, guard.global_position.distance_to(bait))
+	print("     bruit %s garde %s doute %.0f stimulus %s chemin %d/%d fin %s" % [bait, guard.global_position, guard.suspicion, guard._stimulus, guard._step, guard._path.size(), guard._path[-1] if guard._path.size() else null])
+	check(close < 1.8, "il va voir (%.1f m)" % close)
+	var stones := fm.lures
+	check(p.throw_lure() != Vector3.INF and fm.lures == stones - 1, "caillou lancé")
+	# 7. dans son dos, sans bruit
+	guard.reset()
+	await wait(3)
+	p.global_position = guard.global_position - guard.global_basis.z * 1.8 + Vector3(0, 0.1, 0)
+	p.crouched = true
+	p.rotation.y = atan2(-(guard.global_position - p.global_position).x, -(guard.global_position - p.global_position).z)
+	await wait(2)
+	var quiet := guard.mood == Ghost.Mood.PATROL and guard.executable()
+	p.attack()
+	await _until(func() -> bool: return not p.combat.director.running, 400)
+	print("     discret %s vivant %s vie %.0f écart %.1f état %d" % [quiet, guard.alive(), guard.hp, guard.global_position.distance_to(p.global_position), f.state])
+	check(quiet and not guard.alive() and f.state != Fort.State.CONFINEMENT, "élimination silencieuse")
+	check(not Campaign.calmed.has(&""), "la garnison ne compte pas dans les régions apaisées")
+	# 8. chute pendant une alarme : tout s'apaise, rien n'est perdu
+	fm.places["cite_neige"]["alarme"] = false
+	f._go(Fort.State.INFILTRATION)
+	p.checkpoint = Vector3(0, 0, 13)
+	p.global_position = f.room.to_global(Vector3(0, 0.3, -20))
+	await wait(3)
+	f.raise_alarm()
+	check(f.state == Fort.State.CONFINEMENT, "alarme donnée de nouveau")
+	for i in 200:
+		p.hp = minf(p.hp, 1.0)
+		if p.take_hit(500.0, p.global_position + Vector3(0, 0, 1)) == &"hit":
+			break
+		await wait(2)
+	await wait(230)
+	print("     vie %.0f/%.0f état %d herse %s malus %.1f" % [p.hp, p.max_hp(), f.state, f._bar, fm.malus])
+	check(p.hp == p.max_hp() and f.state in [Fort.State.REPLI, Fort.State.DECOUVERT, Fort.State.INFILTRATION] and f._bar == null and fm.malus == 0.0, "tomber fait taire l'alarme")
+	# 9. au loin, la garnison disparaît de la mémoire
+	await wait(120)
+	p.global_position = Vector3(0, 0.2, 40)
+	await wait(60)
+	check(f.guards.is_empty() and f.room.ghosts.all(func(g: Variant) -> bool: return is_instance_valid(g)), "garnison renvoyée au loin")

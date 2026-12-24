@@ -41,6 +41,7 @@ var quest: QuestData
 var player: Player
 var bakes := 0
 var ghosts: Array[Ghost] = []
+var fort: Fort
 
 ## Niveau des spectres de chaque lieu ; ils ne descendent jamais plus de deux niveaux sous le joueur.
 const REGION_LEVEL: Dictionary[StringName, int] = {
@@ -58,6 +59,9 @@ func _ready() -> void:
 	builder.biome = MaterialLibrary.PLACES[StringName(monument_id)]
 	region.add_child(builder)
 	plan.build(builder)
+	if Fort.exists(monument_id) and not own_environment:
+		fort = Fort.new(self)
+		fort.furnish(builder)
 	builder.finish()
 	_place_anchors()
 	_apply_mood()
@@ -90,6 +94,8 @@ func _ready() -> void:
 			ghost.add_to_group(contract.target_group)
 		add_child(ghost)
 		ghosts.append(ghost)
+	if fort:
+		add_child(fort)
 	ready_to_play.emit()
 
 

@@ -20,6 +20,7 @@ var _eye := ColorRect.new()
 var ash := 0.0
 var _ash := ColorRect.new()
 var _compass := Compass.new()
+var _fort := FortHud.new()
 var _red := ColorRect.new()
 var _page: Control
 var _cards: Array[PackedStringArray] = []
@@ -74,7 +75,10 @@ func _ready() -> void:
 	add_child(_ash)
 	move_child(_ash, 0)
 	add_child(_compass)
+	_fort.player = player
+	add_child(_fort)
 	_wire_combat()
+	_wire_forts()
 	_wire_mercenaries()
 	for l: Label in [_card, _under]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -106,6 +110,17 @@ func _wire_combat() -> void:
 	Campaign.region_calmed.connect(func(_r: StringName, gained: int) -> void: show_card("Région apaisée", "Plus rien ne rôde ici, pour un temps.   +%d XP" % gained))
 	ACQuestDirector.chain_kill_window_opened.connect(func(n: int, _d: float) -> void: _say("Enchaîne   ×%d" % n, 3.6))
 	ACQuestDirector.eagle_pulse_triggered.connect(func(_o: Vector3, color: Color, _r: float) -> void: _eye.color = Color(color, 0.32))
+
+
+func _wire_forts() -> void:
+	FortManager.fort_changed.connect(func(f: Fort) -> void:
+		if f.state == Fort.State.DECOUVERT and not f.has_meta(&"annonce"):
+			f.set_meta(&"annonce", true)
+			show_card(f.title(), "%s découvert. Observe avant d'entrer." % f.data["genre"])
+		elif f.state == Fort.State.ALERTE:
+			_say("On t'a vu", 2.0))
+	FortManager.alarm_raised.connect(func(f: Fort) -> void: _say("L'alarme est donnée : %s" % ("fais taire la cloche" if f.data["alarme"] == "cloche" else "étouffe le brasier"), 4.0))
+	FortManager.fort_freed.connect(func(f: Fort, xp: int) -> void: show_card("%s : libéré" % f.title(), "Les lieux respirent. Voyage ouvert depuis son poste de guet.   +%d XP" % xp))
 
 
 func _wire_mercenaries() -> void:
@@ -157,6 +172,7 @@ func _process(delta: float) -> void:
 	_ash.color.a = move_toward(_ash.color.a, ash * 0.72, delta * 1.2)
 	_compass.player = player
 	_compass.visible = _page == null and size.x > 760
+	_fort.visible = _page == null
 	_eye.color.a = move_toward(_eye.color.a, 0.0, delta * 0.3)
 	_call_left -= delta
 	var over_level: bool = player != null and player.combat.engaged() and DifficultyScaler.threat(player.combat.target.level, Campaign.level())["skull"]

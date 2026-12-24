@@ -82,6 +82,9 @@ func register_kill(ghost: Ghost, executed: bool) -> void:
 	kills += 1
 	executions += 1 if executed else 0
 	MercenaryManager.crime(&"silent_kill" if executed and ACQuestDirector.hunters() == 0 else &"kill")
+	if ghost.region == &"":
+		save_combat()
+		return
 	var here: Dictionary = _down.get_or_add(ghost.region, {})
 	here[ghost.get_path()] = true
 	var all := get_tree().get_nodes_in_group(&"ghosts").filter(func(g: Ghost) -> bool: return g.region == ghost.region)
@@ -286,6 +289,7 @@ func new_game() -> void:
 		DirAccess.remove_absolute(combat_path)
 	load_combat()
 	MercenaryManager.clear_all()
+	FortManager.clear_all()
 	DifficultyScaler.mercy = 0.0
 	_recount(false)
 

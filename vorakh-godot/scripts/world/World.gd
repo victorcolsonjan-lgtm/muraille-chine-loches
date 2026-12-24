@@ -161,6 +161,8 @@ func _process(delta: float) -> void:
 		var far := SIGHT_ISLES if room.name in ISLES and p.z > -20.0 else SIGHT
 		room.visible = gap < far
 		for g in room.ghosts:
+			if not is_instance_valid(g):
+				continue
 			if gap >= 25.0 and g.is_physics_processing():
 				g.forget() # loin du joueur : il ne doit plus compter comme poursuivant
 			g.set_physics_process(gap < 25.0)
@@ -173,6 +175,9 @@ func _process(delta: float) -> void:
 	if inside:
 		goal.merge({ "sun_energy": 0.0 }, true)
 		goal.merge(inside.plan.mood(), true)
+		if FortManager.freed(StringName(inside.monument_id)): # un lieu libéré respire
+			goal["ambient_energy"] = float(goal["ambient_energy"]) * 1.18
+			goal["fog_density"] = float(goal["fog_density"]) * 0.7
 	var t := 1.0 - exp(-delta * 2.2)
 	for key: String in ["sky", "ambient", "ambient_energy", "fog", "fog_density", "volumetric", "exposure"]:
 		_mood[key] = lerp(_mood[key], goal.get(key, 0.0), t)

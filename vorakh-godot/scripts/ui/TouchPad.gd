@@ -3,8 +3,8 @@ extends Control
 ## Commandes tactiles : manche à gauche, regard à droite, quatre boutons.
 
 const R := 62.0
-const BUTTONS := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": Vector2(-214, -62), "Esquive": Vector2(-206, -186), "Garde": Vector2(-330, -100), "Saut": Vector2(-316, -222), "Place": Vector2(-60, 40), "Aigle": Vector2(-140, 40) }
-const SMALL: Array[String] = ["Place", "Aigle"]
+const BUTTONS := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": Vector2(-214, -62), "Esquive": Vector2(-206, -186), "Garde": Vector2(-330, -100), "Saut": Vector2(-316, -222), "Place": Vector2(-60, 40), "Aigle": Vector2(-140, 40), "Bas": Vector2(-220, 40), "Appât": Vector2(-300, 40), "Fiole": Vector2(-380, 40) }
+const SMALL: Array[String] = ["Place", "Aigle", "Bas", "Appât", "Fiole"]
 
 var player: Player
 var _move_id := -1
@@ -81,6 +81,9 @@ func _press(id: String) -> void:
 		"Aigle": player.eagle()
 		"Esquive": player.dodge()
 		"Place": player.go_home()
+		"Bas": player.crouch()
+		"Appât": player.throw_lure()
+		"Fiole": player.drink()
 		"Saut":
 			Input.action_press(&"vk_jump")
 			get_tree().create_timer(0.1).timeout.connect(func() -> void: Input.action_release(&"vk_jump"))

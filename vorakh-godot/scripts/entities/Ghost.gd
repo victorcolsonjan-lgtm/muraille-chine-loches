@@ -53,12 +53,28 @@ var _head: Node3D
 var _hud_rise := 0.5
 var _player: Player
 
+## Doute, 0 à 100 : neutre, curieux, soupçonné, hostile (seuils dans data/forts.json). Puis la chasse, tant qu'il cherche.
+var suspicion := 0.0
+var _stimulus := Vector3.INF
+var _memory := 0.0
+var _hunt := 0.0
+var _look_left := 0.0
+var _probe := 0
+var _goal := Vector3.INF
+var _path: PackedVector3Array = []
+var _step := 0
+var _repath_in := 0.0
+var _stuck := 0.0
+var _jam := 0.0
+var _detour_side := 1.0
+
 
 func _ready() -> void:
 	add_to_group(&"ghosts")
 	collision_layer = 4
 	collision_mask = 1
-	floor_max_angle = deg_to_rad(50)
+	floor_max_angle = deg_to_rad(62) # le nez d'une marche, sous une capsule, fait 57°
+	floor_snap_length = 0.35
 	var form := CapsuleShape3D.new()
 	form.radius = 0.36
 	form.height = 1.7
@@ -66,7 +82,7 @@ func _ready() -> void:
 	_shape.position.y = 0.9
 	add_child(_shape)
 	_being = _make_body()
-	_being.kind = kind
+	_being.kind = body_kind()
 	add_child(_being)
 	_head = _being.head_anchor()
 	_hud_rise = (_being.sockets["hud"] as Node3D).global_position.y - _head.global_position.y
@@ -78,6 +94,20 @@ func _ready() -> void:
 		if mood == Mood.PATROL:
 			_measure())
 	reset()
+
+
+func body_kind() -> String:
+	return kind
+
+
+## Nom ou grade affiché après le niveau.
+func title() -> String:
+	return ""
+
+
+## Revient-il de lui-même après un temps ?
+func respawns() -> bool:
+	return true
 
 
 func _make_body() -> Being:
@@ -108,6 +138,7 @@ func reset() -> void:
 	posture = 0.0
 	guarding = false
 	_push = Vector3.ZERO
+	_calm_down()
 	position = route[0]
 	velocity = Vector3.ZERO
 	_shape.set_deferred(&"disabled", false)
@@ -226,10 +257,164 @@ func release() -> void:
 
 ## Abandonne la poursuite et reprend sa ronde, soigné.
 func forget() -> void:
+	_calm_down()
 	if hunting():
 		hp = max_hp
 		posture = 0.0
 		_enter(Mood.PATROL)
+
+
+func _calm_down() -> void:
+	suspicion = 0.0
+	_hunt = 0.0
+	_stimulus = Vector3.INF
+	_goal = Vector3.INF
+	_probe = 0
+	_look_left = 0.0
+
+
+# ---------------- doute
+
+func mind() -> FortManager.Suspicion:
+	return FortManager.rank(100.0 if hunting() else suspicion, _hunt > 0.0)
+
+
+## Il a entendu quelque chose.
+func hear(at: Vector3) -> void:
+	if mood != Mood.PATROL:
+		return
+	var d := FortManager.hear
+	suspicion = clampf(maxf(suspicion + 10.0, d["suspicion"]), 0.0, 95.0)
+	_memory = float(FortManager.doubt["memoire_s"])
+	if _stimulus == Vector3.INF or _stimulus.distance_to(at) > 2.0:
+		_look_left = 0.0
+		_probe = 0
+	_stimulus = at
+
+
+## Monte ou descend le doute ; vrai quand il n'y en a plus.
+func _perceive(watched: bool, to: Vector3, flat: Vector3, delta: float) -> bool:
+	var seen := 0.0
+	if watched and flat.length() < float(base()[3]) * 1.3:
+		var facing := flat.normalized().dot(global_basis.z)
+		var pace := _player.velocity.slide(Vector3.UP).length()
+		seen = FortManager.visibility(flat.length(), base()[3], facing, to.y, _player.crouched, pace, FortManager.light)
+		if flat.length() < 1.4 and absf(to.y) < 1.8 and not _player.crouched:
+			seen = maxf(seen, 0.8) # coude à coude
+		if seen > 0.0 and not _sees(_player):
+			seen = 0.0
+	if seen > 0.0:
+		suspicion = minf(100.0, suspicion + seen * float(FortManager.see["montee_par_s"]) * (1.6 if _hunt > 0.0 else 1.0) * delta)
+		if flat.length() < 5.0 and seen > 0.15: # une silhouette si près l'arrête net
+			suspicion = maxf(suspicion, float(FortManager.doubt["curieux"]) + 2.0)
+		_memory = float(FortManager.doubt["memoire_s"])
+		_stimulus = _player.global_position
+		_look_left = 0.0
+	else:
+		_memory -= delta
+		if _memory <= 0.0 and _hunt <= 0.0:
+			suspicion = maxf(0.0, suspicion - float(FortManager.doubt["baisse_en_fouille_par_s" if suspicion >= float(FortManager.doubt["soupconne"]) else "baisse_par_s"]) * delta)
+	return suspicion >= float(FortManager.doubt["hostile"])
+
+
+func _spot() -> void:
+	suspicion = 100.0
+	_hunt = 0.0
+	Sfx.play(self, &"plainte")
+	_enter(Mood.ALERT)
+	_call_neighbours()
+	MercenaryManager.crime(&"spotted")
+
+
+## Ronde, arrêt, fouille ou chasse, selon le doute.
+func _calm_step(speed: float, delta: float) -> Vector3:
+	if _hunt > 0.0:
+		_hunt -= delta
+		if _hunt <= 0.0:
+			hp = max_hp
+			suspicion = float(FortManager.doubt["curieux"]) - 1.0
+			_probe = 0
+		else:
+			suspicion = maxf(suspicion, float(FortManager.doubt["apres_chasse"]))
+			return _investigate(speed * 0.95, 99, delta)
+	if suspicion >= float(FortManager.doubt["soupconne"]) and _stimulus != Vector3.INF:
+		return _investigate(speed * 0.62, 2, delta)
+	if suspicion >= float(FortManager.doubt["curieux"]) and _stimulus != Vector3.INF:
+		_face((_stimulus - global_position).slide(Vector3.UP), delta * 4.0)
+		_clock = 0.0
+		return Vector3.ZERO
+	if suspicion < 1.0:
+		_stimulus = Vector3.INF
+		_probe = 0
+	return _patrol_step(speed, delta)
+
+
+## Va voir, regarde autour de lui, puis fouille quelques endroits voisins, cachettes comprises.
+func _investigate(speed: float, probes: int, delta: float) -> Vector3:
+	if _look_left > 0.0:
+		_look_left -= delta
+		global_rotation.y += delta * 1.5 * sin(_look_left * 2.4)
+		if _look_left <= 0.0:
+			_probe += 1
+			if _probe > probes:
+				suspicion = float(FortManager.doubt["curieux"]) - 1.0
+				_probe = 0
+				_stimulus = Vector3.INF
+			else:
+				_stimulus = _next_probe()
+		return Vector3.ZERO
+	var away := (_stimulus - global_position).slide(Vector3.UP).length()
+	_stuck = _stuck + delta if velocity.length() < 0.3 else 0.0
+	if away < 1.3 or _stuck > 1.5:
+		_stuck = 0.0
+		_look_left = 1.5
+		if _player and FortManager.concealed and _player.global_position.distance_to(global_position) < 1.9 and _stimulus.distance_to(_player.global_position) < 1.0: # il ouvre la cachette, il ne la devine pas
+			_player.flush_out()
+			_spot()
+		return Vector3.ZERO
+	_memory = maxf(_memory, 0.3) # il n'oublie pas en chemin
+	return _walk_to(_stimulus, speed)
+
+
+func _next_probe() -> Vector3:
+	var near := get_tree().get_nodes_in_group(&"cachettes").filter(func(s: Node3D) -> bool: return s.global_position.distance_to(global_position) < 9.0)
+	if not near.is_empty() and randf() < float(FortManager.hiding["chance_de_fouille"]):
+		return (near[randi() % near.size()] as Node3D).global_position
+	var a := randf() * TAU
+	return NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, global_position + Vector3(cos(a), 0, sin(a)) * randf_range(3.0, 7.0))
+
+
+## Avance vers un point en suivant la navigation.
+func _walk_to(goal: Vector3, speed: float) -> Vector3:
+	_repath_in -= get_physics_process_delta_time()
+	if _goal == Vector3.INF or _goal.distance_to(goal) > 0.8 or _path.is_empty() or _repath_in < -2.0 and velocity.length() < 0.3:
+		if _repath_in <= 0.0:
+			_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, goal, true)
+			_goal = goal
+			_step = 0
+			_repath_in = 0.4
+	if velocity.length() < 0.35: # gêné par quelqu'un ou un angle : il se décale
+		_jam += get_physics_process_delta_time()
+		if _jam > 0.35:
+			_jam = -0.55
+			_detour_side = -_detour_side
+	elif _jam > 0.0:
+		_jam = 0.0
+	if _jam < 0.0:
+		_jam = minf(0.0, _jam + get_physics_process_delta_time())
+		if _step < _path.size():
+			var ahead := (_path[_step] - global_position).slide(Vector3.UP).normalized()
+			return (ahead * 0.35 + ahead.cross(Vector3.UP) * _detour_side).normalized() * speed
+	while _step < _path.size() and (_path[_step] - global_position).slide(Vector3.UP).length() < 0.5:
+		_step += 1
+	if _step >= _path.size():
+		return (goal - global_position).slide(Vector3.UP).limit_length(1.0) * speed * 0.6
+	return (_path[_step] - global_position).slide(Vector3.UP).normalized() * speed
+
+
+## Ce qu'il regarde en combat.
+func _gaze(flat: Vector3) -> Vector3:
+	return flat
 
 
 func die(executed: bool) -> void:
@@ -237,6 +422,9 @@ func die(executed: bool) -> void:
 	Sfx.play(self, &"dissout")
 	_shape.set_deferred(&"disabled", true)
 	_enter(Mood.GONE)
+	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"): # un témoin
+		if g != self and g.mood == Mood.PATROL and g.is_physics_processing() and g.global_position.distance_to(global_position) < 10.0 and g._sees(self):
+			g.hear(global_position)
 	Campaign.register_kill(self, executed)
 	ACQuestDirector.register_kill(self, executed)
 
@@ -251,7 +439,7 @@ func _physics_process(delta: float) -> void:
 	if mood == Mood.GONE:
 		_being.set_vanish(clampf(_clock / 1.2, 0.0, 1.0))
 		visible = _clock < 1.3
-		if _clock > REST and (_player == null or _player.global_position.distance_to(to_global_route(0)) > 30.0):
+		if respawns() and _clock > REST and (_player == null or _player.global_position.distance_to(to_global_route(0)) > 30.0):
 			reset()
 		return
 	var to := (_player.global_position - global_position) if _player else Vector3(999, 0, 0)
@@ -263,12 +451,10 @@ func _physics_process(delta: float) -> void:
 		posture = maxf(0.0, posture - delta * (7.0 if mood == Mood.CIRCLE else 30.0))
 	match mood:
 		Mood.PATROL:
-			wish = _patrol_step(speed, delta)
-			if watched and _notices(to, flat):
-				Sfx.play(self, &"plainte")
-				_enter(Mood.ALERT)
-				_call_neighbours()
-				MercenaryManager.crime(&"spotted")
+			if _perceive(watched, to, flat, delta):
+				_spot()
+			else:
+				wish = _calm_step(speed, delta)
 		Mood.ALERT:
 			_face(flat, delta * 8.0)
 			if _clock > 0.7:
@@ -280,7 +466,7 @@ func _physics_process(delta: float) -> void:
 				_lose()
 			else:
 				wish = _circle(flat, speed)
-				_face(flat, delta * 7.0)
+				_face(_gaze(flat), delta * 7.0)
 				_think_guard(flat, delta)
 				if _cooldown <= 0.0 and flat.length() < ring + 1.2 and absf(to.y) < 1.8 and _may_attack():
 					_choose_attack(flat)
@@ -321,6 +507,8 @@ func _patrol_step(speed: float, _delta: float) -> Vector3:
 		_leg = (_leg + 1) % route.size()
 		_clock = 0.0
 		return Vector3.ZERO
+	if goal.length() > 4.0:
+		return _walk_to(to_global_route(_leg), speed * 0.42)
 	return goal.normalized() * speed * 0.42
 
 
@@ -328,9 +516,14 @@ func _gives_up(watched: bool, to: Vector3, flat: Vector3) -> bool:
 	return not watched or global_position.distance_to(to_global_route(0)) > LEASH or absf(to.y) > 3.5 or flat.length() > 18.0
 
 
-## Perd la trace : le spectre reprend sa ronde, soigné.
+## Perd la trace : il cherche un moment autour de la dernière position connue, puis reprend sa ronde, soigné.
 func _lose() -> void:
-	hp = max_hp
+	if _stimulus == Vector3.INF and _player:
+		_stimulus = _player.global_position
+	_hunt = float(FortManager.doubt["chasse_s"])
+	_probe = 0
+	_look_left = 0.0
+	suspicion = float(FortManager.doubt["apres_chasse"])
 	_enter(Mood.PATROL)
 
 
@@ -344,18 +537,9 @@ func _recovery() -> float:
 	return 0.95 if heavy else 0.7
 
 
-## Vu de face, entendu en courant, ou touché du coude.
-func _notices(to: Vector3, flat: Vector3) -> bool:
-	if absf(to.y) > 2.4 or flat.length() > float(base()[3]):
-		return false
-	var seen := flat.normalized().dot(global_basis.z) > 0.05
-	var heard := flat.length() < 1.5 or flat.length() < 7.0 and _player.is_loud()
-	return (seen or heard) and _sees(_player)
-
-
 func _call_neighbours() -> void:
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
-		if g.mood == Mood.PATROL and g.region == region and g.global_position.distance_to(global_position) < 9.0 and g.is_physics_processing():
+		if g.mood == Mood.PATROL and region != &"" and g.region == region and g.global_position.distance_to(global_position) < 9.0 and g.is_physics_processing():
 			g._enter(Mood.ALERT)
 
 
@@ -437,5 +621,5 @@ func _face(dir: Vector3, amount: float) -> void:
 
 
 func _sees(player: Node3D) -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.4, 0), player.global_position + Vector3(0, 1.4, 0), 1)
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.4, 0), player.global_position + Vector3(0, 0.9 if player is Player and player.crouched else 1.4, 0), 1)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
