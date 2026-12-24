@@ -41,6 +41,7 @@ const BODY := {
 	"chair": { "tex": "peau", "force": 0.7, "r": 0.60, "peau": true }, "peau": { "tex": "peau", "force": 0.9, "r": 0.66, "peau": true },
 	"poil": { "tex": "tissu", "force": 0.3, "r": 0.8 }, "os": { "tex": "os", "force": 0.9, "r": 0.68 }, "bois": { "tex": "os", "force": 1.0, "r": 0.82 },
 	"acier": { "tex": "acier", "force": 0.8, "r": 0.5, "metal": 0.75, "usure": true }, "fer": { "tex": "acier", "force": 1.0, "r": 0.55, "metal": 0.7, "usure": true },
+	"maille": { "tex": "maille", "force": 1.2, "r": 0.42, "metal": 0.7 },
 	"laiton": { "tex": "acier", "force": 0.6, "r": 0.4, "metal": 0.8, "usure": true },
 }
 
@@ -154,6 +155,8 @@ static func body(source: StandardMaterial3D, clear := 0.95, triplanar := false) 
 				m.albedo_color = Color(1.5, 1.5, 1.53)
 		if HERO.has(source.resource_name) and p.get("usure", false): # son acier noirci
 			m.albedo_color = Color(0.62, 0.62, 0.64)
+		if slot == "maille":
+			m.albedo_color = Color(0.55, 0.55, 0.58)
 		if p.get("peau", false): # diffusion simulée : le sang passe à contre-jour, le bord s'adoucit
 			m.albedo_color = Color(clear * 1.2, clear * 1.1, clear * 1.0)
 			m.rim_enabled = true

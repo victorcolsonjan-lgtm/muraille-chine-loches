@@ -51,6 +51,8 @@ func _ready() -> void:
 			await _horse()
 		elif args[0] == "mercenaires":
 			await _mercenaries()
+		elif args[0] == "chute":
+			await _falls_test()
 		elif args[0] == "combat":
 			await _combat()
 		else:
@@ -301,6 +303,33 @@ func _quest(id: StringName, pick: int) -> void:
 			(world.player.hud.campaign._page.find_children("*", "Button", true, false)[0] as Button).pressed.emit()
 			await wait(3)
 			check(not world.player.hud.is_choosing(), "« Continuer à explorer » rend la main")
+
+
+## Tomber de haut : réception sur trois appuis, éclats, puis la main revient.
+func _falls_test() -> void:
+	var p := world.player
+	for q: Array in [[1.0, false], [6.5, true]]:
+		p.global_position = Vector3(0, float(q[0]) + 0.1, 12)
+		p.velocity = Vector3.ZERO
+		await wait(2)
+		var airborne := false
+		var deepest := 0.0
+		var fx := 0
+		var held := false
+		for i in 150:
+			airborne = airborne or p._knight._anim.current_animation == "chute"
+			held = held or p.recovering > 0.0
+			deepest = maxf(deepest, p._knight.legs.flex[1])
+			fx = maxi(fx, get_tree().get_nodes_in_group(&"impacts").size())
+			await get_tree().physics_frame
+		check(held == q[1], "chute de %.1f m : %s" % [q[0], "réception lourde" if q[1] else "réception légère"])
+		if q[1]:
+			check(airborne, "pose de chute en l'air")
+			check(rad_to_deg(deepest) > 110.0, "genou gauche plié à %d°" % roundi(rad_to_deg(deepest)))
+			check(fx > 0, "effets d'impact créés (%d)" % fx)
+			await wait(240)
+			check(get_tree().get_nodes_in_group(&"impacts").is_empty(), "effets d'impact nettoyés")
+	check(await follow([Vector3(0, 0, 9)], 0.7, 400), "marcher aussitôt après")
 
 
 func _horse() -> void:
@@ -594,7 +623,7 @@ func _settle() -> void:
 
 ## Le robot se défend : il frappe les spectres trop proches.
 func _physics_process(_delta: float) -> void:
-	if world == null or world.player == null or _mode in ["combat", "mercenaires"]:
+	if world == null or world.player == null or _mode in ["combat", "mercenaires", "chute", "forts"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:

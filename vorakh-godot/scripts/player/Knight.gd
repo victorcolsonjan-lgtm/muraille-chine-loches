@@ -3,6 +3,7 @@ extends Node3D
 ## Vaelen (1,80 m) : armure, épée au dos, cape au vent, marche captée. Regarde +Z.
 
 const GRIP := 38.0
+const FLAT_GRIP := 2.0
 const CAPE_SHADER := "shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tint : source_color, filter_linear_mipmap;
@@ -27,6 +28,7 @@ void fragment() {
 const STRIKES := {
 	&"leger1": { "hit": 0.3, "length": 0.85, "speed": 1.25 }, &"leger2": { "hit": 0.58, "length": 1.05, "speed": 1.6 },
 	&"leger3": { "hit": 0.42, "length": 1.0, "speed": 1.3 }, &"lourd": { "hit": 0.62, "length": 1.45, "speed": 1.15 },
+	&"atterrit": { "hit": 0.0, "length": 1.2, "speed": 1.0 },
 	&"parade": { "hit": 0.0, "length": 0.7, "speed": 1.5 }, &"bond": { "hit": 0.0, "length": 0.9, "speed": 1.7 },
 }
 
@@ -41,6 +43,17 @@ var _drawn := 0.0
 var _busy := 0.0
 var _on_guard := false
 
+## Jambes : lames articulées, traînées, joints qui rougeoient au frottement.
+var legs := ArticulatedLegs.new()
+var biome: StringName = &"interieur"
+var strain := 0.0
+var _friction: StandardMaterial3D
+var _trails: Array[EmberTrail] = []
+var _joints := {}
+var _pending: Array = [] # [délai, os, force]
+var _skid := 0.0
+var _grip := GRIP
+
 
 func _init() -> void:
 	var model := preload("res://models/vaelen.glb").instantiate() as Node3D
@@ -52,16 +65,27 @@ func _init() -> void:
 	for node in model.find_children("*", "MeshInstance3D"):
 		var mesh := (node as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
-			(node as MeshInstance3D).set_surface_override_material(i, MaterialLibrary.body(mesh.surface_get_material(i) as StandardMaterial3D))
+			var source := mesh.surface_get_material(i) as StandardMaterial3D
+			(node as MeshInstance3D).set_surface_override_material(i, _friction_material() if source.resource_name == "friction" else MaterialLibrary.body(source))
 	# l'épée suit la main, lame inclinée vers l'avant du poing
 	var hand: Node3D = sockets["hand_r"]
 	_sword.get_parent().remove_child(_sword)
 	_sword.owner = null
 	hand.add_child(_sword)
-	_sword.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(GRIP)), Vector3(0, -0.06, 0.02))
+	_sword.transform = _held(GRIP)
 	_anim = model.find_child("AnimationPlayer") as AnimationPlayer
 	for clip in _anim.get_animation_list():
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if STRIKES.has(StringName(clip)) else Animation.LOOP_LINEAR
+	_skeleton.add_child(legs)
+	for bone: String in ["genouD", "genouG", "orteilsD", "orteilsG", "tassetteD", "tassetteG", "mainD"]:
+		var at := BoneAttachment3D.new()
+		_skeleton.add_child(at)
+		at.bone_name = bone
+		_joints[bone] = at
+	for bone: String in ["genouD", "genouG", "tassetteD"]:
+		var trail := EmberTrail.new(_joints[bone], 0.05)
+		add_child(trail)
+		_trails.append(trail)
 	var back := BoneAttachment3D.new()
 	_skeleton.add_child(back)
 	back.bone_name = "haut"
@@ -96,6 +120,10 @@ static func _cape_mesh() -> ArrayMesh:
 				st.add_index(v)
 	st.generate_normals()
 	return st.commit()
+
+
+static func _held(angle: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.RIGHT, deg_to_rad(angle)), Vector3(0, -0.06, 0.02))
 
 
 func play(clip: StringName) -> void:
@@ -150,6 +178,69 @@ func stop() -> void:
 	_busy = 0.0
 
 
+func _friction_material() -> StandardMaterial3D:
+	_friction = StandardMaterial3D.new()
+	_friction.albedo_color = Color(0.05, 0.035, 0.03)
+	_friction.roughness = 0.6
+	_friction.emission_enabled = true
+	_friction.emission = Color(1.0, 0.30, 0.05)
+	_friction.emission_energy_multiplier = 0.0
+	return _friction
+
+
+## En l'air : jambes repliées, prêt à recevoir.
+func airborne() -> void:
+	if _busy <= 0.0 and _anim.current_animation != &"chute" and not _on_guard:
+		_anim.speed_scale = 1.0
+		_anim.play(&"chute", 0.18)
+
+
+## Réception. force : 0..1. Au-delà de 0.6, trois appuis au sol ; en dessous, un simple choc sous les pieds.
+func land(force: float) -> void:
+	if force < 0.6:
+		_pending = [[0.0, "", force]]
+		return
+	strike(&"atterrit", 1.0)
+	_drawn = 1.6
+	_anim.seek(0.05, true)
+	strain = 1.0
+	_skid = 0.32
+	for t in _trails:
+		t.power = 1.0
+	_pending = [[0.06, "orteilsG", force], [0.09, "orteilsD", force * 0.8], [0.12, "mainD", force * 0.45]]
+
+
+func joint(bone: String) -> Vector3:
+	return (_joints[bone] as Node3D).global_position
+
+
+## Déclenche les chocs prévus et entretient étincelles, joints rouges et traînées.
+func _legs_fx(delta: float) -> void:
+	var stage := get_parent().get_parent() if get_parent() is CharacterBody3D else get_parent()
+	for hit: Array in _pending:
+		hit[0] -= delta
+		if hit[0] > 0.0:
+			continue
+		var at := joint(hit[1]) if hit[1] != "" else global_position
+		at.y = global_position.y
+		var skid := global_basis.z * (0.7 if hit[1] == "orteilsG" else -0.5 if hit[1] == "orteilsD" else 0.0)
+		ImpactFx.ground(stage, at, hit[2], biome, skid)
+		if hit[1] == "orteilsG":
+			for bone: String in ["genouG", "genouD"]:
+				ImpactFx.sparks(stage, joint(bone) + global_basis.z * 0.06, 46, global_basis.z + Vector3.UP * 0.4, 95.0, 4.2, 0.6)
+			ImpactFx.sparks(stage, joint("tassetteD"), 18, Vector3.UP - global_basis.z, 60.0, 2.6, 0.7)
+	_pending = _pending.filter(func(h: Array) -> bool: return h[0] > 0.0)
+	if _skid > 0.0:
+		_skid -= delta
+		if Engine.get_process_frames() % 2 == 0:
+			var toe := joint("orteilsD")
+			ImpactFx.sparks(stage, Vector3(toe.x, global_position.y + 0.03, toe.z), 9, Vector3.UP * 0.5 - global_basis.z, 40.0, 4.6, 0.5)
+	# un genou qui plie vite sous charge fait rougir ses joints
+	var fast := maxf(legs.speed[0], legs.speed[1])
+	strain = maxf(move_toward(strain, 0.0, delta * 0.9), smoothstep(13.0, 24.0, fast) * 0.5)
+	_friction.emission_energy_multiplier = strain * strain * 2.4
+
+
 func guard(on: bool) -> void:
 	_on_guard = on
 	if on:
@@ -166,3 +257,8 @@ func _process(delta: float) -> void:
 	_busy -= delta
 	_drawn -= delta
 	_sword.visible = _drawn > 0.0
+	# poing au sol : la lame se couche en travers de la main
+	var flat := _anim.current_animation == &"atterrit" and _anim.current_animation_position < 0.8
+	_grip = lerpf(_grip, FLAT_GRIP if flat else GRIP, 1.0 - exp(-delta * 22.0))
+	_sword.transform = _held(_grip)
+	_legs_fx(delta)

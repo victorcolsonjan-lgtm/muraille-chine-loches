@@ -8,6 +8,9 @@ const RUN := 7.6
 const JUMP := 5.2
 const REACH := 2.7
 const STEP := 0.35
+## Vitesse de chute où la réception devient un atterrissage à trois appuis (environ 2 m de haut), et où elle est maximale.
+const HARD_LANDING := 7.4
+const FULL_LANDING := 11.0
 
 signal fell
 
@@ -40,6 +43,10 @@ var slowed := 0.0
 var _calm := 0.0
 var _shake := 0.0
 var _wish := Vector3.ZERO
+var _drop := 0.0
+var _air := 0.0
+## Secondes restantes de réception lourde : il glisse au lieu de marcher. Un saut ou une esquive l'interrompt.
+var recovering := 0.0
 
 
 func _ready() -> void:
@@ -182,6 +189,7 @@ func guard() -> void:
 
 
 func dodge() -> void:
+	recovering = 0.0
 	if horse == null and not locked:
 		combat.dodge()
 
@@ -320,10 +328,13 @@ func _physics_process(delta: float) -> void:
 		speed *= 1.1
 	if slowed > 0.0:
 		speed *= 0.55
+	recovering -= delta
+	if recovering > 0.0:
+		wish = Vector3.ZERO
 	var pace := combat.drive(wish, speed, delta)
 	if combat.follow_path():
 		return
-	var grip := 40.0 if combat.state == ACCombatController.State.FREE else 90.0
+	var grip := 11.0 if recovering > 0.0 else 40.0 if combat.state == ACCombatController.State.FREE else 90.0
 	velocity.x = move_toward(velocity.x, pace.x, grip * delta)
 	velocity.z = move_toward(velocity.z, pace.z, grip * delta)
 	if Input.is_action_just_pressed(&"vk_jump") and not hud.is_choosing() and not locked and combat.jump():
@@ -331,14 +342,52 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if Input.is_action_just_pressed(&"vk_jump") and not hud.is_choosing() and combat.state == ACCombatController.State.FREE:
 			velocity.y = JUMP
+			if recovering > 0.0:
+				recovering = 0.0
+				_knight.stop()
 	else:
 		velocity.y -= 14.0 * delta
 	_step_up(wish, delta)
+	_drop = maxf(_drop, -velocity.y)
 	move_and_slide()
+	_touch_down(delta)
 	_remember_safe_ground(delta)
 	if global_position.y < -40.0:
 		return_to_safety()
 	_find_focus()
+
+
+## Chute puis réception : le choc suit la vitesse d'arrivée.
+func _touch_down(delta: float) -> void:
+	if not is_on_floor():
+		_air += delta
+		if _air > 0.22 and combat.state == ACCombatController.State.FREE:
+			_knight.airborne()
+		return
+	var hard := _drop
+	var flew := _air
+	_drop = 0.0
+	_air = 0.0
+	if flew < 0.12 or hard < 3.0:
+		return
+	var free := combat.state == ACCombatController.State.FREE
+	var force := remap(clampf(hard, HARD_LANDING, FULL_LANDING), HARD_LANDING, FULL_LANDING, 0.65, 1.0) if hard >= HARD_LANDING and free else 0.3
+	_knight.global_position = global_position
+	_knight.biome = _biome()
+	_knight.land(force)
+	if force > 0.6:
+		recovering = 0.5
+		shake(0.35 + 0.4 * force)
+		Sfx.play(self, &"brise")
+
+
+## Matière du sol sous ses pieds, d'après le lieu.
+func _biome() -> StringName:
+	for node in get_tree().get_nodes_in_group(&"interiors"):
+		var room := node as InteriorBase
+		if room.plan.bounds().grow(2.0).has_point(room.to_local(global_position)):
+			return MaterialLibrary.PLACES.get(StringName(room.monument_id), &"interieur")
+	return &"neige"
 
 
 ## Enjambe un rebord de moins de 35 cm au lieu de buter dessus.
@@ -381,7 +430,8 @@ func _process(delta: float) -> void:
 	elif flat.length() > 0.4 and combat.state == ACCombatController.State.FREE:
 		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-delta * 10.0))
 	_knight.armed(combat.engaged())
-	_knight.walk(-flat.length() if back else flat.length())
+	if _air < 0.22:
+		_knight.walk(-flat.length() if back else flat.length())
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	_camera.h_offset = randf_range(-1, 1) * _shake * _shake * 0.35
 	_camera.v_offset = randf_range(-1, 1) * _shake * _shake * 0.35
