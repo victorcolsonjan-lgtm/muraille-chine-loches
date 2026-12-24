@@ -63,7 +63,7 @@ function preparerBoss() {
     if (!J.boss && !fait(n) && ouverte(n) && d < A.r + 62 && J.modeles[A.m]) { const B = J.boss = new A.C(); B.cle = n; if (geant(n) && apaisable(n)) { B.libre = 1; B.pvMax = B.pv = Math.round(B.pv * .85); B.equ *= .8; } B.c.maj(.016); if (n === 'nymeria' || n === 'titan') B.c.g.visible = false; }
     else if (J.boss?.cle === n && !J.boss.actif && !scene_ && J.boss.pv > 0 && d > A.r + 92) { J.boss.jeter(); J.boss = null; }
     // un pilier apaisé reste couché dans son pays
-    if (geant(n) && P.c[n] === 'libre' && !dormeurs[n] && J.boss?.cle !== n && d < 150 && J.modeles[n]) { const c = new Geant(scene, J.modeles[n], n, n === 'colosse' ? 3.15 : n === 'golem' ? 3.25 : 3.35); c.pos.set(A.x, sol(A.x, A.z, A.y + 3), A.z); c.sol = c.pos.y; c.cap = 1; c.viser(n === 'hydre' || n === 'titan' ? null : 'couche', 60); dormeurs[n] = c; } else if (dormeurs[n] && d > 190) { oublier(n); } }
+    if (geant(n) && P.c[n] === 'libre' && !dormeurs[n] && J.boss?.cle !== n && d < 150 && J.modeles[n]) { const c = new Geant(scene, J.modeles[n], n, n === 'colosse' ? 3.15 : n === 'golem' ? 3.25 : 3.35); c.pos.set(A.x, sol(A.x, A.z, A.y + 3), A.z); c.sol = c.pos.y; c.cap = 1; c.viser('couche', 60); dormeurs[n] = c; } else if (dormeurs[n] && d > 190) { oublier(n); } }
   if (J.boss && J.boss.pv <= 0 && J.boss.tMort > 15 && !scene_ && !Cine.enCours() && D2(h, J.boss.pos) > (J.boss.libre ? 46 : 0)) { J.boss.jeter(); J.boss = null; }
 }
 const oublier = n => { const c = dormeurs[n]; scene.remove(c.g); (Array.isArray(c.me) ? c.me : [c.me]).forEach(m => m.material.dispose()); c.sk.dispose(); delete dormeurs[n]; };
