@@ -27,7 +27,7 @@ const etape = t => { $('etatC').textContent = t; return new Promise(r => setTime
 const range = (c, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(c)); localStorage.setItem(c, JSON.stringify(v)); } catch (e) { return null; } };
 
 // ================= PARTIE
-const neuf = () => ({ lanterne: 'cercle', vues: ['cercle'], eclats: [], coffres: [], dits: [], c: {}, roi: 0, faille: 0, fini: 0 }); let P = neuf(); const REG = { facile: 0, leger: 0, son: 1, ...(range('monde_reglages') || {}) }; const garder = () => { if (!test.has('fige')) range('monde_partie', P); }, garderR = () => range('monde_reglages', REG);
+const neuf = () => ({ lanterne: 'cercle', vues: ['cercle'], eclats: [], coffres: [], dits: [], c: {}, roi: 0, faille: 0, fini: 0 }); let P = neuf(); const REG = { facile: 0, leger: 0, son: 1, ...(range('monde_reglages') || {}) }; const garder = () => { if (!test.has('fige') || test.has('garde')) range('monde_partie', P); }, garderR = () => range('monde_reglages', REG);
 const vues = { has: i => P.vues.includes(i) }, pris = { has: x => P.eclats.includes(x) }; let morts = new Set();
 const L_ = k => { const r = RECIT[k]; return typeof r === 'function' ? r(P.c) : r; };
 // Le pays où l'on est : 1 Nivharden, 2 les Mines, 3 la Citadelle et ses eaux, 4 la Cicatrice.

@@ -1,6 +1,7 @@
 // Semis : gravats, éclats de pierre et herbes sèches posés au sol autour du héros, toujours aux mêmes endroits.
 import { THREE, matiere, TACTILE } from './base.js';
 import { sol, tablier, autour } from './monde.js';
+import { solTerrain, climats } from './terrain.js';
 import { K } from './macon.js';
 import { matBati } from './batir.js';
 const PAS = 1.5, R = TACTILE ? 10 : 18, NC = TACTILE ? 900 : 2600, NH = TACTILE ? 260 : 900;
@@ -22,7 +23,7 @@ const bord = (x, z, y) => autour(x, z).some(o => y < o.y1 - .1 && y + .5 > o.y0 
 function semer(i, j, y) {
   const L = [], den = bruit(i * .23 + 40, j * .23), her = bruit(i * .17, j * .17 + 70);
   for (let n = 0; n < 16; n++) {
-    const x = (i + hac(i, j, n * 5)) * PAS, z = (j + hac(i, j, n * 5 + 1)) * PAS, h = sol(x, z, y + 1), herbe = n > 9; if (Math.abs(h - y) > 5 || h < .25) continue; if (dans(x, z, h)) continue; const pr = bord(x, z, h), t = hac(i, j, n * 5 + 2);
+    const x = (i + hac(i, j, n * 5)) * PAS, z = (j + hac(i, j, n * 5 + 1)) * PAS, h = sol(x, z, y + 1), herbe = n > 9; if (Math.abs(h - y) > 5 || h < .25) continue; if (herbe && (h > solTerrain(x, z) + .12 || climats(x, z)[2] > .6)) continue; if (dans(x, z, h)) continue; const pr = bord(x, z, h), t = hac(i, j, n * 5 + 2);
     const a = sol(x + .25, z, h + .5) - h, b = sol(x, z + .25, h + .5) - h; if (Math.hypot(a, b) > .28) continue; const pont = tablier(x, z, h);
     if (t > (herbe ? (pont ? .12 : Math.max(0, her * 1.9 - .75) + (pr ? .35 : 0)) : .10 + den * den * .75 + (pr ? .5 : 0))) continue;
     const s = hac(i, j, n * 5 + 3), e = herbe ? .28 + .34 * s : .012 + .030 * s + .11 * Math.pow(s, 9) * (pr ? 1.6 : 1); O.position.set(x, h + (herbe ? -.01 : e * .22), z); O.rotation.set(herbe ? 0 : s * 6, t * 40, herbe ? 0 : s * 3); O.scale.set(e, e * (herbe ? 1 : .62), e * (herbe ? 1 : .8 + .4 * s)); O.updateMatrix(); L.push([herbe, O.matrix.clone()]);

@@ -105,7 +105,7 @@ export const ECLATS = [
 ];
 export const LANTERNES = [
   { id: 'cercle', nom: 'Le Cercle brisé', p: [214, 200] }, { id: 'foret', nom: 'La lisière d’Ombre', p: [470, 258] }, { id: 'cote', nom: 'La côte pâle', p: [184, 470] }, { id: 'mines', nom: 'Le carreau des Mines', p: [352, 552] }, { id: 'passe', nom: 'La passe du Sud', p: [646, 556] }, { id: 'plaine', nom: 'Les Marches grises', p: [772, 276] },
-  { id: 'gouffre', nom: 'Le bord du Gouffre', p: [692, 440] }, { id: 'antre', nom: 'Le seuil de l’Antre', p: [728, 632] }, { id: 'est', nom: 'La rive morte', p: [968, 396] }, { id: 'autel', nom: 'L’Autel de l’Ancien', p: [1122, 528] }, { id: 'digue', nom: 'La digue noyée', p: [1153, 500] }, { id: 'donjon', nom: 'Le guet du Donjon', p: [1140, 606] }, { id: 'citadelle', nom: 'Le parvis du Souverain', p: [1018, 296] },
+  { id: 'gouffre', nom: 'Le bord du Gouffre', p: [692, 440] }, { id: 'antre', nom: 'Le seuil de l’Antre', p: [728, 632] }, { id: 'est', nom: 'La rive morte', p: [968, 396] }, { id: 'autel', nom: 'L’Autel de l’Ancien', p: [1122, 528] }, { id: 'digue', nom: 'La digue noyée', p: [1153, 500] }, { id: 'donjon', nom: 'Le guet du Donjon', p: [1140, 606] }, { id: 'citadelle', nom: 'Le parvis du Souverain', p: [1034, 298] },
   { id: 'fort', nom: 'La porte du fort', p: [-186, 262] }, { id: 'caverne', nom: 'La bouche de la caverne', p: [544, 742] }, { id: 'gorge', nom: 'La gorge aux obélisques', p: [1108, 800] }, { id: 'profondeurs', nom: 'La rive des Profondeurs', p: [1404, 550] }, { id: 'cap', nom: 'Le cap du Souverain', p: [1366, 155] },
 ];
 // nom, sous-titre, centre et rayon en pixels : le lieu affiché est celui dont on est le plus près, à l'échelle de son rayon
