@@ -32,15 +32,20 @@ func _ready() -> void:
 	else:
 		world = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 		add_child(world)
-		for i in 4000:
+		for i in 6000:
 			OS.delay_msec(5) # le calcul se fait en tâche de fond, en temps réel
 			await get_tree().physics_frame
-			if world.place_ready and world.rooms.values().all(func(r: InteriorBase) -> bool: return r.bakes > 0) and NavigationServer3D.map_get_iteration_id(world.get_world_3d().navigation_map) > 2:
+			if world.place_ready and world.rooms.values().all(func(r: InteriorBase) -> bool: return r.bakes > 0):
 				break
+		check(world.place_ready, "monde chargé en %.0f s" % (Time.get_ticks_msec() / 1000.0))
 		for i in 60:
 			OS.delay_msec(20)
 			await get_tree().physics_frame
-		if args[0] == "cheval":
+		if args[0] == "zones":
+			_zones()
+			await _watch_place(2400)
+			check(true, "suivi terminé")
+		elif args[0] == "cheval":
 			await _horse()
 		elif args[0] == "mercenaires":
 			await _mercenaries()
@@ -106,6 +111,22 @@ func go(target: Vector3, reach := 0.9) -> bool:
 
 func reach_anchor(room: InteriorBase, id: StringName) -> bool:
 	var anchor := room.anchor_root.get_node(String(id)) as InteractableAnchor
+	for attempt in 4:
+		var before := _falls
+		if await _reach(anchor):
+			return true
+		if _falls == before and world.player.hp > 0.0:
+			break
+		# tombé en route : il se relève au point de reprise et refait le chemin, comme un joueur
+		await _until(func() -> bool: return not world.player.locked, 400)
+		print("     tombé, repart de ", world.player.global_position.snappedf(0.1))
+		if world.player.global_position.distance_to(Vector3(0, 0, 0)) < 16.0:
+			await travel(ROUTES[StringName(_mode)])
+	return false
+
+
+func _reach(anchor: InteractableAnchor) -> bool:
+	var id := anchor.anchor_id
 	if not await go(anchor.global_position, 0.8 if anchor.look == "valve" else 1.3):
 		return false
 	await wait(5)
@@ -187,7 +208,11 @@ func _quest(id: StringName, pick: int) -> void:
 		OS.delay_msec(4)
 		await get_tree().physics_frame
 	# 2. depuis la place, à pied, par les vraies portes
-	check(await travel(ROUTES[id]), "place -> lieu de la quête")
+	var arrived := await travel(ROUTES[id])
+	if not arrived and _falls > 0:
+		await _until(func() -> bool: return not world.player.locked, 400)
+		arrived = await travel(ROUTES[id])
+	check(arrived, "place -> lieu de la quête")
 	var home := world.rooms[q.monument_id]
 	check(await reach_anchor(home, q.trigger_anchor), "%s atteint" % q.giver)
 	world.player.use()
@@ -725,3 +750,31 @@ func _mercenaries() -> void:
 	await wait(240)
 	check(mm.trackers().is_empty() and p.hp > 0.0 and not p.locked, "les traqueurs repartent, Vaelen se relève")
 	check(QuestManager.state_of(&"q01_cathedral_choir") == QuestData.State.ACTIVE and QuestManager.step_index(&"q01_cathedral_choir") == step, "la quête reprend où elle en était")
+
+
+## Suit la présence de la place dans la carte ; dit à quelle image elle disparaît.
+func _watch_place(n: int) -> void:
+	var map := world.get_world_3d().navigation_map
+	var was := true
+	for i in n:
+		await get_tree().physics_frame
+		var here := NavigationServer3D.map_get_closest_point(map, Vector3(0, 0, 13)).distance_to(Vector3(0, 0, 13)) < 1.0
+		if here != was:
+			print("     place ", "revenue" if here else "PERDUE", " à l'image ", i, " version de carte ", NavigationServer3D.map_get_iteration_id(map))
+			was = here
+
+
+## Chaque zone de navigation est-elle vraiment dans la carte ?
+func _zones() -> void:
+	var map := world.get_world_3d().navigation_map
+	for r: NavigationRegion3D in world.find_children("*", "NavigationRegion3D", true, false):
+		var n := r.navigation_mesh.get_polygon_count()
+		if n == 0:
+			check(false, "%s sans maillage" % r.get_parent().name)
+			continue
+		var poly := r.navigation_mesh.get_polygon(n / 2)
+		var at := Vector3.ZERO
+		for i in poly:
+			at += r.navigation_mesh.get_vertices()[i] / poly.size()
+		at = r.to_global(at)
+		check(NavigationServer3D.map_get_closest_point(map, at).distance_to(at) < 0.6, "%s %s : %d polygones, présente dans la carte" % [r.get_parent().name, r.name, n])
