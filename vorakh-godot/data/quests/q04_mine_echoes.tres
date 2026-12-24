@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_ugg0f"]
+
+[resource]
+script = ExtResource("1_ugg0f")
+id = &"q04_mine_echoes"
+title = "L'écho sous les rails"
+monument_id = &"mines"
+giver = "Grum des Profondeurs"
+giver_kind = "scribe"
+place = "à l'entrée des mines, au fond de la Cité des Neiges"
+act = 2
+required_level = 4
+required_quests = Array[StringName]([&"q03_sentinel_oath"])
+xp_reward = 250
+memory = "le souffle"
+synopsis = "« J'écris le nom de ceux qui tapent encore en bas. Ma plume va plus vite que leurs coups, et ça m'inquiète. Suis le rail du bas jusqu'au puits. Rapporte trois éclats. Et garde ton épée sortie. »"
+campaign_link = "Les mineurs creusaient pour rejoindre Vaelen, enfermé dehors. Ils ont ouvert la faille par en dessous."
+trigger_anchor = &"grum"
+steps = Array[Dictionary]([{
+"hint": "Le rail du bas passe sous la passerelle.",
+"id": "puits",
+"notes": {
+&"puits": "Au fond du puits, quelqu'un compte à voix basse. Il s'arrête quand tu te penches."
+},
+"targets": [&"puits"],
+"text": "Suivre le rail inférieur jusqu'au puits central",
+"type": "collect"
+}, {
+"hint": "Trois wagonnets, trois éclats. Les Esprits des Mines rôdent.",
+"id": "eclats",
+"notes": {
+&"eclat_a": "L'éclat vibre : « …encore un mètre… »",
+&"eclat_b": "L'éclat vibre : « …je l'entends qui frappe, de l'autre côté… »",
+&"eclat_c": "L'éclat vibre : « …Vaelen, tiens bon, on arrive. »"
+},
+"targets": [&"eclat_a", &"eclat_b", &"eclat_c"],
+"text": "Récupérer les éclats résonnants près des wagonnets",
+"type": "collect"
+}, {
+"hint": "La galerie effondrée, derrière le puits.",
+"id": "galerie",
+"options": [{
+"id": "liberer",
+"label": "Libérer l'esprit : dire que tu es sorti",
+"result": "Les coups s'arrêtent. Une pioche tombe, puis dix. Puis le silence, enfin."
+}, {
+"id": "sceller_galerie",
+"label": "Sceller la galerie : la faille passe avant",
+"result": "La pierre retombe. De l'autre côté, on tape une fois, pour dire merci."
+}],
+"targets": [&"galerie"],
+"text": "Libérer l'esprit mineur ou sceller la galerie",
+"type": "choice"
+}])
+states = {
+"abandoned": "La plume reprend, plus vite.",
+"active": "« Trois éclats. Je tiens déjà la page. »",
+"before": "Une plume gratte dans le noir.",
+"resolved": "« Ta page est toujours blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse. »"
+}
+rewards = Array[Dictionary]([{
+"id": "pioche_resonnante",
+"label": "Objet clé : Pioche Résonnante",
+"text": "Tes coups portent plus fort. La Crypte, les Ruines et le Hameau sont ouverts.",
+"type": "buff"
+}, {
+"id": "lore_veines",
+"label": "Carte des Veines Oubliées",
+"text": "Toutes les galeries convergent vers un point : la porte fermée.",
+"type": "lore"
+}])

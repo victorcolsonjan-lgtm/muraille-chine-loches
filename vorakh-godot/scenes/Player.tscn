@@ -36,7 +36,7 @@ margin = 0.08
 current = true
 fov = 72.0
 near = 0.08
-far = 260.0
+far = 420.0
 
 [node name="Lantern" type="OmniLight3D" parent="Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.3, -0.2)
@@ -55,9 +55,9 @@ color = Color(0.03, 0.03, 0.04, 1)
 
 [node name="Tracker" type="Label" parent="HUD"]
 offset_left = 28.0
-offset_top = 24.0
-offset_right = 520.0
-offset_bottom = 120.0
+offset_top = 118.0
+offset_right = 470.0
+offset_bottom = 220.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18

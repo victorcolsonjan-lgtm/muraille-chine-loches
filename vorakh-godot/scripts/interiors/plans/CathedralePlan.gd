@@ -23,10 +23,6 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.55, 0.65, 0.78), "ambient": Color(0.42, 0.52, 0.72), "ambient_energy": 1.0, "fog": Color(0.42, 0.5, 0.64), "fog_density": 0.006, "volumetric": 0.012, "sun": Color(0.95, 0.97, 1.0), "sun_energy": 1.3, "sun_rot": Vector3(-42, 62, 0), "exposure": 1.35 }
 
 
-func patrol() -> Array[Vector3]:
-	return [Vector3(-8.5, 0.1, -12), Vector3(-8.5, 0.1, -37), Vector3(0, 0.1, -41), Vector3(8.5, 0.1, -37), Vector3(8.5, 0.1, -12)]
-
-
 func build(b: InteriorBuilder) -> void:
 	b.floor_rect(-9, 9, 0, 10, 0.0, "snow", 3.0)
 	b.floor_rect(-12, 12, -52.5, 0, 0.0, "floor", 1.7)
@@ -176,15 +172,11 @@ func anchors() -> Array[Dictionary]:
 	var warm := Color(1.0, 0.72, 0.32)
 	var cold := Color(0.5, 0.78, 1.0)
 	return [
-		{ "id": "journal_chantre", "pos": Vector3(2.6, 0, -37), "yaw": 0.3, "label": "Lire le journal du chantre", "look": "book", "accent": warm },
-		{ "id": "partition_nord", "pos": Vector3(-9.6, 0, -23), "yaw": PI / 2, "label": "Prendre le fragment de partition", "look": "scroll", "accent": warm },
-		{ "id": "partition_sud", "pos": Vector3(9.6, 0, -29), "yaw": -PI / 2, "label": "Prendre le fragment de partition", "look": "scroll", "accent": warm },
-		{ "id": "partition_tribune", "pos": Vector3(2.6, 8, -3), "label": "Prendre le fragment de partition", "look": "scroll", "accent": warm },
-		{ "id": "cloche_aube", "pos": Vector3(-8.2, 0, -43), "yaw": 0.9, "label": "Sonner la cloche dorée", "look": "bell", "accent": Color(1.0, 0.75, 0.25), "note": 523.0 },
-		{ "id": "cloche_neige", "pos": Vector3(-8.2, 0, -48), "yaw": 0.6, "label": "Sonner la cloche blanche", "look": "bell", "accent": Color(0.85, 0.92, 1.0), "note": 392.0 },
-		{ "id": "cloche_nuit", "pos": Vector3(8.2, 0, -48), "yaw": -0.6, "label": "Sonner la cloche bleue", "look": "bell", "accent": Color(0.25, 0.45, 1.0), "note": 261.6 },
-		{ "id": "cloche_sang", "pos": Vector3(8.2, 0, -44.6), "yaw": -0.9, "label": "Sonner la cloche rouge", "look": "bell", "accent": Color(1.0, 0.22, 0.16), "note": 329.6 },
-		{ "id": "lutrin_choeur", "pos": Vector3(0, 0, -44.5), "label": "Chanter la dernière mesure", "look": "lectern", "accent": cold },
+		{ "id": "beatrice", "pos": Vector3(3.0, 0, -38.6), "yaw": -0.2, "label": "Parler à Sœur Béatrice", "look": "being", "kind": "tour", "accent": warm },
+		{ "id": "cloche_grave", "pos": Vector3(-8.2, 0, -43), "yaw": 0.9, "label": "Sonner la cloche sombre", "look": "bell", "accent": Color(0.25, 0.45, 1.0), "note": 196.0 },
+		{ "id": "cloche_moyenne", "pos": Vector3(8.2, 0, -47.5), "yaw": -0.6, "label": "Sonner la cloche grise", "look": "bell", "accent": Color(0.6, 0.72, 1.0), "note": 329.6 },
+		{ "id": "cloche_claire", "pos": Vector3(2.6, 8, -3), "label": "Sonner la cloche blanche", "look": "bell", "accent": Color(0.92, 0.96, 1.0), "note": 587.3 },
+		{ "id": "prisme_givre", "pos": Vector3(0, 0, -46.2), "label": "Tourner le prisme de givre", "look": "prism", "accent": cold },
 	]
 
 
@@ -195,7 +187,7 @@ func apply(room: InteriorBase, state: QuestData.State, step: int, choice: String
 	if state == QuestData.State.ABANDONED:
 		energy = 0.3
 	rose.light_energy = energy
-	rose.light_color = Color(0.5, 0.7, 1.0) if choice == &"silence" else Color(1.0, 0.72, 0.4)
-	dome.light_energy = 2.6 if state != QuestData.State.RESOLVED else (1.4 if choice == &"silence" else 5.0)
+	rose.light_color = Color(0.5, 0.7, 1.0) if choice == &"bruler_partition" else Color(1.0, 0.72, 0.4)
+	dome.light_energy = 2.6 if state != QuestData.State.RESOLVED else (1.4 if choice == &"bruler_partition" else 5.0)
 	if state == QuestData.State.RESOLVED:
 		room.move_to(&"porte_sacristie", Vector3(11.5, -1.9, -41), animated)

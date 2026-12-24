@@ -22,6 +22,11 @@ func anchors() -> Array[Dictionary]:
 	return []
 
 
+## Ciel de la région (voir WorldSky.LOOKS) : "neige", "brume", "lave", "celeste", "surreel"...
+func sky() -> StringName:
+	return &"neige"
+
+
 ## sky, ambient, ambient_energy, fog, fog_density, volumetric, sun, sun_energy, sun_rot, exposure
 func mood() -> Dictionary:
 	return {}
@@ -32,8 +37,8 @@ func bounds() -> AABB:
 	return AABB(Vector3(-10, -1, -30), Vector3(20, 20, 30))
 
 
-## Trajet d'une présence qui hante le lieu (vide : personne).
-func patrol() -> Array[Vector3]:
+## Spectres hostiles : [ { "kind": corps (voir Being.GHOSTS), "route": [points de ronde] } ]
+func ghosts() -> Array[Dictionary]:
 	return []
 
 

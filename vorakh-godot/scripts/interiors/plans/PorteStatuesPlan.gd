@@ -18,10 +18,6 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.5, 0.6, 0.74), "ambient": Color(0.36, 0.42, 0.56), "ambient_energy": 0.95, "fog": Color(0.3, 0.36, 0.48), "fog_density": 0.008, "volumetric": 0.006, "sun": Color(0.95, 0.96, 1.0), "sun_energy": 1.2, "sun_rot": Vector3(-46, 30, 0), "exposure": 1.35 }
 
 
-func patrol() -> Array[Vector3]:
-	return [Vector3(0, 0.1, -14), Vector3(-5, 0.1, -24), Vector3(0, 0.1, -33), Vector3(5, 0.1, -24)]
-
-
 func build(b: InteriorBuilder) -> void:
 	b.floor_rect(-24, 24, 0, 25, 0.0, "snow", 3.0)
 	for i in 16:
@@ -118,7 +114,8 @@ func _hall(b: InteriorBuilder) -> void:
 		b.rib(Vector3(-6.2, 9.5, -14.5 - i * 7.0), Vector3(6.2, 9.5, -14.5 - i * 7.0), 4.2, 0.6)
 	b.floor_rect(-13, 13, -41, -11, 14.8, "stone", 3.0, 0.9)
 	# grande niche, visible du dehors comme l'arc géant dans la falaise
-	b.wall(Vector3(-12, 0, -40), Vector3(12, 0, -40), 14.0, 1.6, [{ "s": 12.0, "w": 7.0, "h": 11.5 }])
+	b.wall(Vector3(-12, 0, -40), Vector3(12, 0, -40), 14.0, 1.6, [{ "s": 12.0, "w": 7.0, "h": 11.5 }, { "s": 20.5, "w": 3.2, "h": 4.6 }])
+	_north_gate(b)
 	b.box(Vector3(0, 6, -43.4), Vector3(9, 13, 0.8), "dark")
 	b.floor_rect(-3.6, 3.6, -43, -39, 0.8, "trim", 1.4, 0.9)
 	b.stairs(Vector3(0, 0, -36.8), Vector3(0, 0.8, -38.8), 6.0, "trim")
@@ -132,26 +129,37 @@ func _hall(b: InteriorBuilder) -> void:
 	b.rocks(Vector3(-14, 16, -27), Vector3(14, 16, -27), 16, 10.0, "rock", false, true)
 
 
+## Porte nord : elle s'ouvre quand le serment est réglé, et donne sur la Cité des Neiges.
+func _north_gate(b: InteriorBuilder) -> void:
+	b.floor_rect(6.3, 10.7, -48, -39.5, 0.0, "floor", 1.6)
+	for x: float in [6.4, 10.6]:
+		b.wall(Vector3(x, 0, -40.8), Vector3(x, 0, -48), 6.0, 0.8, [], "stone", false)
+	for z: float in [-42.0, -45.0, -47.6]:
+		b.rib(Vector3(6.8, 3.2, z), Vector3(10.2, 3.2, z), 1.9, 0.4)
+	b.box(Vector3(8.5, 6.0, -44.4), Vector3(5.4, 0.6, 7.4), "stone")
+	b.torch(Vector3(6.85, 2.4, -44), Vector3(1, 0, 0))
+	b.mover(&"porte_nord", Vector3(8.5, 2.3, -40.2), Vector3(3.2, 4.6, 0.6), "wood")
+
+
 func anchors() -> Array[Dictionary]:
 	var gold := Color(1.0, 0.78, 0.35)
-	var blue := Color(0.5, 0.74, 1.0)
 	return [
-		{ "id": "capitaine", "pos": Vector3(2.9, 0, 5.4), "yaw": 0.5, "label": "Parler à la dernière sentinelle", "look": "npc", "accent": gold },
-		{ "id": "plaque_garde", "pos": Vector3(-6.6, 0, -8.6), "yaw": 0.3, "label": "Lire la plaque du corps de garde", "look": "book", "accent": gold },
-		{ "id": "plaque_treuil", "pos": Vector3(-2.4, 7.6, -8.6), "yaw": 0.4, "label": "Lire la plaque du treuil", "look": "book", "accent": gold },
-		{ "id": "plaque_cour", "pos": Vector3(-9.0, 0, 5.5), "yaw": 0.7, "label": "Lire la plaque de la cour", "look": "book", "accent": gold },
-		{ "id": "blason_loup", "pos": Vector3(-7.0, 0, -18), "yaw": PI / 2, "label": "Tourner le blason du Loup", "look": "crest", "accent": blue },
-		{ "id": "blason_corbeau", "pos": Vector3(7.0, 0, -18), "yaw": -PI / 2, "label": "Tourner le blason du Corbeau", "look": "crest", "accent": blue },
-		{ "id": "blason_cerf", "pos": Vector3(-7.0, 0, -28.5), "yaw": PI / 2, "label": "Tourner le blason du Cerf", "look": "crest", "accent": blue },
-		{ "id": "blason_ours", "pos": Vector3(7.0, 0, -28.5), "yaw": -PI / 2, "label": "Tourner le blason de l'Ours", "look": "crest", "accent": blue },
-		{ "id": "registre_dettes", "pos": Vector3(0, 0, -35), "label": "Ouvrir le registre des dettes", "look": "lectern", "accent": gold },
+		{ "id": "alaric", "pos": Vector3(2.9, 0, 6.4), "yaw": 0.3, "label": "Parler au capitaine Alaric", "look": "being", "kind": "horloge", "accent": gold },
+		{ "id": "statue_ouest", "pos": Vector3(-5.6, 0, 7.4), "label": "Examiner la statue de l'ouest", "look": "plaque", "accent": gold },
+		{ "id": "statue_est", "pos": Vector3(6.4, 0, 7.6), "label": "Examiner la statue de l'est", "look": "plaque", "accent": gold },
+		{ "id": "blason_loup", "pos": Vector3(-6.6, 0, -8.8), "yaw": 0.3, "label": "Prendre le blason du Loup", "look": "part", "accent": Color(0.6, 0.78, 1.0) },
+		{ "id": "blason_ours", "pos": Vector3(-9.4, 0, -7.0), "yaw": 0.9, "label": "Prendre le blason de l'Ours", "look": "part", "accent": Color(1.0, 0.5, 0.3) },
+		{ "id": "blason_corbeau", "pos": Vector3(-6.4, 0, -2.6), "yaw": -0.4, "label": "Prendre le blason du Corbeau", "look": "part", "accent": Color(0.7, 0.7, 0.75) },
+		{ "id": "registre_serment", "pos": Vector3(0, 0, -35), "label": "Ouvrir le registre du serment", "look": "lectern", "accent": gold },
 	]
 
 
-func apply(room: InteriorBase, state: QuestData.State, step: int, choice: StringName, _animated: bool) -> void:
+func apply(room: InteriorBase, state: QuestData.State, step: int, choice: StringName, animated: bool) -> void:
 	var glow := room.piece(&"lueur_niche") as OmniLight3D
 	glow.light_energy = 1.4 + step * 1.6
-	glow.light_color = Color(1.0, 0.76, 0.4) if choice == &"effacer" else Color(0.55, 0.7, 1.0)
+	glow.light_color = Color(1.0, 0.76, 0.4) if choice == &"briser" else Color(0.55, 0.7, 1.0)
 	var lit := step >= 2 or state == QuestData.State.RESOLVED
 	room.show_piece(&"feu_g", lit)
 	room.show_piece(&"feu_d", lit)
+	if state == QuestData.State.RESOLVED:
+		room.move_to(&"porte_nord", Vector3(8.5, -2.6, -40.2), animated, 3.0)

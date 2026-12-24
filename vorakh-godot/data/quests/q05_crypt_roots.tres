@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_242or"]
+
+[resource]
+script = ExtResource("1_242or")
+id = &"q05_crypt_roots"
+title = "L'écho sous les racines"
+monument_id = &"crypte"
+giver = "Le Voyant aux Racines"
+giver_kind = "voyant"
+place = "dans la Crypte aux Cristaux, à l'est de la place"
+act = 3
+required_level = 5
+required_quests = Array[StringName]([&"q04_mine_echoes"])
+xp_reward = 300
+memory = "la mémoire"
+synopsis = "« J'ai fermé mes yeux pour ne garder que celui du milieu. Il voit six piliers. Combien portent encore un nom ? Compte, puis rends-leur du feu sans réveiller la glace. »"
+campaign_link = "Les quatre piliers gravés sont ceux du Sceau. Le Voyant sait qu'il en fallait un cinquième, vivant."
+trigger_anchor = &"voyant"
+steps = Array[Dictionary]([{
+"hint": "Les gravures luisent faiblement, à hauteur d'homme. Fais le tour avant de répondre à la stèle.",
+"id": "compte",
+"options": [{
+"id": "trois",
+"label": "Trois",
+"result": "La stèle reste sombre. Un pilier t'a échappé."
+}, {
+"id": "quatre",
+"label": "Quatre",
+"ok": true,
+"result": "« Quatre morts pour quatre piliers. Et toi, tu étais déjà en route. »"
+}, {
+"id": "six",
+"label": "Six",
+"result": "La stèle reste sombre. Deux d'entre eux n'ont jamais eu de nom."
+}],
+"targets": [&"stele"],
+"text": "Compter les piliers gravés de la crypte",
+"type": "answer"
+}, {
+"hint": "Deux braseros sont assez loin de la glace. Les autres la feraient éclater.",
+"id": "braseros",
+"notes": {
+&"brasero_nord": "Quelque chose, derrière le mur, se remet à pousser.",
+&"brasero_sud": "La flamme monte, droite. La glace ne bronche pas."
+},
+"targets": [&"brasero_sud", &"brasero_nord"],
+"text": "Allumer deux braseros froids sans briser les cristaux",
+"type": "collect",
+"wrong": {
+&"brasero_glace_e": "Une fissure court dans la glace. Trop près : tu retiens ta flamme.",
+&"brasero_glace_o": "Le cristal voisin gémit. Trop près : tu retiens ta flamme."
+}
+}, {
+"hint": "Le mur du fond s'est ouvert.",
+"id": "fresque",
+"options": [{
+"id": "dire",
+"label": "Demander que tout soit dit",
+"result": "Cinq silhouettes sur la fresque. La cinquième porte ta lanterne."
+}, {
+"id": "taire",
+"label": "Garder la fresque dans l'ombre",
+"result": "Tu couvres la cinquième silhouette de ta main. Elle est froide, et à ta taille."
+}],
+"targets": [&"fresque"],
+"text": "Recevoir la mémoire de l'architecte",
+"type": "choice"
+}])
+states = {
+"abandoned": "Le grand œil se ferme à demi.",
+"active": "« Ne compte pas avec tes yeux. Les tiens sont neufs. »",
+"before": "Des racines respirent sous les dalles.",
+"resolved": "« Maintenant tu te souviens. Pardon. »"
+}
+rewards = Array[Dictionary]([{
+"id": "eclat_cristallin",
+"label": "Objet clé : Éclat Cristallin",
+"text": "Tu résistes mieux aux spectres.",
+"type": "buff"
+}, {
+"id": "lore_pierres",
+"label": "Liturgie des Pierres",
+"text": "« Il faut un vivant pour tenir le cinquième pilier. Ou quelqu'un qui croit l'être. »",
+"type": "lore"
+}])

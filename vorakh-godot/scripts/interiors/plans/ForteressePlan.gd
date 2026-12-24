@@ -21,10 +21,6 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.09, 0.03, 0.02), "ambient": Color(0.72, 0.42, 0.32), "ambient_energy": 1.0, "fog": Color(0.3, 0.11, 0.05), "fog_density": 0.006, "volumetric": 0.005, "exposure": 1.4 }
 
 
-func patrol() -> Array[Vector3]:
-	return [Vector3(-9, HIGH + 0.1, -18), Vector3(-9, HIGH + 0.1, -24), Vector3(9, HIGH + 0.1, -24), Vector3(9, HIGH + 0.1, -18)]
-
-
 func build(b: InteriorBuilder) -> void:
 	b.tint = "basalt"
 	b.floor_rect(-6, 6, 18, 26, 0.0, "basalt", 1.8)
@@ -143,17 +139,23 @@ func _hall(b: InteriorBuilder) -> void:
 
 func anchors() -> Array[Dictionary]:
 	var ember := Color(1.0, 0.45, 0.14)
-	var cold := Color(0.45, 0.8, 1.0)
 	return [
-		{ "id": "apprentie", "pos": Vector3(4.6, HIGH, -18.4), "yaw": 0.5, "label": "Parler à l'apprentie", "look": "npc", "accent": ember },
-		{ "id": "vanne_ouest", "pos": Vector3(-11.6, HIGH, -22), "yaw": PI / 2, "label": "Tourner la vanne ouest", "look": "valve", "accent": ember },
-		{ "id": "vanne_canal", "pos": Vector3(-4.6, HIGH, -25.8), "yaw": 0.0, "label": "Tourner la vanne du canal", "look": "valve", "accent": ember },
-		{ "id": "vanne_est", "pos": Vector3(11.6, HIGH, -22), "yaw": -PI / 2, "label": "Tourner la vanne est", "look": "valve", "accent": ember },
-		{ "id": "piece_soufflet", "pos": Vector3(-10.8, HIGH, -37), "label": "Récupérer la valve du soufflet", "look": "part", "accent": cold },
-		{ "id": "piece_noyau", "pos": Vector3(10.8, HIGH, -37), "label": "Récupérer le noyau fêlé", "look": "part", "accent": cold },
-		{ "id": "piece_moule", "pos": Vector3(-6.4, HIGH, -44.2), "label": "Récupérer le moule", "look": "part", "accent": cold },
-		{ "id": "coeur_forge", "pos": Vector3(0, HIGH, -38.4), "label": "Décider du sort du cœur", "look": "lectern", "accent": cold },
+		{ "id": "ignis", "pos": Vector3(4.6, HIGH, -18.4), "yaw": 0.4, "label": "Parler à Ignis", "look": "being", "kind": "souverain", "accent": ember },
+		{ "id": "vanne_ouest", "pos": Vector3(-11.6, HIGH, -22), "yaw": PI / 2, "label": "Tourner la vanne principale", "look": "valve", "accent": ember },
+		{ "id": "vanne_est", "pos": Vector3(11.6, HIGH, -22), "yaw": -PI / 2, "label": "Tourner la vanne de décharge", "look": "valve", "accent": ember },
+		{ "id": "noyau_froid", "pos": Vector3(-10.8, HIGH, -37), "label": "Extraire le noyau terne", "look": "part", "accent": Color(0.45, 0.5, 0.58) },
+		{ "id": "noyau_tiede", "pos": Vector3(10.8, HIGH, -37), "label": "Extraire le noyau qui bat", "look": "part", "accent": Color(1.0, 0.45, 0.2) },
+		{ "id": "noyau_brulant", "pos": Vector3(-6.4, HIGH, -44.2), "label": "Extraire le noyau blanc", "look": "part", "accent": Color(1.0, 0.95, 0.8) },
+		{ "id": "prototype", "pos": Vector3(0, HIGH, -38.4), "label": "Décider du sort du prototype", "look": "lectern", "accent": Color(0.45, 0.8, 1.0) },
 	]
+
+
+func ghosts() -> Array[Dictionary]:
+	return [{ "kind": "braises", "route": [Vector3(0, 0.1, 4), Vector3(-7, 0.1, -4), Vector3(7, 0.1, -4)] }]
+
+
+func sky() -> StringName:
+	return &"lave"
 
 
 func apply(room: InteriorBase, state: QuestData.State, step: int, choice: StringName, animated: bool) -> void:
@@ -168,6 +170,6 @@ func apply(room: InteriorBase, state: QuestData.State, step: int, choice: String
 		room.move_to(&"chaussee", Vector3(0, HIGH - 0.42, -30), animated, 3.2)
 		for id: StringName in [&"lueur_canal_g", &"lueur_canal_d"]:
 			(room.piece(id) as OmniLight3D).light_energy = 1.4
-	var relit := choice == &"rallumer"
+	var relit := choice == &"detruire"
 	room.show_piece(&"foyer", relit)
-	room.show_piece(&"coeur_froid", not relit and choice != &"prototype")
+	room.show_piece(&"coeur_froid", not relit)

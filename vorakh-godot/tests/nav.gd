@@ -5,6 +5,7 @@ extends Node
 func _ready() -> void:
 	QuestManager.save_path = "user://essai_nav.json"
 	QuestManager.reset_all()
+	Campaign.checkpoint_path = "user://essai_nav_reprise.json"
 	var world: World = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 	add_child(world)
 	for i in 4000:

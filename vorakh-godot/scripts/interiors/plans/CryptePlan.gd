@@ -21,10 +21,6 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.02, 0.025, 0.035), "ambient": Color(0.24, 0.3, 0.42), "ambient_energy": 1.0, "fog": Color(0.16, 0.2, 0.28), "fog_density": 0.01, "volumetric": 0.02, "exposure": 1.5 }
 
 
-func patrol() -> Array[Vector3]:
-	return [Vector3(-12, 0.1, -12), Vector3(-12, 0.1, -20), Vector3(0, 0.1, -16), Vector3(12, 0.1, -20), Vector3(12, 0.1, -12)]
-
-
 func build(b: InteriorBuilder) -> void:
 	b.tint = "warm"
 	_entrance(b)
@@ -52,6 +48,8 @@ func build(b: InteriorBuilder) -> void:
 			b.rib(Vector3(e * 9.5, 9.8, z), Vector3(e * 20, 9.8, z), 3.4, 0.8)
 			if e > 0.0:
 				b.rib(Vector3(-9.5, 9.8, z), Vector3(9.5, 9.8, z), 3.8, 0.8)
+		for z: float in ([-6.2, -16.0] if e < 0.0 else [-16.0, -25.8]): # quatre piliers sur six portent un nom
+			Kit.engrave(b, Vector3(e * 9.5, (0.0 if z == -16.0 else HIGH) + 1.9, z), 1.38, Color(1.0, 0.72, 0.36))
 		b.rib(Vector3(e * 9.5, 9.8, -6.2), Vector3(e * 9.5, 9.8, -16.0), 3.4, 0.8)
 		b.rib(Vector3(e * 9.5, 9.8, -16.0), Vector3(e * 9.5, 9.8, -25.8), 3.4, 0.8)
 		# murs latéraux, niches aveugles et roche
@@ -126,23 +124,27 @@ func _secret(b: InteriorBuilder) -> void:
 func anchors() -> Array[Dictionary]:
 	var warm := Color(1.0, 0.72, 0.36)
 	return [
-		{ "id": "archeologue", "pos": Vector3(-5.0, HIGH, -4.0), "yaw": 0.6, "label": "Parler à l'archéologue", "look": "npc", "accent": warm },
-		{ "id": "eclat_1", "pos": Vector3(-13, 0, -13.4), "label": "Prendre l'éclat résonnant", "look": "part", "accent": ICE },
-		{ "id": "eclat_2", "pos": Vector3(12.6, 0, -18.6), "label": "Prendre l'éclat résonnant", "look": "part", "accent": ICE },
-		{ "id": "eclat_3", "pos": Vector3(0, 0, -16), "label": "Prendre l'éclat résonnant", "look": "part", "accent": ICE },
-		{ "id": "eclat_4", "pos": Vector3(14.6, HIGH, -28), "label": "Prendre l'éclat résonnant", "look": "part", "accent": ICE },
-		{ "id": "eclat_5", "pos": Vector3(-14, HIGH, -28), "label": "Prendre l'éclat résonnant", "look": "part", "accent": ICE },
-		{ "id": "cristal_racine", "pos": Vector3(-6.4, HIGH, -30), "label": "Faire chanter le cristal des racines", "look": "crystal", "accent": Color(0.35, 1.0, 0.5), "note": 220.0 },
-		{ "id": "cristal_pierre", "pos": Vector3(-3.9, HIGH, -30), "label": "Faire chanter le cristal de pierre", "look": "crystal", "accent": Color(1.0, 0.72, 0.3), "note": 293.7 },
-		{ "id": "cristal_eau", "pos": Vector3(3.9, HIGH, -30), "label": "Faire chanter le cristal d'eau", "look": "crystal", "accent": Color(0.25, 0.6, 1.0), "note": 370.0 },
-		{ "id": "cristal_vide", "pos": Vector3(6.4, HIGH, -30), "label": "Faire chanter le cristal du Vide", "look": "crystal", "accent": Color(0.72, 0.32, 1.0), "note": 440.0 },
-		{ "id": "fresque", "pos": Vector3(0, HIGH, -43.4), "label": "Lire la fresque", "look": "lectern", "accent": Color(0.72, 0.5, 1.0) },
+		{ "id": "voyant", "pos": Vector3(-2.8, HIGH, -2.6), "yaw": 0.6, "label": "Parler au Voyant", "look": "being", "kind": "voyant", "accent": warm },
+		{ "id": "stele", "pos": Vector3(5.2, HIGH, -4.0), "yaw": -0.5, "label": "Répondre à la stèle", "look": "plaque", "accent": warm },
+		{ "id": "brasero_sud", "pos": Vector3(-13, 0, -13.0), "label": "Allumer le brasero", "look": "brazier", "accent": warm },
+		{ "id": "brasero_nord", "pos": Vector3(12.6, 0, -19.4), "label": "Allumer le brasero", "look": "brazier", "accent": warm },
+		{ "id": "brasero_glace_o", "pos": Vector3(-12.2, 0, -19.8), "label": "Allumer le brasero", "look": "brazier", "accent": ICE },
+		{ "id": "brasero_glace_e", "pos": Vector3(12.8, 0, -11.4), "label": "Allumer le brasero", "look": "brazier", "accent": ICE },
+		{ "id": "fresque", "pos": Vector3(0, HIGH, -43.4), "label": "Recevoir la mémoire", "look": "lectern", "accent": Color(0.72, 0.5, 1.0) },
 	]
+
+
+func ghosts() -> Array[Dictionary]:
+	return [{ "kind": "mineur", "route": [Vector3(0, 0.1, -20), Vector3(-6, 0.1, -16), Vector3(6, 0.1, -16)] }]
+
+
+func sky() -> StringName:
+	return &"cristal"
 
 
 func apply(room: InteriorBase, state: QuestData.State, step: int, choice: StringName, animated: bool) -> void:
 	if step >= 2 or state == QuestData.State.RESOLVED:
 		room.move_to(&"porte_secrete", Vector3(0, HIGH - 2.5, -32.5), animated, 3.5)
 	var glow := room.piece(&"lueur_fresque") as OmniLight3D
-	glow.light_color = Color(1.0, 0.78, 0.45) if choice == &"reveler" else Color(0.62, 0.46, 1.0)
+	glow.light_color = Color(1.0, 0.78, 0.45) if choice == &"dire" else Color(0.62, 0.46, 1.0)
 	glow.light_energy = 1.0 if choice == &"taire" else 2.6

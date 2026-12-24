@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_raud8"]
+
+[resource]
+script = ExtResource("1_raud8")
+id = &"q02_beacon_oil"
+title = "La dernière huile du guetteur"
+monument_id = &"tour_balise"
+giver = "Eldrin l'Éclaireur"
+giver_kind = "porteur"
+place = "au pied de la Tour-balise, au sud-ouest"
+act = 1
+required_level = 2
+required_quests = Array[StringName]([&"q01_cathedral_choir"])
+xp_reward = 150
+memory = "la lumière"
+synopsis = "« J'ai planté mes racines ici en attendant la relève. Regarde l'échafaudage avant d'y croire, puis trouve la résine qui ne ment pas. Il n'en reste qu'une. »"
+campaign_link = "Eldrin a vu la balise s'éteindre la nuit de la Brèche. C'est Vaelen qui était monté la rallumer."
+trigger_anchor = &"eldrin"
+steps = Array[Dictionary]([{
+"hint": "Le pied, le garde-corps et le bout du plancher, à droite de la tour.",
+"id": "echafaudage",
+"notes": {
+&"poteau_bout": "Des ongles dans le garde-corps. Et ton blason, gravé à l'envers.",
+&"poteau_corde": "La corde est neuve. Le nœud est le tien.",
+&"poteau_pied": "Le bois est scié à moitié, de l'intérieur. Quelqu'un ne voulait pas qu'on descende."
+},
+"targets": [&"poteau_pied", &"poteau_corde", &"poteau_bout"],
+"text": "Inspecter les échafaudages de la tour-balise",
+"type": "collect"
+}, {
+"hint": "Trois fioles dans les étages. La bonne résine coule encore.",
+"id": "fiole",
+"notes": {
+&"fiole_claire": "La résine glisse lentement contre le verre. Elle est vivante."
+},
+"targets": [&"fiole_claire"],
+"text": "Récupérer la fiole de résine intacte",
+"type": "collect",
+"wrong": {
+&"fiole_fendue": "La fiole est fendue. Il ne reste qu'une croûte au fond.",
+&"fiole_trouble": "La résine a gelé en étoile. Elle ne brûlera plus."
+}
+}, {
+"hint": "La vasque de la balise est sur la terrasse.",
+"id": "balise",
+"options": [{
+"id": "allumer",
+"label": "Rallumer la balise",
+"result": "Le feu prend. Tout en bas, un à un, des volets s'ouvrent."
+}, {
+"id": "garder",
+"label": "Garder l'huile pour la retraite",
+"result": "La tour reste noire. Vingt lanternes vivront une nuit de plus."
+}],
+"targets": [&"vasque"],
+"text": "Décider de la dernière huile, au sommet",
+"type": "choice"
+}])
+states = {
+"abandoned": "Une lanterne s'éteint sur ses branches.",
+"active": "« Ne monte pas par devoir. Monte pour voir. »",
+"before": "Des lanternes se balancent sans vent.",
+"resolved": "« Le monte-charge fonctionne. J'ai passé vingt ans à ne pas l'utiliser. »"
+}
+rewards = Array[Dictionary]([{
+"id": "lanternes_economes",
+"label": "Objet clé : Lanternes Économes",
+"text": "Ta lumière devient bleue, et le monte-charge de la tour se débloque.",
+"type": "cosmetic"
+}, {
+"id": "lore_garde",
+"label": "Journal de Garde Nord",
+"text": "« Il est monté seul. La flamme a tenu jusqu'à l'aube. Pas lui. »",
+"type": "lore"
+}])

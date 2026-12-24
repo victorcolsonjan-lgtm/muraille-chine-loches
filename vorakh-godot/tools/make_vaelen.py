@@ -88,6 +88,42 @@ for s in t / .46 * 2 * np.pi:
     for o in OS:
         K[o].append(r[o])
 g.animation("selle", t, {o: np.array(q) for o, q in K.items()}, {"bassin": np.tile([0, 1., 0], (13, 1))})
+
+
+def coup(nom, src, t0=0.0, t1=99.0):
+    """Geste d'arme capté, joué une fois, cap ramené devant."""
+    q = A["g"][src]
+    n = q["n"]
+    rot = np.frombuffer(ab, "<i2", n * 56, AO + q["q"]).reshape(n, 14, 4) / 32767.0
+    dep = np.frombuffer(ab, "<i2", n * 3, AO + q["p"]).reshape(n, 3) / 16000.0
+    a, b_ = max(0, int(t0 / q["dt"])), min(n, int(t1 / q["dt"]) + 1)
+    rot, dep = rot[a:b_].copy(), dep[a:b_].copy()
+    for i in range(1, len(rot)):
+        s = np.sign(np.sum(rot[i] * rot[i - 1], 1, keepdims=True))
+        rot[i] *= np.where(s == 0, 1, s)
+    rot /= np.linalg.norm(rot, axis=2, keepdims=True)
+    # instant de la frappe : vitesse maximale de la main droite
+    noms = [o[0] for o in H["os"]]
+    par = {o[0]: o[1] for o in H["os"]}
+    loc = {o[0]: np.array(o[2:5], float) for o in H["os"]}
+    main = []
+    for i in range(len(rot)):
+        P, Q = {}, {}
+        for o in noms:
+            r = R.from_quat(rot[i, OS.index(o)]) if o in OS else R.identity()
+            Q[o] = Q[par[o]] * r if par[o] else r
+            P[o] = P[par[o]] + Q[par[o]].apply(loc[o]) if par[o] else loc[o]
+        main.append(P["mainD"] + Q["mainD"].apply([0, 0, 1.0]))
+    v = np.linalg.norm(np.diff(main, axis=0), axis=1) / q["dt"]
+    print(nom, "durée %.2f frappe %.2f vitesse %.1f" % ((len(rot) - 1) * q["dt"], (np.argmax(v) + .5) * q["dt"], v.max()), "cap %.2f" % np.arctan2(main[int(np.argmax(v))][0], main[int(np.argmax(v))][2]))
+    g.animation(nom, np.arange(len(rot)) * q["dt"], {o: rot[:, i] for i, o in enumerate(OS)}, {"bassin": np.stack([dep[:, 0] * 0, dep[:, 1], 0 * dep[:, 0]], 1)})
+
+
+coup("leger1", "t1", .45, 1.55); coup("leger2", "t2", .45, 1.6); coup("leger3", "t3", .7, 1.85); coup("lourd", "lourd", .45, 2.1)
+coup("parade", "parade", 0, .95); coup("garde", "garde", .2, .95); coup("bond", "saut", .2, 1.5); coup("roule", "sautP", .1, .45)
+if len(sys.argv) > 2:  # étude : clips entiers
+    for n in ["t1", "t2", "t3", "saut", "sautP"]:
+        coup(n, n)
 out = Path(__file__).parent.parent / "models" / "vaelen.glb"
 g.save(out)
 print(out, round(out.stat().st_size / 1e6, 1), "Mo")

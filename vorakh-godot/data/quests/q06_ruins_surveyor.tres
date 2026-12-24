@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_7uwhk"]
+
+[resource]
+script = ExtResource("1_7uwhk")
+id = &"q06_ruins_surveyor"
+title = "L'arpenteur du précipice"
+monument_id = &"ruines"
+giver = "L'Érudit Mille-Pattes"
+giver_kind = "erudit"
+place = "aux Ruines du Précipice, au sud de la place"
+act = 3
+required_level = 6
+required_quests = Array[StringName]([&"q05_crypt_roots"])
+xp_reward = 350
+memory = "la mesure"
+synopsis = "« Quarante jambes, et pas une seule qui ose le vide. Passe les hautes arches, prends mon astrolabe au sommet du donjon. Ensuite nous parlerons de ce qu'il mesure. »"
+campaign_link = "L'astrolabe montre que la faille grandit à chaque pas de Vaelen."
+trigger_anchor = &"erudit"
+steps = Array[Dictionary]([{
+"hint": "Le premier repère est sur la deuxième pile, le second sur le chemin de ronde. Ne t'arrête pas sur les planches.",
+"id": "arches",
+"notes": {
+&"repere_pile": "« Ne regarde pas en bas. Il n'y a pas de bas. »",
+&"repere_ronde": "Le repère est usé par une seule main, posée mille fois."
+},
+"targets": [&"repere_pile", &"repere_ronde"],
+"text": "Traverser les arches supérieures instables",
+"type": "collect"
+}, {
+"hint": "Au dernier étage du donjon.",
+"id": "astrolabe",
+"notes": {
+&"astrolabe": "L'aiguille ne montre pas le nord. Elle te montre, toi."
+},
+"targets": [&"astrolabe"],
+"text": "Récupérer l'astrolabe fêlé au sommet",
+"type": "collect"
+}, {
+"hint": "L'Érudit attend sur l'esplanade.",
+"id": "releves",
+"options": [{
+"id": "transmettre",
+"label": "Transmettre les relevés",
+"result": "« La faille s'ouvre d'un pas à chacun de tes pas. J'aurais préféré me tromper. »"
+}, {
+"id": "effacer",
+"label": "Effacer les relevés",
+"result": "La craie part sous ta paume. L'Érudit n'a rien vu. Il a tout noté."
+}],
+"targets": [&"erudit"],
+"text": "Transmettre les relevés ou les effacer",
+"type": "choice"
+}])
+states = {
+"abandoned": "Quarante jambes se replient en silence.",
+"active": "« Marche. C'est l'immobilité qui tombe. »",
+"before": "Des pages tournent, quelque part au bord du vide.",
+"resolved": "« Le pont est solide, maintenant. C'est toi qui l'es moins. »"
+}
+rewards = Array[Dictionary]([{
+"id": "compas_altitude",
+"label": "Objet clé : Compas d'Altitude",
+"text": "Un pont solide rejoint la première pile. La route des laves est ouverte.",
+"type": "shortcut"
+}, {
+"id": "lore_arches",
+"label": "Plans des Arches Hautes",
+"text": "Dans la marge : « Le onzième pèse moins lourd qu'un homme. »",
+"type": "lore"
+}])

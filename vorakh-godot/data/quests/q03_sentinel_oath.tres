@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_cut4x"]
+
+[resource]
+script = ExtResource("1_cut4x")
+id = &"q03_sentinel_oath"
+title = "Le serment des sentinelles"
+monument_id = &"porte_statues"
+giver = "Capitaine Alaric"
+giver_kind = "horloge"
+place = "devant la Porte des Sentinelles, au nord"
+act = 2
+required_level = 3
+required_quests = Array[StringName]([&"q01_cathedral_choir", &"q02_beacon_oil"])
+xp_reward = 200
+memory = "la parole"
+synopsis = "« J'ai donné ma tête à garder et on me l'a perdue. Le reste tient l'heure. Regarde ce que mes deux statues ont juré, trouve le blason qui leur manque, et décide pour moi. »"
+campaign_link = "Alaric a fermé la porte sur Vaelen. L'ordre était juste. Il ne s'en remet pas."
+trigger_anchor = &"alaric"
+steps = Array[Dictionary]([{
+"hint": "Une statue de chaque côté de l'entrée.",
+"id": "statues",
+"notes": {
+&"statue_est": "Le visage a été martelé. Dessous, on lit encore : « le Loup baisse les yeux ».",
+&"statue_ouest": "Sur l'écu : trois crocs, et un creux de la taille d'une main. « Celui qui est resté dehors. »"
+},
+"targets": [&"statue_ouest", &"statue_est"],
+"text": "Examiner les deux statues de pierre",
+"type": "collect"
+}, {
+"hint": "La tour de gauche. Les statues ont décrit l'animal.",
+"id": "blason",
+"notes": {
+&"blason_loup": "Le Loup, les yeux baissés. Au dos, un prénom gratté : le tien."
+},
+"targets": [&"blason_loup"],
+"text": "Retrouver le blason manquant dans le corps de garde",
+"type": "collect",
+"wrong": {
+&"blason_corbeau": "Un corbeau, bec ouvert. Il a crié, puis il est entré.",
+&"blason_ours": "Un ours, tête haute. Celui-là est entré le premier."
+}
+}, {
+"hint": "Le registre est ouvert devant la grande niche.",
+"id": "serment",
+"options": [{
+"id": "sceller",
+"label": "Sceller le serment : la porte garde sa loi",
+"result": "La sentinelle abaisse son épée. La porte du nord s'ouvre, et te compte."
+}, {
+"id": "briser",
+"label": "Briser le serment : plus personne ne restera dehors",
+"result": "Le registre se fend. La porte du nord s'ouvre, et ne se refermera plus."
+}],
+"targets": [&"registre_serment"],
+"text": "Sceller ou briser le serment de la porte",
+"type": "choice"
+}])
+states = {
+"abandoned": "Le balancier ralentit. Il a l'habitude d'attendre.",
+"active": "« Tic. Je t'écoute. Tac. »",
+"before": "Trois lanternes brûlent là où devrait être un visage.",
+"resolved": "« La cité est derrière la salle, au nord. Dis-leur que j'ai ouvert. »"
+}
+rewards = Array[Dictionary]([{
+"id": "sceau_guet",
+"label": "Objet clé : Sceau du Guet",
+"text": "La porte nord s'ouvre sur la Cité des Neiges.",
+"type": "shortcut"
+}, {
+"id": "lore_portes",
+"label": "Édit des Portes Fermées",
+"text": "« À minuit, on ferme. Quel que soit le nom de celui qui frappe. »",
+"type": "lore"
+}])

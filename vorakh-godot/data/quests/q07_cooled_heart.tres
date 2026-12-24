@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_aoo62"]
+
+[resource]
+script = ExtResource("1_aoo62")
+id = &"q07_cooled_heart"
+title = "Le cœur refroidi de la forge"
+monument_id = &"forteresse"
+giver = "Ignis, Maître de la Forge"
+giver_kind = "souverain"
+place = "dans la Forge du Volcan, à l'ouest de la place"
+act = 4
+required_level = 7
+required_quests = Array[StringName]([&"q06_ruins_surveyor"])
+xp_reward = 400
+memory = "la chaleur"
+synopsis = "« J'étais roi. Ma couronne a coulé dans mes yeux, et j'ai vu plus clair. Au-dessus du pont de lave, dans ma cité, une vanne secondaire. Ferme-la. Puis passe le canal et prends le noyau qui bat encore. »"
+campaign_link = "Le prototype devait remplacer Vaelen dans le Sceau. Il bat au rythme de son cœur disparu."
+trigger_anchor = &"ignis"
+steps = Array[Dictionary]([{
+"hint": "Elle est dans la Cité des Laves, sur la porte du pont. Aiguille en bas : fermée.",
+"id": "vanne",
+"labels": ["Aiguille en haut : ouverte", "Aiguille à droite : à demi ouverte", "Aiguille en bas : fermée", "Aiguille à gauche : à demi ouverte"],
+"solution": {
+&"vanne_secondaire": 2
+},
+"targets": [&"vanne_secondaire"],
+"text": "Fermer la vanne secondaire au-dessus du pont de lave",
+"type": "align",
+"wrong": {
+&"vanne_est": "La vanne de décharge. La pression la tient ouverte.",
+&"vanne_ouest": "La vanne principale. La toucher noierait la halle."
+}
+}, {
+"hint": "La chaussée est sortie de la lave. Trois noyaux au fond de la halle : cherche celui qui bat.",
+"id": "noyau",
+"notes": {
+&"noyau_tiede": "Il bat. Lentement. Tu cherches ton pouls pour comparer, et tu ne le trouves pas."
+},
+"targets": [&"noyau_tiede"],
+"text": "Extraire le noyau de scorie encore tiède",
+"type": "collect",
+"wrong": {
+&"noyau_brulant": "Trop chaud : la scorie se fend quand tu approches.",
+&"noyau_froid": "Froid, terne, mort."
+}
+}, {
+"hint": "Le cœur gelé est au centre du foyer.",
+"id": "prototype",
+"options": [{
+"id": "detruire",
+"label": "Détruire le prototype : pas de second Vaelen",
+"result": "Le noyau se tait dans ta main. La forge reprend son souffle, et toi le tien."
+}, {
+"id": "achever",
+"label": "Achever le prototype : la vallée d'abord",
+"result": "Un cœur de métal se met à battre. Quelqu'un prendra ta place, si tu la quittes."
+}],
+"targets": [&"prototype"],
+"text": "Décider du sort du prototype",
+"type": "choice"
+}])
+states = {
+"abandoned": "La couronne coule un peu plus bas.",
+"active": "« La cité est à l'ouest de la porte des Sentinelles. Suis la cendre. »",
+"before": "De l'or tiède goutte sur les dalles.",
+"resolved": "« Ne me remercie pas. J'ai fabriqué ton remplaçant avant de te pleurer. »"
+}
+rewards = Array[Dictionary]([{
+"id": "gantelet_cendre",
+"label": "Objet clé : Gantelet de Cendre",
+"text": "Ta lame brûle les spectres. Le passage vers l'Île du Port est ouvert.",
+"type": "buff"
+}, {
+"id": "lore_fonderies",
+"label": "Registre des Fonderies",
+"text": "« Modèle n° 11. Taille : la sienne. Poids : corriger. »",
+"type": "lore"
+}])

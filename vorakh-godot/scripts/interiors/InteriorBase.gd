@@ -12,9 +12,16 @@ const PLANS := {
 	&"crypte": preload("res://scripts/interiors/plans/CryptePlan.gd"),
 	&"ruines": preload("res://scripts/interiors/plans/RuinesPlan.gd"),
 	&"forteresse": preload("res://scripts/interiors/plans/ForteressePlan.gd"),
+	&"cite_neige": preload("res://scripts/interiors/plans/CiteNeigePlan.gd"),
+	&"mines": preload("res://scripts/interiors/plans/MinesPlan.gd"),
+	&"cite_lave": preload("res://scripts/interiors/plans/CiteLavePlan.gd"),
+	&"hameau": preload("res://scripts/interiors/plans/HameauPlan.gd"),
+	&"port": preload("res://scripts/interiors/plans/PortPlan.gd"),
+	&"grand_pont": preload("res://scripts/interiors/plans/GrandPontPlan.gd"),
+	&"citadelle_celeste": preload("res://scripts/interiors/plans/CitadelleCelestePlan.gd"),
 }
 
-@export_enum("cathedrale", "tour_balise", "porte_statues", "crypte", "ruines", "forteresse") var monument_id: String = "cathedrale"
+@export_enum("cathedrale", "tour_balise", "porte_statues", "crypte", "ruines", "forteresse", "cite_neige", "mines", "cite_lave", "hameau", "port", "grand_pont", "citadelle_celeste") var monument_id: String = "cathedrale"
 ## Scène ouverte en franchissant la sortie. Vide : le signal ExitPortal.used suffit (monde continu).
 @export_file("*.tscn") var exit_scene := "res://scenes/World.tscn"
 ## Décocher quand l'intérieur est posé dans un monde qui a déjà son ciel et son soleil.
@@ -33,6 +40,7 @@ var builder: InteriorBuilder
 var quest: QuestData
 var player: Player
 var bakes := 0
+var ghosts: Array[Ghost] = []
 
 
 func _ready() -> void:
@@ -63,11 +71,12 @@ func _ready() -> void:
 		player.global_transform = ($SpawnPoints/Default as Marker3D).global_transform
 		player.set_yaw(s["yaw"])
 	_bake()
-	var route := plan.patrol()
-	if not route.is_empty():
-		var spirit := WanderingSpirit.new()
-		spirit.route = route
-		add_child(spirit)
+	for g in plan.ghosts():
+		var ghost := Ghost.new()
+		ghost.kind = g["kind"]
+		ghost.route.assign(g["route"])
+		add_child(ghost)
+		ghosts.append(ghost)
 	ready_to_play.emit()
 
 
@@ -97,15 +106,15 @@ func _on_baked() -> void:
 
 
 func _place_anchors() -> void:
-	if quest == null:
-		return
 	for data in plan.anchors():
+		var quest_id := StringName(data.get("quest", quest.id if quest else &""))
 		var anchor := InteractableAnchor.new()
 		anchor.name = String(data["id"])
-		anchor.quest_id = quest.id
+		anchor.quest_id = quest_id
 		anchor.anchor_id = StringName(data["id"])
 		anchor.label = data.get("label", "Examiner")
 		anchor.look = data.get("look", "book")
+		anchor.being_kind = data.get("kind", "")
 		anchor.accent = data.get("accent", Color(1.0, 0.72, 0.32))
 		anchor.note_hz = data.get("note", 0.0)
 		anchor.position = data["pos"]

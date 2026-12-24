@@ -1,0 +1,200 @@
+class_name CampaignHud
+extends Control
+## Niveau, XP, acte, jauge de Convergence, objectif et santé ; cartons d'acte et de niveau ; écran titre et écran de fin.
+
+const VIOLET := Color(0.68, 0.45, 1.0)
+const GOLD := Color(1.0, 0.82, 0.5)
+
+var player: Player
+
+var _ring := Control.new()
+var _state := _label(16)
+var _goal := _label(18)
+var _card := _label(40)
+var _under := _label(20)
+var _red := ColorRect.new()
+var _page: Control
+var _cards: Array[PackedStringArray] = []
+var _hold := 0.0
+var _shown := 0.0
+
+
+static func _label(size_: int, center := false) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override(&"font_size", size_)
+	l.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override(&"outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if center:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_red.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_red.color = Color(0.5, 0.0, 0.04, 0.0)
+	_red.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_red)
+	_ring.position = Vector2(28, 22)
+	_ring.custom_minimum_size = Vector2(80, 80)
+	_ring.mouse_filter = MOUSE_FILTER_IGNORE
+	_ring.draw.connect(_draw_ring)
+	add_child(_ring)
+	_state.position = Vector2(124, 24)
+	add_child(_state)
+	_goal.position = Vector2(124, 72)
+	_goal.modulate = GOLD
+	add_child(_goal)
+	for l: Label in [_card, _under]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.modulate.a = 0.0
+		add_child(l)
+	_card.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	_card.offset_left = -480
+	_card.offset_right = 480
+	_card.offset_top = 170
+	_card.modulate = Color(GOLD, 0.0)
+	_under.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	_under.offset_left = -430
+	_under.offset_right = 430
+	_under.offset_top = 236
+	Campaign.level_up.connect(func(n: int) -> void: show_card("Niveau de Convergence %d" % n, "Un souvenir de plus tient debout."))
+	Campaign.act_unlocked.connect(func(n: int) -> void: show_card("Acte %s — %s" % [_roman(n), Campaign.ACTS[n - 1]["title"]], Campaign.ACTS[n - 1]["curse"]))
+	Campaign.game_finished.connect(func(_e: StringName) -> void: _finish())
+	QuestManager.quest_resolved.connect(func(id: StringName, _c: StringName) -> void:
+		var memory := QuestManager.quests[id].memory
+		if memory != "":
+			QuestManager.message.emit("%s te rend %s." % [QuestManager.quests[id].giver, memory]))
+
+
+static func _roman(n: int) -> String:
+	return ["I", "II", "III", "IV", "V"][n - 1]
+
+
+func show_card(title: String, text: String) -> void:
+	_cards.append(PackedStringArray([title, text]))
+
+
+func hurt() -> void:
+	_red.color.a = 0.42
+
+
+func fallen() -> void:
+	_red.color.a = 0.9
+	_cards.push_front(PackedStringArray(["Vaelen vacille", "La lanterne refuse de s'éteindre. Rien de ce que tu as fait n'est perdu."]))
+	_hold = 0.0
+
+
+func is_blocking() -> bool:
+	return _page != null
+
+
+func _process(delta: float) -> void:
+	_red.color.a = move_toward(_red.color.a, 0.0, delta * 0.55)
+	_hold -= delta
+	if _hold <= 0.0 and not _cards.is_empty() and _page == null:
+		_card.text = _cards[0][0]
+		_under.text = _cards[0][1]
+		_cards.remove_at(0)
+		_hold = 5.0
+	var alpha := clampf(minf(5.0 - _hold, _hold) * 1.6, 0.0, 1.0)
+	_card.modulate.a = alpha
+	_under.modulate.a = alpha
+	_shown = move_toward(_shown, Campaign.convergence(), delta * 9.0)
+	_ring.queue_redraw()
+	var here := Campaign.xp_for_level(Campaign.level())
+	var next := Campaign.xp_for_level(Campaign.level() + 1)
+	_state.text = "Acte %s   ·   Niveau %d   ·   XP %d / %d\nConvergence %d %%" % [_roman(Campaign.act()), Campaign.level(), Campaign.xp() - here, next - here, roundi(_shown)]
+	_goal.text = Campaign.objective()
+	_goal.size.x = 0
+	var small := size.x < 900
+	_goal.add_theme_font_size_override(&"font_size", 15 if small else 18)
+
+
+func _draw_ring() -> void:
+	var c := Vector2(40, 40)
+	_ring.draw_circle(c, 38, Color(0.03, 0.02, 0.06, 0.6))
+	_ring.draw_arc(c, 34, 0, TAU, 48, Color(1, 1, 1, 0.14), 6.0, true)
+	_ring.draw_arc(c, 34, -PI / 2, -PI / 2 + TAU * _shown / 100.0 + 0.001, 48, VIOLET, 6.0, true)
+	var hp := clampf(player.hp / Player.MAX_HP, 0.0, 1.0) if player else 1.0
+	_ring.draw_arc(c, 25, 0, TAU, 40, Color(0, 0, 0, 0.5), 5.0, true)
+	_ring.draw_arc(c, 25, -PI / 2, -PI / 2 + TAU * hp + 0.001, 40, Color(0.86, 0.2, 0.18) if hp < 0.35 else Color(0.85, 0.62, 0.42), 5.0, true)
+	var open := 2.0 + 7.0 * _shown / 100.0
+	_ring.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -15), c + Vector2(open, 1), c + Vector2(1, 15), c + Vector2(-open, -1)]), VIOLET)
+
+
+# ---- pages pleines : titre et fin
+
+func title(on_play: Callable) -> void:
+	var fresh := Campaign.xp() == 0 and Campaign.main_quests().all(func(q: StringName) -> bool: return QuestManager.state_of(q) == QuestData.State.NOT_STARTED)
+	var play := func(new_: bool) -> void:
+		if new_ and not fresh:
+			Campaign.new_game()
+			get_tree().reload_current_scene.call_deferred()
+			return
+		_close_page()
+		on_play.call()
+	var buttons: Array = [["Commencer", play.bind(false)]] if fresh else [["Continuer", play.bind(false)], ["Nouvelle partie", play.bind(true)]]
+	_open_page("VORAKH", "La Convergence", Campaign.PROLOGUE, buttons)
+
+
+func _finish() -> void:
+	await get_tree().create_timer(9.0).timeout
+	var e: Dictionary = Campaign.ENDINGS[Campaign.ending()]
+	_open_page(e["title"], "Fin", Campaign.epilogue(), [["Continuer à explorer", _close_page], ["Nouvelle partie", func() -> void:
+		Campaign.new_game()
+		get_tree().reload_current_scene.call_deferred()]])
+
+
+func _open_page(title_: String, sub: String, text: String, buttons: Array) -> void:
+	_close_page()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_page = Control.new()
+	_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var back := ColorRect.new()
+	back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	back.color = Color(0.015, 0.01, 0.03, 0.82)
+	_page.add_child(back)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page.add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = SIZE_EXPAND_FILL
+	center.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 760
+	box.add_theme_constant_override(&"separation", 12)
+	center.add_child(box)
+	var a := _label(20, true)
+	a.text = sub
+	a.modulate = VIOLET
+	var t := _label(58, true)
+	t.text = title_
+	t.modulate = GOLD
+	var p := _label(19, true)
+	p.text = text
+	p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l: Label in [t, a, p]:
+		box.add_child(l)
+	for q: Array in buttons:
+		var button := Button.new()
+		button.text = q[0]
+		button.custom_minimum_size = Vector2(320, 54)
+		button.size_flags_horizontal = SIZE_SHRINK_CENTER
+		button.pressed.connect(q[1])
+		box.add_child(button)
+	add_child(_page)
+	(box.get_child(3) as Button).grab_focus.call_deferred()
+
+
+func _close_page() -> void:
+	if _page:
+		_page.queue_free()
+		_page = null
+		if DisplayServer.get_name() != "headless" and not DisplayServer.is_touchscreen_available():
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_8bo3a"]
+
+[resource]
+script = ExtResource("1_8bo3a")
+id = &"q08_sky_anchors"
+title = "Les chaînes d'Aeryn"
+monument_id = &"port"
+giver = "Aria la Navigatrice"
+giver_kind = "tisserande"
+place = "sur l'Île du Port, au-delà de la Cathédrale"
+act = 4
+required_level = 8
+required_quests = Array[StringName]([&"q07_cooled_heart"])
+xp_reward = 450
+memory = "la direction"
+synopsis = "« Trois visages : celui qui part, celui qui reste, celui qui ment. Je tisse les chaînes de l'île avec les trois. Vérifie mes runes, tends l'ancre du quai, et tiens mon journal. Ma main tremble. »"
+campaign_link = "L'île dérive vers la faille. Aria savait, et n'a prévenu personne."
+trigger_anchor = &"aria"
+steps = Array[Dictionary]([{
+"hint": "Trois runes bleues : au bord nord, près de l'église, au-dessus des quais.",
+"id": "runes",
+"notes": {
+&"rune_eglise": "La rune faiblit chaque fois que tu respires.",
+&"rune_nord": "La rune tient. Elle porte une île et le poids de ceux qui dorment dessus.",
+&"rune_quai": "La rune est réparée au fil de soie. Trois sortes de nœuds."
+},
+"targets": [&"rune_nord", &"rune_eglise", &"rune_quai"],
+"text": "Vérifier les runes anti-gravité sur les terrasses",
+"type": "collect"
+}, {
+"hint": "La chaîne doit tirer vers la citadelle, au sud : aiguille en bas.",
+"id": "ancre",
+"labels": ["La chaîne tire au nord", "La chaîne tire à l'est", "La chaîne tire au sud, vers la citadelle", "La chaîne tire à l'ouest"],
+"solution": {
+&"ancre": 2
+},
+"targets": [&"ancre"],
+"text": "Stabiliser l'ancre du quai des dirigeables",
+"type": "align"
+}, {
+"hint": "Le journal est ouvert sur le quai.",
+"id": "journal",
+"options": [{
+"id": "noter",
+"label": "Noter la vraie dérive",
+"result": "« Onze brasses vers la faille. Que chacun le sache. » Deux des trois visages pleurent."
+}, {
+"id": "omettre",
+"label": "Écrire que l'île tient bon",
+"result": "« Rien à signaler. » Le troisième visage sourit."
+}],
+"targets": [&"journal"],
+"text": "Noter la dérive céleste dans le journal de bord",
+"type": "choice"
+}])
+states = {
+"abandoned": "Les trois visages regardent trois directions.",
+"active": "« Bleu : ça tient. Violet : cours. »",
+"before": "Des pattes de laiton tricotent dans la brume.",
+"resolved": "« Le pont part du quai sud. On ne le prend qu'une fois. »"
+}
+rewards = Array[Dictionary]([{
+"id": "boussole_ether",
+"label": "Objet clé : Boussole d'Éther",
+"text": "La barbacane nord du Grand Pont s'ouvre.",
+"type": "shortcut"
+}, {
+"id": "lore_iles",
+"label": "Traité des Îles Liées",
+"text": "« Une île ne tombe pas. Elle est tirée. »",
+"type": "lore"
+}])

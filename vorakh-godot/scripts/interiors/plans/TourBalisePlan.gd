@@ -87,19 +87,19 @@ func _scaffold(b: InteriorBuilder) -> void:
 func anchors() -> Array[Dictionary]:
 	var oil := Color(1.0, 0.62, 0.2)
 	return [
-		{ "id": "carnet_guetteur", "pos": Vector3(2.6, 0, -2.4), "yaw": -0.9, "label": "Ouvrir le carnet du guetteur", "look": "book", "accent": oil },
-		{ "id": "huile_echafaudage", "pos": Vector3(14.4, 4, 4.6), "label": "Prendre la jarre d'huile", "look": "jar", "accent": oil },
-		{ "id": "huile_chambre", "pos": Vector3(-2.4, 5, -2.2), "label": "Prendre la jarre d'huile", "look": "jar", "accent": oil },
-		{ "id": "huile_reserve", "pos": Vector3(-0.8, 10, -5.8), "label": "Prendre la jarre d'huile", "look": "jar", "accent": oil },
-		{ "id": "vanne_basse", "pos": Vector3(3.4, 10, -6.2), "yaw": -PI / 2, "label": "Tourner la vanne basse", "look": "valve", "accent": oil },
-		{ "id": "vanne_milieu", "pos": Vector3(3.4, 10, -4.4), "yaw": -PI / 2, "label": "Tourner la vanne du milieu", "look": "valve", "accent": oil },
-		{ "id": "vanne_haute", "pos": Vector3(3.4, 10, -2.6), "yaw": -PI / 2, "label": "Tourner la vanne haute", "look": "valve", "accent": oil },
-		{ "id": "rapport", "pos": Vector3(3.0, 15, -2.6), "yaw": -0.6, "label": "Décider du rapport", "look": "lectern", "accent": oil },
+		{ "id": "eldrin", "pos": Vector3(2.4, 0, -2.6), "yaw": -0.6, "label": "Parler à Eldrin l'Éclaireur", "look": "being", "kind": "porteur", "accent": oil },
+		{ "id": "poteau_pied", "pos": Vector3(13.0, 0, 7.4), "label": "Inspecter le pied de l'échafaudage", "look": "marker", "accent": oil },
+		{ "id": "poteau_corde", "pos": Vector3(11.0, 4, 3.0), "label": "Inspecter la corde", "look": "marker", "accent": oil },
+		{ "id": "poteau_bout", "pos": Vector3(15.0, 4, 4.9), "label": "Inspecter le garde-corps", "look": "marker", "accent": oil },
+		{ "id": "fiole_fendue", "pos": Vector3(-2.4, 5, -2.2), "label": "Prendre la fiole", "look": "vial", "accent": Color(0.7, 0.35, 0.12) },
+		{ "id": "fiole_trouble", "pos": Vector3(-0.8, 10, -5.8), "label": "Prendre la fiole", "look": "vial", "accent": Color(0.75, 0.68, 0.55) },
+		{ "id": "fiole_claire", "pos": Vector3(3.2, 10, -4.2), "label": "Prendre la fiole", "look": "vial", "accent": Color(1.0, 0.6, 0.12) },
+		{ "id": "vasque", "pos": Vector3(3.0, 15, -2.6), "yaw": -0.6, "label": "Décider de la dernière huile", "look": "lectern", "accent": oil },
 	]
 
 
-func apply(room: InteriorBase, state: QuestData.State, step: int, _choice: StringName, animated: bool) -> void:
-	room.show_piece(&"brasier", step >= 2 or state == QuestData.State.RESOLVED)
+func apply(room: InteriorBase, state: QuestData.State, _step: int, choice: StringName, animated: bool) -> void:
+	room.show_piece(&"brasier", choice == &"allumer")
 	if state == QuestData.State.RESOLVED:
 		# le monte-charge reste en bas, prêt à servir : raccourci vers la terrasse
 		room.builder.named[&"treuil"].set_meta(&"actif", true)
@@ -109,5 +109,5 @@ func apply(room: InteriorBase, state: QuestData.State, step: int, _choice: Strin
 			lift.platform = room.builder.named[&"treuil"]
 			lift.top = 15.9
 			room.add_child(lift)
-	if animated and step == 2:
+	if animated and choice == &"allumer":
 		QuestManager.message.emit("Le feu prend. On le verra depuis toute la vallée.")

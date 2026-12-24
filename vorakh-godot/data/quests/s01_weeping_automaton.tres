@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_fx3xm"]
+
+[resource]
+script = ExtResource("1_fx3xm")
+id = &"s01_weeping_automaton"
+title = "Les larmes de l'automate"
+monument_id = &"hameau"
+giver = "L'Automate Pleureur"
+giver_kind = "automate"
+place = "au Hameau des Exécuteurs, à l'est de la Porte des Sentinelles"
+act = 3
+required_level = 5
+required_quests = Array[StringName]([&"q04_mine_echoes"])
+xp_reward = 120
+mandatory = false
+synopsis = "« Je gardais les enfants de la taverne. Trois visages, pour qu'aucun ne pleure seul. Ils sont partis. Ce qui bouge encore là-dedans n'est pas eux. Rapporte ce qu'ils ont laissé. »"
+campaign_link = "Facultative. La taverne hantée n'est jamais nécessaire pour avancer."
+trigger_anchor = &"pleureur"
+steps = Array[Dictionary]([{
+"hint": "Un dans la grande salle, un à la cave, un à l'étage. Les spectres y sont mauvais.",
+"id": "jouets",
+"notes": {
+&"jouet_cave": "Une poupée avec trois visages. Elle lui ressemble.",
+&"jouet_etage": "Un dessin : dix bonshommes, et un onzième, dehors, dans la neige.",
+&"jouet_salle": "Un cheval de bois, la crinière usée par une petite main."
+},
+"targets": [&"jouet_salle", &"jouet_cave", &"jouet_etage"],
+"text": "Reprendre trois souvenirs dans la taverne hantée",
+"type": "collect"
+}, {
+"fail": "Fausse note. Recommence par le plus petit.",
+"hint": "Petit, moyen, grand : la berceuse descend.",
+"id": "boite",
+"targets": [&"gong_petit", &"gong_moyen", &"gong_grand"],
+"text": "Rejouer la berceuse sur les trois gongs",
+"type": "sequence"
+}, {
+"hint": "Il attend près du puits.",
+"id": "adieu",
+"options": [{
+"id": "verite",
+"label": "Lui dire qu'ils ne reviendront pas",
+"result": "Les trois visages cessent de pleurer, l'un après l'autre."
+}, {
+"id": "mensonge",
+"label": "Lui dire qu'ils dorment",
+"result": "« Alors je vais marcher sans bruit. »"
+}],
+"targets": [&"pleureur"],
+"text": "Répondre à l'automate",
+"type": "choice"
+}])
+states = {
+"abandoned": "L'huile coule, sans bruit.",
+"active": "« Ils aimaient la berceuse du petit au grand. »",
+"before": "Un cliquetis, puis un sanglot.",
+"resolved": "« Merci. J'ai remonté mon ressort pour la première fois depuis longtemps. »"
+}
+rewards = Array[Dictionary]([{
+"id": "ressort_automate",
+"label": "Ressort de l'automate",
+"text": "Tu récupères ta santé plus vite.",
+"type": "buff"
+}, {
+"id": "lore_dessin",
+"label": "Le dessin des onze",
+"text": "Les enfants savaient. Les enfants savent toujours.",
+"type": "lore"
+}])

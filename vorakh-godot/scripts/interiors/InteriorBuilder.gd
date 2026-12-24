@@ -13,6 +13,8 @@ const COLORS := {
 	"snow": Color(0.66, 0.72, 0.8), "rock": Color(0.3, 0.31, 0.335), "roof": Color(0.16, 0.18, 0.225),
 	"warm": Color(0.45, 0.34, 0.24), "basalt": Color(0.31, 0.245, 0.22), "cloth": Color(0.42, 0.07, 0.06),
 	"gold": Color(0.68, 0.48, 0.18), "moss": Color(0.23, 0.3, 0.14), "bone": Color(0.68, 0.63, 0.5),
+	"plaster": Color(0.56, 0.5, 0.41), "ruin": Color(0.36, 0.34, 0.3), "tile": Color(0.46, 0.19, 0.11), "slate": Color(0.2, 0.235, 0.225),
+	"thatch": Color(0.33, 0.27, 0.17), "grass": Color(0.24, 0.33, 0.14), "obsidian": Color(0.105, 0.1, 0.115), "mud": Color(0.2, 0.185, 0.165), "sand": Color(0.55, 0.47, 0.36),
 }
 
 static var _meshes := {}
@@ -48,6 +50,7 @@ static func unit_mesh(kind: String) -> Mesh:
 		"crystal": mesh = _prism(6, 0.36, 0.5, 0.0, 0.62)
 		"gem": mesh = _gem()
 		"rock": mesh = _rock()
+		"wedge": mesh = _wedge()
 		_: push_error("Forme inconnue : " + kind)
 	_meshes[kind] = mesh
 	return mesh
@@ -85,6 +88,21 @@ static func _prism(sides: int, r0: float, r1: float, turn := 0.0, shoulder := 0.
 		_tri(st, va * r0 + low, vb * r0 + low, vb * r1 + rim)
 		_tri(st, va * r0 + low, vb * r1 + rim, va * r1 + rim)
 		_tri(st, va * r1 + rim, vb * r1 + rim, top)
+	return st.commit()
+
+
+## Prisme triangulaire de pignon : faîte le long de X, base en y = -0,5.
+static func _wedge() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var p := func(x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z)
+	var c := Vector3(0, -0.2, 0)
+	for e: float in [-0.5, 0.5]:
+		_tri(st, p.call(e, -0.5, -0.5), p.call(e, -0.5, 0.5), p.call(e, 0.5, 0), c)
+		_tri(st, p.call(-0.5, -0.5, e), p.call(0.5, -0.5, e), p.call(0.5, 0.5, 0), c)
+		_tri(st, p.call(-0.5, -0.5, e), p.call(0.5, 0.5, 0), p.call(-0.5, 0.5, 0), c)
+	_tri(st, p.call(-0.5, -0.5, -0.5), p.call(0.5, -0.5, -0.5), p.call(0.5, -0.5, 0.5), c)
+	_tri(st, p.call(-0.5, -0.5, -0.5), p.call(0.5, -0.5, 0.5), p.call(-0.5, -0.5, 0.5), c)
 	return st.commit()
 
 
@@ -756,10 +774,11 @@ static func _lava_material() -> ShaderMaterial:
 render_mode unshaded;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float heat = 1.0;
+uniform float fall = 0.0;
 varying vec3 world;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 p = world.xz * 0.045;
+	vec2 p = (world.xz + vec2(world.y * 0.5, world.y * 0.35 + TIME * fall)) * 0.045;
 	float a = texture(noise, p + vec2(TIME * 0.008, TIME * 0.005)).r;
 	float b = texture(noise, p * 2.3 - vec2(TIME * 0.012, -TIME * 0.006) + a * 0.25).r;
 	float crust = smoothstep(0.76, 0.90, a * 0.55 + b * 0.45);

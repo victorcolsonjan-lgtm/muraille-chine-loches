@@ -20,10 +20,6 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.6, 0.67, 0.74), "ambient": Color(0.48, 0.54, 0.62), "ambient_energy": 0.55, "fog": Color(0.56, 0.62, 0.68), "fog_density": 0.006, "sun": Color(1.0, 0.94, 0.84), "sun_energy": 1.5, "sun_rot": Vector3(-44, -50, 0), "exposure": 1.1 }
 
 
-func patrol() -> Array[Vector3]:
-	return [Vector3(-9, 0.1, 6), Vector3(-9, 0.1, -12), Vector3(3, 0.1, -13), Vector3(9, 0.1, 4)]
-
-
 func build(b: InteriorBuilder) -> void:
 	b.floor_rect(-14, 14, -32, 20, 0.0, "stone", 1.9)
 	for i in 90: # dalles soulevées et mousse
@@ -146,17 +142,20 @@ func _planks(b: InteriorBuilder, a: Vector3, c: Vector3, start: float, stop: flo
 
 func anchors() -> Array[Dictionary]:
 	var paper := Color(1.0, 0.82, 0.5)
-	var sky := Color(0.5, 0.8, 1.0)
 	return [
-		{ "id": "sacoche", "pos": Vector3(3.2, 0, 11.5), "yaw": 0.4, "label": "Fouiller la sacoche de l'arpenteur", "look": "book", "accent": paper },
-		{ "id": "plan_pile", "pos": PIERS[1] + Vector3(-0.8, 0, -0.6), "label": "Prendre le plan coincé", "look": "scroll", "accent": paper },
-		{ "id": "plan_ronde", "pos": Vector3(-12.6, 4.0, -25), "label": "Prendre le plan coincé", "look": "scroll", "accent": paper },
-		{ "id": "plan_donjon", "pos": Vector3(2.6, 10, -27.4), "label": "Prendre le plan coincé", "look": "scroll", "accent": paper },
-		{ "id": "borne_ouest", "pos": Vector3(-6.8, 0, 5), "yaw": 0.8, "label": "Orienter la borne ouest", "look": "stone", "accent": sky },
-		{ "id": "borne_est", "pos": Vector3(6.8, 0, -4), "yaw": -0.8, "label": "Orienter la borne est", "look": "stone", "accent": sky },
-		{ "id": "borne_nord", "pos": Vector3(0, 0, -13), "label": "Orienter la borne nord", "look": "stone", "accent": sky },
-		{ "id": "table_arpenteur", "pos": Vector3(-2.4, 10, -25), "yaw": 0.5, "label": "Achever le tracé", "look": "lectern", "accent": paper },
+		{ "id": "erudit", "pos": Vector3(3.6, 0, 10.5), "yaw": 0.3, "label": "Parler à l'Érudit Mille-Pattes", "look": "being", "kind": "erudit", "accent": paper },
+		{ "id": "repere_pile", "pos": PIERS[1] + Vector3(-0.8, 0, -0.6), "label": "Toucher le repère", "look": "marker", "accent": paper },
+		{ "id": "repere_ronde", "pos": Vector3(-12.6, 4.0, -25), "label": "Toucher le repère", "look": "marker", "accent": paper },
+		{ "id": "astrolabe", "pos": Vector3(2.6, 10, -27.4), "label": "Prendre l'astrolabe fêlé", "look": "part", "accent": Color(0.6, 0.85, 1.0) },
 	]
+
+
+func ghosts() -> Array[Dictionary]:
+	return [{ "kind": "revenant", "route": [Vector3(-7, 0.1, 2), Vector3(-7, 0.1, -12), Vector3(5, 0.1, -13), Vector3(7, 0.1, -3)] }]
+
+
+func sky() -> StringName:
+	return &"ruines"
 
 
 func apply(room: InteriorBase, state: QuestData.State, _step: int, _choice: StringName, animated: bool) -> void:

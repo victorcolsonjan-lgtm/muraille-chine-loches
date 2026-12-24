@@ -1,12 +1,13 @@
 config_version=5
 
 [application]
-config/name="Vorakh - Interieurs des monuments"
+config/name="Vorakh - La Convergence"
 run/main_scene="res://scenes/World.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [autoload]
 QuestManager="*res://scripts/quests/QuestManager.gd"
+Campaign="*res://scripts/campaign/Campaign.gd"
 
 [display]
 window/size/viewport_width=1280

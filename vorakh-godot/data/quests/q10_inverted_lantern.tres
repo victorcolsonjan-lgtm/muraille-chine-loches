@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_e5uw3"]
+
+[resource]
+script = ExtResource("1_e5uw3")
+id = &"q10_inverted_lantern"
+title = "La lanterne à l'envers"
+monument_id = &"citadelle_celeste"
+giver = "L'Observateur aux Yeux Multiples"
+giver_kind = "observateur"
+place = "sous la rosace de la Citadelle Céleste, au bout du Grand Pont"
+act = 5
+required_level = 10
+required_quests = Array[StringName]([&"q09_bridge_toll"])
+xp_reward = 550
+memory = "le regard"
+synopsis = "« TU NOUS AS TENUS DEBOUT. NOUS T'AVONS REGARDÉ LE FAIRE. TROUVE L'OMBRE QUI N'EST PLUS À TOI. RETOURNE LA LANTERNE. ENSUITE, REGARDE-NOUS. »"
+campaign_link = "L'Observateur est ce que la vallée a mis dans la faille pour ne pas la voir : son propre regard."
+trigger_anchor = &"observateur"
+steps = Array[Dictionary]([{
+"hint": "Trois silhouettes sur le sol. Deux fuient la grande lumière. La troisième marche vers elle.",
+"id": "ombre",
+"notes": {
+&"ombre_libre": "L'ombre marche vers la lumière. Elle a ta taille. Elle ne t'attend plus."
+},
+"targets": [&"ombre_libre"],
+"text": "Observer l'ombre qui ne suit pas",
+"type": "collect",
+"wrong": {
+&"ombre_sage_a": "Cette ombre fuit la lumière, comme toutes les ombres.",
+&"ombre_sage_b": "Elle fuit la lumière, elle aussi. Elle a peur, c'est tout."
+}
+}, {
+"hint": "Le haut est en bas, ici. Fais comme la nef.",
+"id": "lanterne",
+"labels": ["La flamme monte", "La flamme penche vers toi", "La flamme brûle vers le bas", "La flamme penche vers la faille"],
+"solution": {
+&"lanterne_laiton": 2
+},
+"targets": [&"lanterne_laiton"],
+"text": "Inverser la lanterne de laiton",
+"type": "align"
+}, {
+"hint": "Tous les yeux sont ouverts. Ils t'attendent.",
+"id": "regard",
+"options": [{
+"id": "accepter",
+"label": "Accepter le regard : tenir la faille, pour toujours",
+"result": "Mille paupières se ferment sur toi, doucement, comme on borde un enfant."
+}, {
+"id": "refuser",
+"label": "Refuser le regard : souffler la lanterne",
+"result": "La flamme hésite. Tu lui dis merci. Elle s'en va."
+}],
+"targets": [&"observateur"],
+"text": "Accepter ou refuser le regard de l'entité",
+"type": "choice"
+}])
+states = {
+"abandoned": "« NOUS POUVONS ATTENDRE. TOI, NON. »",
+"active": "« NOUS VOYONS. »",
+"before": "Quelque chose te regarde, avec patience.",
+"resolved": "Les yeux sont clos."
+}
+rewards = Array[Dictionary]([{
+"id": "oeil_laiton",
+"label": "Objet clé : Œil de Laiton",
+"text": "Il ne voit rien. Il se souvient.",
+"type": "cosmetic"
+}, {
+"id": "lore_ailleurs",
+"label": "Fragment d'Ailleurs",
+"text": "« Ce n'est pas la mort qui a ouvert la faille. C'est le refus de la dire. »",
+"type": "lore"
+}])

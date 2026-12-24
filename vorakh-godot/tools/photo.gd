@@ -5,6 +5,8 @@ extends Node
 func _ready() -> void:
 	QuestManager.save_path = "user://photo.json"
 	QuestManager.reset_all()
+	World.skip_title = true
+	Campaign.checkpoint_path = "user://photo_reprise.json"
 	var args := OS.get_cmdline_user_args()
 	var world: World = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 	add_child(world)
@@ -16,7 +18,7 @@ func _ready() -> void:
 	world.player.lantern.visible = false
 	var cam := Camera3D.new()
 	cam.fov = 68
-	cam.far = 260
+	cam.far = 420
 	add_child(cam)
 	cam.make_current()
 	for a in args.slice(1):

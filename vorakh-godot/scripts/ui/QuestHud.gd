@@ -9,6 +9,8 @@ extends CanvasLayer
 @onready var choice_box: VBoxContainer = $Choice/Box
 @onready var veil: ColorRect = $Veil
 
+var campaign := CampaignHud.new()
+var touch: TouchPad
 var _quest_id: StringName
 var _queue: PackedStringArray = []
 var _hold := 0.0
@@ -21,6 +23,13 @@ func _ready() -> void:
 	QuestManager.message.connect(func(text: String) -> void: _queue.append(text))
 	QuestManager.reward_granted.connect(func(_id: StringName, r: Dictionary) -> void: _queue.append("%s\n%s" % [r["label"], r["text"]]))
 	QuestManager.choice_requested.connect(_on_choice_requested)
+	campaign.player = get_parent() as Player
+	add_child(campaign)
+	if DisplayServer.is_touchscreen_available():
+		touch = TouchPad.new()
+		touch.player = campaign.player
+		add_child(touch)
+		move_child(touch, 0)
 
 
 func _process(delta: float) -> void:
@@ -47,7 +56,7 @@ func _process(delta: float) -> void:
 
 
 func set_prompt(text: String) -> void:
-	prompt.text = "" if text == "" or is_choosing() else "E   " + text
+	prompt.text = "" if text == "" or is_choosing() else ("" if touch else "E   ") + text
 
 
 func announce(place: String) -> void:
@@ -55,7 +64,15 @@ func announce(place: String) -> void:
 
 
 func is_choosing() -> bool:
-	return panel.visible
+	return panel.visible or campaign.is_blocking()
+
+
+func hurt() -> void:
+	campaign.hurt()
+
+
+func fallen() -> void:
+	campaign.fallen()
 
 
 func flash() -> void:
@@ -65,6 +82,7 @@ func flash() -> void:
 
 func _on_choice_requested(quest_id: StringName, _anchor: StringName, options: Array) -> void:
 	for child in choice_box.get_children():
+		choice_box.remove_child(child)
 		child.queue_free()
 	for option: Dictionary in options:
 		var button := Button.new()
@@ -86,5 +104,5 @@ func _on_choice_requested(quest_id: StringName, _anchor: StringName, options: Ar
 
 func _close() -> void:
 	panel.hide()
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and touch == null:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -5,17 +5,21 @@ extends Area3D
 @export var quest_id: StringName
 @export var anchor_id: StringName
 @export var label := "Examiner"
-## book, npc, jar, valve, crest, crystal, bell, scroll, stone, lectern, part
+## being (personnage, voir being_kind), prism, brazier, vial, plaque, rune, marker, book, npc, jar, valve, crest, crystal, bell, scroll, stone, lectern, part
 @export var look := "book"
+@export var being_kind := ""
 @export var accent := Color(1.0, 0.72, 0.32)
 ## Fréquence jouée à l'interaction (énigmes sonores), 0 pour aucune.
 @export var note_hz := 0.0
 
 var _hint: Node3D
+var _top := 2.15
 var _light: OmniLight3D
 var _body: Node3D
 var _voice: AudioStreamPlayer3D
 var _time := randf() * TAU
+var giver: NpcMotion
+var _flame: Node3D
 
 
 func _ready() -> void:
@@ -24,20 +28,20 @@ func _ready() -> void:
 	collision_mask = 0
 	_build_look()
 	_hint = Node3D.new()
-	_hint.position.y = 2.15
+	_hint.position.y = _top
 	add_child(_hint)
-	var gem := MeshInstance3D.new()
-	gem.mesh = InteriorBuilder.unit_mesh("gem")
-	gem.scale = Vector3(0.16, 0.26, 0.16)
-	gem.material_override = InteriorBuilder.glow_material(accent, 3.0)
-	gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_hint.add_child(gem)
+	if look == "being": # une ampoule au-dessus de ceux qui ont une quête à confier
+		_piece("gem", Vector3(0, 0.02, 0), Vector3(0.17, 0.2, 0.17), Color(1.0, 0.86, 0.42), _hint, 3.4)
+		_piece("prism", Vector3(0, -0.2, 0), Vector3(0.16, 0.12, 0.16), Color(0.5, 0.42, 0.3), _hint)
+		_piece("prism", Vector3(0, -0.29, 0), Vector3(0.1, 0.07, 0.1), Color(0.3, 0.26, 0.2), _hint)
+	else:
+		_piece("gem", Vector3.ZERO, Vector3(0.16, 0.26, 0.16), accent, _hint, 3.0)
 	_light = OmniLight3D.new()
 	_light.light_color = accent
 	_light.omni_range = 4.5
 	_light.light_energy = 1.4
 	_hint.add_child(_light)
-	if note_hz > 0.0:
+	if note_hz != 0.0: # négatif : cloche fêlée, courte et fausse
 		_voice = AudioStreamPlayer3D.new()
 		_voice.stream = _bell(note_hz)
 		_voice.unit_size = 14.0
@@ -53,7 +57,7 @@ func _process(delta: float) -> void:
 	if not _hint.visible:
 		return
 	_time += delta
-	_hint.position.y = 2.15 + sin(_time * 2.0) * 0.12
+	_hint.position.y = _top + sin(_time * 2.0) * 0.12
 	_hint.rotation.y = _time
 	_light.light_energy = 1.3 + sin(_time * 3.0) * 0.4
 
@@ -78,7 +82,7 @@ func _on_quest_event_extra(id: StringName, _value: Variant) -> void:
 ## Met l'ancre en accord avec l'état sauvegardé.
 func refresh(animated: bool) -> void:
 	_hint.visible = QuestManager.is_target(quest_id, anchor_id)
-	if look in ["valve", "crest", "stone"]:
+	if look in ["valve", "crest", "stone", "prism", "lantern"]:
 		var angle := QuestManager.align_position(quest_id, anchor_id) * PI / 2.0
 		var dial := _body.get_node_or_null(^"Dial") as Node3D
 		if dial:
@@ -86,8 +90,10 @@ func refresh(animated: bool) -> void:
 				create_tween().tween_property(dial, ^"rotation:z", -angle, 0.35).set_trans(Tween.TRANS_BACK)
 			else:
 				dial.rotation.z = -angle
-	elif look in ["jar", "scroll", "part"]:
+	elif look in ["jar", "scroll", "part", "vial"]:
 		_body.visible = not _collected()
+	elif look == "brazier":
+		_flame.visible = _collected()
 
 
 func _collected() -> bool:
@@ -121,6 +127,83 @@ func _build_look() -> void:
 	var wood := Color(0.32, 0.2, 0.12)
 	var iron := Color(0.14, 0.14, 0.16)
 	match look:
+		"being":
+			giver = NpcMotion.new()
+			giver.setup(being_kind, quest_id)
+			add_child(giver)
+			_top = 3.0 if being_kind == "tour" else 2.65
+			var wall := StaticBody3D.new()
+			var col := CollisionShape3D.new()
+			var form := CapsuleShape3D.new()
+			form.radius = 0.35
+			form.height = 1.8
+			col.shape = form
+			col.position.y = 0.9
+			wall.add_child(col)
+			add_child(wall)
+		"prism":
+			_piece("box", Vector3(0, 0.5, 0), Vector3(0.7, 1.0, 0.7), stone)
+			var axle := Node3D.new()
+			axle.name = "Dial"
+			axle.position = Vector3(0, 1.65, 0)
+			_body.add_child(axle)
+			_piece("crystal", Vector3.ZERO, Vector3(0.6, 1.3, 0.6), accent, axle, 1.0)
+			_piece("gem", Vector3(0, 0.75, 0), Vector3(0.12, 0.2, 0.12), Color.WHITE, axle, 3.0)
+			for k in 3:
+				_piece("prism", Vector3(0, 1.05 + k * 0.6, 0), Vector3(0.9 - k * 0.15, 0.06, 0.9 - k * 0.15), Color(0.6, 0.46, 0.2))
+		"brazier":
+			_piece("prism", Vector3(0, 0.12, 0), Vector3(1.0, 0.24, 1.0), stone)
+			_piece("prism", Vector3(0, 0.5, 0), Vector3(0.36, 0.7, 0.36), stone)
+			_piece("cone", Vector3(0, 0.85, 0), Vector3(1.3, 0.8, 1.3), iron, null, 0.0, Vector3(PI, 0, 0))
+			_flame = Flame.new()
+			(_flame as Flame).setup(1.0, Color(1.0, 0.55, 0.2), false)
+			_flame.position.y = 1.2
+			_body.add_child(_flame)
+			_flame.visible = false
+		"vial":
+			_piece("box", Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.5), wood)
+			_piece("prism", Vector3(0, 0.98, 0), Vector3(0.22, 0.36, 0.22), accent, null, 0.8)
+			_piece("prism", Vector3(0, 1.22, 0), Vector3(0.1, 0.14, 0.1), Color(0.75, 0.65, 0.5))
+		"plaque":
+			_piece("box", Vector3(0, 0.75, 0), Vector3(1.0, 1.5, 0.28), stone, null, 0.0, Vector3(-0.08, 0, 0))
+			_piece("box", Vector3(0, 0.95, 0.15), Vector3(0.74, 0.74, 0.08), Color(0.5, 0.38, 0.2), null, 0.0, Vector3(-0.08, 0, 0))
+			for k in 4:
+				_piece("box", Vector3(0, 1.2 - k * 0.15, 0.2), Vector3(0.5 - 0.08 * (k % 2), 0.035, 0.03), accent, null, 0.8)
+		"rune":
+			_piece("prism", Vector3(0, 0.1, 0), Vector3(1.7, 0.2, 1.7), stone)
+			_piece("spire", Vector3(0, 1.0, 0), Vector3(0.5, 1.7, 0.5), stone.darkened(0.25))
+			for k in 6:
+				var a := k * TAU / 6
+				_piece("box", Vector3(cos(a) * 0.6, 0.23, sin(a) * 0.6), Vector3(0.3, 0.04, 0.07), accent, null, 2.2, Vector3(0, -a, 0))
+			_piece("gem", Vector3(0, 1.95, 0), Vector3(0.2, 0.34, 0.2), accent, null, 2.4)
+		"shadow": # silhouette couchée sur les dalles ; elle s'éloigne de son ancre vers +Z
+			_top = 1.7
+			var ink := Color(0.015, 0.008, 0.03)
+			for q: Array in [[Vector3(0, 0.03, 0.7), Vector3(0.16, 0.02, 1.5)], [Vector3(0.26, 0.03, 0.62), Vector3(0.16, 0.02, 1.4)], [Vector3(0.13, 0.03, 1.9), Vector3(0.6, 0.02, 1.3)], [Vector3(0.62, 0.03, 1.9), Vector3(0.13, 0.02, 1.1)], [Vector3(-0.34, 0.03, 2.0), Vector3(0.13, 0.02, 1.2)]]:
+				_piece("box", q[0], q[1], ink)
+			_piece("prism", Vector3(0.13, 0.03, 2.8), Vector3(0.44, 0.02, 0.56), ink)
+			_piece("box", Vector3(0.7, 0.032, 1.2), Vector3(0.3, 0.02, 0.4), accent, null, 1.6)
+			for e: float in [-0.09, 0.09]:
+				_piece("prism", Vector3(0.13 + e, 0.045, 2.84), Vector3(0.07, 0.02, 0.07), accent, null, 3.0)
+		"lantern":
+			_piece("prism", Vector3(0, 0.15, 0), Vector3(1.0, 0.3, 1.0), stone)
+			for e: float in [-0.75, 0.75]:
+				_piece("box", Vector3(e, 1.0, 0), Vector3(0.1, 2.0, 0.14), Color(0.55, 0.42, 0.2))
+			var axle2 := Node3D.new()
+			axle2.name = "Dial"
+			axle2.position = Vector3(0, 1.6, 0)
+			_body.add_child(axle2)
+			_piece("box", Vector3.ZERO, Vector3(1.5, 0.08, 0.08), Color(0.55, 0.42, 0.2), axle2)
+			for y: float in [-0.46, 0.46]:
+				_piece("prism", Vector3(0, y, 0), Vector3(0.7, 0.1, 0.7), Color(0.6, 0.46, 0.22), axle2)
+			_piece("cone", Vector3(0, 0.68, 0), Vector3(0.7, 0.36, 0.7), Color(0.6, 0.46, 0.22), axle2)
+			for k in 4:
+				_piece("box", Vector3(cos(k * PI / 2), 0, sin(k * PI / 2)) * 0.3, Vector3(0.05, 0.9, 0.05), Color(0.6, 0.46, 0.22), axle2)
+			_piece("cone", Vector3(0, -0.05, 0), Vector3(0.26, 0.66, 0.26), accent, axle2, 3.0)
+		"marker":
+			_piece("prism", Vector3(0, 0.6, 0), Vector3(0.28, 1.2, 0.28), stone)
+			_piece("prism", Vector3(0, 1.26, 0), Vector3(0.5, 0.14, 0.5), Color(0.55, 0.42, 0.2))
+			_piece("gem", Vector3(0, 1.5, 0), Vector3(0.12, 0.2, 0.12), accent, null, 1.8)
 		"book", "lectern":
 			_piece("prism", Vector3(0, 0.5, 0), Vector3(0.35, 1.0, 0.35), wood)
 			_piece("box", Vector3(0, 1.08, 0), Vector3(0.75, 0.08, 0.55), wood, null, 0.0, Vector3(0.35, 0, 0))
@@ -177,11 +260,15 @@ func _build_look() -> void:
 ## Petite cloche synthétisée : pas de fichier audio à fournir.
 static func _bell(hz: float) -> AudioStreamWAV:
 	const RATE := 22050
+	var cracked := hz < 0.0
+	hz = absf(hz)
 	var data := PackedByteArray()
 	data.resize(RATE * 2 * 2)
 	for i in RATE * 2:
 		var t := float(i) / RATE
 		var s := sin(TAU * hz * t) * exp(-t * 2.2) + 0.45 * sin(TAU * hz * 2.76 * t) * exp(-t * 4.0) + 0.25 * sin(TAU * hz * 5.4 * t) * exp(-t * 7.0)
+		if cracked:
+			s = (s + 0.7 * sin(TAU * hz * 1.09 * t) + 0.3 * sin(TAU * hz * 3.3 * t)) * exp(-t * 9.0)
 		data.encode_s16(i * 2, int(clampf(s * 0.45 * minf(1.0, t * 200.0), -1, 1) * 32000))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS

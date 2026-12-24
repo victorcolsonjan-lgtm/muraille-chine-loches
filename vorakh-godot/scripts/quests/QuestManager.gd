@@ -1,6 +1,6 @@
 extends Node
-## Autoload. Démarrage, avancement, signaux et sauvegarde JSON des quêtes secondaires.
-## Ne connaît ni les scènes ni les meshes : les intérieurs écoutent ses signaux.
+## Autoload. Démarrage, avancement, signaux et sauvegarde JSON des quêtes.
+## Ne connaît ni les scènes ni les meshes : les lieux écoutent ses signaux. Les verrous viennent de Campaign, par gate.
 
 signal quest_started(quest_id: StringName)
 signal quest_progressed(quest_id: StringName)
@@ -10,11 +10,15 @@ signal quest_abandoned(quest_id: StringName)
 signal reward_granted(quest_id: StringName, reward: Dictionary)
 signal choice_requested(quest_id: StringName, anchor_id: StringName, options: Array)
 signal message(text: String)
+## Refus d'une quête : la raison est déjà passée par message.
+signal quest_refused(quest_id: StringName)
 
 const QUEST_DIR := "res://data/quests"
 const SAVE_VERSION := 1
 
-var save_path := "user://quetes_secondaires.json"
+var save_path := "user://quetes.json"
+## Renvoie la raison d'un refus, ou "" si la quête peut commencer.
+var gate: Callable
 var quests: Dictionary[StringName, QuestData] = {}
 var _records: Dictionary[StringName, Dictionary] = {}
 
@@ -93,9 +97,11 @@ func is_target(quest_id: StringName, anchor_id: StringName) -> bool:
 		return false
 	match state_of(quest_id):
 		QuestData.State.NOT_STARTED, QuestData.State.ABANDONED:
-			return anchor_id == quests[quest_id].trigger_anchor
+			return anchor_id == quests[quest_id].trigger_anchor and _refusal(quest_id) == ""
 		QuestData.State.ACTIVE:
 			var step := current_step(quest_id)
+			if (step.get("wrong", {}) as Dictionary).has(anchor_id):
+				return true # un leurre brille comme les autres : à toi d'observer
 			return anchor_id in step["targets"] and not String(anchor_id) in _record(quest_id)["got"]
 	return false
 
@@ -120,6 +126,10 @@ func progress_text(quest_id: StringName) -> String:
 	return step["text"]
 
 
+func _refusal(quest_id: StringName) -> String:
+	return gate.call(quest_id) if gate.is_valid() else ""
+
+
 # ---- actions
 
 func start(quest_id: StringName) -> bool:
@@ -129,12 +139,23 @@ func start(quest_id: StringName) -> bool:
 	var record := _record(quest_id)
 	if record["state"] in [QuestData.State.ACTIVE, QuestData.State.RESOLVED]:
 		return false
+	var refusal := _refusal(quest_id)
+	if refusal != "":
+		message.emit(refusal)
+		quest_refused.emit(quest_id)
+		return false
 	# Une quête abandonnée reprend à l'étape où elle avait été laissée.
 	record["state"] = QuestData.State.ACTIVE
 	quest_started.emit(quest_id)
-	message.emit(quests[quest_id].synopsis)
+	message.emit(spoken(quest_id, quests[quest_id].synopsis))
 	save_game()
 	return true
+
+
+## Réplique signée du donneur de quête.
+func spoken(quest_id: StringName, text: String) -> String:
+	var giver := quests[quest_id].giver
+	return text if giver == "" else "%s\n%s" % [giver, text]
 
 
 func abandon(quest_id: StringName) -> bool:
@@ -162,6 +183,10 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 			message.emit(quest.states.get("resolved", "Tout est accompli ici."))
 			return false
 	var step := current_step(quest_id)
+	var wrong: Dictionary = step.get("wrong", {})
+	if wrong.has(anchor_id):
+		message.emit(wrong[anchor_id])
+		return false
 	if not anchor_id in step["targets"]:
 		message.emit(step.get("hint", step["text"]))
 		return false
@@ -195,7 +220,7 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 			if _aligned(quest_id, step):
 				_advance(quest_id)
 				return true
-		"choice":
+		"choice", "answer":
 			choice_requested.emit(quest_id, anchor_id, step["options"])
 			return true
 	quest_progressed.emit(quest_id)
@@ -205,10 +230,17 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 
 func choose(quest_id: StringName, option_id: StringName) -> bool:
 	var step := current_step(quest_id)
-	if step.is_empty() or step["type"] != "choice":
+	if step.is_empty() or not step["type"] in ["choice", "answer"]:
 		return false
 	for option: Dictionary in step["options"]:
 		if StringName(option["id"]) == option_id:
+			if step["type"] == "answer":
+				message.emit(option.get("result", ""))
+				if not option.get("ok", false):
+					quest_progressed.emit(quest_id)
+					return false
+				_advance(quest_id)
+				return true
 			_record(quest_id)["choice"] = String(option_id)
 			message.emit(option["result"])
 			_advance(quest_id)
@@ -295,3 +327,16 @@ func load_game() -> void:
 func reset_all() -> void:
 	_records.clear()
 	save_game()
+
+
+## Résout d'un coup une quête permise, avec sa première option : outil de test et de mise au point.
+func force_resolve(quest_id: StringName, option := 0) -> bool:
+	if state_of(quest_id) == QuestData.State.RESOLVED or (state_of(quest_id) != QuestData.State.ACTIVE and not start(quest_id)):
+		return false
+	var record := _record(quest_id)
+	for step: Dictionary in quests[quest_id].steps:
+		if step["type"] == "choice":
+			record["choice"] = String(step["options"][option]["id"])
+	record["step"] = quests[quest_id].steps.size() - 1
+	_advance(quest_id)
+	return true

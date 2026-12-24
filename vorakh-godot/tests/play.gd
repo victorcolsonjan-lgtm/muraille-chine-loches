@@ -1,9 +1,12 @@
 extends Node
 ## Joue vraiment le jeu, sans triche : le personnage marche (navigation + physique) jusqu'à chaque ancre et interagit.
-## godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- MONUMENT|cheval|logique [choix 0|1]
+## godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- IDENTIFIANT_DE_QUETE|cheval|combat|logique [choix 0|1]
 
 var world: World
 var fails := 0
+var _mode := ""
+var _falls := 0
+var _ended: StringName
 
 
 func check(ok: bool, text: String) -> void:
@@ -15,7 +18,10 @@ func check(ok: bool, text: String) -> void:
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	QuestManager.save_path = "user://essai_%s.json" % args[0]
-	QuestManager.reset_all()
+	Campaign.checkpoint_path = "user://essai_reprise_%s.json" % args[0]
+	Campaign.new_game()
+	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
+	_mode = args[0]
 	if args[0] == "logique":
 		_logic()
 	else:
@@ -31,9 +37,14 @@ func _ready() -> void:
 			await get_tree().physics_frame
 		if args[0] == "cheval":
 			await _horse()
+		elif args[0] == "combat":
+			await _combat()
 		else:
+			world.player.fell.connect(func() -> void: _falls += 1)
 			await _quest(StringName(args[0]), int(args[1]) if args.size() > 1 else 0)
 	DirAccess.remove_absolute(QuestManager.save_path)
+	if FileAccess.file_exists(Campaign.checkpoint_path):
+		DirAccess.remove_absolute(Campaign.checkpoint_path)
 	print("== %s : %s" % [args[0], "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
 	get_tree().quit(mini(fails, 1))
 
@@ -48,6 +59,9 @@ func follow(points: PackedVector3Array, reach := 0.9, limit := 2400) -> bool:
 	var player := world.player
 	var i := 0
 	for step in limit:
+		var left := points[-1] - player.global_position if points.size() else Vector3.ZERO
+		if i >= points.size() - 2 and Vector2(left.x, left.z).length() < reach and absf(left.y) < 1.6:
+			i = points.size() # un personnage peut occuper le dernier coude
 		while i < points.size():
 			var to := points[i] - player.global_position
 			if Vector2(to.x, to.z).length() < (0.35 if i < points.size() - 1 else reach) and absf(to.y) < 1.6:
@@ -91,27 +105,85 @@ func reach_anchor(room: InteriorBase, id: StringName) -> bool:
 	return true
 
 
+## Trajets à pied depuis la place (repère du monde), dans l'ordre. Un point hors navigation se rejoint en ligne droite.
+static var HALL := [Vector3(4, 0, 4), Vector3(4.5, 0, -4), Vector3(0, 0, -14), Vector3(0, 0, -21)]
+static var NORTH := HALL + [Vector3(0, 0, -50), Vector3(8.5, 0, -80), Vector3(8.5, 0, -89), Vector3(8.5, 0, -96)]
+static var FORGE := [Vector3(-4, 0, 4), Vector3(-5, 0, 1), Vector3(-19, 0, 4), Vector3(-30, 0, 4)]
+static var LAVA := HALL + [Vector3(-22, 0, -31), Vector3(-29, 0, -33), Vector3(-29, 0, -58), Vector3(-36, 0, -60), Vector3(-57, 0, -60)]
+static var PORT := [Vector3(4, 0, 4), Vector3(14, 0, 8), Vector3(29, 0, 19), Vector3(66, 0, 18.8), Vector3(66, 0, 21), Vector3(66, 6, 36.6), Vector3(66, 6, 41)]
+static var BRIDGE := PORT + [Vector3(66, 6, 85.5), Vector3(66, 6, 92)]
+static var ROUTES := {
+	&"q01_cathedral_choir": [Vector3(4, 0, 4), Vector3(4, 0, 1), Vector3(26, 0, 3), Vector3(30, 0, 3)],
+	&"q02_beacon_oil": [Vector3(-7, 0, 8), Vector3(-17, 0, 20), Vector3(-19.5, 0, 46), Vector3(-25, 0, 46)],
+	&"q03_sentinel_oath": HALL,
+	&"q04_mine_echoes": NORTH + [Vector3(30.5, 0, -147), Vector3(30.5, 0, -155)],
+	&"q05_crypt_roots": [Vector3(3, 0, 6.5), Vector3(7, 0, 0), Vector3(8, 0, -6), Vector3(11, 0, -11.5), Vector3(20, 0, -12)],
+	&"q06_ruins_surveyor": [Vector3(0, 0, 15), Vector3(0, 0, 22)],
+	&"q07_cooled_heart": FORGE,
+	&"q08_sky_anchors": PORT,
+	&"q09_bridge_toll": BRIDGE,
+	&"q10_inverted_lantern": BRIDGE + [Vector3(66, 6, 144), Vector3(66, 6, 153)],
+	&"s01_weeping_automaton": HALL + [Vector3(22, 0, -31), Vector3(29, 0, -33), Vector3(29.5, 0, -53), Vector3(33, 0, -54), Vector3(38, 0, -54)],
+}
+## Sceau qui doit arrêter le joueur tant que la quête précédente manque : [sceau, début du trajet à parcourir].
+const GATES := { &"q03_sentinel_oath": "acte_2", &"q05_crypt_roots": "crypte", &"q06_ruins_surveyor": "ruines", &"q07_cooled_heart": "forge", &"q08_sky_anchors": "port", &"q09_bridge_toll": "pont", &"q10_inverted_lantern": "citadelle", &"s01_weeping_automaton": "hameau" }
+
+
+func travel(points: Array) -> bool:
+	var map := world.get_world_3d().navigation_map
+	for p: Vector3 in points:
+		var ok := false
+		for attempt in 5:
+			var path := NavigationServer3D.map_get_path(map, world.player.global_position, p, true)
+			if path.is_empty() or path[-1].distance_to(p) > 1.5:
+				path = [p]
+			if await follow(path, 1.0, 2600 if path.size() > 1 else 700):
+				ok = true
+				break
+		if not ok:
+			return false
+	return true
+
+
 func _quest(id: StringName, pick: int) -> void:
-	var room := world.rooms[id]
-	var q := room.quest
-	# de la place jusqu'au seuil, à pied, par le dehors
-	var door := room.to_global(room.plan.spawn()["pos"])
-	var route := PackedVector3Array()
-	if id == &"tour_balise":
-		route = [Vector3(-7, 0, 8), Vector3(-17, 0, 20), Vector3(-19.5, 0, 32), Vector3(-19.5, 0, 46)]
-	elif id == &"crypte":
-		route = [Vector3(3, 0, 6.5), Vector3(7, 0, 0), Vector3(8, 0, -6), Vector3(11, 0, -11.5)]
-	elif id in [&"porte_statues", &"cathedrale", &"forteresse"]:
-		route = [Vector3(4 if id != &"forteresse" else -4, 0, 4), Vector3(4 if id == &"cathedrale" else (-5 if id == &"forteresse" else 4.5), 0, -4 if id == &"porte_statues" else 1)]
-	route.append(door)
-	check(await follow(route, 0.8), "place -> seuil de " + String(id))
-	check(await reach_anchor(room, q.trigger_anchor), "déclencheur atteint")
+	var q := QuestManager.quests[id]
+	var need: Array[StringName] = []
+	for m in Campaign.main_quests():
+		if m == id or (id == &"s01_weeping_automaton" and m == &"q05_crypt_roots"):
+			break
+		need.append(m)
+	# 1. avant : le chemin est coupé tant qu'il manque la dernière quête exigée
+	var gate: Seal = world.get_node("Sceau_" + GATES[id]) if GATES.has(id) else null
+	for m in need:
+		if gate and m in gate.quests_needed and m == gate.quests_needed[-1]:
+			check(not gate.is_open and gate.reason() != "", "sceau fermé : " + gate.reason().replace("\n", " "))
+			var keep := world.player.global_position
+			world.player.global_position = gate.to_global(Vector3(0, 0.3, 2.6 if id != &"q05_crypt_roots" and id != &"q07_cooled_heart" else -2.6))
+			var side := signf(gate.to_local(world.player.global_position).z)
+			# on pousse contre le sceau pendant deux secondes
+			world.player.auto_direction = gate.global_basis.z * -side
+			await wait(120)
+			world.player.auto_direction = Vector3.ZERO
+			check(signf(gate.to_local(world.player.global_position).z) == side, "le sceau arrête le corps")
+			world.player.global_position = keep
+		check(Campaign.complete_quest(m), "prérequis " + String(m))
+	await wait(30)
+	if gate:
+		check(gate.is_open, "sceau ouvert")
+	for w in 260:
+		OS.delay_msec(4)
+		await get_tree().physics_frame
+	# 2. depuis la place, à pied, par les vraies portes
+	check(await travel(ROUTES[id]), "place -> lieu de la quête")
+	var home := world.rooms[q.monument_id]
+	check(await reach_anchor(home, q.trigger_anchor), "%s atteint" % q.giver)
 	world.player.use()
-	check(QuestManager.state_of(q.id) == QuestData.State.ACTIVE, "quête commencée")
-	QuestManager.abandon(q.id)
-	check(QuestManager.state_of(q.id) == QuestData.State.ABANDONED, "abandon")
+	check(QuestManager.state_of(id) == QuestData.State.ACTIVE, "quête commencée")
+	var talker := (home.anchor_root.get_node(String(q.trigger_anchor)) as InteractableAnchor).giver
+	check(talker.state == NpcMotion.MotionState.TALK_CALM, "le donneur parle")
+	QuestManager.abandon(id)
 	world.player.use()
-	check(QuestManager.state_of(q.id) == QuestData.State.ACTIVE, "reprise")
+	check(QuestManager.state_of(id) == QuestData.State.ACTIVE, "abandon puis reprise")
 	for k in q.steps.size():
 		var step: Dictionary = q.steps[k]
 		if k > 0:
@@ -119,7 +191,15 @@ func _quest(id: StringName, pick: int) -> void:
 				OS.delay_msec(4)
 				await get_tree().physics_frame # laisse les éléments mobiles et la navigation se mettre à jour
 		var good := true
+		if id == &"q07_cooled_heart" and k == 0:
+			check(await travel([Vector3(-30, 0, 4), Vector3(-19, 0, 4), Vector3(-6, 0, 1)] + LAVA), "forge -> cité des laves")
+		if id == &"q07_cooled_heart" and k == 1:
+			check(await travel([Vector3(-57, 0, -60), Vector3(-36, 0, -60), Vector3(-29, 0, -58), Vector3(-29, 0, -33), Vector3(-22, 0, -31), Vector3(0, 0, -21), Vector3(0, 0, -14), Vector3(-6, 0, 1), Vector3(-19, 0, 4), Vector3(-30, 0, 4)]), "cité des laves -> forge")
+		for wrong: StringName in step.get("wrong", {}):
+			QuestManager.interact(id, wrong)
+			good = good and QuestManager.step_index(id) == k
 		for target: StringName in step["targets"]:
+			var room := world.rooms[&"cite_lave"] if target == &"vanne_secondaire" else home
 			if not await reach_anchor(room, target):
 				good = false
 				check(false, "ancre " + String(target))
@@ -128,39 +208,56 @@ func _quest(id: StringName, pick: int) -> void:
 				"align":
 					for t in int(step["solution"][target]):
 						world.player.use()
-				"choice":
+				"answer", "choice":
+					var options: Array = step["options"]
+					var n := pick
+					if step["type"] == "answer":
+						for i in options.size():
+							world.player.use()
+							(world.player.hud.choice_box.get_child(i) as Button).pressed.emit()
+							await wait(2)
+							if QuestManager.step_index(id) > k:
+								good = good and options[i].get("ok", false)
+								break
+						continue
 					world.player.use()
 					check(world.player.hud.is_choosing(), "le choix s'affiche")
-					var button := world.player.hud.choice_box.get_child(pick) as Button
-					button.pressed.emit()
+					(world.player.hud.choice_box.get_child(n) as Button).pressed.emit()
 				_:
 					world.player.use()
-		check(good and QuestManager.step_index(q.id) == k + 1, "étape %d (%s)" % [k + 1, step["type"]])
-	check(QuestManager.state_of(q.id) == QuestData.State.RESOLVED, "quête résolue, choix " + String(QuestManager.choice_of(q.id)))
+		check(good and QuestManager.step_index(id) == k + 1, "étape %d (%s)" % [k + 1, step["type"]])
+	check(QuestManager.state_of(id) == QuestData.State.RESOLVED, "quête résolue, choix " + String(QuestManager.choice_of(id)))
+	check(talker.state == NpcMotion.MotionState.GIVE_REWARD, "le donneur tend la récompense")
 	QuestManager.load_game()
-	check(QuestManager.state_of(q.id) == QuestData.State.RESOLVED, "toujours résolue après relecture de la sauvegarde")
+	check(QuestManager.state_of(id) == QuestData.State.RESOLVED, "toujours résolue après relecture de la sauvegarde")
+	print("  niveau %d, %d XP, Convergence %d %%, acte %d, chutes %d" % [Campaign.level(), Campaign.xp(), Campaign.convergence(), Campaign.act(), _falls])
 	for w in 220:
 		OS.delay_msec(4)
 		await get_tree().physics_frame
 	match id:
-		&"cathedrale":
-			check(await go(room.to_global(Vector3(8.5, 0, -41)), 0.8), "devant la sacristie")
-			check(await follow([room.to_global(Vector3(15.6, 0, -41))], 0.8, 500), "sortie par la porte de la sacristie")
-		&"ruines":
-			await follow(PackedVector3Array(), 0.5, 1)
-			check(await go(room.to_global(Vector3(-11, 0, 4.9)), 0.8), "retour sur l'esplanade")
-			check(await follow([room.to_global(Vector3(-18.9, 0, 4.9)), room.to_global(Vector3(-19.4, 0, 2.6))], 0.8, 500), "pont raccourci")
-		&"tour_balise":
-			world.player.global_position = room.to_global(Vector3(6.6, 0.5, -1.6))
+		&"q01_cathedral_choir":
+			check(await go(home.to_global(Vector3(8.5, 0, -41)), 0.8), "devant la sacristie")
+			check(await follow([home.to_global(Vector3(15.6, 0, -41))], 0.8, 500), "sortie par la porte de la sacristie")
+		&"q02_beacon_oil":
+			world.player.global_position = home.to_global(Vector3(6.6, 0.5, -1.6))
 			await wait(700)
 			check(world.player.global_position.y > 15.0, "monte-charge jusqu'en haut (y = %.1f)" % world.player.global_position.y)
-	# retour dehors par le même seuil : aucune téléportation
-	if id not in [&"cathedrale", &"tour_balise"]:
-		check(await go(door, 1.0), "retour au seuil à pied")
-	if id == &"forteresse":
-		world.player.global_position = room.to_global(Vector3(4.5, 0.5, 12))
-		await wait(200)
-		check(world.player.global_position.y > -1.0, "tomber dans la lave ramène en lieu sûr")
+		&"q03_sentinel_oath":
+			check(await travel([Vector3(0, 0, -72), Vector3(8.5, 0, -80), Vector3(8.5, 0, -89), Vector3(8.5, 0, -96)]), "la porte nord mène à la Cité des Neiges")
+		&"q06_ruins_surveyor":
+			check(await go(home.to_global(Vector3(-11, 0, 4.9)), 0.8), "retour sur l'esplanade")
+			check(await follow([home.to_global(Vector3(-18.9, 0, 4.9)), home.to_global(Vector3(-19.4, 0, 2.6))], 0.8, 500), "pont raccourci")
+		&"q07_cooled_heart":
+			world.player.global_position = home.to_global(Vector3(4.5, 0.5, 12))
+			await wait(200)
+			check(world.player.global_position.y > -1.0, "tomber dans la lave ramène en lieu sûr")
+		&"q10_inverted_lantern":
+			check(_ended != &"", "le jeu se termine : " + String(_ended))
+			await wait(600)
+			check(world.player.hud.campaign.is_blocking(), "écran de fin affiché")
+			(world.player.hud.campaign._page.find_children("*", "Button", true, false)[0] as Button).pressed.emit()
+			await wait(3)
+			check(not world.player.hud.is_choosing(), "« Continuer à explorer » rend la main")
 
 
 func _horse() -> void:
@@ -170,6 +267,8 @@ func _horse() -> void:
 	await wait(10)
 	p.use()
 	check(p.horse == h, "monter")
+	Campaign.complete_quest(&"q01_cathedral_choir")
+	Campaign.complete_quest(&"q02_beacon_oil")
 	var top := 0.0
 	var tour := [Vector3(-3, 0, 12), Vector3(-8, 0, 4), Vector3(-6, 0, -8), Vector3(0, 0, -20), Vector3(0, 0, -30), Vector3(0, 0, -20), Vector3(0, 0, -13), Vector3(6, 0, -7), Vector3(9, 0, 1), Vector3(20, 0, 3), Vector3(9, 0, 4), Vector3(6, 0, 9), Vector3(0, 0, 9), Vector3(-6, 0, 10), Vector3(-15, 0, 18), Vector3(-19.5, 0, 34), Vector3(-19.5, 0, 45)]
 	for i in tour.size():
@@ -196,26 +295,126 @@ func _horse() -> void:
 	check(await follow([h.global_position + Vector3(3, 0, 3)], 0.8, 500) or true, "marcher ensuite")
 
 
+## Règles de la campagne, sans le monde : verrous, XP, niveaux, sauvegarde, fin.
 func _logic() -> void:
-	check(QuestManager.quests.size() == 6, "6 quêtes chargées")
+	check(QuestManager.quests.size() == 11 and Campaign.main_quests().size() == 10, "10 quêtes obligatoires et 1 facultative")
 	for q: QuestData in QuestManager.quests.values():
-		var bad := q.validate()
-		check(bad.is_empty(), "%s valide, 3 étapes : %s" % [q.id, q.steps.size() == 3])
-		check(not QuestManager.interact(q.id, q.steps[0]["targets"][0]) and QuestManager.state_of(q.id) == QuestData.State.NOT_STARTED, "rien ne démarre sans le déclencheur")
-		QuestManager.start(q.id)
-		for k in 2:
-			var s: Dictionary = q.steps[k]
+		check(q.validate().is_empty() and q.steps.size() <= 3, "%s valide" % q.id)
+		check(q.giver != "" and q.place != "" and FileAccess.file_exists("res://models/etres/%s.glb" % q.giver_kind) or ResourceLoader.exists("res://models/etres/%s.glb" % q.giver_kind), "  donneur : " + q.giver)
+	for i in range(1, 12):
+		check(Campaign.xp_for_level(i) == [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3250][i], "seuil du niveau %d : %d XP" % [i, Campaign.xp_for_level(i)])
+	var levels: Array[int] = []
+	var acts: Array[int] = []
+	Campaign.level_up.connect(func(n: int) -> void: levels.append(n))
+	Campaign.act_unlocked.connect(func(n: int) -> void: acts.append(n))
+	var order := Campaign.main_quests()
+	for k in order.size():
+		# toutes les quêtes suivantes sont refusées, avec une raison
+		for j in range(k + 1, order.size()):
+			if QuestManager.start(order[j]) or Campaign.block_reason(order[j]) == "":
+				check(false, "%s aurait dû être refusée" % order[j])
+		var q := QuestManager.quests[order[k]]
+		check(Campaign.level() == q.required_level, "%s demande le niveau %d, atteint" % [q.id, q.required_level])
+		check(QuestManager.start(q.id), "  elle commence")
+		for i in q.steps.size():
+			var s: Dictionary = q.steps[i]
+			for w: StringName in s.get("wrong", {}):
+				QuestManager.interact(q.id, w)
 			if s["type"] == "sequence":
 				QuestManager.interact(q.id, s["targets"][1])
-				check(QuestManager.step_index(q.id) == k, "mauvais ordre refusé")
-			for t: StringName in s["targets"]:
-				for n in (int(s["solution"][t]) if s["type"] == "align" else 1):
-					QuestManager.interact(q.id, t)
-		QuestManager.load_game()
-		check(QuestManager.step_index(q.id) == 2 and QuestManager.state_of(q.id) == QuestData.State.ACTIVE, "progression relue du disque")
-		check(not QuestManager.choose(q.id, q.steps[2]["options"][0]["id"]) == false, "choix accepté")
-		var n := (QuestManager._record(q.id)["rewards"] as Array).size()
-		check(n > 0 and not QuestManager.choose(q.id, q.steps[2]["options"][1]["id"]), "%d récompense(s), une seule fois" % n)
+			if s["type"] == "answer":
+				for o: Dictionary in s["options"]:
+					if not o.get("ok", false):
+						QuestManager.choose(q.id, StringName(o["id"]))
+			check(QuestManager.step_index(q.id) == i, "  étape %d : les erreurs ne font pas avancer" % (i + 1))
+			if i == 1:
+				QuestManager.load_game()
+				check(QuestManager.step_index(q.id) == 1, "  progression relue du disque")
+			if s["type"] in ["choice", "answer"]:
+				QuestManager.choose(q.id, StringName((s["options"] as Array).filter(func(o: Dictionary) -> bool: return s["type"] == "choice" or o.get("ok", false))[0]["id"]))
+			else:
+				for t: StringName in s["targets"]:
+					for n in (int(s["solution"][t]) if s["type"] == "align" else 1):
+						QuestManager.interact(q.id, t)
+		check(Campaign.is_done(q.id) and Campaign.level() == k + 2 and Campaign.convergence() == (k + 1) * 10, "  résolue : niveau %d, Convergence %d %%" % [Campaign.level(), Campaign.convergence()])
+		check(not Campaign.complete_quest(q.id), "  pas de récompense en double")
+		if k == 4:
+			var before := Campaign.act()
+			check(Campaign.complete_quest(&"s01_weeping_automaton") and Campaign.act() == before and QuestManager.start(order[6]) == false, "la quête facultative ne saute aucun verrou")
+			# on la retire pour vérifier la courbe exacte de la voie principale
+			QuestManager._records.erase("s01_weeping_automaton")
+			QuestManager._records.erase(&"s01_weeping_automaton")
+			Campaign._recount(false)
+	check(acts == [2, 3, 4, 5], "actes ouverts dans l'ordre : %s" % [acts])
+	check(levels.size() >= 10 and Campaign.level() == 11, "niveaux gagnés : %s" % [levels])
+	check(Campaign.next_quest() == &"" and _ended == QuestManager.choice_of(&"q10_inverted_lantern") and _ended != &"", "fin déclenchée : " + String(_ended))
+	check(not Campaign.can_advance_act(), "aucun acte après le cinquième")
+	for id in order:
+		for o: Dictionary in QuestManager.quests[id].steps[-1]["options"]:
+			var known: Dictionary = Campaign.ENDINGS if id == order[-1] else Campaign.EPILOGUE
+			check(known.has(StringName(o["id"])), "épilogue écrit pour « %s »" % o["id"])
+	print(Campaign.epilogue())
 	FileAccess.open(QuestManager.save_path, FileAccess.WRITE).store_string("{cassé")
 	QuestManager.load_game()
-	check(QuestManager.state_of(&"chant_rosace") == QuestData.State.NOT_STARTED, "sauvegarde abîmée : nouvelle partie, pas de plantage")
+	Campaign._recount(false)
+	check(QuestManager.state_of(order[0]) == QuestData.State.NOT_STARTED and Campaign.level() == 1, "sauvegarde abîmée : nouvelle partie, pas de plantage")
+
+
+## Combat : un spectre voit, annonce, frappe ; l'esquive protège ; l'épée le dissout ; tomber ne perd rien.
+func _combat() -> void:
+	Campaign.complete_quest(&"q01_cathedral_choir")
+	var p := world.player
+	for id: StringName in [&"cite_neige", &"mines", &"hameau", &"cite_lave", &"grand_pont"]:
+		var g := world.rooms[id].ghosts[0]
+		p.global_position = g.global_position + g.global_basis.z * 5.0 + Vector3(0, 0.3, 0)
+		p.checkpoint = p.global_position
+		p.hp = 100.0
+		var seen := false
+		var first := 0
+		for i in 600:
+			await get_tree().physics_frame
+			if g.mood == Ghost.Mood.ATTACK and not seen:
+				seen = true
+				first = i
+			if p.hp < 100.0:
+				check(i - first >= 25, "%s : attaque annoncée %d images avant le coup, %d dégâts" % [g.kind, i - first, 100 - p.hp])
+				break
+		check(seen and p.hp < 100.0, "%s poursuit et touche" % g.kind)
+		var hits := 0
+		for i in 900:
+			await get_tree().physics_frame
+			if not g.alive():
+				break
+			if p._swing < 0.0 and g.global_position.distance_to(p.global_position) < 2.4:
+				hits += 1
+				p.attack()
+		check(not g.alive(), "%s dissous en %d coups" % [g.kind, hits])
+	var h := world.rooms[&"cite_neige"].ghosts[1]
+	p.checkpoint = Vector3(0, 0, 13)
+	p.global_position = h.global_position + Vector3(0, 0.2, 2)
+	p.hp = 5.0
+	var fell := [false]
+	p.fell.connect(func() -> void: fell[0] = true)
+	for i in 900:
+		await get_tree().physics_frame
+		if fell[0]:
+			break
+	await wait(220)
+	check(fell[0] and p.hp == 100.0 and p.global_position.distance_to(Vector3(0, 0, 13)) < 1.5 and not p.locked, "tomber ramène au point de reprise, vie entière")
+	check(Campaign.is_done(&"q01_cathedral_choir"), "aucune quête perdue")
+	check(world.rooms[&"cite_neige"].ghosts[0].alive(), "les spectres reviennent à leur ronde")
+	p.dodge()
+	p.take_hit(50, p.global_position + Vector3(1, 0, 0))
+	check(p.hp == 100.0, "l'esquive protège")
+	Campaign.save_checkpoint(Vector3(1, 2, 3))
+	check(Campaign.load_checkpoint(Vector3.ZERO) == Vector3(1, 2, 3), "point de reprise relu du disque")
+
+
+## Le robot se défend : il frappe les spectres trop proches.
+func _physics_process(_delta: float) -> void:
+	if world == null or world.player == null or _mode == "combat":
+		return
+	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		if g.alive() and g.mood != Ghost.Mood.PATROL and g.global_position.distance_to(world.player.global_position) < 2.5:
+			world.player.attack()
+			return
