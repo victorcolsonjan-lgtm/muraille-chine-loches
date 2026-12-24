@@ -301,6 +301,7 @@ func _perceive(watched: bool, to: Vector3, flat: Vector3, delta: float) -> bool:
 		seen = FortManager.visibility(flat.length(), base()[3], facing, to.y, _player.crouched, pace, FortManager.light)
 		if flat.length() < 1.4 and absf(to.y) < 1.8 and not _player.crouched:
 			seen = maxf(seen, 0.8) # coude à coude
+		seen *= MissionManager.suspicion_factor(self, _player)
 		if seen > 0.0 and not _sees(_player):
 			seen = 0.0
 	if seen > 0.0:

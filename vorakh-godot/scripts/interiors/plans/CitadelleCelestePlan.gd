@@ -167,5 +167,5 @@ func anchors() -> Array[Dictionary]:
 
 func apply(room: InteriorBase, _state: QuestData.State, step: int, choice: StringName, _animated: bool) -> void:
 	var big := room.piece(&"grande_lumiere") as OmniLight3D
-	big.light_color = Color(1.0, 0.86, 0.62) if choice == &"refuser" else Color(0.85, 0.66, 1.0)
+	big.light_color = Color(1.0, 0.86, 0.62) if choice in [&"refuser", &"partager"] else Color(0.85, 0.66, 1.0)
 	big.light_energy = 9.0 + step * 2.0

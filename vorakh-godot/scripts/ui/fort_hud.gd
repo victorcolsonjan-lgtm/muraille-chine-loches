@@ -6,6 +6,8 @@ extends Control
 const TONES := [Color(0.85, 0.88, 0.92), Color(1.0, 0.92, 0.55), Color(1.0, 0.66, 0.2), Color(1.0, 0.16, 0.12), Color(1.0, 0.36, 0.14)]
 
 var player: Player
+## Pendant une mission, la fiche du fort s'efface.
+var sheet_hidden := false
 var _fort: Fort
 var _wait := 0.0
 
@@ -44,7 +46,7 @@ func _draw() -> void:
 	_arcs()
 	var font := get_theme_default_font()
 	_stealth(font)
-	if _fort and _fort.state != Fort.State.INCONNU and size.x > 900:
+	if not sheet_hidden and _fort and _fort.state != Fort.State.INCONNU and size.x > 900:
 		_sheet(font)
 
 

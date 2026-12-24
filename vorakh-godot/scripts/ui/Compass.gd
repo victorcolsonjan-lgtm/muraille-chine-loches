@@ -80,6 +80,9 @@ func _draw() -> void:
 			if absf(x) < WIDE:
 				draw_circle(Vector2(x, 34), 5.0, Color(0, 0, 0, 0.6))
 				draw_circle(Vector2(x, 34), 3.4, q[1])
+	var mission := MissionManager.mark()
+	if mission != Vector3.INF: # mission vivante : un anneau clair
+		draw_arc(Vector2(clampf(_x(mission), -WIDE, WIDE), 46), 5.5, 0, TAU, 20, Color(0.75, 0.9, 1.0), 2.4, true)
 	for m in MercenaryManager.trackers():
 		var x := clampf(_x(m.global_position), -WIDE, WIDE)
 		var c := Color(1.0, 0.2, 0.15) if m.hunting() else Color(1.0, 0.55, 0.2)

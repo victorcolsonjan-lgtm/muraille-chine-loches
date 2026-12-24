@@ -12,6 +12,7 @@ ACQuestDirector="*res://scripts/ac_quests/ac_quest_director.gd"
 MobileGraphicsManager="*res://scripts/graphics/mobile_graphics_manager.gd"
 MercenaryManager="*res://scripts/mercenaries/mercenary_manager.gd"
 FortManager="*res://scripts/forts/fort_manager.gd"
+MissionManager="*res://scripts/missions/mission_manager.gd"
 
 [display]
 window/size/viewport_width=1280

@@ -221,18 +221,23 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 				_advance(quest_id)
 				return true
 		"choice", "answer":
-			choice_requested.emit(quest_id, anchor_id, step["options"])
+			choice_requested.emit(quest_id, anchor_id, options_of(step))
 			return true
 	quest_progressed.emit(quest_id)
 	save_game()
 	return true
 
 
+## Choix ouverts maintenant : certains demandent des alliances.
+func options_of(step: Dictionary) -> Array:
+	return (step["options"] as Array).filter(func(o: Dictionary) -> bool: return o.get("needs", "") != "partage" or MissionManager.can_share())
+
+
 func choose(quest_id: StringName, option_id: StringName) -> bool:
 	var step := current_step(quest_id)
 	if step.is_empty() or not step["type"] in ["choice", "answer"]:
 		return false
-	for option: Dictionary in step["options"]:
+	for option: Dictionary in options_of(step):
 		if StringName(option["id"]) == option_id:
 			if step["type"] == "answer":
 				message.emit(option.get("result", ""))

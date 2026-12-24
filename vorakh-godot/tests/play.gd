@@ -22,6 +22,8 @@ func _ready() -> void:
 	Campaign.combat_path = "user://essai_combat_%s.json" % args[0]
 	MercenaryManager.save_path = "user://essai_prime_%s.json" % args[0]
 	MercenaryManager.enabled = args.has("prime")
+	MissionManager.save_path = "user://essai_missions_%s.json" % args[0]
+	MissionManager.enabled = args[0].begins_with("m")
 	FortManager.save_path = "user://essai_forts_%s.json" % args[0]
 	FortManager.enabled = not args[0] in ["combat", "epees", "mercenaires", "chute", "cheval", "zones"] or args.has("forts")
 	Campaign.new_game()
@@ -59,12 +61,16 @@ func _ready() -> void:
 			await _infiltration()
 		elif args[0] == "epees":
 			await _swords()
+		elif args[0] in ["m1", "m1b", "m1c", "m2", "m3", "m3b"]:
+			await call("_" + args[0])
 		elif args[0] == "chute":
 			await _falls_test()
 		elif args[0] == "combat":
 			await _combat()
 		else:
 			world.player.fell.connect(func() -> void: _falls += 1)
+			if args[0] == "q10_inverted_lantern" and args.size() > 1 and args[1] == "2": # la troisième fin demande des alliances
+				MissionManager.choices = { "m1_messager": "prevenir", "m2_marche": "verite", "m3_sergent": "releve" }
 			await _quest(StringName(args[0]), int(args[1]) if args.size() > 1 else 0)
 	DirAccess.remove_absolute(QuestManager.save_path)
 	if FileAccess.file_exists(Campaign.checkpoint_path):
@@ -73,6 +79,8 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Campaign.combat_path)
 	if FileAccess.file_exists(MercenaryManager.save_path):
 		DirAccess.remove_absolute(MercenaryManager.save_path)
+	if FileAccess.file_exists(MissionManager.save_path):
+		DirAccess.remove_absolute(MissionManager.save_path)
 	if FileAccess.file_exists(FortManager.save_path):
 		DirAccess.remove_absolute(FortManager.save_path)
 	print("== %s : %s" % [args[0], "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
@@ -1190,3 +1198,283 @@ func _swords() -> void:
 		p.auto_direction = Vector3.ZERO
 		check(k.hold.carry > 0.9 and gap < 0.03, "arme tenue en course (écart %.1f mm)" % (gap * 1000.0))
 	check(c.switch_stance() and not c.two_hands, "retour à une main")
+
+
+# ---------------- missions vivantes
+
+func _mission(id: String) -> Mission:
+	for m in MissionManager.missions():
+		if m.id == id:
+			return m
+	return null
+
+
+func _acts(n: int) -> void:
+	for a in n - 1:
+		for q: StringName in Campaign.ACTS[a]["quests"]:
+			Campaign.complete_quest(q)
+
+
+func _place(m: Mission, q: Array) -> void:
+	world.player.velocity = Vector3.ZERO
+	world.player.global_position = m.to_global(Mission.at(q)) + Vector3(0, 0.1, 0)
+
+
+## Va jusqu'au donneur et accepte.
+func _accept(m: Mission) -> void:
+	var g: Array = m.data["donneur"]["pos"]
+	_place(m, [g[0], g[1], g[2] + 1.4])
+	await wait(80)
+	check(m.state == Mission.State.OFFER, "%s attend Vaelen" % m.data["donneur"]["nom"])
+	world.player._find_focus()
+	check(world.player._focus is MissionAnchor, "on peut lui parler : %s" % world.player.hud.prompt.text)
+	world.player.use()
+	await wait(3)
+	check(m.running() and MissionManager.active == m, "la mission commence sur place")
+
+
+## Suit la cible comme un joueur : à bonne distance, au pas, accroupi quand elle se retourne.
+func _shadow(m: Mission, high: Array = [], limit := 9000) -> float:
+	var p := world.player
+	var worst := 0.0
+	var next := 0
+	for i in limit:
+		if m.state != Mission.State.TAIL or not is_instance_valid(m.walker):
+			break
+		worst = maxf(worst, m.walker.suspicion)
+		var away := (p.global_position - m.walker.global_position)
+		var d := away.length()
+		p.auto_direction = Vector3.ZERO
+		if next < high.size(): # voie haute, à son rythme
+			var goal := m.to_global(Mission.at(high[next]))
+			var gap := goal - p.global_position
+			if Vector2(gap.x, gap.z).length() < 0.3:
+				next += 1
+			elif m.walker.position.z < float(high[next][2]) - 1.5 and d > 6.5: # il reste derrière elle
+				p.auto_direction = Vector3(gap.x, 0, gap.z).normalized() * 0.55
+		elif high.is_empty():
+			var watched := m.walker.suspicion > 14.0 or m.walker.turning >= 0.0
+			if d > 9.0 and not watched:
+				var path := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, m.walker.global_position, true)
+				if path.size() > 1:
+					var k := 1
+					while k < path.size() - 1 and Vector2(path[k].x - p.global_position.x, path[k].z - p.global_position.z).length() < 0.5:
+						k += 1
+					p.auto_direction = Vector3(path[k].x - p.global_position.x, 0, path[k].z - p.global_position.z).normalized() * 0.42
+			elif d < 6.0 and not watched:
+				p.auto_direction = away.slide(Vector3.UP).normalized() * 0.4
+		if i % 300 == 299:
+			print("     t=%d s étape %d à %.0f m, doute %.0f, joueur %s" % [i / 60, m.walker.step, d, m.walker.suspicion, m.to_local(p.global_position).snappedf(0.1)])
+		await get_tree().physics_frame
+	p.auto_direction = Vector3.ZERO
+	return worst
+
+
+func _choose_in(m: Mission, option: String) -> void:
+	for i in 240:
+		if world.player.hud.is_choosing():
+			break
+		await get_tree().physics_frame
+	check(world.player.hud.is_choosing(), "le choix s'ouvre")
+	world.player.hud._close()
+	await wait(5)
+	check(m._talk != null and m._talk.label == "Décider", "refermé, le choix reste à portée de main")
+	var ids := m.options().map(func(o: Dictionary) -> String: return o["id"])
+	check(option in ids, "options : %s" % [ids])
+	for o: Dictionary in m.options():
+		if o["id"] == option:
+			m.finish(o)
+	await wait(5)
+	check(MissionManager.done(m.id) and MissionManager.active == null, "choix gardé : %s" % MissionManager.choices.get(m.id, ""))
+
+
+func _m1() -> void:
+	var m := _mission("m1_messager")
+	await wait(60)
+	check(m.state == Mission.State.OFF, "rien à offrir avant l'acte II")
+	_acts(2)
+	var p := world.player
+	await _accept(m)
+	check(world.rooms[&"cite_neige"].ghosts.all(func(g: Ghost) -> bool: return not g.visible), "les spectres se taisent")
+	# foule
+	var c := m._crowds[0]
+	p.velocity = Vector3.ZERO
+	p.global_position = c.global_position + Vector3(0, 0.1, 0)
+	p._knight._drawn = 0.0
+	await wait(20)
+	check(MissionManager.blended(p), "fondu dans la foule")
+	p._knight._drawn = 5.0
+	await wait(2)
+	check(not MissionManager.blended(p), "l'arme sortie le trahit")
+	p._knight._drawn = 0.0
+	# indice
+	var ribbon := m._clues[0]
+	p.global_position = ribbon.global_position + Vector3(0.6, 0.1, 0)
+	await wait(5)
+	ribbon.interact()
+	check("m1_messager/ruban" in MissionManager.clues, "indice du ruban lu")
+	# filature au sol, jusqu'à la rencontre
+	_place(m, [-8.0, 0.1, -9.0])
+	var worst := await _shadow(m)
+	check(m.state == Mission.State.LISTEN, "filature au sol menée au bout (doute au plus haut : %.0f)" % worst)
+	if m.state == Mission.State.LISTEN:
+		_place(m, [-10.4, 7.1, -36.6]) # l'écoute se fait d'en haut
+		p.crouched = true
+		for i in 2600:
+			if m.state != Mission.State.LISTEN:
+				break
+			await get_tree().physics_frame
+		p.crouched = false
+		check(m.state == Mission.State.DECIDE and m.outcome == "ecoute" and m.heard >= 4, "entendu d'en haut : %d paroles sur %d" % [m.heard, m.total])
+		await _choose_in(m, "ruban")
+	check(MissionManager.trust("passeurs") == 1 and MissionManager.trust("seuil") == 1, "confiance des camps")
+	# sauvegarde
+	MissionManager.load_game()
+	check(MissionManager.done("m1_messager") and not MissionManager.offered("m1_messager"), "relu depuis la sauvegarde")
+
+
+## La voie haute, puis repéré : poursuite.
+func _m1b() -> void:
+	var m := _mission("m1_messager")
+	var p := world.player
+	_acts(2)
+	await _accept(m)
+	_place(m, [-9.2, 0.1, -7.8])
+	var worst := await _shadow(m, [[-9.2, 0, -8.6], [-9.2, 4.6, -14.6], [-9.2, 4.6, -20.0], [-9.2, 7, -23.6], [-10.4, 7, -28], [-10.4, 7, -36.4]])
+	check(m.state == Mission.State.LISTEN and p.global_position.y > 6.0, "voie haute suivie jusqu'au bout (doute au plus haut : %.0f, hauteur %.1f m)" % [worst, p.global_position.y])
+	m.spotted()
+	check(m.state == Mission.State.CHASE, "repéré : il fuit")
+	for i in 1500:
+		if m.state != Mission.State.CHASE:
+			break
+		var path := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, m.walker.global_position, true)
+		var k := 1
+		while k < path.size() - 1 and Vector2(path[k].x - p.global_position.x, path[k].z - p.global_position.z).length() < 0.6:
+			k += 1
+		if path.size() > 1:
+			p.auto_direction = Vector3(path[k].x - p.global_position.x, 0, path[k].z - p.global_position.z).normalized()
+		await get_tree().physics_frame
+	p.auto_direction = Vector3.ZERO
+	check(m.state == Mission.State.DECIDE and m.outcome == "attrape", "rattrapé à la course")
+	await _choose_in(m, "prevenir")
+	check(MissionManager.allied("passeurs"), "alliance des Passeurs")
+
+
+## Perdu de vue, tué, abandonné.
+func _m1c() -> void:
+	var m := _mission("m1_messager")
+	_acts(2)
+	await _accept(m)
+	m._last = 2
+	m.lost()
+	await wait(30)
+	check(m.state == Mission.State.TAIL and m.distance() < 16.0, "perdu : reprise à %.0f m de lui" % m.distance())
+	m.walker.die(true)
+	await wait(5)
+	check(m.outcome == "mort" and not "laisser_filer" in m.options().map(func(o: Dictionary) -> String: return o["id"]), "tué : la mission continue, avec moins de choix")
+	m.abort()
+	await wait(5)
+	check(world.rooms[&"cite_neige"].ghosts.all(func(g: Ghost) -> bool: return g.visible and g.is_in_group(&"ghosts")), "abandonnée : le lieu reprend sa vie")
+
+
+func _m2() -> void:
+	_acts(3)
+	MissionManager.choices["m1_messager"] = "prevenir"
+	var m := _mission("m2_marche")
+	var p := world.player
+	await _accept(m)
+	# elle attend si l'on traîne
+	await wait(300)
+	var far := m.distance()
+	check(m.walker.held_back and far < 14.0, "elle attend Vaelen (%.0f m)" % far)
+	var fought := false
+	var asked := false
+	for i in 14000:
+		if m.state == Mission.State.DECIDE or not m.running():
+			break
+		if p.hud.is_choosing():
+			asked = true
+			p.hud._close()
+			await wait(4)
+			check(m._talk != null, "la question attend sa réponse")
+			var o: Dictionary = m.data["etapes"][2]["question"]["options"][0]
+			MissionManager.record("m2_marche/2", o)
+			m.walker.held_back = false
+		if m.state == Mission.State.AMBUSH:
+			fought = true
+			for g in m._foes:
+				if is_instance_valid(g) and g.alive() and i % 90 == 0:
+					g.take_hit(60.0, p.global_position, 20.0, true)
+			p.hp = p.max_hp()
+		var d := m.walker.global_position - p.global_position
+		p.auto_direction = Vector3.ZERO
+		if d.length() > 3.5:
+			var path := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, m.walker.global_position, true)
+			var k := 1
+			while k < path.size() - 1 and Vector2(path[k].x - p.global_position.x, path[k].z - p.global_position.z).length() < 0.5:
+				k += 1
+			if path.size() > 1:
+				p.auto_direction = Vector3(path[k].x - p.global_position.x, 0, path[k].z - p.global_position.z).normalized() * 0.6
+		await get_tree().physics_frame
+	p.auto_direction = Vector3.ZERO
+	check(asked, "question posée en marchant")
+	check(fought, "embuscade")
+	check(m.state == Mission.State.DECIDE, "Isaure est arrivée (étape %d)" % (m.walker.step if is_instance_valid(m.walker) else -1))
+	check(m.options().size() == 2, "sans le gant, la vérité reste cachée")
+	MissionManager.clues.append("m2_marche/gant")
+	await _choose_in(m, "verite")
+	check(MissionManager.trust("passeurs") == 4 and MissionManager.can_share(), "la troisième fin s'ouvre")
+
+
+func _m3() -> void:
+	_acts(4)
+	MissionManager.choices["m1_messager"] = "prevenir"
+	MissionManager.choices["m2_marche"] = "route_mines"
+	var m := _mission("m3_sergent")
+	var p := world.player
+	await _accept(m)
+	_place(m, [2.0, 0.1, 5.4])
+	var worst := await _shadow(m)
+	check(m.state == Mission.State.LISTEN, "filature d'Odran menée au bout (doute au plus haut : %.0f)" % worst)
+	if m.state == Mission.State.LISTEN:
+		_place(m, [6.7, 4.5, -38.6])
+		p.crouched = true
+		for i in 2600:
+			if m.state != Mission.State.LISTEN:
+				break
+			await get_tree().physics_frame
+		p.crouched = false
+		check(m.heard >= 4, "paroles entendues depuis la passerelle : %d sur %d" % [m.heard, m.total])
+		await _choose_in(m, "releve")
+	check(MissionManager.can_share(), "troisième fin ouverte")
+	var last: Array = QuestManager.quests[&"q10_inverted_lantern"].steps[-1]["options"]
+	check(QuestManager.options_of({ "options": last }).size() == 3, "trois fins proposées")
+	check("Odran" in "\n".join(MissionManager.epilogue()), "l'épilogue s'en souvient")
+
+
+## Repéré par Odran : combat.
+func _m3b() -> void:
+	_acts(4)
+	MissionManager.choices["m1_messager"] = "prevenir"
+	MissionManager.choices["m2_marche"] = "route_mines"
+	var m := _mission("m3_sergent")
+	var p := world.player
+	var last: Array = QuestManager.quests[&"q10_inverted_lantern"].steps[-1]["options"]
+	check(QuestManager.options_of({ "options": last }).size() == 2, "sans alliance, deux fins")
+	await _accept(m)
+	_place(m, [0.0, 0.1, -9.0])
+	await wait(200)
+	m.spotted()
+	check(m.state == Mission.State.FIGHT and m._foes.size() == 2, "repéré : il se bat, deux ombres avec lui")
+	await wait(120)
+	check(m.walker.hunting(), "Odran fait face")
+	for i in 60:
+		if m.state != Mission.State.FIGHT:
+			break
+		p.hp = p.max_hp()
+		m.walker.guarding = false
+		m.walker.take_hit(20.0, p.global_position, 5.0)
+		await wait(15)
+	check(m.state == Mission.State.DECIDE and m.outcome == "attrape", "désarmé, il se rend")
+	await _choose_in(m, "denoncer")
+	check(MissionManager.trust("garnison") == -2, "la Garnison s'en souviendra")

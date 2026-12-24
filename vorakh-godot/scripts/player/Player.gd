@@ -455,7 +455,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_calm += delta
 	if _calm > 5.0 and hp > 0.0:
-		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0)))
+		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0) + (6.0 if MissionManager.allied("passeurs") else 0.0)))
 	slowed -= delta
 	var speed := SNEAK if crouched else (RUN if running() or auto_direction != Vector3.ZERO else WALK)
 	if QuestManager.has_reward(&"carillon_givre"):

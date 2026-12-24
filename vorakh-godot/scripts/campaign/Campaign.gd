@@ -25,7 +25,7 @@ const ACTS: Array[Dictionary] = [
 ]
 const PROLOGUE := "La nuit de la Brèche, dix veilleurs ont tenu la vallée. Le onzième, Vaelen, a tenu la porte.\nAu matin il marchait encore, une lanterne à la main. Personne n'a osé lui dire pourquoi."
 ## Choix de clémence : ils nuancent l'épilogue, jamais la progression.
-const MERCY: Array[StringName] = [&"chanter", &"allumer", &"briser", &"liberer", &"transmettre", &"dire", &"detruire", &"noter", &"payer", &"refuser"]
+const MERCY: Array[StringName] = [&"chanter", &"allumer", &"briser", &"liberer", &"transmettre", &"dire", &"detruire", &"noter", &"payer", &"refuser", &"partager"]
 const EPILOGUE := {
 	&"chanter": "Dans la cathédrale, quarante voix chantent chaque hiver un nom qu'aucun livre ne porte.",
 	&"bruler_partition": "La cathédrale se tait. La neige y tombe droite, enfin sans personne à appeler.",
@@ -48,6 +48,7 @@ const EPILOGUE := {
 }
 const ENDINGS := {
 	&"accepter": { "title": "Le Veilleur", "text": "Vaelen soutient le regard. Mille yeux se ferment, et la faille avec eux.\nIl reste une lanterne allumée sur le pont, et quelqu'un pour la tenir.\nLa vallée vit. Elle ne saura jamais ce qui la garde." },
+	&"partager": { "title": "La Relève", "text": "Vaelen tend la lanterne. Une main la prend, puis une autre.\nMille yeux cherchent celui qui veille, et trouvent un village.\nOn dit qu'il a dormi, cette nuit-là. Le lendemain, quelqu'un d'autre a pris la garde." },
 	&"refuser": { "title": "L'Aube", "text": "Vaelen baisse la lanterne et la souffle.\nCe qui marchait depuis la nuit de la Brèche s'assied enfin dans la neige.\nAu matin, dix veilleurs creusent une tombe, et le soleil se lève sans violet." },
 }
 
@@ -275,6 +276,7 @@ func epilogue() -> String:
 	for q in main_quests():
 		if EPILOGUE.has(QuestManager.choice_of(q)):
 			lines.append(EPILOGUE[QuestManager.choice_of(q)])
+	lines.append_array(MissionManager.epilogue())
 	var n := mercies()
 	lines.append("")
 	lines.append("Les veilleurs se sont pardonnés." if n >= 7 else ("Les veilleurs ne se parlent plus, mais ils se souviennent." if n >= 4 else "Les veilleurs sont partis, chacun de son côté, sans se retourner."))
@@ -290,6 +292,7 @@ func new_game() -> void:
 	load_combat()
 	MercenaryManager.clear_all()
 	FortManager.clear_all()
+	MissionManager.clear_all()
 	DifficultyScaler.mercy = 0.0
 	_recount(false)
 

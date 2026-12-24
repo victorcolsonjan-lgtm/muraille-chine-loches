@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 			if g.hunting() and g.is_physics_processing() and g.global_position.distance_to(p.global_position) < 22.0 and g._sees(p):
 				_unseen = 0.0
 				break
-	concealed = (p.stash != null or p.crouched and spot_at(p.global_position) != null) and _unseen >= float(hiding["delai_sans_etre_vu_s"])
+	concealed = (p.stash != null or p.crouched and spot_at(p.global_position) != null or MissionManager.blended(p)) and _unseen >= float(hiding["delai_sans_etre_vu_s"])
 
 
 # ---------------- perception

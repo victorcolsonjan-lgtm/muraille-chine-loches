@@ -21,6 +21,7 @@ var ash := 0.0
 var _ash := ColorRect.new()
 var _compass := Compass.new()
 var _fort := FortHud.new()
+var _mission := MissionHud.new()
 var _red := ColorRect.new()
 var _page: Control
 var _cards: Array[PackedStringArray] = []
@@ -77,9 +78,12 @@ func _ready() -> void:
 	add_child(_compass)
 	_fort.player = player
 	add_child(_fort)
+	_mission.player = player
+	add_child(_mission)
 	_wire_combat()
 	_wire_forts()
 	_wire_mercenaries()
+	_wire_missions()
 	for l: Label in [_card, _under]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -121,6 +125,18 @@ func _wire_forts() -> void:
 			_say("On t'a vu", 2.0))
 	FortManager.alarm_raised.connect(func(f: Fort) -> void: _say("L'alarme est donnée : %s" % ("fais taire la cloche" if f.data["alarme"] == "cloche" else "étouffe le brasier"), 4.0))
 	FortManager.fort_freed.connect(func(f: Fort, xp: int) -> void: show_card("%s : libéré" % f.title(), "Les lieux respirent. Voyage ouvert depuis son poste de guet.   +%d XP" % xp))
+
+
+func _wire_missions() -> void:
+	MissionManager.mission_changed.connect(func(m: Mission) -> void:
+		if m.state in [Mission.State.TAIL, Mission.State.WALK] and not m.has_meta(&"annonce"):
+			m.set_meta(&"annonce", true)
+			show_card(m.data["titre"], m.data["consigne"] + ".")
+		elif m.state == Mission.State.OFF:
+			m.remove_meta(&"annonce"))
+	MissionManager.alliance_formed.connect(func(camp: String) -> void:
+		var c: Dictionary = MissionManager.sheet["camps"][camp]
+		show_card("Alliance : %s" % c["nom"], c["effet"]))
 
 
 func _wire_mercenaries() -> void:
@@ -172,7 +188,9 @@ func _process(delta: float) -> void:
 	_ash.color.a = move_toward(_ash.color.a, ash * 0.72, delta * 1.2)
 	_compass.player = player
 	_compass.visible = _page == null and size.x > 760
+	_fort.sheet_hidden = MissionManager.active != null
 	_fort.visible = _page == null
+	_mission.visible = _page == null
 	_eye.color.a = move_toward(_eye.color.a, 0.0, delta * 0.3)
 	_call_left -= delta
 	var over_level: bool = player != null and player.combat.engaged() and DifficultyScaler.threat(player.combat.target.level, Campaign.level())["skull"]
@@ -196,7 +214,7 @@ func _process(delta: float) -> void:
 	var here := Campaign.xp_for_level(Campaign.level())
 	var next := Campaign.xp_for_level(Campaign.level() + 1)
 	_state.text = "Acte %s   ·   Niveau %d   ·   XP %d / %d\nConvergence %d %%" % [_roman(Campaign.act()), Campaign.level(), Campaign.xp() - here, next - here, roundi(_shown)]
-	_goal.text = Campaign.objective()
+	_goal.text = MissionManager.active.order() if MissionManager.active else Campaign.objective()
 	_goal.size.x = 0
 	var small := size.x < 900
 	_goal.add_theme_font_size_override(&"font_size", 15 if small else 18)

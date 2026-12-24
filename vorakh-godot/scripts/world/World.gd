@@ -85,6 +85,8 @@ func _ready() -> void:
 		room.rotation_degrees.y = PLACES[id][1]
 		add_child(room)
 		rooms[StringName(id)] = room
+	for room: InteriorBase in rooms.values():
+		Mission.attach(room)
 	for id: String in SEALS:
 		add_child(Seal.make(id, SEALS[id]))
 	_build_square()

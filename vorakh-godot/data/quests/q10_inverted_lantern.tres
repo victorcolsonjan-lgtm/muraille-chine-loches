@@ -52,6 +52,11 @@ steps = Array[Dictionary]([{
 "id": "refuser",
 "label": "Refuser le regard : souffler la lanterne",
 "result": "La flamme hésite. Tu lui dis merci. Elle s'en va."
+}, {
+"id": "partager",
+"label": "Partager la lanterne : que la vallée veille à tour de rôle",
+"needs": "partage",
+"result": "Mille yeux cherchent un veilleur. Ils en trouvent quarante, et ne savent plus où regarder."
 }],
 "targets": [&"observateur"],
 "text": "Accepter ou refuser le regard de l'entité",
