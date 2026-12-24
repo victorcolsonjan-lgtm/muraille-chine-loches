@@ -97,30 +97,31 @@ export function plafond(x, z) {
 export const FS_ROCHE = `
 varying vec3 vP,vN;varying vec4 vD;uniform sampler2D tR,tRn,tGr,tGn,tDa,tDn;uniform float uLoin;
 void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);if(uLoin>1.5&&!gl_FrontFacing)N=-N;float b=monde(vP),di=length(uCam-vP);
-vec3 w=pow(abs(N),vec3(5.));w/=w.x+w.y+w.z;float lo=step(.5,uLoin)*step(uLoin,1.5);float e=mix(.105,.02,lo);vec3 p=vP*e;vec2 m=vec2(.51,.498),h=vec2(.5);
+vec3 w=pow(abs(N),vec3(5.));w/=w.x+w.y+w.z;float lo=step(.5,uLoin)*step(uLoin,1.5);float e=mix(.105,.02,lo);vec3 pX=vP;float hh0=.5;if(uLoin<.5){if(vD.y>.30&&N.y>.7)pX=creuser(tDa,vP,N,V,.21,.085,di,b);else if(b<.5||N.y>.75)pX=creuser(tR,vP,N,V,b<.5?.105:.13,.20,di,b);else pX=creuser(tGr,vP,N,V,.155,.20,di,b);}vec3 p=pX*e;vec2 m=vec2(.51,.498),h=vec2(.5);
 float q=texture2D(tF,vP.xz*.021+vP.y*.007).b,q2=texture2D(tF,vP.xz*.11+vP.y*.05).b,q3=texture2D(tF,vec2(vP.x+vP.z,vP.y)*.034).b;vec3 aA=vec3(0.),aB=vec3(0.),gA=vec3(0.),gB=vec3(0.);float lA=.3,lB=.4,rA=.6,rB=.85,mou=0.;float ao=vD.x;
 if(b<.99){vec3 co=texture2D(tR,p.zy).rgb*w.x+texture2D(tR,p.xz).rgb*w.y+texture2D(tR,p.xy).rgb*w.z;vec3 p2=vP*e*.23+.37;vec3 c2=texture2D(tR,p2.zy).rgb*w.x+texture2D(tR,p2.xz).rgb*w.y+texture2D(tR,p2.xy).rgb*w.z;
 gA=pente(nrm(texture2D(tRn,p.zy),m),nrm(texture2D(tRn,p.xz),m),nrm(texture2D(tRn,p.xy),m),w)+pente(nrm(texture2D(tRn,p2.zy),m),nrm(texture2D(tRn,p2.xz),m),nrm(texture2D(tRn,p2.xy),m),w)*1.2;lA=dot(co,vec3(.34));
 aA=mix(vec3(dot(co*co,vec3(.34))),co*co,.35)*(.45+1.5*c2.r)*vec3(.62,.80,.88);float ruis=smoothstep(.42,.72,q3)*(1.-w.y);aA*=mix(1.,.55,ruis);rA=mix(.62,.20,max(ruis,smoothstep(3.5,.3,vP.y)))+.25*(lA-.3);
-mou=smoothstep(.40,.66,q+(lA-.3)*.6+N.y*.12-.05)*smoothstep(-.1,.75,N.y+gA.y*.15);aA=mix(aA,vec3(.055,.085,.030)*(.5+1.6*lA),mou*.80*(1.-lo));float al=smoothstep(3.2,.2,vP.y+(q2-.5)*2.5);aA=mix(aA,vec3(.018,.050,.038)*(.6+lA),al*.8);rA=mix(rA,.85,mou*.8*(1.-al));}
-if(b>.01){float s=mix(.042,.011,lo);vec3 g=vec3(vP.x,vP.y+sin(vP.x*.05+vP.z*.037)*1.6,vP.z)*s;vec3 cx=texture2D(tGr,g.zy).rgb,cz=texture2D(tGr,g.xy).rgb;vec3 so=texture2D(tR,vP.xz*.13).rgb;vec3 g2=g*3.7+.21;vec3 dx=texture2D(tGr,g2.zy).rgb,dz=texture2D(tGr,g2.xy).rgb;
+mou=smoothstep(.40,.66,q+(lA-.3)*.6+N.y*.12-.05)*smoothstep(-.1,.75,N.y+gA.y*.15);aA=mix(aA,vec3(.068,.095,.040)*(.6+1.7*lA),mou*.80*(1.-lo));float al=smoothstep(3.2,.2,vP.y+(q2-.5)*2.5);aA=mix(aA,vec3(.018,.050,.038)*(.6+lA),al*.8);rA=mix(rA,.85,mou*.8*(1.-al));}
+if(b>.01){float s=mix(.042,.011,lo);vec3 g=vec3(pX.x,pX.y+sin(vP.x*.05+vP.z*.037)*1.6,pX.z)*s;vec3 cx=texture2D(tGr,g.zy).rgb,cz=texture2D(tGr,g.xy).rgb;vec3 so=texture2D(tR,pX.xz*.13).rgb;vec3 g2=g*3.7+.21;vec3 dx=texture2D(tGr,g2.zy).rgb,dz=texture2D(tGr,g2.xy).rgb;
 vec3 mu=(cx*w.x+cz*w.z)/max(w.x+w.z,.001),md=(dx*w.x+dz*w.z)/max(w.x+w.z,.001);mu=mu*mu*(.45+1.25*md.r);lB=dot(mu,vec3(.5));
-gB=pente(nrm(texture2D(tGn,g.zy),h),vec3(0.),nrm(texture2D(tGn,g.xy),h),w)*1.1+pente(nrm(texture2D(tGn,g2.zy),h),nrm(texture2D(tRn,vP.xz*.13),m)*.7,nrm(texture2D(tGn,g2.xy),h),w)*.6;
-float hy=vP.y+sin(vP.x*.05+vP.z*.037)*1.6,bn=texture2D(tF,vec2(floor(hy*.55)*.137+.03,floor(hy*.17)*.31)).b*.5+texture2D(tF,vec2(vP.x+vP.z,vP.y*2.)*.006).b*.5;mu=mix(vec3(dot(mu,vec3(.4,.35,.25))),mu,.78);mu*=mix(vec3(.80,.50,.44),vec3(1.10,.80,.66),smoothstep(.34,.62,bn));mu*=mix(.55,1.,smoothstep(.0,.16,abs(fract(hy/5.6+.06)-.5)*2.-.03))*mix(.7,1.15,smoothstep(.32,.62,q3));vec3 sab=mix(vec3(.215,.115,.078),vec3(.33,.205,.140),q2)*(.45+1.5*so.r);
+gB=pente(nrm(texture2D(tGn,g.zy),h),vec3(0.),nrm(texture2D(tGn,g.xy),h),w)*1.1+pente(nrm(texture2D(tGn,g2.zy),h),nrm(texture2D(tRn,pX.xz*.13),m)*.7,nrm(texture2D(tGn,g2.xy),h),w)*.6;
+float hy=vP.y+sin(vP.x*.05+vP.z*.037)*1.6,bn=texture2D(tF,vec2(floor(hy*.55)*.137+.03,floor(hy*.17)*.31)).b*.5+texture2D(tF,vec2(vP.x+vP.z,vP.y*2.)*.006).b*.5;mu=mix(vec3(dot(mu,vec3(.4,.35,.25))),mu,.78);mu*=mix(vec3(.98,.80,.74),vec3(1.62,1.42,1.24),smoothstep(.34,.62,bn));mu*=.72+.62*texture2D(tR,g.zx*.31+g.y*.21).r*2.2;mu*=mix(.55,1.,smoothstep(.0,.16,abs(fract(hy/5.6+.06)-.5)*2.-.03))*mix(.7,1.15,smoothstep(.32,.62,q3));vec3 sab=mix(vec3(.205,.130,.092),vec3(.33,.235,.170),q2)*(.45+1.5*so.r);
 aB=mix(mu,sab,smoothstep(.45,.85,N.y+(so.r-.3)*.3));float su=smoothstep(6.,-9.,vP.y+(q2-.5)*7.);aB=mix(aB,vec3(dot(aB,vec3(.33)))*vec3(.42,.34,.33),su*.85);aB*=mix(1.,.62,smoothstep(.52,.75,q)*(1.-lo));rB=.86-.25*su;}
 // dalles anciennes sous les pas
-float da=vD.y*(1.-lo);if(da>.01){vec2 u=vP.xz*.21;vec3 dc=texture2D(tDa,u).rgb,dn=nrm(texture2D(tDn,u),h);float us=smoothstep(.30,.62,da+(q2-.5)*.75+(q-.5)*.5)*smoothstep(.5,.8,N.y);float jo=smoothstep(.20,.36,dc.g);vec3 d=dc*dc;
-aA=mix(aA,d*vec3(.50,.60,.64)*(.35+.65*jo),us*(1.-mou*.55));rA=mix(rA,.30+.3*q2,us);aB=mix(aB,d*vec3(.78,.56,.47)*(.4+.6*jo),us*smoothstep(.62,.42,q2)*.85);gA=mix(gA,vec3(dn.x,0.,-dn.y)*.9,us);gB=mix(gB,vec3(dn.x,0.,-dn.y)*.8,us*.7);}
+float da=vD.y*(1.-lo);if(da>.01){vec2 u=pX.xz*.21;vec4 dc4=texture2D(tDa,u);vec3 dc=dc4.rgb,dn=nrm(texture2D(tDn,u),h);float us=smoothstep(.30,.62,da+(q2-.5)*.75+(q-.5)*.5)*smoothstep(.5,.8,N.y);float jo=smoothstep(.30,.55,dc4.a);hh0=dc4.a;vec3 d=dc*dc;
+aA=mix(aA,d*vec3(.50,.60,.64)*(.35+.65*jo),us*(1.-mou*.55));rA=mix(rA,.30+.3*q2,us);float niv=.30+.62*smoothstep(.36,.62,q*.55+q2*.45),ens=smoothstep(.2,.6,da)*smoothstep(niv-.10,niv+.10,dc4.a)*smoothstep(.5,.8,N.y);aB=mix(aB,d*vec3(1.25,.98,.82)*(.4+.6*jo),ens*.92);gA=mix(gA,vec3(dn.x,0.,-dn.y)*.9,us);gB=mix(gB,vec3(dn.x,0.,-dn.y)*.8,ens);}
 // la limite suit les bancs de roche : l'une perce l'autre
 float t=smoothstep(.38,.62,b+(lB-lA)*.6*(1.-abs(b*2.-1.))+(q2-.5)*.35*(1.-abs(b*2.-1.)));vec3 al=mix(aA,aB,t),g=mix(gA,gB,t);float ro=mix(rA,rB,t);vec3 n=normalize(N+g*1.0);
-vec3 c=eclairer(vP,n,V,al,clamp(ro,.12,.95),0.,ao,b,0.);
+float mo=0.;if(uLoin<.5){float fl=flaque(vP,N.y,mix(lA*1.4,hh0,step(.01,vD.y)),b);al*=mix(1.,.58,fl);ro=mix(ro,.06,fl);n=normalize(mix(n,N,fl*.94));mo=fl*.92;}
+vec3 c=eclairer(vP,n,V,al,clamp(ro,.05,.95),0.,ao,b,0.);
 if(lo<.5){vec3 f=texture2D(tF,vP.xz*.055+N.zx*vP.y*.05).rgb;float ma=smoothstep(.30,.75,b)*smoothstep(-2.,-22.,vP.y+(q-.5)*14.)+vD.w*smoothstep(.35,.6,b)*smoothstep(.5,.7,q);float hh=smoothstep(.42,.95,f.g)*clamp(ma,0.,1.)*(.75+.25*sin(uT*.9+q2*18.));c=mix(c,c*.35,smoothstep(.2,.6,f.g)*clamp(ma,0.,1.));c+=chaud(hh)*.9;
 // veines de cristal dans la roche froide, minerai de sang dans la rouge
 float vc=smoothstep(.62,.98,f.r)*smoothstep(.60,.74,q3)*(1.-w.y)*(1.-b);c+=mix(vec3(.03,.75,.95),vec3(.50,.16,1.3),smoothstep(.45,.6,q2))*vc*(.55+.25*sin(uT*1.1+vP.x*.1));
 float vr=smoothstep(.66,1.,texture2D(tF,vec2(vP.x+vP.z,vP.y)*.07+.4).g)*smoothstep(.60,.72,q3)*(1.-w.y)*smoothstep(.6,.9,b);c+=vec3(1.7,.07,.035)*vr*(.6+.25*sin(uT*.8+vP.z*.1));
 // reflets de l'eau qui dansent sur la pierre
 float ca=1.-abs(texture2D(tF,vP.xz*.07+vec2(uT*.010,uT*.006)+q2*.03).b-texture2D(tF,vP.xz*.09-vec2(uT*.008,-uT*.011)).b)*5.;c+=al*vec3(.35,1.15,1.25)*pow(max(0.,ca),5.)*smoothstep(8.,.5,vP.y)*step(-9.,vP.y)*(1.-b)*(.25+jour(vP))*1.3;}
-gl_FragColor=vec4(brume(c,vP,mix(1.,.72,lo)),1.);}`;
+gl_FragColor=vec4(brume(c,vP,mix(1.,.72,lo)),1.-mo);}`;
 const VS_SOL = `attribute vec4 aD;varying vec3 vP,vN;varying vec4 vD;void main(){vP=position;vN=normal;vD=aD;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 export { VS_SOL };
 export const texRoche = () => ({ tR: { value: image('roche') }, tRn: { value: image('roche_n') }, tGr: { value: image('gres') }, tGn: { value: image('gres_n') }, tDa: { value: image('dalles') }, tDn: { value: image('dalles_n') } });

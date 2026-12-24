@@ -57,11 +57,15 @@ export const U = {
   tF: { value: image('fissures') }, tG1: { value: null }, tG2: { value: null },
   tS0: { value: null }, tS1: { value: null }, uM0: { value: new THREE.Matrix4() }, uM1: { value: new THREE.Matrix4() }, uSP: { value: 1 / 2048 },
   uLP: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLC: { value: Array.from({ length: 4 }, () => new V3()) },
-  tSH: { value: null }, uSH: { value: new THREE.Matrix4() },
+  tEnv: { value: null }, uEnv: { value: 0 }, uDet: { value: 1 }, tSH: { value: null }, uSH: { value: new THREE.Matrix4() },
 };
 
 export const COMMUN = `
-uniform float uT,uSP,uCoupe;uniform vec3 uCam,uSA,uSB;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;uniform vec4 uLP[4];uniform vec3 uLC[4];
+uniform float uT,uSP,uCoupe;uniform vec3 uCam,uSA,uSB;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;uniform vec4 uLP[4];uniform vec3 uLC[4];uniform float uDet;float gOmb=1.;
+#ifdef ENVI
+uniform samplerCube tEnv;uniform float uEnv;
+#endif
+${TACTILE ? '' : '#define PARA'}
 float cou(float z){return 6.*sin(z*.03)+3.*sin(z*.071+1.);}
 // 0 : l'Ossuaire, 1 : la Carrière. Entre les deux, la Cicatrice mêle les roches sur une soixantaine de mètres.
 float monde(vec3 p){float n=texture2D(tF,p.xz*.011).b*.6+texture2D(tF,p.xz*.043+p.y*.02).b*.4;return smoothstep(-30.,24.,p.x-cou(p.z)+(n-.5)*46.+p.y*-.10);}
@@ -94,16 +98,32 @@ c+=vec3(2.5,.95,.27)*b.x*h*(.88+.12*sin(uT*9.+P.x*.3)*sin(uT*5.3+P.z*.2))*(.15+.
 vec3 eclat(vec3 L,vec3 sc,vec3 N,vec3 V,vec3 df,vec3 F0,float ro,float nv,float so){float nl=dot(N,L),nd=max(nl,0.);vec3 H=normalize(L+V);float a2=ro*ro;a2=max(a2*a2,.0008);float nh=max(0.,dot(N,H)),q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q),k=(ro+1.)*(ro+1.)*.125,G=1./((nd*(1.-k)+k)*(nv*(1.-k)+k)*4.);
 vec3 F=F0+(1.-F0)*pow(1.-max(0.,dot(V,H)),5.);float we=mix(nd,max(0.,(nl+so)/(1.+so)),step(.001,so));return sc*(df*we+nd*min(D*G,24.)*F);}
 vec3 eclairer(vec3 P,vec3 N,vec3 V,vec3 al,float ro,float me,float ao,float b,float so){
-float an=alea2()*6.2831,nv=max(.03,dot(N,V)),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P+N*.14;float bs=smoothstep(-38.,12.,P.x),oh=ombreH(pd,M);vec3 c=vec3(0.);
+float an=alea2()*6.2831,nv=max(.03,dot(N,V)),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P;vec3 Ng=normalize(cross(dFdx(P),dFdy(P)));if(dot(Ng,V)<0.)Ng=-Ng;float bs=smoothstep(-38.,12.,P.x);pd+=Ng*(.09+.34*(1.-abs(dot(Ng,bs>.5?uSB:uSA))));float oh=ombreH(pd,M);vec3 c=vec3(0.);
 if(bs<.99)c+=eclat(uSA,vec3(1.7,2.35,2.75)*(1.-bs),N,V,df,F0,ro,nv,so)*carte(tS0,uM0,pd,M);
 if(bs>.01)c+=eclat(uSB,vec3(3.7,2.55,1.70)*bs,N,V,df,F0,ro,nv,so)*carte(tS1,uM1,pd,M);
-c*=oh;float vi=mix(mix(.55,1.,jo),mix(.55,1.,jo),b);
-vec3 hi=mix(vec3(.31,.475,.560),vec3(.33,.250,.215),b)*vi,lo=mix(vec3(.115,.225,.255),vec3(.235,.135,.095),b)*mix(.7,1.,jo);
+c*=oh*gOmb;float vi=mix(mix(.55,1.,jo),mix(.55,1.,jo),b);
+vec3 hi=mix(vec3(.36,.52,.60),vec3(.40,.335,.310),b)*vi,lo=mix(vec3(.15,.25,.28),vec3(.29,.185,.140),b)*mix(.7,1.,jo);
 vec3 amb=mix(lo,hi,N.y*.5+.5)*ao,lu=lueurs(P,N)*mix(.55,1.,ao);c+=df*(amb+lu);for(int i=0;i<4;i++){vec3 l=uLP[i].xyz-P;float d2=dot(l,l),w=max(0.,1.-d2/(uLP[i].w*uLP[i].w));if(w>0.){l*=inversesqrt(d2+1e-4);float at=w*w/(1.+d2*.30);c+=uLC[i]*at*(df*(max(0.,dot(N,l))*.8+.2)+F0*pow(max(0.,dot(N,normalize(l+V))),mix(60.,8.,ro))*(1.-ro)*1.5);}}
 vec3 R=reflect(-V,N),Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);vec3 en=cielBas(normalize(vec3(R.x,max(R.y,.02),R.z)),mix(b,cote(R),.5))*mix(.22,1.,jo);en=mix(en,mix(lo,hi,.5)*.7+lu*.5,max(smoothstep(.25,-.25,R.y),ro*.45));
+
+#ifdef ENVI
+vec3 ev=textureLod(tEnv,R,ro*6.2).rgb;ev=min(ev,vec3(9.));en=mix(en,ev*1.25+.02*hi,uEnv);float so2=clamp(pow(nv+ao,exp2(-12.*ro-1.))-1.+ao,0.,1.);
+vec2 ab=vec2(-1.04,1.04)*(min((1.-ro)*(1.-ro),exp2(-9.28*nv))*(1.-ro)+(ro*-.0275+.0425))+vec2(ro*-.572+1.04,ro*.022-.04);en*=(F0*ab.x+max(ab.y,0.))*so2/max(Fe*ao,vec3(1e-3));
+#endif
 return c+en*Fe*ao+lu*F0*(1.-ro)*1.6;}
 vec3 chaud(float t){return vec3(4.2,.95,.10)*smoothstep(.0,.55,t)*t+vec3(2.4,1.9,.55)*pow(max(0.,t),4.);}
 vec3 nrm(vec4 t,vec2 m){return vec3((t.xy-m)*2.,1.);}
+// Relief creusé : le regard descend dans la hauteur de la matière (alpha), puis le soleil y porte son ombre.
+vec3 creuser(sampler2D t,vec3 P,vec3 N,vec3 V,float e,float pr,float di,float b){
+#ifdef PARA
+float f=smoothstep(26.,9.,di);if(f<.01||uDet<.5)return P;pr*=f;vec3 a=abs(N);int x=a.y>a.x&&a.y>a.z?1:(a.x>a.z?0:2);float lo=log2(max(1.,di*e*1.3));
+#define LH(p) clamp((textureLod(t,(x==0?(p).zy:x==1?(p).xz:(p).xy)*e,lo).a-.18)*1.22,0.,1.)
+float nv=dot(N,V);vec3 T=(N*nv-V)/max(nv,.24)*pr;float s=0.,h=1.-LH(P),ps=0.,ph=h;for(int i=0;i<14;i++){if(s>=h)break;ps=s;ph=h;s+=1./14.;h=1.-LH(P+T*s);}
+float u=(ph-ps)/max(1e-4,(ph-ps)+(s-h));s=mix(ps,s,clamp(u,0.,1.));P+=T*s;vec3 L=b>.5?uSB:uSA;float nl=dot(N,L);if(nl>.02){vec3 Q=(L-N*nl)/max(nl,.22)*pr;float o=0.;for(int i=1;i<=5;i++){float k=float(i)/5.*s;o=max(o,(s-k)-(1.-LH(P+Q*k)));}gOmb=1.-smoothstep(.02,.16,o)*.85*f;}
+#endif
+return P;}
+// Pellicule d'eau : flaques dans les creux des sols de l'Ossuaire. L'alpha de l'image dit au reflet où passer.
+float flaque(vec3 P,float ny,float h,float b){float q=texture2D(tF,P.xz*.017+.3).b*.65+texture2D(tF,P.xz*.061).b*.35;return smoothstep(.47,.60,q+(.5-h)*.22)*smoothstep(.90,.985,ny)*(1.-smoothstep(.25,.7,b));}
 vec3 pente(vec3 a,vec3 d,vec3 f,vec3 w){return vec3(0.,a.y,a.x)*w.x+vec3(d.x,0.,-d.y)*w.y+vec3(f.x,f.y,0.)*w.z;}
 void coupe(vec3 p){if(p.y<uCoupe)discard;}
 `;

@@ -12,26 +12,28 @@ export const FS_BATI = `
 varying vec3 vP,vN,vL;varying vec4 vD;uniform sampler2D tMo,tMn,tR,tRn,tBo,tBn,tOs,tOn,tRo,tRr;
 vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
 vec3 trn(sampler2D t,vec3 p,vec3 w,vec2 m){return pente(nrm(texture2D(t,p.zy),m),nrm(texture2D(t,p.xz),m),nrm(texture2D(t,p.xy),m),w);}
-void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);if(!gl_FrontFacing)N=-N;float b=monde(vP);int k=int(vD.y+.5);vec3 w=pow(abs(N),vec3(k==6?4.:9.));w/=w.x+w.y+w.z;
-float q=texture2D(tF,vP.xz*.05+vP.y*.031).b,q2=texture2D(tF,vP.xy*.19+vP.z*.13).b;vec3 al=vec3(.1),n=N,em=vec3(0.);float ro=.8,me=0.,ha=.5,pi=0.;
-if(k==4){float s=.8+.2*sin(uT*3.1+vD.z*40.)*sin(uT*1.7+vD.z*17.);vec3 c=vec3(4.2,1.55,.36)*s*(.5+.8*q2);gl_FragColor=vec4(brume(c,vP,.7),1.);return;}
+void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);if(!gl_FrontFacing)N=-N;float b=monde(vP);int k=int(vD.y+.5);vec3 w=pow(abs(N),vec3(k==6?4.:9.));w/=w.x+w.y+w.z;float di=length(uCam-vP),mo=0.;vec3 pX=vP;if(k==0||k==5)pX=creuser(tMo,vP,N,V,k==5?.62:.25,k==5?.07:.17,di,b);else if(k==1)pX=creuser(tR,vP,N,V,.21,.10,di,b);
+float q=tri(tF,vP*.047,w).b,q2=tri(tF,vP*.19+.4,w).b;vec3 al=vec3(.1),n=N,em=vec3(0.);float ro=.8,me=0.,ha=.5,pi=0.;
+if(k==4){vec2 g=w.x>.5?vP.zy:vP.xy,d=vec2(g.x+g.y*.62,g.x-g.y*.62)/.34,f=.5-abs(fract(d)-.5),i=floor(d);float fo=max(fwidth(d.x),fwidth(d.y)),pl=mix(smoothstep(.030-fo*.3,.060+fo,min(f.x,f.y)),.84,smoothstep(.25,.9,fo)),h=fract(sin(dot(i,vec2(12.9,78.2)))*4375.5);h=mix(h,.5,smoothstep(.2,.7,fo));
+float s=.88+.12*sin(uT*3.1+vD.z*40.)*sin(uT*1.7+vD.z*17.),o=texture2D(tF,g*.16+vD.z).b,sa=texture2D(tF,g*1.3).b;vec3 c=mix(vec3(2.1,.66,.115),vec3(2.9,1.45,.48),h*.6+o*.4)*(.28+.75*h)*(.25+1.35*o)*mix(.55,1.15,sa)*s*pl;c+=vec3(.012,.010,.009)*(1.-pl);gl_FragColor=vec4(brume(c,vP,.7),1.);return;}
 if(k==7){float f=texture2D(tF,vP.xz*.4+vec2(uT*.03,0.)).g;gl_FragColor=vec4(brume(chaud(.55+.6*f),vP,.6),1.);return;}
-if(k==0||k==5){float e=k==5?.62:.25;vec3 c=tri(tMo,vP*e,w);n=normalize(N+trn(tMn,vP*e,w,vec2(.595,.58))*1.2);al=c*c*2.0;ha=c.g;ro=.92-.35*c.g;pi=1.;if(k==5){al*=vec3(.42,.44,.50);ro=.55;}}
-else if(k==1){vec3 r=tri(tR,vP*.21,w);n=normalize(N+trn(tRn,vP*.21,w,vec2(.51,.498))*.8);al=vec3(dot(r*r,vec3(.34)))*.5+r*r*1.3;ha=r.g;ro=.74;pi=1.;}
+if(k==0||k==5){float e=k==5?.62:.25;vec3 c=tri(tMo,pX*e,w);n=normalize(N+trn(tMn,pX*e,w,vec2(.595,.58))*1.2);al=c*c*2.0;ha=c.g;ro=.92-.35*c.g;pi=1.;if(k==5){al*=vec3(.42,.44,.50);ro=.55;}}
+else if(k==1){vec3 r=tri(tR,pX*.21,w);n=normalize(N+trn(tRn,pX*.21,w,vec2(.51,.498))*.8);al=vec3(dot(r*r,vec3(.34)))*.5+r*r*1.3;ha=r.g;ro=.74;pi=1.;}
 else if(k==2){vec2 u=w.y>.5?vP.zx:(w.x>.5?vP.zy:vP.xy);vec3 c=texture2D(tBo,u*.42+vD.z).rgb;al=c*c*1.7*vec3(1.,.92,.84);ha=c.g*1.4;ro=.82;vec2 h=texture2D(tBn,u*.42+vD.z).xy-.5;n=normalize(N+vec3(h.x,h.y,h.x)*.35);}
 else if(k==3){vec3 c=tri(tRo,vP*.33,w);n=normalize(N+trn(tRr,vP*.33,w,vec2(.5))*.9);float me_=smoothstep(.20,.10,c.r-c.b);al=c*c*2.6;me=.35+.45*me_;ro=mix(.82,.42,me_);ha=.5;}
 else if(k==8){float g=texture2D(tF,vP.xy*.6+vP.z*.4).b;al=mix(vec3(.075,.072,.075),vec3(.11,.055,.030),smoothstep(.5,.68,g));me=.8;ro=.36+.35*g;}
-else if(k==6){vec3 c=tri(tOs,vL*0.+vP*.135,w),d=tri(tOs,vP*.51+.3,w);n=normalize(N+trn(tOn,vP*.135,w,vec2(.5))*1.5+trn(tOn,vP*.51+.3,w,vec2(.5))*.6);al=c*c*(1.2+1.7*d.g)*mix(vec3(1.45,1.14,.86),vec3(1.12,.90,.72),b);ha=d.g;ro=.62-.2*c.g;}
-al*=.74+.52*vD.z;al*=mix(.62,1.10,smoothstep(.3,.62,q));float ao=vD.x*mix(.7,1.,smoothstep(.15,.4,ha));
+else if(k==6){vec3 c=tri(tOs,vL*0.+vP*.135,w),d=tri(tOs,vP*.51+.3,w);n=normalize(N+trn(tOn,vP*.135,w,vec2(.5))*1.1+trn(tOn,vP*.51+.3,w,vec2(.5))*.6);al=c*c*(.84+.30*d.g)*mix(vec3(1.02,1.,.94),vec3(1.02,.88,.74),b);ha=.5;ro=.74-.28*c.g;}
+al*=.74+.52*vD.z;al*=k==6?mix(.88,1.04,smoothstep(.2,.7,q)):mix(.68,1.12,smoothstep(.3,.62,q));float ao=vD.x*mix(.7,1.,smoothstep(.15,.4,ha));
 // L'Ossuaire : pierre trempée, algues au ras de l'eau, mousse sur le dessus.
-vec3 c1=mix(al,vec3(dot(al,vec3(.34))),k==6||k==2?.15:.35)*mix(vec3(1.02,1.16,1.14),vec3(1.),k==6?.75:0.);float mou=smoothstep(.50,.74,q+(N.y-.4)*.22+(q2-.5)*.25)*smoothstep(-.35,.5,N.y)*(1.-me)*(k==6?.20:.70);c1=mix(c1,vec3(.050,.082,.028)*(.5+ha),mou);float ag=smoothstep(2.6,.1,vP.y+(q2-.5)*2.4)*step(-12.,vP.y);c1=mix(c1,vec3(.016,.045,.034)*(.5+ha),ag*.8);float r1=mix(ro,.30,smoothstep(.45,.7,q2)*.6*(1.-mou));
+vec3 c1=mix(al,vec3(dot(al,vec3(.34))),k==6||k==2?.15:.35)*mix(vec3(1.02,1.16,1.14),vec3(1.),k==6?.75:0.);float mou=smoothstep(.50,.74,q+(N.y-.4)*.22+(q2-.5)*.25)*smoothstep(-.35,.5,N.y)*(1.-me)*(k==6?.45*smoothstep(.2,.9,N.y):.62);c1=mix(c1,vec3(.064,.092,.038)*(.6+1.1*ha),mou);float ag=smoothstep(2.6,.1,vP.y+(q2-.5)*2.4)*step(-12.,vP.y);c1=mix(c1,vec3(.016,.045,.034)*(.5+ha),ag*.8);float r1=mix(ro,.30,smoothstep(.45,.7,q2)*.6*(1.-mou));
 // La Carrière : pierre brûlée, poussière rouge déposée, suie.
-vec3 c2=k<2||k==5?mix(vec3(dot(al,vec3(.34))),al,.4)*vec3(.78,.64,.58):al;float po=smoothstep(.35,.85,N.y+(ha-.42)*.5+(q-.5)*.5)*(k==3||k==8?.45:.8);c2=mix(c2,vec3(.33,.165,.092)*(.6+.8*ha),po);c2*=mix(1.,.55,smoothstep(-4.,-30.,vP.y));
+vec3 c2=k<2||k==5?mix(vec3(dot(al,vec3(.34))),al,.4)*vec3(.78,.64,.58):al;float po=smoothstep(.35,.85,N.y+(ha-.42)*.5+(q-.5)*.5)*(k==3||k==8?.45:.8);c2=mix(c2,vec3(.33,.215,.145)*(.6+.8*ha),po);c2*=mix(1.,.55,smoothstep(-4.,-30.,vP.y));
 al=mix(c1,c2,b);ro=mix(r1,mix(ro,.9,po*.7),b);me*=1.-po*b*.8;n=normalize(mix(n,N,po*b*.4));
-vec3 c=eclairer(vP,n,V,al,clamp(ro,.14,.95),me,ao,b,k==6?.18:0.);
+if(k==1||k==0){float fl=flaque(vP,N.y,ha,b);al*=mix(1.,.58,fl);ro=mix(ro,.06,fl);n=normalize(mix(n,N,fl*.93));mo=fl*.92;}
+vec3 c=eclairer(vP,n,V,al,clamp(ro,.05,.95),me,ao,b,k==6?.18:0.);
 if(k==6){vec3 f=tri(tF,vP*.10,w);float v=smoothstep(.60,.97,f.r)*smoothstep(.50,.66,q);c+=mix(vec3(.02,.62,.80),vec3(.42,.12,1.1),smoothstep(.45,.6,q2))*v*(1.-b)*(.45+.25*sin(uT*1.1+vP.x*.2));c+=chaud(v*.7)*b*smoothstep(4.,-14.,vP.y);}
 if(pi>.5){vec2 u=w.y>.5?vP.xz:(w.x>.5?vP.zy:vP.xy);float f=texture2D(tF,u*.09+.2).g;c+=chaud(smoothstep(.55,.98,f)*smoothstep(.54,.70,q)*b*smoothstep(0.,-26.,vP.y))*.7;float ca=1.-abs(texture2D(tF,vP.xz*.07+vP.y*.05+vec2(uT*.010,uT*.006)).b-texture2D(tF,vP.xz*.09-vP.y*.04-vec2(uT*.008,-uT*.011)).b)*5.;c+=al*vec3(.35,1.15,1.25)*pow(max(0.,ca),5.)*smoothstep(9.5,.5,vP.y)*step(-3.,vP.y)*(1.-b)*(.3+jour(vP))*1.5;}
-gl_FragColor=vec4(brume(c,vP,.85),1.);}`;
+gl_FragColor=vec4(brume(c,vP,.85),1.-mo);}`;
 let MAT; export const matBati = () => MAT || (MAT = matiere(VS_DECOR, FS_BATI, { tMo: { value: image('moellon') }, tMn: { value: image('moellon_n') }, tR: { value: image('roche') }, tRn: { value: image('roche_n') }, tBo: { value: image('bois') }, tBn: { value: image('bois_n') }, tOs: { value: image('os') }, tOn: { value: image('os_n') }, tRo: { value: image('rouille') }, tRr: { value: image('rouille_n') } }, { side: THREE.DoubleSide }));
 
 // Poutre de bois calée, barrière, caisse, tonneau : le petit bazar qui donne l'échelle.
@@ -145,10 +147,14 @@ vec3 c=eclairer(vP,n,V,mix(c1,c2,b),mix(.42,.82,max(b,q)),0.,vD.x,b,0.);gl_FragC
 // Cristal : prisme à pointe, coeur lumineux, arêtes vives, inclusions.
 export const FS_CRISTAL = `
 varying vec3 vP,vN,vL;varying vec4 vD;uniform vec3 uCo;uniform float uK;
-void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);float nv=max(0.,dot(N,V)),b=monde(vP);vec3 q=texture2D(tF,vP.xy*.42+vP.z*.3).rgb,q2=texture2D(tF,vP.zy*.9+V.xy*.16).rgb,q3=texture2D(tF,vP.xy*.13+V.zy*.35).rgb;N=normalize(N+(q2.brb-.5)*.22);
-vec3 al=uCo*.30+.03;vec3 c=eclairer(vP,N,V,al,.11,0.,vD.x,b,.7);float pu=.80+.20*sin(uT*1.15+vP.x*.35+vP.z*.21);float ar=1.-abs(vD.z*2.-1.);
-float h=vD.y;vec3 co=mix(uCo,vec3(1.)*max(uCo.r,max(uCo.g,uCo.b)),.0);float in_=.18+.62*pow(nv,1.5)*(1.-h*.45)+.55*smoothstep(.45,.75,q3.b)*nv+.55*smoothstep(.55,1.,q.g);
-c+=co*uK*in_*pu*.62;c+=(co*.75+.16)*uK*.42*smoothstep(.86,1.,vD.z)*pu;c+=(co+.10)*pow(1.-nv,3.)*.45*uK;gl_FragColor=vec4(brume(c,vP,.7),1.);}`;
+float voile(vec3 p){float a=textureLod(tF,p.xy*vec2(.16,.09)+p.z*.13,3.2).b,b=textureLod(tF,p.zy*vec2(.31,.15)+p.x*.17+.4,3.2).b;return a*.6+b*.4;}
+void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);if(!gl_FrontFacing)N=-N;float b=monde(vP),nv0=max(0.,dot(N,V));vec3 s1=texture2D(tF,vP.xy*.9+vP.z*.7).rgb,s2=texture2D(tF,vP.zy*vec2(1.6,.35)+vP.x).rgb;
+vec3 n=normalize(N+(s1.brb-.5)*.03+vec3(0.,(s2.b-.5)*.16,0.));float nv=max(.02,dot(n,V)),pu=.88+.12*sin(uT*1.15+vP.x*.35+vP.z*.21);
+// le regard entre dans la pierre : voiles laiteux, fractures nacrées, couleur qui s'épaissit
+vec3 T=refract(-V,n,.66),p=vP,ac=vec3(0.);float tr=1.;vec3 cl=uCo/max(uCo.r,max(uCo.g,uCo.b));for(int i=0;i<7;i++){p+=T*(.14+.09*float(i));float v=voile(p),fr=smoothstep(.012,.0,abs(voile(p*.8+3.)-.5)),d=smoothstep(.47,.60,v);
+ac+=tr*(mix(cl,vec3(1.),.10)*(.012+.40*d)+(cl*.5+.5)*fr*.42)*mix(1.,.55,vD.y);tr*=.80-.22*d;ac*=mix(vec3(1.),cl*.35+.65,.35);}
+vec3 al=cl*.10+.012;float ro=clamp(.05+.16*smoothstep(.5,.75,s1.b),.05,.5);vec3 c=eclairer(vP,n,V,al,ro,0.,vD.x,b,.7);
+c+=ac*uK*.72*pu;c+=cl*uK*.05*tr;c+=(cl*.5+.5)*smoothstep(.93,1.,vD.z)*uK*.16*(.4+s2.b);c+=(cl*.7+.3)*pow(1.-nv0,4.)*.30*uK;gl_FragColor=vec4(brume(c,vP,.7),1.);}`;
 export const CRISTAUX = {};
 export function semerDecor(scene) {
   const Y = solTerrain, E = new THREE.Object3D();
@@ -172,7 +178,7 @@ export function semerDecor(scene) {
   for (let i = 0, t = 0; i < (TACTILE ? 26 : 46) && t < 9000; t++) { const x = alea(150, 236), z = alea(-74, 70), y = Y(x, z); if (y < -31 && Math.abs(x - ravin(z)) > 11 || !libre(x, z, 1.4) || alea() < .5 && y > 0) continue; bouquet(x, z, alea(1.1, y < 0 ? 4 : 2.4), 2); i++; }
   for (const a of [246, 268, 300, 338, 20, 66, 112, 140]) { const t = a * Math.PI / 180; bouquet(PUITS.x + Math.cos(t) * 43, PUITS.z + Math.sin(t) * 43, alea(1.2, 2.2), 2); }
   { const s = 6.2; C[0].push([50, 11.2, -23, .95, s, .95, 0, .4, 0]); for (let i = 0; i < 6; i++) { const a = i * 1.05; C[0].push([50 + Math.cos(a) * .7, 11.2, -23 + Math.sin(a) * .7, .5, alea(2.2, 3.8), .5, Math.sin(a) * .35, 0, -Math.cos(a) * .35]); } const s2 = 3.4; C[1].push([-226, 15.6, -40, .6, s2, .6, 0, 0, 0]); VIOLETS.push([-226, 17, -40, 1.6]); for (let i = 0; i < 7; i++) { const a = i * .9; C[1].push([-226 + Math.cos(a) * .5, 15.6, -40 + Math.sin(a) * .5, .32, alea(1.1, 2.2), .32, Math.sin(a) * .5, 0, -Math.cos(a) * .5]); } }
-  const gp = prisme(3), mc = (k, co, f) => CRISTAUX[k] = matiere(VS_DECOR, FS_CRISTAL, { uCo: { value: new THREE.Color(...co) }, uK: { value: f } }); inst(gp, mc(0, [.03, .92, 1.12], 1.75), C[0]); inst(gp, mc(1, [.50, .15, 1.30], 2.1), C[1]); inst(gp, mc(2, [1.35, .045, .035], 1.9), C[2]);
+  const gp = prisme(3), mc = (k, co, f) => CRISTAUX[k] = matiere(VS_DECOR, FS_CRISTAL, { uCo: { value: new THREE.Color(...co) }, uK: { value: f } }, { defines: { ENVI: 1 } }); inst(gp, mc(0, [.03, .92, 1.12], 1.75), C[0]); inst(gp, mc(1, [.50, .15, 1.30], 2.1), C[1]); inst(gp, mc(2, [1.35, .045, .035], 1.9), C[2]);
   // stalactites : voûte, dessous des ponts
   const S = []; semer(14); const pendre = (x, y, z, l) => S.push([x, y - l, z, l * alea(.08, .15), l, l * alea(.08, .15), 0, alea(0, 6), 0]);
   for (let i = 0, t = 0; i < (TACTILE ? 800 : 1500) && t < 20000; t++) { const x = alea(-240, -40), z = alea(-86, 80), y = plafond(x, z); if (y > 60 || y < 11 || y < Y(x, z) + 6) continue; const g = alea() < .12; pendre(x, y + 1.0, z, g ? alea(6, 13) * (z < -45 ? 1.1 : 1) : alea(1.2, 5)); i++; } inst(stalac(), mR, S);
