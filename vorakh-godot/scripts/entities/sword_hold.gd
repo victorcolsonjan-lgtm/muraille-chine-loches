@@ -8,7 +8,13 @@ const BORE := Vector3(0, -0.07, 0.02)
 const LEFT_ALONG := -0.17
 ## Gestes captés avant : l'épée y était inclinée dans la main ; c'est maintenant le poignet qui s'incline.
 const OLD_TILT := deg_to_rad(38.0)
-const OWN_WRIST: Array[StringName] = [&"garde1", &"pare1", &"taille", &"revers", &"estoc", &"estoc_long", &"garde2", &"pare2", &"fauche", &"fauche2", &"fendoir", &"atterrit", &"chute"]
+const OWN_WRIST: Array[StringName] = [&"garde1", &"pare1", &"taille", &"revers", &"estoc", &"estoc_long", &"garde2", &"pare2", &"fauche", &"fauche2", &"fendoir", &"atterrit", &"chute",
+	&"charge1", &"brise1", &"elan1", &"suite1", &"contre1", &"cyclone1", &"aerien1", &"aplomb1", &"charge2", &"brise2", &"elan2", &"suite2", &"contre2", &"cyclone2", &"aerien2", &"aplomb2",
+	&"esq_g", &"esq_d", &"esq_ar", &"esq_av", &"parfaite", &"roulade", &"demitour"]
+## Gestes où le corps voyage ou pivote : les pieds suivent l'animation, rien ne les cloue.
+const TRAVEL: Array[StringName] = [&"atterrit", &"chute", &"esq_g", &"esq_d", &"esq_ar", &"esq_av", &"parfaite", &"roulade", &"demitour", &"cyclone1", &"cyclone2", &"aerien1", &"aerien2", &"elan1", &"elan2"]
+## Gestes du corps seul : les bras gardent la posture en cours.
+const BODY_ONLY: Array[StringName] = [&"esq_g", &"esq_d", &"esq_ar", &"esq_av", &"demitour"]
 ## Hauteur de cheville au-dessous de laquelle un pied est posé.
 const PLANTED := 0.106
 const SIDES := ["D", "G"]
@@ -102,6 +108,11 @@ func _reach(s: Skeleton3D, grip: Vector3, blade: Vector3, w: float) -> void:
 	s.set_bone_pose_rotation(a, (before[0] as Quaternion).slerp(s.get_bone_pose_rotation(a), w))
 	s.set_bone_pose_rotation(b, (before[1] as Quaternion).slerp(s.get_bone_pose_rotation(b) * turn, w))
 	s.set_bone_pose_rotation(c, (before[2] as Quaternion).slerp(turn.inverse() * rel, w))
+
+
+func reset_feet() -> void:
+	_foot = [null, null]
+	_step = [false, false]
 
 
 ## Un pied posé garde sa place dans le monde, même si le corps avance ou pivote.

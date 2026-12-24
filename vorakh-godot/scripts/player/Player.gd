@@ -36,6 +36,12 @@ var _near_horse: Horse
 
 var hp := 100.0
 var combat := ACCombatController.new()
+## Composants : allure, réglages tactiles, squelette. Le combat porte l'esquive (combat.dodger) et le verrouillage (combat.lock_on).
+var mover := MovementComponent.new()
+var touch := MobileInputComponent.new()
+var animator := AnimationComponent.new()
+## Marche lente voulue (Alt).
+var strolling := false
 var checkpoint := Vector3.ZERO
 ## Entrées des commandes tactiles : manche (x, y) et course.
 var touch_move := Vector2.ZERO
@@ -53,9 +59,12 @@ var recovering := 0.0
 var crouched := false
 var stash: FortProp
 var _pace := 0.0
+var _sway := Vector2.ZERO
+var _hop_rest := 0.0
 
 
 func _ready() -> void:
+	wall_min_slide_angle = deg_to_rad(1.0) # de face contre un passant ou un pilier, il glisse autour au lieu de s'arrêter net
 	add_to_group(&"player")
 	collision_layer = 2
 	collision_mask = 1
@@ -68,8 +77,17 @@ func _ready() -> void:
 	_knight.top_level = true
 	add_child(_knight)
 	arm.add_excluded_object(get_rid())
+	add_child(mover)
+	add_child(touch)
 	combat.player = self
 	add_child(combat)
+	add_child(animator)
+	animator.setup(self, _knight)
+	mover.pivoted.connect(func() -> void:
+		if combat.state == ACCombatController.State.FREE:
+			_knight.strike(&"demitour", 1.15))
+	combat.dodger.perfect.connect(func(_g: Ghost) -> void: touch.buzz(60))
+	combat.dodger.started.connect(func(_k: DodgeComponent.Kind) -> void: touch.buzz(12, 0.4))
 	hp = max_hp()
 	Campaign.level_up.connect(func(_n: int) -> void: hp = max_hp())
 	QuestManager.reward_granted.connect(func(_q: StringName, _r: Dictionary) -> void: _apply_rewards())
@@ -81,10 +99,10 @@ func _ready() -> void:
 static func _ensure_actions() -> void:
 	var keys := {
 		"vk_forward": [KEY_W, KEY_UP], "vk_back": [KEY_S, KEY_DOWN], "vk_left": [KEY_A, KEY_LEFT], "vk_right": [KEY_D, KEY_RIGHT],
-		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H], "vk_crouch": [KEY_CTRL, KEY_B], "vk_lure": [KEY_G], "vk_vial": [KEY_X], "vk_stance": [KEY_TAB],
+		"vk_jump": [KEY_SPACE], "vk_run": [KEY_SHIFT], "vk_use": [KEY_E], "vk_abandon": [KEY_J], "vk_view": [KEY_V], "vk_attack": [KEY_F], "vk_heavy": [KEY_R], "vk_guard": [KEY_Q], "vk_eagle": [KEY_T], "vk_dodge": [KEY_C], "vk_home": [KEY_H], "vk_crouch": [KEY_CTRL, KEY_B], "vk_lure": [KEY_G], "vk_vial": [KEY_X], "vk_stance": [KEY_TAB], "vk_lock": [KEY_Z], "vk_walk": [KEY_ALT], "vk_settings": [KEY_F10],
 	}
 	var pads := { "vk_jump": JOY_BUTTON_A, "vk_run": JOY_BUTTON_LEFT_STICK, "vk_use": JOY_BUTTON_X, "vk_abandon": JOY_BUTTON_BACK, "vk_view": JOY_BUTTON_RIGHT_STICK, "vk_attack": JOY_BUTTON_RIGHT_SHOULDER, "vk_dodge": JOY_BUTTON_B, "vk_guard": JOY_BUTTON_LEFT_SHOULDER, "vk_eagle": JOY_BUTTON_Y, "vk_crouch": JOY_BUTTON_DPAD_DOWN, "vk_lure": JOY_BUTTON_DPAD_RIGHT, "vk_vial": JOY_BUTTON_DPAD_UP, "vk_stance": JOY_BUTTON_DPAD_LEFT }
-	var axes := { "vk_forward": [JOY_AXIS_LEFT_Y, -1.0], "vk_back": [JOY_AXIS_LEFT_Y, 1.0], "vk_left": [JOY_AXIS_LEFT_X, -1.0], "vk_right": [JOY_AXIS_LEFT_X, 1.0], "vk_heavy": [JOY_AXIS_TRIGGER_RIGHT, 1.0] }
+	var axes := { "vk_forward": [JOY_AXIS_LEFT_Y, -1.0], "vk_back": [JOY_AXIS_LEFT_Y, 1.0], "vk_left": [JOY_AXIS_LEFT_X, -1.0], "vk_right": [JOY_AXIS_LEFT_X, 1.0], "vk_heavy": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "vk_lock": [JOY_AXIS_TRIGGER_LEFT, 1.0] }
 	for action: String in keys:
 		if InputMap.has_action(action):
 			continue
@@ -123,24 +141,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_released(&"vk_guard") or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.is_pressed():
 		combat.release_guard()
+	elif event.is_action_released(&"vk_dodge"):
+		combat.dodger.release()
+	elif event.is_action_released(&"vk_heavy") or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and not event.is_pressed():
+		combat.release_heavy()
+	elif event.is_action_pressed(&"vk_settings"):
+		hud.open_settings()
 	elif event is InputEventMouseButton and event.is_pressed() and not hud.is_choosing():
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			match (event as InputEventMouseButton).button_index:
 				MOUSE_BUTTON_LEFT: attack()
-				MOUSE_BUTTON_MIDDLE: attack(true)
+				MOUSE_BUTTON_MIDDLE: press_heavy()
 				MOUSE_BUTTON_RIGHT: guard()
 		elif not DisplayServer.is_touchscreen_available():
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed(&"vk_attack") and not hud.is_choosing():
 		attack()
 	elif event.is_action_pressed(&"vk_heavy") and not hud.is_choosing():
-		attack(true)
+		press_heavy()
 	elif event.is_action_pressed(&"vk_guard") and not hud.is_choosing():
 		guard()
 	elif event.is_action_pressed(&"vk_eagle") and not hud.is_choosing():
 		eagle()
 	elif event.is_action_pressed(&"vk_dodge") and not hud.is_choosing():
-		dodge()
+		press_dodge()
+	elif event.is_action_pressed(&"vk_lock") and not hud.is_choosing():
+		lock_target()
+	elif event.is_action_pressed(&"vk_walk"):
+		strolling = not strolling
 	elif event.is_action_pressed(&"vk_home") and not hud.is_choosing():
 		go_home()
 	elif event.is_action_pressed(&"vk_crouch") and not hud.is_choosing():
@@ -308,6 +336,23 @@ func attack(heavy := false) -> void:
 		combat.light()
 
 
+## Bouton lourd enfoncé : le coup part, et se charge si l'on tient.
+func press_heavy() -> void:
+	if horse == null and not locked and stash == null:
+		combat.press_heavy()
+
+
+func press_dodge() -> void:
+	recovering = 0.0
+	if horse == null and not locked and stash == null:
+		combat.dodger.press()
+
+
+func lock_target() -> void:
+	if horse == null and not locked and stash == null:
+		combat.lock_on.toggle()
+
+
 func guard() -> void:
 	if horse == null and not locked and stash == null:
 		combat.press_guard()
@@ -342,6 +387,21 @@ func aim_direction() -> Vector3:
 ## Direction demandée par le joueur (manche, touches ou test).
 func wish_direction() -> Vector3:
 	return _wish
+
+
+## Vers où le corps est tourné.
+func body_heading() -> Vector3:
+	return _knight.global_basis.z.slide(Vector3.UP).normalized()
+
+
+func airborne() -> bool:
+	return not is_on_floor() and _air > 0.12
+
+
+## Léger mouvement de caméra dans le sens du coup.
+func sway(dir: Vector3, amount: float) -> void:
+	var local := global_basis.inverse() * dir
+	_sway += Vector2(clampf(local.x, -1, 1) * 0.02 + 0.006, -1.6) * amount * float(touch.values["camera"])
 
 
 ## Courir s'entend.
@@ -424,6 +484,10 @@ func nearest_quest() -> StringName:
 
 
 func _look(delta: Vector2) -> void:
+	delta *= float(touch.values["regard"])
+	if combat.lock_on.on():
+		combat.lock_on.look(delta)
+		return
 	rotate_y(-delta.x)
 	head.rotation.x = clampf(head.rotation.x - delta.y, -1.4, 1.4)
 
@@ -439,7 +503,7 @@ func _physics_process(delta: float) -> void:
 	var wish := auto_direction
 	if wish == Vector3.ZERO and not hud.is_choosing() and not locked:
 		var input := Input.get_vector(&"vk_left", &"vk_right", &"vk_forward", &"vk_back") + touch_move
-		wish = (basis * Vector3(input.x, 0, input.y)).limit_length(1.0)
+		wish = (basis * Vector3(input.x, 0, input.y)).limit_length(0.38 if strolling and not running() else 1.0)
 	if horse:
 		horse.ride(wish, running() or auto_direction != Vector3.ZERO, Input.is_action_just_pressed(&"vk_jump"), delta)
 		global_position = horse.global_position
@@ -458,6 +522,9 @@ func _physics_process(delta: float) -> void:
 		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0) + (6.0 if MissionManager.allied("passeurs") else 0.0)))
 	slowed -= delta
 	var speed := SNEAK if crouched else (RUN if running() or auto_direction != Vector3.ZERO else WALK)
+	var free := combat.state == ACCombatController.State.FREE and recovering <= 0.0
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	speed = mover.rush(running() and not crouched, wish, flat, speed, free and not combat.engaged(), delta)
 	if QuestManager.has_reward(&"carillon_givre"):
 		speed *= 1.1
 	if slowed > 0.0:
@@ -468,9 +535,16 @@ func _physics_process(delta: float) -> void:
 	var pace := combat.drive(wish, speed, delta)
 	if combat.follow_path():
 		return
-	var grip := 11.0 if recovering > 0.0 else 40.0 if combat.state == ACCombatController.State.FREE else 90.0
-	velocity.x = move_toward(velocity.x, pace.x, grip * delta)
-	velocity.z = move_toward(velocity.z, pace.z, grip * delta)
+	if free and combat.state == ACCombatController.State.FREE:
+		var next := mover.step(flat, pace, get_floor_normal() if is_on_floor() else Vector3.UP, is_on_floor(), delta)
+		velocity.x = next.x
+		velocity.z = next.z
+		_hop_over(wish, delta)
+	else: # gestes : la vitesse suit la courbe du geste, sans inertie de marche
+		var grip := 11.0 if recovering > 0.0 else 90.0
+		velocity.x = move_toward(velocity.x, pace.x, grip * delta)
+		velocity.z = move_toward(velocity.z, pace.z, grip * delta)
+		mover.felt = mover.felt.lerp(Vector3.ZERO, 1.0 - exp(-delta * 9.0))
 	if Input.is_action_just_pressed(&"vk_jump") and not hud.is_choosing() and not locked and combat.jump():
 		return
 	if is_on_floor():
@@ -498,6 +572,7 @@ func _touch_down(delta: float) -> void:
 		if _air > 0.22 and combat.state == ACCombatController.State.FREE:
 			_knight.airborne()
 		return
+	combat.touch_down()
 	var hard := _drop
 	var flew := _air
 	_drop = 0.0
@@ -525,6 +600,14 @@ func _biome() -> StringName:
 	return &"neige"
 
 
+## Gravats, muret bas : lancé contre un petit obstacle, il passe par-dessus sans qu'on le demande.
+func _hop_over(wish: Vector3, delta: float) -> void:
+	_hop_rest = _hop_rest + delta if is_on_wall() and wish.length() > 0.6 and is_on_floor() and auto_direction == Vector3.ZERO else 0.0
+	if _hop_rest > 0.07:
+		_hop_rest = 0.0
+		combat.hop(wish.normalized())
+
+
 ## Enjambe un rebord de moins de 35 cm au lieu de buter dessus.
 func _step_up(wish: Vector3, delta: float) -> void:
 	if not is_on_floor() or wish.length() < 0.1:
@@ -546,7 +629,7 @@ func _step_up(wish: Vector3, delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var inside_view := first_person and horse == null
-	arm.spring_length = move_toward(arm.spring_length, 0.0 if inside_view else (5.6 if horse else 3.3), delta * 12.0)
+	arm.spring_length = move_toward(arm.spring_length, 0.0 if inside_view else (5.6 if horse else 3.3 + combat.lock_on.pull()), delta * (12.0 if inside_view or horse else 6.0))
 	head.position.y = lerpf(head.position.y, 2.35 if horse else (1.12 if crouched or stash else 1.65), 1.0 - exp(-delta * 8.0))
 	arm.position.x = lerpf(arm.position.x, 0.0 if inside_view or horse else 0.45, 1.0 - exp(-delta * 8.0))
 	_knight.visible = horse == null and stash == null and arm.get_hit_length() > 0.8
@@ -556,19 +639,29 @@ func _process(delta: float) -> void:
 		horse.visible = arm.get_hit_length() > 1.9
 	_knight.global_position = _knight.global_position.lerp(global_position, 1.0 - exp(-delta * 30.0)) if _knight.global_position.distance_to(global_position) < 2.0 else global_position
 	var flat := Vector3(velocity.x, 0, velocity.z)
+	combat.lock_on.aim(delta)
 	var face := combat.facing()
+	var stepping := combat.state in [ACCombatController.State.FREE, ACCombatController.State.GUARD]
+	var hips := 0.0
 	var back := false
 	if face != Vector3.ZERO:
 		# face à la cible ; le bassin accompagne un peu le pas de côté
-		var side := flat.normalized().signed_angle_to(face.normalized(), Vector3.UP) if flat.length() > 0.6 and combat.state != ACCombatController.State.STRIKE else 0.0
+		var side := flat.normalized().signed_angle_to(face.normalized(), Vector3.UP) if flat.length() > 0.6 and stepping else 0.0
 		back = absf(side) > 1.9
 		var twist := wrapf(side + PI, -PI, PI) if back else side
-		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(face.x, face.z) - twist * 0.55, 1.0 - exp(-delta * 16.0))
+		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(face.x, face.z) - twist * 0.3, 1.0 - exp(-delta * 16.0))
+		hips = -twist * 0.7
+	elif mover.pivot_left > 0.0 and stepping and _wish.length() > 0.1:
+		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(_wish.x, _wish.z), 1.0 - exp(-delta * 13.0))
 	elif flat.length() > 0.4 and combat.state == ACCombatController.State.FREE:
 		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-delta * 10.0))
 	_knight.armed(combat.engaged())
 	if _air < 0.22:
 		_knight.walk(-flat.length() if back else flat.length())
+	animator.update(hips, delta)
+	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-delta * 7.0))
+	_camera.rotation.z = _sway.x
+	_camera.fov = lerpf(_camera.fov, 72.0 + _sway.y + (5.0 * float(touch.values["camera"]) if mover.sprinting() else 0.0), 1.0 - exp(-delta * 9.0))
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	_camera.h_offset = randf_range(-1, 1) * _shake * _shake * 0.35
 	_camera.v_offset = randf_range(-1, 1) * _shake * _shake * 0.35

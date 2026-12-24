@@ -38,6 +38,12 @@ var ring := 3.4
 var reach := 2.0
 var arc := 0.35
 
+## Taille : 1 = homme. Un géant a le corps, l'allonge et l'anneau à proportion.
+var stature := 1.0
+var girth := 0.36
+## Mannequin d'essai : il ne se déplace pas.
+var rooted := false
+
 var _being: Being
 var _clock := 0.0
 var _hurt := 0.0
@@ -76,14 +82,19 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(62) # le nez d'une marche, sous une capsule, fait 57°
 	floor_snap_length = 0.35
 	var form := CapsuleShape3D.new()
-	form.radius = 0.36
-	form.height = 1.7
+	girth = 0.36 * stature
+	form.radius = girth
+	form.height = 1.7 * stature
 	_shape.shape = form
-	_shape.position.y = 0.9
+	_shape.position.y = 0.85 * stature + 0.05
 	add_child(_shape)
 	_being = _make_body()
 	_being.kind = body_kind()
 	add_child(_being)
+	if stature != 1.0:
+		_being.scale = Vector3.ONE * stature
+		ring += girth
+		reach += girth * 1.6
 	_head = _being.head_anchor()
 	_hud_rise = (_being.sockets["hud"] as Node3D).global_position.y - _head.global_position.y
 	var hud := _make_hud()
@@ -127,8 +138,8 @@ func base() -> Array:
 func _measure() -> void:
 	level = DifficultyScaler.enemy_level(region_level, Campaign.level(), bonus)
 	stats = DifficultyScaler.stats(Campaign.act(), Campaign.level(), Campaign.convergence() / 10, level)
-	max_hp = base()[0] * float(stats["hp_mult"])
-	max_posture = stats["posture"] * (1.35 if kind == "revenant" else 1.0)
+	max_hp = base()[0] * float(stats["hp_mult"]) * maxf(1.0, pow(stature, 1.6) if stature > 1.6 else 1.0)
+	max_posture = stats["posture"] * (1.35 if kind == "revenant" else 1.0) * (stature if stature > 1.6 else 1.0)
 	hp = max_hp
 
 
@@ -177,7 +188,7 @@ func executable() -> bool:
 	match mood:
 		Mood.GONE, Mood.HELD: return false
 		Mood.BROKEN: return true
-		Mood.PATROL: return level - Campaign.level() < 3
+		Mood.PATROL: return level - Campaign.level() < 3 and stature < 1.6 # un géant ne se surprend pas
 	return hp < max_hp * WEAK
 
 
@@ -200,7 +211,7 @@ func take_hit(damage: float, from: Vector3, posture_damage := 14.0, is_heavy := 
 	if mood in [Mood.GONE, Mood.HELD]:
 		return &"hit"
 	var surprised := mood == Mood.PATROL
-	_push = (global_position - from).slide(Vector3.UP).normalized() * (8.0 if is_heavy else 4.5)
+	_push = (global_position - from).slide(Vector3.UP).normalized() * (8.0 if is_heavy else 5.0) / stature
 	damage *= stats["damage_taken"]
 	if guarding and not is_heavy:
 		hp = maxf(1.0, hp - damage * 0.2)
@@ -466,7 +477,7 @@ func _physics_process(delta: float) -> void:
 			if _gives_up(watched, to, flat):
 				_lose()
 			else:
-				wish = _circle(flat, speed)
+				wish = Vector3.ZERO if rooted else _circle(flat, speed)
 				_face(_gaze(flat), delta * 7.0)
 				_think_guard(flat, delta)
 				if _cooldown <= 0.0 and flat.length() < ring + 1.2 and absf(to.y) < 1.8 and _may_attack():
@@ -492,8 +503,8 @@ func _physics_process(delta: float) -> void:
 	if mood == Mood.HELD:
 		return
 	_push = _push.lerp(Vector3.ZERO, 1.0 - exp(-delta * 9.0))
-	velocity.x = move_toward(velocity.x, wish.x, delta * 16.0) + _push.x * delta * 20.0
-	velocity.z = move_toward(velocity.z, wish.z, delta * 16.0) + _push.z * delta * 20.0
+	velocity.x = move_toward(velocity.x, wish.x, delta * 16.0) + _push.x * delta * 12.0
+	velocity.z = move_toward(velocity.z, wish.z, delta * 16.0) + _push.z * delta * 12.0
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 12.0 * delta
 	move_and_slide()
 	_being.walk(global_basis.inverse() * velocity)

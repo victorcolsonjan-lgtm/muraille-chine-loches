@@ -113,6 +113,10 @@ func follow(points: PackedVector3Array, reach := 0.9, limit := 2400) -> bool:
 		player.auto_direction = Vector3(d.x, 0, d.z).normalized() * (0.8 if player.horse == null else 1.0)
 		await get_tree().physics_frame
 	player.auto_direction = Vector3.ZERO
+	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		if g.hunting() and g.global_position.distance_to(player.global_position) < 6.0:
+			print("     près de lui : ", g.kind, " ", (g.global_position - player.global_position).snappedf(0.1), " humeur ", g.mood, " vie ", snappedf(g.hp, 1.0), " sol ", g.is_on_floor())
+	print("     état ", ACCombatController.State.keys()[player.combat.state], " geste ", player.combat.move, " vitesse ", player.velocity.snappedf(0.1), " figé ", player.locked)
 	print("     bloqué en ", player.global_position.snappedf(0.1), " vers ", points[i].snappedf(0.1))
 	return false
 
@@ -644,7 +648,7 @@ func _physics_process(_delta: float) -> void:
 	if world == null or world.player == null or _mode in ["combat", "epees", "mercenaires", "chute", "forts", "infiltration", "epees"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
-		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:
+		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and absf(g.global_position.y - world.player.global_position.y) < 1.6 and world.player.combat.state == ACCombatController.State.FREE:
 			world.player.attack()
 			return
 
@@ -792,6 +796,7 @@ func _mercenaries() -> void:
 	mm.load_game()
 	check(mm.defeated_list.size() == 6, "six têtes relues du JSON")
 	# 4. interruption d'une quête, chute, reprise : rien de bloqué
+	await wait(40) # l'exécution précédente protège encore 0,45 s
 	mm.bounty = 70.0
 	check(QuestManager.start(&"q01_cathedral_choir"), "une quête commence")
 	var step := QuestManager.step_index(&"q01_cathedral_choir")
@@ -1261,7 +1266,7 @@ func _shadow(m: Mission, high: Array = [], limit := 9000) -> float:
 					while k < path.size() - 1 and Vector2(path[k].x - p.global_position.x, path[k].z - p.global_position.z).length() < 0.5:
 						k += 1
 					p.auto_direction = Vector3(path[k].x - p.global_position.x, 0, path[k].z - p.global_position.z).normalized() * 0.42
-			elif d < 6.0 and not watched:
+			elif d < 6.0 and not watched or d < 7.5 and watched and m.walker.turning < 0.0: # fixé de trop près : il s'écarte
 				p.auto_direction = away.slide(Vector3.UP).normalized() * 0.4
 		if i % 300 == 299:
 			print("     t=%d s étape %d à %.0f m, doute %.0f, joueur %s" % [i / 60, m.walker.step, d, m.walker.suspicion, m.to_local(p.global_position).snappedf(0.1)])

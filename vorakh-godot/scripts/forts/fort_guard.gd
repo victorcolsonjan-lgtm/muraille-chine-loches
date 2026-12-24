@@ -29,6 +29,7 @@ func _ready() -> void:
 	super()
 	add_to_group(&"gardes")
 	_being.scale = Vector3.ONE * body_scale
+	stature = body_scale
 
 
 func _make_body() -> Being:

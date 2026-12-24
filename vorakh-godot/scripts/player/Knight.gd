@@ -32,6 +32,20 @@ const STRIKES := {
 	# deux mains : espadon
 	&"fauche": { "hit": 0.54, "length": 1.42, "speed": 1.25 }, &"fauche2": { "hit": 0.52, "length": 1.37, "speed": 1.25 },
 	&"fendoir": { "hit": 0.68, "length": 1.6, "speed": 1.1 },
+	# gestes contextuels, une main puis deux mains
+	&"charge1": { "hit": 0.0, "length": 1.6, "speed": 1.0 }, &"brise1": { "hit": 0.22, "length": 1.2, "speed": 1.0 },
+	&"elan1": { "hit": 0.34, "length": 1.12, "speed": 1.05 }, &"suite1": { "hit": 0.26, "length": 0.87, "speed": 1.0 },
+	&"contre1": { "hit": 0.24, "length": 1.2, "speed": 1.1 }, &"cyclone1": { "hit": 0.46, "length": 1.33, "speed": 1.15 },
+	&"aerien1": { "hit": 0.0, "length": 9.0, "speed": 1.5 }, &"aplomb1": { "hit": 0.1, "length": 1.07, "speed": 1.0 },
+	&"charge2": { "hit": 0.0, "length": 1.6, "speed": 1.0 }, &"brise2": { "hit": 0.246, "length": 1.33, "speed": 1.0 },
+	&"elan2": { "hit": 0.38, "length": 1.25, "speed": 1.05 }, &"suite2": { "hit": 0.29, "length": 0.98, "speed": 1.0 },
+	&"contre2": { "hit": 0.27, "length": 1.33, "speed": 1.1 }, &"cyclone2": { "hit": 0.52, "length": 1.5, "speed": 1.15 },
+	&"aerien2": { "hit": 0.0, "length": 9.0, "speed": 1.5 }, &"aplomb2": { "hit": 0.1, "length": 1.07, "speed": 1.0 },
+	# le corps seul
+	&"esq_g": { "hit": 0.0, "length": 0.45, "speed": 1.0 }, &"esq_d": { "hit": 0.0, "length": 0.45, "speed": 1.0 },
+	&"esq_ar": { "hit": 0.0, "length": 0.5, "speed": 1.0 }, &"esq_av": { "hit": 0.0, "length": 0.47, "speed": 1.0 },
+	&"parfaite": { "hit": 0.0, "length": 0.6, "speed": 1.15 }, &"roulade": { "hit": 0.0, "length": 0.72, "speed": 1.12 },
+	&"demitour": { "hit": 0.0, "length": 0.42, "speed": 1.15 }, &"vacille": { "hit": 0.0, "length": 0.85, "speed": 1.7 },
 	&"atterrit": { "hit": 0.0, "length": 1.2, "speed": 1.0 },
 	&"parade": { "hit": 0.0, "length": 0.7, "speed": 1.5 }, &"bond": { "hit": 0.0, "length": 0.9, "speed": 1.7 },
 }
@@ -145,6 +159,18 @@ func stance(two: bool) -> void:
 	_drawn = maxf(_drawn, 4.0)
 
 
+## Bassin et pieds : le premier passe avant la tenue de l'épée, les seconds après, et les plaques des jambes en dernier.
+func warp_with(first: StrideWarp, last: GroundFeet) -> void:
+	_skeleton.add_child(first)
+	_skeleton.move_child(first, hold.get_index())
+	_skeleton.add_child(last)
+	_skeleton.move_child(last, legs.get_index())
+
+
+func has_clip(clip: StringName) -> bool:
+	return _anim.has_animation(clip)
+
+
 func blade() -> Node3D:
 	return _sword if two_hands else _long
 
@@ -181,16 +207,20 @@ func walk(v: float) -> void:
 			play(&"course")
 		_anim.speed_scale = v / (1.24 if _anim.current_animation == &"marche" else 3.6)
 	else:
-		if _anim.current_animation != &"course":
-			play(&"course")
-		_anim.speed_scale = v / 4.4
+		var fast: StringName = &"sprint" if v > 8.2 or v > 7.8 and _anim.current_animation == &"sprint" else &"course"
+		if _anim.current_animation != fast:
+			var at := _anim.current_animation_position if _anim.current_animation in [&"course", &"sprint"] else 0.0
+			play(fast)
+			_anim.seek(at) # même foulée, elle s'ouvre
+		_anim.speed_scale = v / (4.9 if fast == &"sprint" else 4.4)
 	_anim.speed_scale *= way
 	_cape.set_shader_parameter("lift", clampf(v * 0.055, 0.0, 0.5))
 
 
 ## Joue un geste d'arme capté.
 func strike(clip: StringName, speed: float) -> void:
-	_drawn = 5.0
+	if not clip in [&"demitour", &"vacille"] and not (clip in SwordHold.BODY_ONLY or clip == &"roulade") or _drawn > 0.0:
+		_drawn = 5.0
 	_busy = STRIKES[clip]["length"] / speed
 	_anim.speed_scale = 1.0
 	_anim.stop(true)
@@ -291,10 +321,10 @@ func _hold_sword(delta: float) -> void:
 	_long.visible = out and not two_hands
 	var now := StringName(_anim.current_animation)
 	hold.clip = now
-	hold.two_hands = two_hands and now != &"atterrit" and now != &"chute" and now != &"bond" and now != &"selle"
+	hold.two_hands = two_hands and now != &"atterrit" and now != &"chute" and now != &"bond" and now != &"selle" and now != &"roulade"
 	hold.armed = move_toward(hold.armed, 1.0 if out else 0.0, delta * 6.0)
-	hold.plant = now in SwordHold.OWN_WRIST and now != &"atterrit" and now != &"chute"
-	var walking := out and _busy <= 0.0 and now in [&"marche", &"course", &"repos"]
+	hold.plant = now in SwordHold.OWN_WRIST and not now in SwordHold.TRAVEL
+	var walking := out and (_busy <= 0.0 and now in [&"marche", &"course", &"sprint", &"repos"] or now in SwordHold.BODY_ONLY)
 	hold.carry = move_toward(hold.carry, 1.0 if walking else 0.0, delta * 6.0)
 	var goal: Dictionary = _arms[_stance_clip()]
 	for bone: String in goal:

@@ -5,25 +5,37 @@ extends Node
 
 signal parry_succeeded(ghost: Ghost)
 
-enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER }
+## CHARGE : coup lourd armé et tenu. PLUNGE : attaque en l'air, jusqu'au sol.
+enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER, CHARGE, PLUNGE }
 
 ## Enchaînements de chaque posture ; le troisième coup conclut. À deux mains : plus lent, plus large, plus lourd.
 const ONE := { "lights": [&"taille", &"revers", &"estoc"], "heavy": &"estoc_long", "damage": 1.0, "posture": 1.0, "reach": 2.5, "arc": 0.1, "guard": 1.0, "parry": 0.0 }
 const TWO := { "lights": [&"fauche", &"fauche2", &"fendoir"], "heavy": &"fendoir", "damage": 1.4, "posture": 1.7, "reach": 3.0, "arc": -0.25, "guard": 0.7, "parry": -0.03 }
 const SIGHT := 9.0
 const ADVANCE := 3.4 # distance maximale rattrapée par un coup
-const DODGE_TIME := 0.38
-const DODGE_SAFE := 0.32
+const CHARGE_FULL := 0.9 # secondes tenues pour la pleine puissance
+const CHARGE_MAX := 1.25 # au-delà, le coup part seul
+## Attaques contextuelles : dégâts, posture, allonge en plus, ouverture (-1 = tout autour), lourde ou non, distance rattrapée.
+const MOVES := {
+	"brise": [1.9, 46.0, 0.2, 0.0, true, 2.2], "elan": [1.35, 24.0, 0.2, 0.0, false, 5.0], "suite": [1.15, 18.0, 0.1, 0.0, false, 3.0],
+	"contre": [1.9, 48.0, 0.3, 0.0, true, 3.6], "cyclone": [1.45, 34.0, 0.4, -1.0, true, 3.0], "aplomb": [1.7, 44.0, 0.1, -0.3, true, 0.8],
+}
 const BUFFER := 0.35
 
 var player: Player
 var director := FinisherDirector.new()
+var dodger := DodgeComponent.new()
+var lock_on := TargetLockComponent.new()
 var state: State = State.FREE
 var target: Ghost
 ## Garde tenue (bouton maintenu). Sa pression ouvre la fenêtre de parade.
 var guard_held := false
 var guard := 100.0
 var two_hands := false
+## Bouton d'attaque lourde maintenu.
+var heavy_held := false
+var charge := 0.0 # 0 à 1
+var move := "" # attaque contextuelle en cours, vide pour un coup de l'enchaînement
 
 var _t := 0.0
 var _clip := &""
@@ -46,6 +58,10 @@ func _ready() -> void:
 	director.player = player
 	add_child(director)
 	director.finished.connect(_on_finisher_over)
+	dodger.player = player
+	add_child(dodger)
+	lock_on.player = player
+	add_child(lock_on)
 
 
 # ---- cible
@@ -58,6 +74,9 @@ func _process(delta: float) -> void:
 
 
 func _pick() -> void:
+	if lock_on.on():
+		target = lock_on.target
+		return
 	var look := player.aim_direction()
 	var best := INF
 	var chosen: Ghost = null
@@ -75,9 +94,26 @@ func _pick() -> void:
 	target = chosen
 
 
-## Un spectre le chasse de près : posture de combat.
+## Un spectre le chasse de près, ou il en a verrouillé un : posture de combat.
 func engaged() -> bool:
-	return is_instance_valid(target) and target.hunting()
+	return _there(target) and (target.hunting() or lock_on.on())
+
+
+## Encore là, debout, et dans le monde.
+static func _there(g: Variant) -> bool:
+	return is_instance_valid(g) and g is Ghost and g.is_inside_tree() and g.alive()
+
+
+## Vise tout de suite celui-ci (il vient d'attaquer).
+func focus(g: Ghost) -> void:
+	if not lock_on.on():
+		target = g
+		_scan = 0.8
+
+
+## Fait-il face à sa cible en marchant ?
+func squared_up() -> bool:
+	return engaged() and not player.running() and to_target().length() < (TargetLockComponent.RANGE if lock_on.on() else 6.0)
 
 
 func style() -> Dictionary:
@@ -95,8 +131,8 @@ func switch_stance() -> bool:
 	return true
 
 
-func _to_target() -> Vector3:
-	return (target.global_position - player.global_position).slide(Vector3.UP) if is_instance_valid(target) and target.alive() else Vector3.ZERO
+func to_target() -> Vector3:
+	return (target.global_position - player.global_position).slide(Vector3.UP) if _there(target) else Vector3.ZERO
 
 
 # ---- ordres
@@ -109,12 +145,27 @@ func heavy() -> void:
 	_order(&"heavy")
 
 
+## Coup lourd au bouton : relâché, il frappe aussitôt ; tenu, il se charge.
+func press_heavy() -> void:
+	heavy_held = true
+	heavy()
+
+
+func release_heavy() -> void:
+	heavy_held = false
+
+
 func _order(what: StringName) -> void:
 	if state in [State.FREE, State.GUARD]:
 		_start_strike(what)
 	else:
-		_buffer = what
-		_buffer_left = BUFFER
+		keep(what)
+
+
+## Retient une commande donnée trop tôt : elle part dès que le geste en cours le permet.
+func keep(what: StringName) -> void:
+	_buffer = what
+	_buffer_left = BUFFER
 
 
 func press_guard() -> void:
@@ -128,20 +179,25 @@ func release_guard() -> void:
 	guard_held = false
 
 
+## Pression brève du bouton d'esquive.
 func dodge() -> void:
-	if not player.is_on_floor() or state in [State.DODGE, State.VAULT, State.FINISHER, State.REEL]:
-		return
-	var move := player.wish_direction()
-	_dir = move.normalized() if move.length() > 0.2 else (-_to_target().normalized() if engaged() else player.global_basis.z)
-	_enter(State.DODGE)
-	_safe = DODGE_SAFE + (0.07 if MercenaryManager.has_trophy(&"ecorcheur") else 0.0)
-	Sfx.play(player, &"esquive")
-	# esquive au dernier instant : le temps se suspend
-	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
-		if g.time_to_hit() < 0.24 and g.global_position.distance_to(player.global_position) < 3.2:
-			director.slow(0.35, 0.3)
-			g.posture = minf(g.max_posture - 1.0, g.posture + 18.0)
-			break
+	dodger.press()
+	dodger.release()
+
+
+func can_dodge() -> bool:
+	return state in [State.FREE, State.GUARD, State.STRIKE, State.CHARGE]
+
+
+func enter_dodge() -> void:
+	if state != State.DODGE:
+		_enter(State.DODGE)
+
+
+func leave_dodge() -> void:
+	if state == State.DODGE:
+		player._knight.stop()
+		_enter(State.FREE)
 
 
 ## Saut contextuel. Renvoie vrai si le saut ordinaire ne doit pas avoir lieu.
@@ -160,12 +216,85 @@ func _enter(s: State) -> void:
 func _start_strike(what: StringName) -> void:
 	_heavy = what == &"heavy"
 	_buffer = &""
+	dodger.cancel()
+	if player.airborne():
+		_plunge()
+		return
 	if try_execute():
 		return
 	if _combo_left <= 0.0:
 		_combo = 0
-	_clip = style()["heavy"] if _heavy else style()["lights"][_combo % 3]
+	move = _context()
+	if move != "":
+		_clip = StringName(move + ("2" if two_hands else "1"))
+	else:
+		_clip = style()["heavy"] if _heavy else style()["lights"][_combo % 3]
 	_combo = 0 if _heavy else _combo + 1
+	dodger.after = 0.0
+	if move == "contre":
+		dodger.counter_left = 0.0
+	_play_strike()
+
+
+## Quelle attaque la situation appelle-t-elle ? Vide : la suite de l'enchaînement.
+func _context() -> String:
+	if _heavy:
+		return "cyclone" if _combo >= 2 or _surrounded() else ""
+	if dodger.counter_left > 0.0 and _there(target):
+		return "contre"
+	if dodger.after > 0.0 or state == State.DODGE:
+		return "suite"
+	if player.velocity.slide(Vector3.UP).length() > 5.2 and to_target().length() > 2.4 and player.running():
+		return "elan"
+	return ""
+
+
+func _surrounded() -> bool:
+	var near := 0
+	var behind := false
+	var face := player.body_heading()
+	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		var to := (g.global_position - player.global_position).slide(Vector3.UP)
+		if g.hunting() and to.length() < 3.4:
+			near += 1
+			behind = behind or to.normalized().dot(face) < 0.1
+	return near >= 2 and behind
+
+
+## Il arme en vol ; la lame tombe avec lui.
+func _plunge() -> void:
+	move = "aplomb"
+	_clip = StringName("aplomb" + ("2" if two_hands else "1"))
+	_enter(State.PLUNGE)
+	player._knight.strike(StringName("aerien" + ("2" if two_hands else "1")), 1.5)
+	var to := to_target()
+	_dir = to.normalized() if to.length() > 0.1 and to.length() < 4.0 else player.body_heading()
+	Sfx.play(player, &"arme")
+
+
+## Le joueur vient de toucher le sol.
+func touch_down() -> void:
+	if state == State.PLUNGE:
+		_heavy = true
+		_play_strike()
+
+
+func _enter_charge() -> void:
+	charge = 0.0
+	_enter(State.CHARGE)
+	player._knight.strike(StringName("charge" + ("2" if two_hands else "1")), 1.0)
+	Sfx.play(player, &"charge")
+
+
+func _release_charge() -> void:
+	charge = clampf(_t / CHARGE_FULL, 0.0, 1.0)
+	move = "brise"
+	_clip = StringName("brise" + ("2" if two_hands else "1"))
+	_heavy = true
+	_play_strike()
+
+
+func _play_strike() -> void:
 	var data: Dictionary = Knight.STRIKES[_clip]
 	var speed: float = data["speed"]
 	_hit_at = data["hit"] / speed
@@ -173,8 +302,14 @@ func _start_strike(what: StringName) -> void:
 	_landed = false
 	_enter(State.STRIKE)
 	player._knight.strike(_clip, speed)
-	var to := _to_target()
-	_dir = to.normalized() if to.length() > 0.1 else player.aim_direction()
+	var to := to_target()
+	if to.length() > 0.1:
+		_dir = to.normalized()
+	elif move == "": # sans cible, le coup part où va le manche, sinon où regarde la caméra
+		_dir = player.wish_direction().normalized() if player.wish_direction().length() > 0.3 else player.aim_direction()
+	elif not move in ["aplomb", "brise"]:
+		_dir = player.wish_direction().normalized() if player.wish_direction().length() > 0.3 else player.body_heading()
+	player.sway(_dir, 1.0 if _heavy else 0.5)
 	Sfx.play(player, &"lame")
 
 
@@ -218,7 +353,7 @@ func _on_finisher_over(chain_open: bool) -> void:
 
 ## Renvoie "parry", "block", "dodge" ou "hit".
 func receive(ghost: Ghost) -> StringName:
-	if _safe > 0.0 or state in [State.FINISHER, State.VAULT]:
+	if _safe > 0.0 or dodger.safe_left > 0.0 or state in [State.FINISHER, State.VAULT]:
 		return &"dodge"
 	if ghost == null or ghost.heavy or not guard_held or state != State.GUARD:
 		return &"hit"
@@ -238,7 +373,7 @@ func receive(ghost: Ghost) -> StringName:
 		_combo_left = 1.2
 		director.slow(0.08, 0.09, 0.25, 0.3) # arrêt bref, puis ralenti
 		player.shake(0.35)
-		director.burst(player.global_position + _to_target().normalized() * 0.8 + Vector3(0, 1.3, 0), Color(1.0, 0.75, 0.35), 40)
+		director.burst(player.global_position + to_target().normalized() * 0.8 + Vector3(0, 1.3, 0), Color(1.0, 0.75, 0.35), 40)
 		Sfx.play(player, &"parade")
 		parry_succeeded.emit(ghost)
 		return &"parry"
@@ -255,13 +390,19 @@ func receive(ghost: Ghost) -> StringName:
 func reel(protection := 0.75) -> void:
 	_safe = protection
 	_buffer = &""
-	player._knight.stop()
+	dodger.cancel()
+	charge = 0.0
+	player._knight.strike(&"vacille", 1.7)
 	_enter(State.REEL)
 
 
 func reset() -> void:
 	director.cancel()
 	guard_held = false
+	heavy_held = false
+	charge = 0.0
+	dodger.reset()
+	lock_on.release()
 	guard = 100.0
 	_buffer = &""
 	_combo = 0
@@ -278,7 +419,8 @@ func drive(wish: Vector3, speed: float, delta: float) -> Vector3:
 	_safe -= delta
 	_combo_left -= delta
 	_guard_age += delta
-	_buffer_left -= delta
+	if state != State.DODGE: # une commande donnée pendant l'esquive attend sa fin
+		_buffer_left -= delta
 	if _buffer_left <= 0.0:
 		_buffer = &""
 	if state != State.GUARD:
@@ -288,7 +430,7 @@ func drive(wish: Vector3, speed: float, delta: float) -> Vector3:
 			if guard_held:
 				_enter(State.GUARD)
 			elif _buffer != &"":
-				_start_strike(_buffer)
+				_play_buffer()
 		State.GUARD:
 			if not guard_held:
 				_enter(State.FREE)
@@ -296,25 +438,54 @@ func drive(wish: Vector3, speed: float, delta: float) -> Vector3:
 		State.STRIKE:
 			return _strike_step(wish)
 		State.DODGE:
-			if _t > DODGE_TIME:
-				_enter(State.FREE)
-			return _dir * 10.0 * (1.0 - 0.45 * _t / DODGE_TIME)
+			var v := dodger.step(delta)
+			if _buffer in [&"light", &"heavy"] and dodger.active() and dodger.ready_to_chain():
+				_combo_left = maxf(_combo_left, 0.3)
+				_start_strike(_buffer)
+			return v
+		State.CHARGE:
+			charge = clampf(_t / CHARGE_FULL, 0.0, 1.0)
+			var to := to_target()
+			if to.length() > 0.1:
+				_dir = _dir.slerp(to.normalized(), minf(1.0, delta * 5.0)).normalized() if _dir.dot(to) > -0.9 * to.length() else to.normalized()
+			elif wish.length() > 0.3:
+				_dir = wish.normalized()
+			if _buffer == &"dodge":
+				_play_buffer()
+			elif not heavy_held or _t > CHARGE_MAX:
+				_release_charge()
+			return wish * 0.7
+		State.PLUNGE:
+			return _dir * minf(3.0, player.velocity.slide(Vector3.UP).length() + 0.5)
 		State.REEL:
 			if _t > 0.5:
+				player._knight.stop()
 				_enter(State.FREE)
 			return Vector3.ZERO
 		State.FINISHER, State.VAULT:
 			return Vector3.ZERO
 	# cercle de garde : pas mesurés autour de la cible, sauf en course
-	if engaged() and not player.running() and _to_target().length() < 6.0:
+	if squared_up() and to_target().length() < 6.0:
 		speed = minf(speed, 3.6)
 	return wish * speed
 
 
+func _play_buffer() -> void:
+	var what := _buffer
+	_buffer = &""
+	if what == &"dodge":
+		dodger.begin()
+	else:
+		_start_strike(what)
+
+
 func _strike_step(wish: Vector3) -> Vector3:
-	var to := _to_target()
+	var to := to_target()
 	if to.length() > 0.1:
 		_dir = to.normalized()
+	if heavy_held and _heavy and move == "" and not _landed and _t > 0.2 and _t < _hit_at - 0.05:
+		_enter_charge()
+		return Vector3.ZERO
 	if not _landed and _t >= _hit_at:
 		_landed = true
 		_land()
@@ -322,7 +493,7 @@ func _strike_step(wish: Vector3) -> Vector3:
 	if _landed and _t > _hit_at + 0.12:
 		if _buffer != &"":
 			_combo_left = 1.0
-			_start_strike(_buffer)
+			_play_buffer()
 			return Vector3.ZERO
 		if guard_held:
 			player._knight.stop()
@@ -337,26 +508,43 @@ func _strike_step(wish: Vector3) -> Vector3:
 		_combo_left = 0.8
 		_enter(State.FREE)
 	if _t < _hit_at:
-		var gap := to.length() - 1.35 if to.length() > 0.1 else 0.5
-		return _dir * clampf(gap, 0.0, ADVANCE) / maxf(_hit_at - _t, 0.08) * 0.8 if gap > 0.05 and gap < ADVANCE else Vector3.ZERO
+		var most: float = MOVES[move][5] if move != "" else ADVANCE
+		if move == "cyclone" and _surrounded(): # il tourne sur place, au milieu d'eux
+			return Vector3.ZERO
+		var gap := to.length() - 0.99 - target.girth if to.length() > 0.1 else (2.2 if move == "elan" else 0.5)
+		return _dir * clampf(gap, 0.0, most) / maxf(_hit_at - _t, 0.08) * 0.8 if gap > 0.05 and gap < most else Vector3.ZERO
 	return Vector3.ZERO
 
 
 func _land() -> void:
 	var damage := player.power() * (1.6 if _heavy else (1.25 if _clip == style()["lights"][2] else 1.0)) * float(style()["damage"])
+	var posture := (42.0 if _heavy else 14.0) * float(style()["posture"])
+	var far: float = style()["reach"]
+	var open: float = float(style()["arc"]) if _clip in [&"fauche", &"fauche2"] else 0.1
+	if move != "":
+		var m: Array = MOVES[move]
+		var full := 1.0 + charge if move == "brise" else 1.0
+		damage = player.power() * float(m[0]) * float(style()["damage"]) * full
+		posture = float(m[1]) * float(style()["posture"]) * full
+		far += m[2]
+		open = m[3]
+		if move == "aplomb":
+			ImpactFx.ground(player.get_parent(), player.global_position + _dir * 1.1, 0.5, player._biome())
+	charge = 0.0
 	var any := false
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		var to := g.global_position - player.global_position
-		if not g.alive() or to.length() > float(style()["reach"]) or absf(to.y) > 1.8 or to.slide(Vector3.UP).normalized().dot(_dir) < (float(style()["arc"]) if _clip in [&"fauche", &"fauche2"] else 0.1):
+		if not g.alive() or to.length() > far + g.girth - 0.36 or absf(to.y) > 1.8 or to.slide(Vector3.UP).normalized().dot(_dir) < open and open > -1.0:
 			continue
 		any = true
-		var out := g.take_hit(damage, player.global_position, (42.0 if _heavy else 14.0) * float(style()["posture"]), _heavy)
+		var out := g.take_hit(damage, player.global_position, posture, _heavy)
 		director.burst(g.head_position() - Vector3(0, 0.5, 0), Color(1, 0.9, 0.7) if out == &"guard" else g.aura(), 10 if out == &"guard" else 20)
 		if out == &"break":
 			director.slow(0.25, 0.22)
 	if any:
 		FortManager.noise(player.global_position, FortManager.hear["combat"])
 		player.shake(0.24 if _heavy else 0.1)
+		player.touch.buzz(45 if _heavy else 22, 1.0 if _heavy else 0.6)
 		if Engine.time_scale == 1.0:
 			director.slow(0.06, 0.09 if _heavy else 0.05) # arrêt sur l'impact
 
@@ -365,7 +553,7 @@ func _land() -> void:
 
 ## Roulé-boulé par-dessus un spectre proche : on retombe derrière lui, sa posture vacille.
 func _vault_target() -> bool:
-	var to := _to_target()
+	var to := to_target()
 	if not player.is_on_floor() or to.length() > 2.6 or to.length() < 0.3 or to.normalized().dot(player.wish_direction()) < 0.3:
 		return false
 	var end := target.global_position + to.normalized() * 1.5
@@ -398,6 +586,25 @@ func _climb() -> bool:
 	if top.is_empty() or top["normal"].y < 0.8 or top["position"].y - at.y > 1.9 or not _fits(top["position"]):
 		return false
 	_path = [at, Vector3(at.x, top["position"].y + 0.15, at.z), top["position"] + Vector3(0, 0.03, 0)]
+	_dir = dir
+	_begin_path()
+	return true
+
+
+## Petit obstacle, de 0,35 à 0,8 m : enjambé dans l'élan.
+func hop(dir: Vector3) -> bool:
+	if state != State.FREE:
+		return false
+	var at := player.global_position
+	var space := player.get_world_3d().direct_space_state
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.3, 0), at + Vector3(0, 0.3, 0) + dir * 0.8, 1))
+	if wall.is_empty() or wall["collider"] is Seal or wall["normal"].dot(dir) > -0.6:
+		return false
+	var over: Vector3 = wall["position"] + dir * 0.45
+	var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(over.x, at.y + 1.3, over.z), Vector3(over.x, at.y + 0.3, over.z), 1))
+	if top.is_empty() or top["normal"].y < 0.8 or top["position"].y - at.y > 0.8 or not _fits(top["position"]):
+		return false
+	_path = [at, Vector3(at.x, top["position"].y + 0.25, at.z), top["position"] + Vector3(0, 0.03, 0)]
 	_dir = dir
 	_begin_path()
 	return true
@@ -439,9 +646,9 @@ func follow_path() -> bool:
 ## Direction que doit regarder le corps, nulle si le joueur décide.
 func facing() -> Vector3:
 	match state:
-		State.STRIKE: return _dir
+		State.STRIKE, State.CHARGE, State.PLUNGE: return _dir
 		State.FINISHER, State.VAULT: return Vector3.ZERO
-		State.DODGE: return _to_target()
+		State.DODGE: return dodger.dir if dodger.kind == DodgeComponent.Kind.ROLL else (to_target() if engaged() else Vector3.ZERO)
 	if state == State.GUARD:
-		return _to_target() if _to_target() != Vector3.ZERO else player.aim_direction()
-	return _to_target() if engaged() and not player.running() and _to_target().length() < 6.0 else Vector3.ZERO
+		return to_target() if to_target() != Vector3.ZERO else player.aim_direction()
+	return to_target() if squared_up() else Vector3.ZERO

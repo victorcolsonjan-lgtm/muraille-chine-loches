@@ -11,6 +11,8 @@ extends CanvasLayer
 
 var campaign := CampaignHud.new()
 var touch: TouchPad
+var lock_mark := LockMark.new()
+var settings := TouchSettings.new()
 var _quest_id: StringName
 var _queue: PackedStringArray = []
 var _hold := 0.0
@@ -25,6 +27,10 @@ func _ready() -> void:
 	QuestManager.choice_requested.connect(_on_choice_requested)
 	campaign.player = get_parent() as Player
 	add_child(campaign)
+	lock_mark.player = campaign.player
+	add_child(lock_mark)
+	settings.player = campaign.player
+	add_child(settings)
 	if DisplayServer.is_touchscreen_available():
 		touch = TouchPad.new()
 		touch.player = campaign.player
@@ -64,7 +70,12 @@ func announce(place: String) -> void:
 
 
 func is_choosing() -> bool:
-	return panel.visible or campaign.is_blocking()
+	return panel.visible or campaign.is_blocking() or settings.visible
+
+
+func open_settings() -> void:
+	if not is_choosing():
+		settings.open()
 
 
 func hurt() -> void:

@@ -15,6 +15,11 @@ const PROFILES := [
 
 var tier := Tier.HIGH
 var save_path := "user://graphismes.cfg"
+## Baisse seule d'un cran si le rythme reste sous 27 images/s, remonte s'il tient au-dessus de 57. Mobile par défaut.
+var adaptive := OS.has_feature("mobile")
+var _slow := 0.0
+var _fast := 0.0
+var _ceiling := 3 # un cran qui a déjà ramé n'est plus retenté
 
 
 func _ready() -> void:
@@ -60,6 +65,32 @@ func apply() -> void:
 	for w: WorldEnvironment in get_tree().root.find_children("*", "WorldEnvironment", true, false):
 		if w.environment:
 			tune(w.environment)
+
+
+func _process(delta: float) -> void:
+	if adaptive and Engine.time_scale == 1.0:
+		observe(delta)
+
+
+## Un pas d'observation : delta est la durée de l'image.
+func observe(delta: float) -> void:
+	if delta > 0.5: # chargement
+		return
+	_slow = _slow + delta if delta > 1.0 / 27.0 else maxf(0.0, _slow - delta * 2.0)
+	_fast = _fast + delta if delta < 1.0 / 57.0 else 0.0
+	if _slow > 5.0 and tier > 0:
+		_ceiling = tier - 1
+		_shift(tier - 1)
+	elif _fast > 45.0 and tier < mini(_ceiling, suggested()):
+		_shift(tier + 1)
+
+
+func _shift(value: int) -> void:
+	_slow = 0.0
+	_fast = 0.0
+	tier = value as Tier
+	apply()
+	quality_changed.emit(tier)
 
 
 ## Effets d'image. Les noirs restent lisibles : la correction relève à peine les ombres sans grisailler l'OLED.

@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 func stand_point(target: Ghost) -> Vector3:
 	var away := (player.global_position - target.global_position).slide(Vector3.UP)
 	away = away.normalized() if away.length() > 0.1 else -target.global_basis.z
-	var spot := target.global_position + away * 1.25
+	var spot := target.global_position + away * (0.89 + target.girth)
 	var space := player.get_world_3d().direct_space_state
 	var up := Vector3(0, 0.9, 0)
 	if not space.intersect_ray(PhysicsRayQueryParameters3D.create(player.global_position + up, spot + up, 1)).is_empty():
@@ -94,7 +94,7 @@ func execute(target: Ghost, clip: StringName, chained := false) -> bool:
 func _physics_process(delta: float) -> void:
 	if not running:
 		return
-	if not is_instance_valid(victim) or player.hp <= 0.0:
+	if not is_instance_valid(victim) or not victim.is_inside_tree() or player.hp <= 0.0:
 		cancel()
 		return
 	_clock += delta
@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 
 ## Rend tout en l'état, même en cours de route.
 func cancel() -> void:
-	if running and is_instance_valid(victim) and victim.alive():
+	if running and is_instance_valid(victim) and victim.is_inside_tree() and victim.alive():
 		victim.release()
 	_clean()
 	finished.emit(false)

@@ -1,0 +1,726 @@
+extends Node
+## Essais du déplacement et du combat dans la zone d'essai, par les vraies commandes (événements tactiles et clavier).
+## godot --headless --fixed-fps 60 --path . res://tests/zone.tscn -- mouvement|relief|esquive|combos|verrou|tactile|rafale
+
+var zone: TestZone
+var p: Player
+var c: ACCombatController
+var fails := 0
+
+
+func check(ok: bool, text: String) -> void:
+	fails += 0 if ok else 1
+	print("  %s  %s" % ["ok " if ok else "KO ", text])
+
+
+func _ready() -> void:
+	var mode := OS.get_cmdline_user_args()[0]
+	QuestManager.save_path = "user://zq_%s.json" % mode
+	Campaign.checkpoint_path = "user://zr_%s.json" % mode
+	Campaign.combat_path = "user://zc_%s.json" % mode
+	MercenaryManager.save_path = "user://zp_%s.json" % mode
+	MissionManager.save_path = "user://zm_%s.json" % mode
+	FortManager.save_path = "user://zf_%s.json" % mode
+	MobileInputComponent.save_path = "user://zt_%s.cfg" % mode
+	Campaign.new_game()
+	zone = (load("res://scenes/TestZone.tscn") as PackedScene).instantiate()
+	add_child(zone)
+	p = zone.player
+	c = p.combat
+	await wait(30)
+	await call("_" + mode)
+	for path: String in [QuestManager.save_path, Campaign.checkpoint_path, Campaign.combat_path, MercenaryManager.save_path, MissionManager.save_path, FortManager.save_path, MobileInputComponent.save_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	print("== %s : %s" % [mode, "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
+	get_tree().quit(mini(fails, 1))
+
+
+func wait(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func until(test: Callable, limit: int) -> int:
+	for i in limit:
+		if test.call():
+			return i
+		await get_tree().physics_frame
+	return limit
+
+
+func home(at := Vector3(0, 0.02, 4), yaw := 0.0) -> void:
+	p.touch_move = Vector2.ZERO
+	c.reset()
+	p.velocity = Vector3.ZERO
+	p.mover.halt()
+	p.global_position = at
+	p.rotation.y = yaw
+	p._knight.global_position = at
+	p._knight.rotation.y = yaw + PI
+	p.hp = p.max_hp()
+	await wait(20)
+	c.dodger.after = 0.0
+
+
+func flat() -> float:
+	return p.velocity.slide(Vector3.UP).length()
+
+
+# ---------------- déplacement
+
+func _mouvement() -> void:
+	check(p.animator.missing().is_empty(), "tous les gestes attendus existent dans le modèle")
+	# accélération progressive, allures
+	p.touch_move = Vector2(0, -0.35)
+	await wait(50)
+	check(p.mover.gait == MovementComponent.Gait.SLOW and p._knight._anim.current_animation == &"marche", "manche à peine poussé : marche lente, %.1f m/s" % flat())
+	p.touch_move = Vector2(0, -0.8)
+	await wait(50)
+	check(p.mover.gait == MovementComponent.Gait.WALK, "manche aux trois quarts : marche, %.1f m/s" % flat())
+	p.touch_move = Vector2(0, -1)
+	await wait(40)
+	check(p.mover.gait == MovementComponent.Gait.RUN and absf(flat() - 7.6) < 0.2, "manche à fond : course, %.1f m/s" % flat())
+	await wait(70)
+	check(p.mover.sprinting() and p._knight._anim.current_animation == &"sprint", "la course tenue devient sprint, %.1f m/s, foulée propre" % flat())
+	var top := flat()
+	var from := p.global_position
+	p.touch_move = Vector2.ZERO
+	var n := await until(func() -> bool: return flat() < 0.1, 90)
+	check(n > 10 and n < 32, "lâché en plein sprint : il s'arrête en %.2f s et %.1f m" % [n / 60.0, p.global_position.distance_to(from)])
+	await home()
+	var speeds: Array[float] = []
+	p.touch_move = Vector2(0, -1)
+	for i in 30:
+		await wait(1)
+		speeds.append(flat())
+	var jump := 0.0
+	for i in range(1, speeds.size()):
+		jump = maxf(jump, speeds[i] - speeds[i - 1])
+	check(jump < 0.6 and speeds[4] < 4.0 and speeds[25] > 7.0, "départ progressif : %.1f m/s à 0,08 s, %.1f à 0,43 s, jamais de saut" % [speeds[4], speeds[25]])
+	# demi-tour
+	await wait(20)
+	var z := p.global_position.z
+	p.touch_move = Vector2(0, 1)
+	var pivot := false
+	var furthest := z
+	for i in 60:
+		await wait(1)
+		pivot = pivot or p._knight._anim.current_animation == &"demitour"
+		furthest = minf(furthest, p.global_position.z)
+	check(pivot and z - furthest < 1.3 and p.velocity.z > 6.0, "demi-tour : il freine en %.1f m, pivote et repart à %.1f m/s" % [z - furthest, p.velocity.z])
+	check(p.body_heading().z > 0.95, "le corps regarde là où il va")
+	# virage
+	p.touch_move = Vector2(1, 0)
+	var slow := 99.0
+	var turned := 0.0
+	for i in 40:
+		await wait(1)
+		slow = minf(slow, flat())
+		if turned == 0.0 and p.velocity.normalized().x > 0.96:
+			turned = (i + 1) / 60.0
+	check(turned > 0.08 and turned < 0.5, "virage à angle droit courbé en %.2f s, jamais sous %.1f m/s" % [turned, slow])
+	# reculer et tourner autour de l'ennemi sans lui tourner le dos
+	await home()
+	var g := zone.place("mineur", Vector3(0, 0.05, 0.5), 1.0, false)
+	g._player = p
+	g.set_physics_process(true)
+	await wait(6)
+	c.lock_on.toggle()
+	await wait(20)
+	for q: Array in [[Vector2(0, 0.7), "recule"], [Vector2(0.7, 0), "va à droite"], [Vector2(-0.7, 0), "va à gauche"]]:
+		p.touch_move = q[0]
+		await wait(45)
+		var face := p.body_heading().dot(c.to_target().normalized())
+		check(face > 0.8 and flat() > 1.0, "%s face à l'ennemi (%.0f° d'écart, %.1f m/s)" % [q[1], rad_to_deg(acos(clampf(face, -1, 1))), flat()])
+	check(absf(p.animator.warp.hips) > 0.3, "le bassin suit la marche, le buste la cible (%.0f°)" % rad_to_deg(p.animator.warp.hips))
+	p.touch_move = Vector2(1, 0)
+	var least := 9.0
+	for i in 200:
+		p.touch_move = Vector2(0.8, 0)
+		await wait(1)
+		least = minf(least, p.aim_direction().dot(c.to_target().normalized()))
+	check(least > 0.9, "la caméra tient la cible pendant le tour complet")
+
+
+func _relief() -> void:
+	# pentes
+	for q: Array in [[-18.0, 15, 0.0], [-13.0, 25, 0.0], [-8.0, 35, 0.0]]:
+		await home(Vector3(q[0], 0.02, -13.0))
+		p.touch_move = Vector2(0, -1)
+		var v := 0.0
+		var off := 0
+		for i in 130:
+			await wait(1)
+			if p.global_position.y > 0.5 and p.global_position.z > -22.0:
+				v = maxf(v, flat()) if v == 0.0 else lerpf(v, flat(), 0.1)
+				off += 0 if p.is_on_floor() else 1
+			if p.global_position.z < -24.5:
+				break
+		var top := p.global_position.y
+		check(top > 7.0 * tan(deg_to_rad(q[1])) - 0.1 and off < 4, "pente de %d° montée à %.1f m/s, sans décoller" % [q[1], v])
+		p.touch_move = Vector2(0, 1)
+		off = 0
+		for i in 130:
+			await wait(1)
+			if p.global_position.y > 0.4 and p.global_position.y < top - 0.3:
+				off += 0 if p.is_on_floor() else 1
+		check(p.global_position.y < 0.1 and off < 6, "redescendue les pieds au sol (%d images en l'air)" % off)
+	# marches
+	await home(Vector3(4, 0.02, -13))
+	p.touch_move = Vector2(0, -0.8)
+	await wait(130)
+	check(p.global_position.y > 1.1, "marches montées sans saut")
+	# petits obstacles enjambés seuls, mur refusé
+	for q: Array in [[10.0, 0.5, true], [14.5, 0.7, true], [23.5, 3.0, false]]:
+		await home(Vector3(q[0], 0.02, -12.5))
+		p.touch_move = Vector2(0, -0.9)
+		await wait(110)
+		check((p.global_position.z < -17.5) == q[2], "obstacle de %.1f m : %s" % [q[1], "franchi dans l'élan" if q[2] else "arrête Vaelen"])
+	# pieds sur la pente et les gravats
+	await home(Vector3(-13.0, 1.75, -19.5), PI / 2.0)
+	await wait(60)
+	var feet := p.animator.feet
+	check(absf(feet.offset[0] - feet.offset[1]) > 0.06, "en travers de la pente, un pied plus haut que l'autre de %.0f cm" % (absf(feet.offset[0] - feet.offset[1]) * 100))
+	check(maxf(absf(feet.gap[0]), absf(feet.gap[1])) < 0.02, "semelles à moins de %.0f mm de leur appui" % (maxf(absf(feet.gap[0]), absf(feet.gap[1])) * 1000))
+	await home(Vector3(-23, 0.4, 5))
+	var steps := [0]
+	feet.stepped.connect(func(_s: int, _a: Vector3) -> void: steps[0] += 1)
+	p.rotation.y = PI
+	p.touch_move = Vector2(-0.2, -0.75)
+	var lift := 0.0
+	for i in 150:
+		await wait(1)
+		lift = maxf(lift, maxf(absf(feet.offset[0]), absf(feet.offset[1])))
+	check(lift > 0.03 and p.global_position.z > 10.0, "gravats traversés, appuis corrigés jusqu'à %.0f cm" % (lift * 100))
+	check(steps[0] >= 5 and steps[0] <= 9, "%d pas entendus en 2,5 s (foulée de 0,37 s)" % steps[0])
+
+
+# ---------------- esquive
+
+func _tap(frames := 3) -> void:
+	p.press_dodge()
+	await wait(frames)
+	c.dodger.release()
+
+
+func _esquive() -> void:
+	var g := zone.place("mineur", Vector3(0, 0.05, 1.0), 1.0, false)
+	g._player = p
+	var K := DodgeComponent.Kind
+	# chaque direction, bouton bref
+	for q: Array in [[Vector2(0, 0), K.NEUTRAL, "manche au repos", 0.8, 1.9], [Vector2(-1, 0), K.LEFT, "gauche", 1.8, 2.8], [Vector2(1, 0), K.RIGHT, "droite", 1.8, 2.8], [Vector2(0, 1), K.BACK, "arrière", 2.2, 3.4], [Vector2(0, -1), K.FORWARD, "avant", 0.4, 3.3]]:
+		await home(Vector3(0, 0.02, 5.2))
+		c.lock_on.toggle()
+		await wait(25)
+		p.touch_move = q[0]
+		await wait(1)
+		var from := p.global_position
+		p.press_dodge()
+		var at_once: bool = c.state == ACCombatController.State.DODGE and c.dodger.kind == q[1]
+		await wait(3)
+		c.dodger.release()
+		p.touch_move = Vector2.ZERO
+		var clip := p._knight._anim.current_animation
+		var back := await until(func() -> bool: return c.state == ACCombatController.State.FREE, 60)
+		await wait(8)
+		var d := (p.global_position - from).slide(Vector3.UP).length()
+		check(at_once and d > q[3] and d < q[4], "%s + appui bref : %s dans l'image même, %.1f m, geste %s, rendu en %.2f s" % [q[2], K.keys()[q[1]], d, clip, (back + 3) / 60.0])
+		check(p.body_heading().dot(c.to_target().normalized()) > 0.85, "   il reste tourné vers l'ennemi")
+	# tenu : roulade, dans les huit directions
+	for i in 8:
+		await home(Vector3(0, 0.02, 9))
+		var a := TAU * i / 8.0
+		p.touch_move = Vector2(sin(a), -cos(a))
+		var want := (p.basis * Vector3(sin(a), 0, -cos(a)))
+		await wait(1)
+		var from := p.global_position
+		p.press_dodge()
+		var rolled := await until(func() -> bool: return c.dodger.kind == K.ROLL, 30)
+		var safe := 0
+		for j in 60:
+			if c.dodger.safe_left > 0.0:
+				safe += 1
+			if c.state != ACCombatController.State.DODGE:
+				break
+			await wait(1)
+		c.dodger.release()
+		var d := (p.global_position - from).slide(Vector3.UP)
+		if i % 2 == 0 or d.normalized().dot(want) < 0.96:
+			check(rolled >= 8 and rolled <= 12 and d.length() > 4.0 and d.normalized().dot(want) > 0.96, "tenu, cap %d° : roulade après %.2f s, %.1f m, protégé %.2f s sur 0,62" % [rad_to_deg(a), rolled / 60.0, d.length(), safe / 60.0])
+	# invulnérabilité puis vulnérabilité, à l'image près
+	await home(Vector3(0, 0.02, 9))
+	p.press_dodge()
+	c.dodger.release()
+	check(p.take_hit(10, g.global_position, g) == &"dodge", "protégé dès l'appui")
+	await wait(18)
+	check(p.take_hit(1, g.global_position, null) == &"hit", "plus protégé 0,30 s après un pas court")
+	await wait(50)
+	# seconde esquive immédiate : moins sûre
+	await home(Vector3(0, 0.02, 9))
+	await _tap(2)
+	await until(func() -> bool: return c.state == ACCombatController.State.FREE, 60)
+	c.dodger.press()
+	check(c.dodger.safe_left < 0.2, "réesquiver aussitôt protège moins (%.2f s)" % c.dodger.safe_left)
+	c.dodger.release()
+	# pas dans le vide
+	# esquive parfaite puis contre
+	await home(Vector3(0, 0.02, 3.2))
+	g.reset()
+	g.global_position = Vector3(0, 0.05, 1.0)
+	g._player = p
+	g._enter(Ghost.Mood.CIRCLE)
+	g._cooldown = 1e9
+	c.focus(g)
+	g._begin_attack(true, 0.0)
+	await until(func() -> bool: return g.time_to_hit() < 0.15, 120)
+	p.touch_move = Vector2(1, 0)
+	await wait(1)
+	p.press_dodge()
+	c.dodger.release()
+	p.touch_move = Vector2.ZERO
+	check(c.dodger.is_perfect and Engine.time_scale < 0.5, "coup lourd esquivé au dernier instant : esquive parfaite, temps suspendu")
+	check(p._knight._anim.current_animation == &"parfaite" and p.touch.last_buzz == 60, "geste propre, vibration")
+	await until(func() -> bool: return Engine.time_scale == 1.0, 120)
+	check(p.hp >= p.max_hp() - 0.1, "aucun dégât")
+	await until(func() -> bool: return c.state == ACCombatController.State.FREE, 60)
+	var life := g.hp
+	p.attack()
+	check(c.move == "contre", "l'attaque devient le contre (%s)" % c._clip)
+	await wait(40)
+	check(g.hp < life - p.power() * 1.0 or not g.alive(), "contre : %.0f points, un coup normal en fait %.0f" % [life - g.hp, p.power() * float(g.stats["damage_taken"])])
+	# trop tôt : rien de parfait
+	await home(Vector3(0, 0.02, 3.2))
+	g.reset()
+	g.global_position = Vector3(0, 0.05, 1.0)
+	g._enter(Ghost.Mood.CIRCLE)
+	g._cooldown = 1e9
+	g._begin_attack(true, 0.0)
+	await wait(12)
+	p.press_dodge()
+	c.dodger.release()
+	check(not c.dodger.is_perfect and Engine.time_scale == 1.0, "trop tôt : esquive simple, pas de cadeau")
+
+
+# ---------------- attaques
+
+func _strike_now(limit := 90) -> Array:
+	var seen := []
+	for i in limit:
+		if c.state == ACCombatController.State.STRIKE and (seen.is_empty() or seen[-1] != c._clip):
+			seen.append(c._clip)
+		await wait(1)
+	return seen
+
+
+func _dummy(at := Vector3(0, 0.05, 1.6)) -> Ghost:
+	for f in zone.foes():
+		zone.remove_child(f)
+		f.queue_free()
+	var g := zone.place("revenant", at, 1.0, false)
+	g._player = p
+	g.max_hp = 1e6
+	g.hp = 1e6
+	g.max_posture = 1e6
+	g.stats["ai_tier"] = 1
+	return g
+
+
+func _combos() -> void:
+	for two: bool in [false, true]:
+		await home()
+		if c.two_hands != two:
+			c.switch_stance()
+		var n := "2" if two else "1"
+		var who := "deux mains" if two else "une main"
+		var g := _dummy()
+		await wait(10)
+		# léger, léger, lourd
+		var seen := []
+		var hits := [0]
+		for what: String in ["L", "L", "H"]:
+			var before := g.hp
+			if what == "H":
+				p.attack(true)
+			else:
+				p.attack()
+			var said := await until(func() -> bool: return g.hp < before, 90)
+			seen.append(String(c._clip))
+			hits[0] += 1 if said < 90 else 0
+			if said >= 90:
+				print("     manqué : ", what, " à ", c.to_target().length(), " m, état ", c.state, " instant ", c._t)
+		check(hits[0] == 3 and seen[2] == "cyclone" + n, "%s : rapide, rapide, lourd = %s" % [who, seen])
+		await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		# aucune attaque ne frappe sans préparation
+		var first := 99
+		for q: Array in [["léger", false], ["lourd", true]]:
+			await home()
+			g = _dummy()
+			await wait(6)
+			var life := g.hp
+			p.attack(q[1])
+			var t := await until(func() -> bool: return g.hp < life, 90)
+			first = mini(first, t)
+			check(t >= 15 and t < 60, "   coup %s : %.2f s de préparation avant l'impact" % [q[0], t / 60.0])
+		# esquive de côté, rapide, lourd
+		await home()
+		g = _dummy(Vector3(0, 0.05, 0.8))
+		await wait(6)
+		c.lock_on.toggle()
+		p.touch_move = Vector2(-1, 0)
+		await wait(1)
+		p.press_dodge()
+		c.dodger.release()
+		p.touch_move = Vector2.ZERO
+		await wait(4)
+		p.attack() # demandé pendant l'esquive
+		var got := await _strike_now(40)
+		p.attack(true)
+		got += await _strike_now(60)
+		check(got.size() >= 2 and got[0] == StringName("suite" + n), "   esquive, rapide, lourd = %s : rien de perdu" % [got])
+		await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		# chargé
+		var harm := []
+		for hold: int in [2, 85]:
+			await home()
+			g = _dummy()
+			await wait(6)
+			var life := g.hp
+			p.press_heavy()
+			await wait(hold)
+			c.release_heavy()
+			await until(func() -> bool: return g.hp < life, 90)
+			harm.append(life - g.hp)
+			if hold > 9:
+				check(c.move == "brise", "   lourd tenu : coup chargé (%s)" % c._clip)
+			await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		check(harm[0] > 0 and harm[1] > harm[0] * 1.8, "   relâché tout de suite %.0f points, chargé à fond %.0f" % harm)
+		# élan
+		await home(Vector3(0, 0.02, 12))
+		g = _dummy(Vector3(0, 0.05, 1.5))
+		p.touch_move = Vector2(0, -1)
+		await until(func() -> bool: return p.global_position.z < 6.3, 120)
+		var life2 := g.hp
+		var from := p.global_position
+		p.attack()
+		var clip := c._clip
+		p.touch_move = Vector2.ZERO
+		await until(func() -> bool: return g.hp < life2, 60)
+		check(clip == StringName("elan" + n) and g.hp < life2, "   en pleine course : attaque d'élan sur %.1f m, elle touche" % p.global_position.distance_to(from))
+		await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		# aérien
+		await home(Vector3(0, 0.02, 3.6))
+		g = _dummy(Vector3(0, 0.05, 1.6))
+		p.velocity.y = Player.JUMP
+		p.global_position.y += 0.1
+		await wait(16)
+		life2 = g.hp
+		p.attack()
+		var plunging := c.state == ACCombatController.State.PLUNGE
+		await until(func() -> bool: return g.hp < life2, 90)
+		check(plunging and c.move == "aplomb" and g.hp < life2, "   en l'air : la lame tombe avec lui et touche à la réception")
+		await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		# circulaire : devant et derrière
+		await home()
+		g = _dummy(Vector3(0, 0.05, 2.0))
+		var g2 := zone.place("neige", Vector3(0, 0.05, 6.2), 1.0, false)
+		g2.max_hp = 1e6
+		g2.hp = 1e6
+		await wait(8)
+		p.attack(true)
+		await until(func() -> bool: return c._landed, 60)
+		await wait(30)
+		if g.hp >= 1e6 or g2.hp >= 1e6:
+			print("     ", c.move, " ", g.global_position, g.hp, g2.global_position, g2.hp, p.global_position, " humeurs ", g.mood, g2.mood)
+		check(c.move == "cyclone" and g.hp < 1e6 and g2.hp < 1e6, "   encerclé : coup circulaire, touché devant et derrière")
+		await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+		# recul de l'ennemi touché
+		var pushed := []
+		for big: bool in [false, true]:
+			await home()
+			g = _dummy()
+			await wait(6)
+			var at := g.global_position
+			g.take_hit(1.0, p.global_position, 1.0, big)
+			await wait(30)
+			pushed.append(g.global_position.distance_to(at))
+		check(pushed[0] > 0.3 and pushed[0] < 1.5 and pushed[1] > pushed[0] and pushed[1] < 3.0, "   touché, l'ennemi recule de %.1f m (léger) et %.1f m (lourd)" % pushed)
+	check(p._knight.hold.grip_gap < 0.03, "main gauche sur la poignée (%.0f mm)" % (p._knight.hold.grip_gap * 1000))
+
+
+# ---------------- verrouillage
+
+func _verrou() -> void:
+	await home(Vector3(0, 0.02, 8))
+	var trio: Array[Ghost] = []
+	for x: float in [-4.0, 0.0, 4.0]:
+		var g := zone.place("neige", Vector3(x, 0.05, 1.0), 1.0, false)
+		g._player = p
+		trio.append(g)
+	await wait(6)
+	for g in trio:
+		g.set_physics_process(true)
+		g.ring = g.global_position.distance_to(p.global_position)
+	p.lock_target()
+	check(c.lock_on.target == trio[1], "verrouille celui qu'on regarde")
+	p._look(Vector2(0.4, 0))
+	await wait(2)
+	check(c.lock_on.target == trio[2], "coup de regard à droite : cible de droite")
+	await wait(30)
+	for i in 2:
+		p._look(Vector2(-0.4, 0))
+		await wait(30)
+	check(c.lock_on.target == trio[0], "deux coups à gauche : cible de gauche")
+	var yaw := p.rotation.y
+	await wait(20)
+	check(absf(angle_difference(yaw, p.rotation.y)) < 0.06, "la caméra s'est posée")
+	trio[0].die(false)
+	await wait(3)
+	check(c.lock_on.on() and c.lock_on.target != trio[0], "cible tombée : passe à la suivante")
+	p.lock_target()
+	check(not c.lock_on.on(), "second appui : relâche")
+	for g in zone.foes():
+		zone.remove_child(g)
+		g.queue_free()
+	# colosse
+	await home(Vector3(0, 0.02, 8))
+	var big := zone.place("revenant", Vector3(0, 0.05, 1.0), 2.4)
+	big._player = p
+	big._spot()
+	await wait(10)
+	p.lock_target()
+	await wait(70)
+	check(p.arm.spring_length > 5.0, "colosse de %.1f m : la caméra recule à %.1f m" % [1.8 * big.stature, p.arm.spring_length])
+	var cam := p._camera
+	var head := cam.unproject_position(big.head_position())
+	var view := get_viewport().get_visible_rect()
+	check(not cam.is_position_behind(big.head_position()) and view.grow(40).has_point(head), "sa tête reste dans l'image")
+	# le combat complet, à la loyale : esquives au dernier moment, coups dans les ouvertures
+	p.hp = p.max_hp()
+	var perfects := [0]
+	c.dodger.perfect.connect(func(_g: Ghost) -> void: perfects[0] += 1)
+	var frames := 0
+	for i in 5400:
+		frames = i
+		if not big.alive() or p.hp <= 0.0:
+			break
+		var gap := c.to_target().length()
+		p.touch_move = Vector2.ZERO
+		if big.time_to_hit() < 0.16 and c.state != ACCombatController.State.DODGE:
+			p.touch_move = Vector2(1 if i % 2 else -1, 0)
+			await wait(1)
+			p.press_dodge()
+			c.dodger.release()
+		elif big.time_to_hit() > 0.5 and c.state == ACCombatController.State.FREE:
+			if gap > 3.2:
+				p.touch_move = Vector2(0, -0.8)
+			else:
+				p.attack()
+		await wait(1)
+	check(not big.alive() and p.hp > 0.0, "colosse vaincu en %.0f s de jeu, %d esquives parfaites, vie %.0f / %.0f" % [frames / 60.0, perfects[0], p.hp, p.max_hp()])
+	# mur entre les deux : il lâche
+	await until(func() -> bool: return not c.director.running, 300)
+	Engine.time_scale = 1.0
+	await home(Vector3(0, 0.02, 8))
+	var far := zone.place("neige", Vector3(0, 0.05, 0.0), 1.0, false)
+	await wait(4)
+	p.lock_target()
+	var ok := c.lock_on.on()
+	zone._block(Vector3(0, 2, 4), Vector3(14, 4, 0.5), StandardMaterial3D.new())
+	far.set_physics_process(false)
+	await wait(170)
+	check(ok and not c.lock_on.on(), "cachée derrière un mur 2,5 s : la cible est relâchée")
+
+
+# ---------------- tactile
+
+func _touch(finger: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = finger
+	e.position = at
+	e.pressed = down
+	get_viewport().push_input(e, true)
+
+
+func _drag(finger: int, at: Vector2, by := Vector2.ZERO) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = finger
+	e.position = at
+	e.relative = by
+	get_viewport().push_input(e, true)
+
+
+func _pad() -> TouchPad:
+	var t := TouchPad.new()
+	t.player = p
+	p.hud.touch = t
+	p.hud.add_child(t)
+	return t
+
+
+func _tactile() -> void:
+	var t := _pad()
+	await wait(3)
+	await home()
+	var view := get_viewport().get_visible_rect().size
+	# deux pouces à la fois, latence
+	_touch(0, Vector2(200, view.y - 200), true)
+	_drag(0, Vector2(200, view.y - 290))
+	check(p.touch_move.y < -0.95, "manche poussé à fond : %.2f, dans l'événement" % p.touch_move.y)
+	await wait(1)
+	check(flat() > 0.1, "Vaelen part à l'étape de physique suivante (17 ms)")
+	await wait(30)
+	_touch(1, t._spot("Esquive"), true)
+	check(c.state == ACCombatController.State.DODGE, "esquive : partie dans l'événement tactile, pendant la course")
+	await wait(3)
+	_touch(1, t._spot("Esquive"), false)
+	await wait(12)
+	check(c.dodger.kind != DodgeComponent.Kind.ROLL, "appui de 50 ms : pas de roulade")
+	await wait(30)
+	_touch(1, t._spot("Esquive"), true)
+	await wait(14)
+	check(c.dodger.kind == DodgeComponent.Kind.ROLL, "appui de 230 ms : roulade")
+	_touch(1, t._spot("Esquive"), false)
+	_touch(0, Vector2(200, view.y - 290), false)
+	check(p.touch_move == Vector2.ZERO, "pouce levé : manche au repos")
+	await wait(50)
+	# regard d'un doigt pendant que l'autre marche
+	var yaw := p.rotation.y
+	_touch(0, Vector2(200, view.y - 200), true)
+	_drag(0, Vector2(200, view.y - 260))
+	_touch(2, Vector2(view.x * 0.6, 260), true)
+	_drag(2, Vector2(view.x * 0.6 + 80, 260), Vector2(80, 0))
+	check(absf(p.rotation.y - yaw) > 0.2 and p.touch_move.length() > 0.3, "marcher et regarder en même temps")
+	_touch(2, Vector2(view.x * 0.6, 260), false)
+	# lourd tenu
+	_touch(0, Vector2(200, view.y - 260), false)
+	await home()
+	_touch(3, t._spot("Lourd"), true)
+	await wait(40)
+	check(c.state == ACCombatController.State.CHARGE, "Lourd tenu : il charge")
+	_touch(3, t._spot("Lourd"), false)
+	await wait(2)
+	check(c.move == "brise", "relâché : il frappe")
+	await wait(90)
+	_touch(4, t._spot("Garde"), true)
+	await wait(5)
+	check(c.state == ACCombatController.State.GUARD, "Garde tenue")
+	t.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await wait(5)
+	check(c.state == ACCombatController.State.FREE and not c.guard_held, "appel ou changement d'application : aucun bouton ne reste enfoncé")
+	# zone morte, sensibilité
+	p.touch.put("zone_morte", 0.3)
+	check(p.touch.shape(Vector2(0.28, 0)) == Vector2.ZERO and p.touch.shape(Vector2(0.31, 0)).length() < 0.03 and p.touch.shape(Vector2(1, 0)).length() > 0.99, "zone morte réglée : rien avant, départ doux après, plein bord intact")
+	p.touch.put("sensibilite", 2.0)
+	check(p.touch.shape(Vector2(0.66, 0)).length() > 0.99, "sensibilité doublée")
+	# tailles d'écran : téléphone étroit, large, tablette ; boutons entiers, accessibles, sans chevauchement
+	p.touch.reset_all()
+	for s: Vector2 in [Vector2(1280, 720), Vector2(1560, 720), Vector2(1600, 720), Vector2(1280, 960)]:
+		for size_: float in [0.8, 1.0, 1.25]:
+			p.touch.put("taille", size_)
+			var area := Rect2(Vector2(60, 0), s - Vector2(120, 24))
+			var inside := MobileInputComponent.BASE.keys().all(func(id: String) -> bool:
+				var r := p.touch.radius(id) - 0.5
+				return area.has_point(p.touch.spot(id, area) - Vector2(r, r)) and area.has_point(p.touch.spot(id, area) + Vector2(r, r)))
+			var over := p.touch.overlaps(area)
+			if size_ == 1.0 or not inside or not over.is_empty():
+				check(inside and over.is_empty(), "écran %d x %d, taille %.2f : tous les boutons entiers et séparés %s" % [s.x, s.y, size_, over])
+	p.touch.reset_all()
+	var smallest := INF
+	for id: String in MobileInputComponent.BASE:
+		smallest = minf(smallest, p.touch.radius(id) * 2.0)
+	check(smallest / 720.0 * 65.0 >= 7.5, "plus petit bouton : %.1f mm sur un téléphone de 65 mm de haut" % (smallest / 720.0 * 65.0))
+	# réglages : panneau, déplacement, sauvegarde
+	_touch(5, t._spot("Réglages"), true)
+	_touch(5, t._spot("Réglages"), false)
+	await wait(2)
+	check(p.hud.settings.visible and p.hud.is_choosing(), "bouton Réglages : le panneau s'ouvre, le combat se tait")
+	p.hud.settings._arrange(true)
+	var from := t._spot("Saut")
+	_touch(6, from, true)
+	_drag(6, from + Vector2(-90, -60))
+	_touch(6, from + Vector2(-90, -60), false)
+	check(t._spot("Saut").distance_to(from + Vector2(-90, -60)) < 1.0, "bouton Saut déplacé au doigt")
+	p.touch.put("opacite", 0.7)
+	p.hud.settings.close()
+	p.touch.load_settings()
+	check(t._spot("Saut").distance_to(from + Vector2(-90, -60)) < 1.0 and is_equal_approx(p.touch.values["opacite"], 0.7), "réglages relus du disque")
+	var f := FileAccess.open(MobileInputComponent.save_path, FileAccess.WRITE)
+	f.store_string("[reglages]\ntaille=\"abc\"\nzone_morte=99.0\n")
+	f.close()
+	p.touch.load_settings()
+	check(p.touch.values["taille"] == 1.0 and p.touch.values["zone_morte"] < 0.401, "fichier de réglages abîmé : valeurs sûres")
+	# qualité adaptative
+	var m := MobileGraphicsManager
+	m.tier = 3
+	m._ceiling = 3
+	for i in 160:
+		m.observe(1.0 / 22.0)
+	check(m.tier == 2, "22 images/s pendant 5 s : le profil baisse d'un cran")
+	for i in 400:
+		m.observe(1.0 / 45.0)
+	check(m.tier == 2, "45 images/s : il ne bouge plus")
+
+
+# ---------------- commandes en rafale
+
+func _rafale() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20
+	await home()
+	zone.summon(2)
+	var acts := [func() -> void: p.attack(), func() -> void: p.press_heavy(), func() -> void: c.release_heavy(), func() -> void: p.press_dodge(), func() -> void: c.dodger.release(), func() -> void: p.guard(), func() -> void: c.release_guard(), func() -> void: p.lock_target(), func() -> void: p.switch_stance(), func() -> void: c.jump(), func() -> void: p._look(Vector2(rng.randf_range(-0.5, 0.5), 0))]
+	var stuck := 0
+	var worst := 0
+	var last := -1
+	var bad := 0
+	for i in 4800:
+		if rng.randf() < 0.22:
+			(acts[rng.randi() % acts.size()] as Callable).call()
+		if i % 23 == 0:
+			p.touch_move = Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 1.0)
+		p.hp = maxf(p.hp, 40.0)
+		if i % 900 == 899:
+			zone.summon(2 + rng.randi() % 3)
+		await wait(1)
+		if c.state == last and not c.state in [ACCombatController.State.FREE, ACCombatController.State.GUARD]:
+			stuck += 1
+		else:
+			stuck = 0
+		last = c.state
+		worst = maxi(worst, stuck)
+		if not p.global_position.is_finite() or p.global_position.y < -1.0 or not p._knight._skeleton.get_bone_global_pose(0).is_finite():
+			bad += 1
+	check(worst < 200, "80 s de commandes au hasard : jamais figé (geste le plus long %.1f s)" % (worst / 60.0))
+	check(bad == 0, "ni chute hors du monde, ni squelette cassé")
+	zone.summon(0)
+	c.release_guard()
+	c.release_heavy()
+	c.dodger.release()
+	p.touch_move = Vector2.ZERO
+	await wait(150)
+	check(c.state == ACCombatController.State.FREE and Engine.time_scale == 1.0 and p._camera.current and p.get_collision_mask_value(1), "tout relâché : repos, temps normal, caméra rendue")
+	p.touch_move = Vector2(0, -0.8)
+	await wait(40)
+	check(flat() > 3.0, "il repart aussitôt, %.1f m/s" % flat())
+	p.touch_move = Vector2.ZERO
+	await wait(40)
+	# deux ordres dans la même image, et pendant un geste
+	_dummy(p.global_position + p.aim_direction() * 2.0)
+	await wait(8)
+	p.attack()
+	p.press_dodge()
+	c.dodger.release()
+	check(c.state == ACCombatController.State.DODGE, "attaque et esquive dans la même image : l'esquive l'emporte")
+	p.attack()
+	await until(func() -> bool: return c.state == ACCombatController.State.STRIKE, 40)
+	check(c.state == ACCombatController.State.STRIKE, "attaque demandée pendant l'esquive : jouée ensuite")
+	await until(func() -> bool: return c.state == ACCombatController.State.FREE, 120)
+	c.reel()
+	p.press_dodge()
+	c.dodger.release()
+	await wait(14)
+	p.press_dodge()
+	c.dodger.release()
+	var out := await until(func() -> bool: return c.state == ACCombatController.State.DODGE, 40)
+	check(out < 40, "touché, esquive demandée trop tôt : elle part dès qu'il se ressaisit")

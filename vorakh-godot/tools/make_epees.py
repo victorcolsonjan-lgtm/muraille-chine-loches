@@ -142,7 +142,19 @@ def k2(t, g, l, **q):
 OS = ["bassin", "torse", "haut", "tete"] + [o + c for c in "DG" for o in ("jambe", "tibia", "pied", "bras", "avant", "main")]
 
 
-def clip(nom, cles, frappe=None):
+def au_sol(r, P):
+    """Point le plus bas du corps : tête casquée, épaules, coudes, bassin, genoux, pieds."""
+    Q = r["bassin"]; bas = [P[1] - .17]; p = P + Q.apply(TORSE); q = Q * r["torse"]; p = p + q.apply(HAUT); q = q * r["haut"]
+    t = p + q.apply([0, .36, .01]); bas.append((t + (q * r["tete"]).apply([0, .12, 0]))[1] - .17); bas.append((p + q.apply([0, .2, -.12]))[1] - .10)
+    for c in "DG":
+        e = p + q.apply(EP[c]); bas.append(e[1] - .13); bas.append((e + (q * r["bras" + c]).apply([0, -BR, 0]))[1] - .07)
+        h = P + Q.apply(HA[c]); j = Q * r["jambe" + c]; h = h + j.apply([0, -CU, 0]); bas.append(h[1] - .08)
+        j = j * r["tibia" + c]; h = h + j.apply([0, -TI, 0]); bas.append(h[1] - .10); bas.append((h + (j * r["pied" + c]).apply([0, -.08, .14]))[1] - .02)
+    return min(bas)
+
+
+def clip(nom, cles, frappe=None, tour_=None, pose_sol=None):
+    """tour_(t) : rotation rigide de tout le corps autour du bassin. pose_sol(t) : part (0..1) de l'appui recalé au sol."""
     T = np.arange(0, cles[-1][0] + 1e-6, 1 / 60); kt = np.array([c[0] for c in cles])
     val = {}
     for q in cles[0][1]:
@@ -151,7 +163,11 @@ def clip(nom, cles, frappe=None):
     rot = {o: [] for o in OS}; dep = []; err = 0; poi = 0; oe = op = ''; pointe = []; tr = []
     for i in range(len(T)):
         k = {q: (v[i] if v.shape[1] > 1 else float(v[i, 0])) for q, v in val.items()}
-        r, P, e_, w = pose(k); e = max(e_)
+        r, P, e_, w = pose(k); e = max(e_); but = np.array(k["g"], float)
+        if tour_:
+            G = tour_(T[i]); c0 = np.array([0, P[1], 0]); r["bassin"] = G * r["bassin"]; P = c0 + G.apply(P - c0); but = c0 + G.apply(but - c0)
+        if pose_sol:
+            dy = -au_sol(r, P) * pose_sol(T[i]); P = P + [0, dy, 0]; but = but + [0, dy, 0]
         if e > err: err = e; oe = "%.2f s %s" % (T[i], ("jambe D", "jambe G", "bras D", "bras G")[int(np.argmax(e_))])
         if max(w) > poi: poi = max(w); op = "%.2f s %s" % (T[i], "DG"[int(np.argmax(w))])
         for o in OS:
@@ -161,7 +177,7 @@ def clip(nom, cles, frappe=None):
         Q = r["bassin"]; p = P + Q.apply(TORSE); Q = Q * r["torse"]; p = p + Q.apply(HAUT); Q = Q * r["haut"]
         S = p + Q.apply(EP["D"]); q = Q * r["brasD"]; S = S + q.apply([0, -BR, 0]); q = q * r["avantD"]; S = S + q.apply([0, -AV, 0]); q = q * r["mainD"]
         g = S + q.apply(CANAL); pointe.append(g + q.apply([0, 0, 1.4 if k["deux"] > .5 else .92])); tr.append(q.apply([0, -1., 0]))
-        assert np.linalg.norm(g - k["g"]) < .002 + e, (nom, T[i], np.linalg.norm(g - k["g"]))
+        assert np.linalg.norm(g - but) < .002 + e, (nom, T[i], np.linalg.norm(g - but))
     pointe = np.array(pointe); bas = pointe[:, 1].min(); mot = "%-11s %.2f s  allonge manquante %.1f cm (%s)  poignet %d° (%s)  pointe au plus bas %.2f m" % (nom, T[-1], err * 100, oe, poi, op, bas)
     if frappe:
         i = int(frappe * 60); v = pointe[i + 1] - pointe[i - 1]; mot += "  vitesse %.0f m/s  tranche/coupe %d°" % (np.linalg.norm(v) * 30, np.degrees(np.arccos(min(1, abs(N(v) @ tr[i])))))
@@ -233,6 +249,101 @@ clip("fendoir", [C(0),
     k2(.76, (.0, .84, .52), (.0, -.38, .92), e=(0, -.92, -.38), cd=(-.95, .25, .1), cg=(.95, .25, .1), by=2., ty=4., bz=.13, h=.75, tp=34., rp=10., piedG=pas(G2, .22), piedD=pas(D2, 0, .04, 24)),
     k2(1.04, (.0, .845, .515), (.0, -.375, .92), cd=(-.95, .25, .1), cg=(.95, .25, .1), by=2., ty=4., bz=.12, h=.755, tp=33., rp=10., piedG=pas(G2, .22), piedD=pas(D2, 0, .04, 24)),
     k2(1.32, (-.06, 1.08, .44), (.05, .30, .95), by=-6., ty=0., bz=.06, h=.87, tp=14., piedG=pas(G2, .10, .04)), C(1.62)], .66)
+# ------------------------------------------------ esquives : le corps seul ; les bras gardent la posture en cours (SwordHold.carry)
+lisse = lambda t, a, b: (lambda x: x * x * (3 - 2 * x))(min(1., max(0., (t - a) / (b - a))))
+
+
+def cote(nom, s_):
+    """Pas chassé, s_ = +1 vers la gauche (+X). Le pied du côté du mouvement part, l'autre rejoint."""
+    m_, a_ = ("piedG", "piedD") if s_ > 0 else ("piedD", "piedG"); M = G1 if s_ > 0 else D1; Z = D1 if s_ > 0 else G1
+    f = lambda p, dx, dy, lv=0.: (p[0] + s_ * dx, p[1] + dy, p[2], p[3], lv)
+    clip(nom, [A(0), A(.07, h=.82, bx=-s_ * .05, tr=s_ * 6., tp=13., **{m_: f(M, .06, .05, -6)}),
+        A(.16, h=.84, bx=s_ * .07, tr=s_ * 13., tp=12., **{m_: f(M, .22, .09, -4), a_: f(Z, -.12, .03, 24)}),
+        A(.27, h=.80, bx=s_ * .06, tr=-s_ * 9., tp=14., **{m_: f(M, .14, 0), a_: f(Z, -.04, .07, 16)}),
+        A(.38, h=.88, tr=-s_ * 3., tp=9.), A(.46)])
+
+
+cote("esq_g", 1); cote("esq_d", -1)
+clip("esq_ar", [A(0), A(.07, h=.80, bz=-.03, tp=20., piedD=pas(D1, 0, 0, 0), piedG=pas(G1, -.04, .03, 10)),
+    A(.18, h=.86, bz=-.10, tp=-4., rp=10., piedD=pas(D1, .06, .12, -22), piedG=pas(G1, -.06, .08, 14)),
+    A(.29, h=.79, bz=-.08, tp=20., rp=2., piedD=pas(D1, .02, .02, -8), piedG=pas(G1, -.06, 0, 0)), A(.41, h=.89, tp=10.), A(.50)])
+clip("esq_av", [A(0), A(.06, h=.80, bz=-.02, tp=22.),
+    A(.17, h=.78, bz=.12, by=16., ty=22., tp=34., rp=-2., piedD=pas(D1, .20, .10, -14), piedG=pas(G1, -.14, .06, 38)),
+    A(.28, h=.78, bz=.12, by=12., ty=18., tp=26., piedD=pas(D1, .18), piedG=pas(G1, -.06, .07, 26)), A(.40, h=.88, bz=.03, tp=12.), A(.48)])
+# esquive parfaite : le corps s'efface de profil sous la lame, puis se redresse chargé
+clip("parfaite", [A(0), A(.08, h=.74, bx=.05, by=34., ty=30., tp=26., tr=10., rp=-4., g=(-.14, .98, .46), l=N((.28, .42, .86)), piedG=pas(G1, -.12, .05, 14)),
+    A(.22, h=.68, bx=.06, by=44., ty=34., tp=34., tr=14., ry=-6., rp=-8., g=(-.10, .90, .50), l=N((.34, .36, .87)), piedG=pas(G1, -.16, 0, 8)),
+    A(.38, h=.72, bx=.03, by=30., ty=28., tp=28., tr=6., rp=-4., g=(-.12, .94, .48), l=N((.30, .40, .87)), piedG=pas(G1, -.14, 0, 8)), A(.52, h=.88, by=12., ty=16., tp=12.), A(.60)])
+# roulade avant : épée couchée en travers, elle tourne dans son axe et ne touche jamais le sol
+BOULE = dict(h=.52, bp=24., tp=100., rp=96., by=0., ty=0., g=(-.38, .60, .34), l=N((-1, .03, .02)), m=(.20, .46, .02), piedD=(-.13, .24, .16, -4., 24.), piedG=(.13, .24, .16, 4., 24.), cd=(-.8, .1, -.5), cg=(.8, -.2, -.3))
+AMORCE = dict(h=.70, bz=.10, bp=12., tp=60., rp=30., g=(-.40, .86, .38), l=N((-1, .10, .10)), m=(.24, .76, .34), piedD=pas(D1, .02), piedG=pas(G1, 0, .03, 26))
+clip("roulade", [A(0), A(.10, **AMORCE), A(.20, **BOULE), A(.43, **BOULE),
+    A(.55, h=.60, bz=.05, bp=14., tp=50., rp=18., g=(-.40, .80, .34), l=N((-.95, .25, .2)), m=(.26, .80, .36), piedD=pas(D1, .10), piedG=pas(G1, .06, .04, 30)), A(.72)],
+    tour_=lambda t: R.from_euler("x", 360. * lisse(t, .07, .53) if t < .53 else 0., degrees=True),
+    pose_sol=lambda t: lisse(t, .02, .16) * (1 - lisse(t, .50, .66)))
+# demi-tour : il freine sur les talons, bascule et repart
+clip("demitour", [A(0), A(.10, h=.78, bz=-.08, tp=-6., rp=8., piedD=pas(D1, .16, .02, -16), piedG=pas(G1, .20, .03, -6)),
+    A(.24, h=.74, bz=.0, tp=26., by=20., piedD=pas(D1, -.10, .05, 10), piedG=pas(G1, 0, 0, 6)), A(.40, h=.86, bz=.10, tp=24., by=10., piedD=pas(D1, .12, .04, -6), piedG=pas(G1, -.06, .04, 30)), A(.50, h=.91, tp=12.)])
+
+# ------------------------------------------------ attaques contextuelles, dans chaque posture
+LEVE = dict(g=(-.10, 1.79, .24), l=N((.02, .60, -.80)), cd=(-.8, .1, .3), cg=(.8, .1, .3))
+FEND = dict(g=(-.03, 1.24, .56), l=N((0, .34, .94)), cd=(-.95, .25, .1), cg=(.95, .25, .1))
+BAS_ = dict(g=(0, .86, .52), l=N((0, -.36, .93)), cd=(-.95, .25, .1), cg=(.95, .25, .1))
+for n_ in "12":
+    K = A if n_ == "1" else C; v_, r_ = ("piedD", "piedG") if n_ == "1" else ("piedG", "piedD"); V, W = (D1, G1) if n_ == "1" else (G2, D2)
+    av = lambda dz, dy=0., lv=0.: {v_: pas(V, dz, dy, lv)}
+    ar = lambda dz, dy=0., lv=0.: {r_: pas(W, dz, dy, lv)}
+    q_ = 1. if n_ == "1" else 1.12  # l'espadon est plus lent
+    libre = lambda x, y, z: {"m": (x, y, z)}
+    # chargé : armé très bas en arrière, tenu, il tremble sous l'effort
+    CH = dict(g=(-.34, 1.10, .10), l=N((-.62, -.10, -.78)), by=-30., ty=-46., bz=-.12, h=.80, tp=14., **libre(.10, 1.24, .46), **av(.08), **ar(-.06))
+    clip("charge" + n_, [K(0), K(.34, **CH)] + [K(.34 + .06 * i, **{**CH, "h": .80 + (.006 if i % 2 else -.004), "ty": -46. - i * .25, "g": (-.34, 1.10 + (.004 if i % 2 else -.004), .10)}) for i in range(1, 22)])
+    clip("brise" + n_, [K(0, **CH), K(.11 * q_, g=(-.24, 1.60, .28), l=N((-.12, .90, -.42)), by=-12., ty=-18., bz=.0, h=.92, tp=2., cd=(-.8, -.1, .2), cg=(.8, -.1, .2), **av(.18, .10, -10)),
+        K(.22 * q_, **FEND, e=(0, -.94, .34), by=2., ty=4., bz=.15, h=.84, tp=20., **av(.30)), K(.31 * q_, **BAS_, by=4., ty=6., bz=.16, h=.72, tp=36., rp=10., **av(.30), **ar(.04, .04, 26)),
+        K(.66 * q_, **BAS_, by=4., ty=6., bz=.16, h=.725, tp=35., rp=10., **av(.30), **ar(.04, .04, 26)), K(.94 * q_, g=(-.10, 1.08, .44), l=N((.05, .32, .94)), bz=.07, h=.87, tp=14., **av(.13, .04)), K(1.20 * q_)], .22 * q_)
+    # élan : il plonge en avant et tranche en remontant l'épaule
+    clip("elan" + n_, [K(0), K(.18 * q_, g=(-.33, 1.23, .20), l=N((-.88, .22, -.40)), by=-28., ty=-46., bz=.04, h=.86, tp=18., **libre(.16, 1.24, .46), **av(.10, .14, -14), **ar(-.12, .05, 34)),
+        K(.34 * q_, g=(-.04, 1.14, .54), l=N((0, .02, 1)), e=(1, -.04, 0), by=6., ty=10., bz=.18, h=.80, tp=22., **libre(.42, 1.06, .0), **av(.34), **ar(-.10, .06, 40)),
+        K(.47 * q_, g=(.24, 1.08, .34), l=N((.90, .0, .42)), by=20., ty=40., bz=.18, h=.79, tp=20., **libre(.46, 1.02, -.10), **av(.34), **ar(-.02, .05, 34)),
+        K(.66 * q_, g=(.22, 1.10, .34), l=N((.90, .08, .40)), by=18., ty=36., bz=.15, h=.82, tp=17., **av(.28), **ar(0, .03, 20)), K(.92 * q_, g=(.02, 1.14, .42), l=N((.45, .55, .70)), bz=.05, h=.89, **av(.10, .04)), K(1.12 * q_)], .34 * q_)
+    # après une esquive : lame basse, coup remontant
+    clip("suite" + n_, [K(0), K(.13 * q_, g=(-.36, .98, .14), l=N((-.62, -.42, -.52)), by=-18., ty=-30., bz=-.02, h=.80, tp=18., **libre(.18, 1.16, .44), **av(.06, .04, -8)),
+        K(.26 * q_, g=(-.10, 1.10, .54), l=N((-.02, -.02, 1)), e=(.62, .78, 0), by=4., ty=8., bz=.12, h=.86, tp=14., **libre(.42, 1.08, .06), **av(.20)),
+        K(.37 * q_, g=(.16, 1.42, .40), l=N((.58, .72, .34)), by=14., ty=34., bz=.11, h=.93, tp=4., **libre(.46, 1.02, -.08), **av(.20)),
+        K(.54 * q_, g=(.16, 1.42, .39), l=N((.58, .74, .30)), by=14., ty=32., bz=.09, h=.93, tp=4., **libre(.46, 1.02, -.08), **av(.18)), K(.88 * q_)], .26 * q_)
+    # contre : après l'esquive parfaite, volte-face d'épaule et taille à pleine hanche
+    clip("contre" + n_, [K(0, h=.74, by=24., ty=24., tp=26.), K(.12 * q_, g=(-.33, 1.28, .20), l=N((-.84, .30, -.42)), by=-28., ty=-46., bz=.02, h=.80, tp=10., **libre(.14, 1.26, .46), **av(.10, .08, -10)),
+        K(.24 * q_, g=(-.04, 1.18, .55), l=N((0, .02, 1)), e=(.92, -.38, 0), by=8., ty=14., bz=.20, h=.80, tp=18., **libre(.44, 1.06, -.04), **av(.32), **ar(0, .04, 26)),
+        K(.35 * q_, g=(.24, .96, .34), l=N((.84, -.30, .45)), by=24., ty=48., bz=.21, h=.77, tp=22., **libre(.47, 1.0, -.16), **av(.32), **ar(0, .05, 32)),
+        K(.66 * q_, g=(.23, .98, .34), l=N((.85, -.26, .44)), by=22., ty=44., bz=.19, h=.79, tp=20., **libre(.47, 1.0, -.14), **av(.30), **ar(0, .04, 26)), K(.96 * q_, g=(.0, 1.10, .42), l=N((.40, .45, .80)), bz=.07, h=.88, **av(.12, .04)), K(1.20 * q_)], .24 * q_)
+    # circulaire : lame à l'horizontale, un tour complet sur le pied d'appui
+    CY = dict(g=(-.16, 1.10, .50), l=N((-.42, -.02, .90)), by=-6., ty=2., bz=.02, h=.82, tp=13., **libre(.42, 1.12, .0))
+    clip("cyclone" + n_, [K(0), K(.24 * q_, g=(-.34, 1.16, .16), l=N((-.88, .10, -.44)), by=-28., ty=-44., bz=-.05, h=.83, tp=12., **libre(.12, 1.22, .46), **av(.05, .02)),
+        K(.36 * q_, **CY, **av(.04, .05, 8), **ar(.10, .02, 12)), K(.52 * q_, **CY, **av(.0, .02, 6), **ar(.12, .07, 14)), K(.70 * q_, **CY, **av(.06, .05, 4), **ar(.04)),
+        K(.86 * q_, g=(.10, 1.10, .44), l=N((.60, .04, .80)), by=8., ty=24., bz=.05, h=.82, tp=15., **av(.12)), K(1.06 * q_, g=(.06, 1.12, .43), l=N((.50, .35, .80)), by=6., ty=18., bz=.04, h=.87, **av(.08, .02)), K(1.34 * q_)], .36 * q_,
+        tour_=lambda t, q_=q_: R.from_euler("y", 360. * lisse(t, .22 * q_, .84 * q_) if t < .84 * q_ else 0., degrees=True))
+    # aérien : il arme en vol et tombe avec la lame
+    VOL = dict(h=.98, bz=0., tp=-8., rp=16., **LEVE, m=(.36, 1.40, .30), piedD=(-.13, .30, -.10, -6., 34.), piedG=(.14, .42, .16, 6., 10.))
+    clip("aerien" + n_, [K(0, h=.98, piedD=(-.13, .24, -.06, -6., 30.), piedG=(.14, .32, .12, 6., 10.)), K(.20, **VOL), K(.60, **{**VOL, "tp": -10.}), K(1.0, **VOL)])
+    clip("aplomb" + n_, [K(0, **VOL), K(.07, **{**FEND, "h": .86, "tp": 16., "bz": .06, "e": (0, -.94, .34)}, **av(.14)), K(.15, **BAS_, bz=.14, h=.68, tp=40., rp=12., **av(.24), **ar(.02, .04, 26)),
+        K(.52, **BAS_, bz=.14, h=.685, tp=39., rp=12., **av(.24), **ar(.02, .04, 26)), K(.84, g=(-.10, 1.08, .44), l=N((.05, .32, .94)), bz=.06, h=.87, tp=14., **av(.10, .04)), K(1.08)], .10)
+
+# ------------------------------------------------ sprint : la course captée, foulée ouverte, buste jeté en avant
+src = next(a for a in J["animations"] if a["name"] == "course")
+an = {"name": "sprint", "samplers": [], "channels": []}; noms = {i: x.get("name") for i, x in enumerate(J["nodes"])}
+for ch in src["channels"]:
+    sa = src["samplers"][ch["sampler"]]; o = noms[ch["target"]["node"]]; v = lire(sa["output"]).copy()
+    if ch["target"]["path"] == "rotation":
+        r = R.from_quat(v)
+        if o in ("jambeD", "jambeG", "brasD", "brasG"):  # amplitude autour de la pose moyenne
+            m_ = r.mean(); r = m_ * R.from_rotvec((m_.inv() * r).as_rotvec() * (1.22 if o[0] == "j" else 1.35))
+        r = {"torse": R.from_euler("x", 15, degrees=True), "tete": R.from_euler("x", -13, degrees=True)}.get(o, R.identity()) * r
+        w = r.as_quat(); w *= np.sign((w * v).sum(1))[:, None]; v = w
+    elif o == "bassin":
+        v[:, 1] -= .035
+    an["samplers"].append({"input": sa["input"], "output": ajoute(v.astype("float32"), "VEC4" if v.shape[1] == 4 else "VEC3"), "interpolation": "LINEAR"})
+    an["channels"].append({"sampler": len(an["samplers"]) - 1, "target": dict(ch["target"])})
+J["animations"].append(an)
 while len(B) % 4:
     B.append(0)
 J["buffers"][0]["byteLength"] = len(B)

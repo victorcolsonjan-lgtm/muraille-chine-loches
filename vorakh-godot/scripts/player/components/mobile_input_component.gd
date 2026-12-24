@@ -1,0 +1,111 @@
+class_name MobileInputComponent
+extends Node
+## Réglages des commandes tactiles et forme du manche. Gardés dans user://commandes.cfg.
+
+signal changed
+
+const BASE := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": Vector2(-214, -62), "Esquive": Vector2(-206, -186), "Garde": Vector2(-330, -100), "Saut": Vector2(-322, -226), "Cible": Vector2(-206, -314),
+	"Place": Vector2(-60, 56), "Aigle": Vector2(-154, 56), "Bas": Vector2(-248, 56), "Réglages": Vector2(-342, 56),
+	"Appât": Vector2(-60, 150), "Fiole": Vector2(-154, 150), "Épée": Vector2(-248, 150) }
+const SMALL: Array[String] = ["Place", "Aigle", "Bas", "Appât", "Fiole", "Épée", "Réglages"]
+const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.45, "vibrations": 0.6, "camera": 1.0 }
+const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0) }
+const RADIUS := 62.0
+const SMALL_RADIUS := 44.0
+
+static var save_path := "user://commandes.cfg"
+var values := DEFAULTS.duplicate()
+## Places choisies par le joueur : décalage depuis la place d'origine.
+var moved := {}
+## Dernière vibration demandée, en millisecondes (pour les essais : rien ne vibre sur un ordinateur).
+var last_buzz := 0
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func load_settings() -> void:
+	var f := ConfigFile.new()
+	values = DEFAULTS.duplicate()
+	moved = {}
+	if f.load(save_path) != OK:
+		return
+	for id: String in DEFAULTS:
+		var v: Variant = f.get_value("reglages", id, DEFAULTS[id])
+		if v is float or v is int:
+			values[id] = clampf(float(v), LIMITS[id].x, LIMITS[id].y)
+	for id: String in BASE:
+		var p: Variant = f.get_value("places", id, Vector2.INF)
+		if p is Vector2 and (p as Vector2).is_finite():
+			moved[id] = p
+
+
+func save() -> void:
+	var f := ConfigFile.new()
+	for id: String in values:
+		f.set_value("reglages", id, values[id])
+	for id: String in moved:
+		f.set_value("places", id, moved[id])
+	f.save(save_path)
+
+
+func put(id: String, v: float) -> void:
+	values[id] = clampf(v, LIMITS[id].x, LIMITS[id].y)
+	changed.emit()
+
+
+func reset_all() -> void:
+	values = DEFAULTS.duplicate()
+	moved = {}
+	save()
+	changed.emit()
+
+
+## Manche brut (-1..1) -> manche utile : zone morte ronde, puis réponse progressive jusqu'au bord.
+func shape(raw: Vector2) -> Vector2:
+	var dead: float = values["zone_morte"]
+	var l := raw.length()
+	if l <= dead or l < 0.001:
+		return Vector2.ZERO
+	var k := clampf((l - dead) / (1.0 - dead) * float(values["sensibilite"]), 0.0, 1.0)
+	return raw / l * k
+
+
+func radius(id: String) -> float:
+	return (SMALL_RADIUS if id in SMALL else RADIUS) * float(values["taille"])
+
+
+## Place d'un bouton à l'écran, toujours entière dans la zone sûre (encoche, coins arrondis).
+func spot(id: String, area: Rect2) -> Vector2:
+	var b: Vector2 = BASE[id] * float(values["taille"])
+	var p := Vector2(area.end.x + b.x, (area.position.y if b.y > 0.0 else area.end.y) + b.y) + (moved.get(id, Vector2.ZERO) as Vector2)
+	var r := radius(id)
+	return p.clamp(area.position + Vector2(r, r), area.end - Vector2(r, r))
+
+
+## Déplace un bouton jusqu'à ce point.
+func move_to(id: String, at: Vector2, area: Rect2) -> void:
+	var before: Vector2 = moved.get(id, Vector2.ZERO)
+	moved.erase(id)
+	var home := spot(id, area)
+	moved[id] = at - home if at.is_finite() else before
+	changed.emit()
+
+
+## Boutons qui se chevauchent, pour prévenir le joueur.
+func overlaps(area: Rect2) -> Array:
+	var out := []
+	var ids := BASE.keys()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			if spot(ids[i], area).distance_to(spot(ids[j], area)) < (radius(ids[i]) + radius(ids[j])) * 0.86:
+				out.append([ids[i], ids[j]])
+	return out
+
+
+func buzz(ms: int, strength := 1.0) -> void:
+	var s := strength * float(values["vibrations"])
+	last_buzz = ms if s > 0.01 else 0
+	if s > 0.01 and OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms, clampf(s, 0.0, 1.0))
