@@ -1,9 +1,9 @@
 // Les quatre bots de la fiche de référence, sculptés dans leur posture : Chasseur des Glaces, Broyeur de Soufre, Gardien Sombre, Extracteur d'Âmes. +z devant, G = +x.
 import { H, abs, sin, cos, min, max, PI, cl, mix, ss, smin, smax, cap, ell, boite, rot, chaine, courbe, br, mailler, ecrire } from './formes.mjs';
-const BO = (P, m) => { const B = [9e9, 9e9, 9e9, -9e9, -9e9, -9e9]; for (const p of P) for (let k = 0; k < 3; k++) { const r = (p[3] || 0) + m; B[k] = min(B[k], p[k] - r); B[k + 3] = max(B[k + 3], p[k] + r); } return B; };
-const mir = (b, s) => s > 0 ? b : [-b[3], b[1], b[2], -b[0], b[4], b[5]], M_ = (p, s) => [p[0] * s, p[1], p[2], p[3]], S2 = [[1, 'G'], [-1, 'D']];
-let gn_ = 11; const al = (a = 0, b = 1) => { gn_ = Math.imul(gn_ ^ (gn_ >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; const t = Math.imul(gn_ ^ (gn_ >>> 12), 0x297a2d39); return a + (b - a) * (((t ^ (t >>> 15)) >>> 0) / 4294967296); };
-const atelier = () => { const L = [], os = [], A = {}; return { L, os, A,
+export const BO = (P, m) => { const B = [9e9, 9e9, 9e9, -9e9, -9e9, -9e9]; for (const p of P) for (let k = 0; k < 3; k++) { const r = (p[3] || 0) + m; B[k] = min(B[k], p[k] - r); B[k + 3] = max(B[k + 3], p[k] + r); } return B; };
+export const mir = (b, s) => s > 0 ? b : [-b[3], b[1], b[2], -b[0], b[4], b[5]], M_ = (p, s) => [p[0] * s, p[1], p[2], p[3]], S2 = [[1, 'G'], [-1, 'D']];
+let gn_ = 11; export const al = (a = 0, b = 1) => { gn_ = Math.imul(gn_ ^ (gn_ >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; const t = Math.imul(gn_ ^ (gn_ >>> 12), 0x297a2d39); return a + (b - a) * (((t ^ (t >>> 15)) >>> 0) / 4294967296); };
+export const atelier = () => { const L = [], os = [], A = {}; return { L, os, A,
   o(n, p, ...a) { const q = p ? A[p] : [0, 0, 0]; A[n] = a; os.push([n, p, a[0] - q[0], a[1] - q[1], a[2] - q[2]]); },
   add(m, o, b, f, v = .014) { L.push({ m, o, b, f, v }); },
   // corne, griffe, épine : cône courbe [x,y,z,rayon]
@@ -16,7 +16,7 @@ const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
 
 // ---- outils communs
-const outils = W => { const n3 = v => { const l = H(...v) || 1; return v.map(a => a / l); }, cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const outils = W => { const n3 = v => { const l = H(...v) || 1; return v.map(a => a / l); }, cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const mi = (a, b, t) => a.map((v, k) => mix(v, b[k], t));
   return { mi, n3, cro, dot,
     // boîte orientée le long de a→b : demi-largeurs hx, hz, évasement e
@@ -31,7 +31,7 @@ const outils = W => { const n3 = v => { const l = H(...v) || 1; return v.map(a =
     lanieres(m, D, v = .0095) { for (const [x0, y0, z0, w, l, gi, os] of D) { const o = os || ((x, y) => { const t = ss(y0, y0 - l, y) * .35; return [['corps', 1 - t], [x0 > 0 ? 'cuG' : 'cuD', t]]; }); W.L.push({ m, o, v, b: [x0 - w - .05, y0 - l - .03, z0 - .09, x0 + w + .05, y0 + .03, z0 + .12], f: (x, y, z) => { const t = (y0 - y) / l, X = x - x0 - gi * t * .05, zz = z0 + .05 * sin(t * 2.2 + gi * 3) + .012 * sin(X * 70 + gi * 5) - X * X * 1.2, la = w * (1 - .35 * t) * (1 - ss(.72, 1.0, t)) - .012 * abs(br(y * 26, gi * 7, 1)); return max(abs(z - zz) * .9 - .0085 - .004 * (1 - t), abs(X) - max(la, -.01), -t * l - .01, (t - 1) * l); } }); } },
     // crête de cristaux de glace
     cristal(m, o, a, dir, l, r, v = .0085) { const u = n3(dir), q = n3(cro(u, abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), f = cro(u, q), b = a.map((v2, k) => v2 + u[k] * l); W.L.push({ m, o, v, b: BO([[...a, r], [...b, .01]], .02), f: (x, y, z) => { const p = [x - a[0], y - a[1], z - a[2]], h = dot(p, u) / l, s = dot(p, q), t = dot(p, f); let n = 0; for (let i = 0; i < 5; i++) { const g = i * 1.2566; n = max(n, s * cos(g) + t * sin(g)); } return max(n - r * (h < .3 ? mix(.8, 1, h / .3) : (1 - h) / .7), -h * l - .012, (h - 1) * l) * .82; } }); } }; };
-const poilF = (x, y, z, k = 1) => k * (.013 * br(x * 14, y * 9, z * 11) + .010 * br(x * 36, y * 24, z * 28)), peau = (x, y, z, k = 1) => k * (.0045 * br(x * 28, y * 28, z * 28) + .0045 * abs(br(x * 13, y * 13, z * 13)) + .003 * abs(br(x * 58, y * 46, z * 58)));
+export const poilF = (x, y, z, k = 1) => k * (.013 * br(x * 14, y * 9, z * 11) + .010 * br(x * 36, y * 24, z * 28)), peau = (x, y, z, k = 1) => k * (.0045 * br(x * 28, y * 28, z * 28) + .0045 * abs(br(x * 13, y * 13, z * 13)) + .003 * abs(br(x * 58, y * 46, z * 58)));
 
 // ---- le corps voûté commun au Chasseur et au Gardien : k = carrure
 const E_ = [.385, 1.655, .04], C_ = [.60, 1.295, -.03], P_ = [.655, .925, .17], h_ = [.155, 1.05, -.05], g_ = [.345, .665, .215], j_ = [.335, .335, -.10], t_ = [.375, .085, .03];
