@@ -44,6 +44,8 @@ static var _shared := {}
 
 var parts: Dictionary[String, Node3D] = {}
 var is_ghost := false
+## Points d'attache communs à tous les personnages : head, hand_r, hand_l, hud.
+var sockets := {}
 var tree: AnimationTree
 var player: AnimationPlayer
 var _ghost_mats: Array[ShaderMaterial] = []
@@ -64,6 +66,7 @@ func _ready() -> void:
 	for id in parts:
 		if id != "corps":
 			parts[id].reparent(parts["corps"])
+	sockets = HumanoidMercenaryBuilder.equip(self, model)
 	_build_clips()
 	_build_tree()
 	_add_life()
@@ -97,12 +100,22 @@ static func _entity_material(source: StandardMaterial3D) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.42, 0.42, 0.43)
 		mat.normal_enabled = true
 		mat.normal_texture = InteriorBuilder._noise(true)
-		mat.normal_scale = 0.55
+		mat.normal_scale = 0.8
 		mat.uv1_triplanar = true
 		mat.uv1_scale = Vector3.ONE * (3.4 if slot in ["laiton", "fer"] else 5.5)
 		mat.metallic_specular = 0.35
 	_shared[slot] = mat
 	return mat
+
+
+## Repère au centre de la tête, qui suit l'animation : ancre commune du HUD et des exécutions.
+func head_anchor() -> Node3D:
+	return sockets["head"]
+
+
+## Allure au sol, pour les corps qui ont des jambes.
+func walk(_velocity: Vector3) -> void:
+	pass
 
 
 func set_vanish(v: float) -> void:

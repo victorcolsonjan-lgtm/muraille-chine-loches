@@ -117,7 +117,7 @@ func dodge() -> void:
 	var move := player.wish_direction()
 	_dir = move.normalized() if move.length() > 0.2 else (-_to_target().normalized() if engaged() else player.global_basis.z)
 	_enter(State.DODGE)
-	_safe = DODGE_SAFE
+	_safe = DODGE_SAFE + (0.07 if MercenaryManager.has_trophy(&"ecorcheur") else 0.0)
 	Sfx.play(player, &"esquive")
 	# esquive au dernier instant : le temps se suspend
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
@@ -208,6 +208,7 @@ func receive(ghost: Ghost) -> StringName:
 	if player._knight.global_basis.z.dot((ghost.global_position - player.global_position).slide(Vector3.UP).normalized()) < -0.2:
 		return &"hit" # dans le dos
 	var window: float = ghost.stats["parry_window"]
+	window += 0.04 if MercenaryManager.has_trophy(&"duelliste") else 0.0
 	if ACQuestDirector.active_contract:
 		window += ACQuestDirector.active_contract.counter_window_bonus
 	if _guard_age <= window:
@@ -223,7 +224,7 @@ func receive(ghost: Ghost) -> StringName:
 		Sfx.play(player, &"parade")
 		parry_succeeded.emit(ghost)
 		return &"parry"
-	guard -= 36.0
+	guard -= 26.0 if MercenaryManager.has_trophy(&"avantgarde") else 36.0
 	player.shake(0.15)
 	Sfx.play(player, &"garde")
 	if guard <= 0.0:

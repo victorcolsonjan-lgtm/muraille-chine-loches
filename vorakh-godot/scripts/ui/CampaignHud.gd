@@ -16,6 +16,10 @@ var _contract := _label(15)
 var _call := _label(26)
 var _call_left := 0.0
 var _eye := ColorRect.new()
+## Cendre dans les yeux, 0 à 1 ; retombe seule.
+var ash := 0.0
+var _ash := ColorRect.new()
+var _compass := Compass.new()
 var _red := ColorRect.new()
 var _page: Control
 var _cards: Array[PackedStringArray] = []
@@ -64,7 +68,14 @@ func _ready() -> void:
 	_call.offset_top = -250
 	_call.modulate = GOLD
 	add_child(_call)
+	_ash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_ash.color = Color(0.13, 0.11, 0.10, 0)
+	_ash.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_ash)
+	move_child(_ash, 0)
+	add_child(_compass)
 	_wire_combat()
+	_wire_mercenaries()
 	for l: Label in [_card, _under]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -97,6 +108,22 @@ func _wire_combat() -> void:
 	ACQuestDirector.eagle_pulse_triggered.connect(func(_o: Vector3, color: Color, _r: float) -> void: _eye.color = Color(color, 0.32))
 
 
+func _wire_mercenaries() -> void:
+	MercenaryManager.bounty_level_changed.connect(func(n: int, _b: float) -> void:
+		if n > 0:
+			_say(["", "On parle de toi", "Ta tête est mise à prix", "La Compagnie te cherche", "Prime de sang", "Mort ou vif"][n], 2.6))
+	MercenaryManager.mercenary_spawned.connect(func(m: MercenaryAI) -> void:
+		var busy := Campaign.next_quest() != &"" and QuestManager.state_of(Campaign.next_quest()) == QuestData.State.ACTIVE
+		show_card(m.data.display_name, ("Il interrompt ta quête. " if busy else "Il suit ta trace. ") + m.data.weaknesses))
+	MercenaryManager.mercenary_defeated.connect(func(m: MercenaryAI, xp: int, trophy: String) -> void:
+		var gains := PackedStringArray()
+		if xp > 0:
+			gains.append("+%d XP" % xp)
+		if trophy != "":
+			gains.append("%s : %s" % [trophy, m.data.trophy_effect])
+		show_card("%s est tombé" % m.data.display_name, "   ".join(gains) if gains.size() else "Il ne lui restait rien à prendre."))
+
+
 func _say(text: String, seconds: float) -> void:
 	_call.text = text
 	_call_left = seconds
@@ -126,6 +153,10 @@ func is_blocking() -> bool:
 
 func _process(delta: float) -> void:
 	_red.color.a = move_toward(_red.color.a, 0.0, delta * 0.55)
+	ash = move_toward(ash, 0.0, delta * 0.8)
+	_ash.color.a = move_toward(_ash.color.a, ash * 0.72, delta * 1.2)
+	_compass.player = player
+	_compass.visible = _page == null and size.x > 760
 	_eye.color.a = move_toward(_eye.color.a, 0.0, delta * 0.3)
 	_call_left -= delta
 	var over_level: bool = player != null and player.combat.engaged() and DifficultyScaler.threat(player.combat.target.level, Campaign.level())["skull"]

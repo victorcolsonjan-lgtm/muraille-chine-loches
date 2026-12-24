@@ -8,6 +8,7 @@ signal target_marked(target: Node3D, is_vulnerable: bool)
 signal chain_kill_window_opened(remaining_kills: int, duration: float)
 signal execution_cinematic_requested(attacker: Node3D, victim: Node3D, anim_id: StringName, is_final: bool)
 signal contract_completed(contract: ACQuestContract, xp_gained: int, unlocked_gate: String)
+signal relic_stolen
 signal contract_blocked(reason: String)
 
 @export var eagle_pulse_radius: float = 48.0
@@ -76,15 +77,18 @@ func _on_quest_started(id: StringName) -> void:
 ## Vol : la relique est prise quand une étape de récolte de la quête s'achève.
 func _on_quest_advanced(id: StringName, step: int) -> void:
 	if active_contract and active_contract.quest_id == id and active_contract.contract_type == ACQuestContract.ContractType.HEIST_RELIC:
-		_relic_taken = _relic_taken or step >= 2 or QuestManager.quests[id].steps[step - 1]["targets"].size() > 1
+		if not _relic_taken and (step >= 2 or QuestManager.quests[id].steps[step - 1]["targets"].size() > 1):
+			_relic_taken = true
+			relic_stolen.emit()
 
 
 ## Regard de l'aigle : révèle les spectres, les cibles du contrat et les objectifs de quête autour de soi.
 func trigger_eagle_pulse(origin: Vector3) -> void:
 	var color := active_contract.pulse_color if active_contract else Color(0.55, 0.82, 1.0)
-	eagle_pulse_triggered.emit(origin, color, eagle_pulse_radius)
+	var radius := eagle_pulse_radius + (16.0 if MercenaryManager.has_trophy(&"arbaletrier") else 0.0)
+	eagle_pulse_triggered.emit(origin, color, radius)
 	for ghost: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
-		if ghost.alive() and ghost.global_position.distance_to(origin) < eagle_pulse_radius:
+		if ghost.alive() and ghost.global_position.distance_to(origin) < radius:
 			target_marked.emit(ghost, ghost.executable())
 	if active_contract and active_contract.contract_type == ACQuestContract.ContractType.RECON_SYNC:
 		var place := _place(active_contract)

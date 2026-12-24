@@ -68,7 +68,12 @@ var _mood := OUTSIDE.duplicate()
 @onready var _sun: DirectionalLight3D = $Sun
 
 
+## Navigation de la place et des chemins calculée.
+var place_ready := false
+
+
 func _ready() -> void:
+	add_to_group(&"world")
 	for id: String in PLACES:
 		var room: InteriorBase = ROOM.instantiate()
 		room.name = id
@@ -258,6 +263,7 @@ func _build_square() -> void:
 	b.rocks(Vector3(21, 0, -8.4), Vector3(27, 0, -8.4), 3.0, 1.8, "rock", false, true)
 	b.finish()
 	region.navigation_mesh = InteriorBase.make_navigation_mesh()
+	region.bake_finished.connect(func() -> void: place_ready = true)
 	region.bake_navigation_mesh(true)
 
 

@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 QuestManager="*res://scripts/quests/QuestManager.gd"
 Campaign="*res://scripts/campaign/Campaign.gd"
 ACQuestDirector="*res://scripts/ac_quests/ac_quest_director.gd"
+MercenaryManager="*res://scripts/mercenaries/mercenary_manager.gd"
 
 [display]
 window/size/viewport_width=1280

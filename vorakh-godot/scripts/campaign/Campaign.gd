@@ -81,6 +81,7 @@ func _ready() -> void:
 func register_kill(ghost: Ghost, executed: bool) -> void:
 	kills += 1
 	executions += 1 if executed else 0
+	MercenaryManager.crime(&"silent_kill" if executed and ACQuestDirector.hunters() == 0 else &"kill")
 	var here: Dictionary = _down.get_or_add(ghost.region, {})
 	here[ghost.get_path()] = true
 	var all := get_tree().get_nodes_in_group(&"ghosts").filter(func(g: Ghost) -> bool: return g.region == ghost.region)
@@ -99,6 +100,16 @@ func finish_contract(contract: ACQuestContract) -> bool:
 	save_combat()
 	_recount(true)
 	return true
+
+
+## XP d'un exploit nommé (mercenaire vaincu...), une seule fois. Renvoie ce qui a été donné.
+func grant(id: String, amount: int) -> int:
+	if contracts_done.has(id):
+		return 0
+	contracts_done[id] = clampi(amount, 0, 200)
+	save_combat()
+	_recount(true)
+	return amount
 
 
 func save_combat() -> void:
@@ -274,6 +285,7 @@ func new_game() -> void:
 	if FileAccess.file_exists(combat_path):
 		DirAccess.remove_absolute(combat_path)
 	load_combat()
+	MercenaryManager.clear_all()
 	DifficultyScaler.mercy = 0.0
 	_recount(false)
 

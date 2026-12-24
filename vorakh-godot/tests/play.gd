@@ -20,9 +20,13 @@ func _ready() -> void:
 	QuestManager.save_path = "user://essai_%s.json" % args[0]
 	Campaign.checkpoint_path = "user://essai_reprise_%s.json" % args[0]
 	Campaign.combat_path = "user://essai_combat_%s.json" % args[0]
+	MercenaryManager.save_path = "user://essai_prime_%s.json" % args[0]
+	MercenaryManager.enabled = args.has("prime")
 	Campaign.new_game()
 	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
 	_mode = args[0]
+	if args.has("prime"):
+		MercenaryManager.mercenary_spawned.connect(func(m: MercenaryAI) -> void: print("     traqueur : ", m.data.display_name, " Lv. ", m.data.level))
 	if args[0] == "logique":
 		_logic()
 	else:
@@ -31,13 +35,15 @@ func _ready() -> void:
 		for i in 4000:
 			OS.delay_msec(5) # le calcul se fait en tâche de fond, en temps réel
 			await get_tree().physics_frame
-			if world.rooms.values().all(func(r: InteriorBase) -> bool: return r.bakes > 0) and NavigationServer3D.map_get_iteration_id(world.get_world_3d().navigation_map) > 2:
+			if world.place_ready and world.rooms.values().all(func(r: InteriorBase) -> bool: return r.bakes > 0) and NavigationServer3D.map_get_iteration_id(world.get_world_3d().navigation_map) > 2:
 				break
 		for i in 60:
 			OS.delay_msec(20)
 			await get_tree().physics_frame
 		if args[0] == "cheval":
 			await _horse()
+		elif args[0] == "mercenaires":
+			await _mercenaries()
 		elif args[0] == "combat":
 			await _combat()
 		else:
@@ -48,6 +54,8 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Campaign.checkpoint_path)
 	if FileAccess.file_exists(Campaign.combat_path):
 		DirAccess.remove_absolute(Campaign.combat_path)
+	if FileAccess.file_exists(MercenaryManager.save_path):
+		DirAccess.remove_absolute(MercenaryManager.save_path)
 	print("== %s : %s" % [args[0], "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
 	get_tree().quit(mini(fails, 1))
 
@@ -155,6 +163,8 @@ func _quest(id: StringName, pick: int) -> void:
 		if m == id or (id == &"s01_weeping_automaton" and m == &"q05_crypt_roots"):
 			break
 		need.append(m)
+	if MercenaryManager.enabled:
+		MercenaryManager.bounty = 70.0
 	# 1. avant : le chemin est coupé tant qu'il manque la dernière quête exigée
 	var gate: Seal = world.get_node("Sceau_" + GATES[id]) if GATES.has(id) else null
 	for m in need:
@@ -554,9 +564,164 @@ func _settle() -> void:
 
 ## Le robot se défend : il frappe les spectres trop proches.
 func _physics_process(_delta: float) -> void:
-	if world == null or world.player == null or _mode == "combat":
+	if world == null or world.player == null or _mode in ["combat", "mercenaires"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:
 			world.player.attack()
 			return
+
+
+func _mercenaries() -> void:
+	var p := world.player
+	var c := p.combat
+	var mm := MercenaryManager
+	p.checkpoint = Vector3(0, 0, 13)
+	p.global_position = Vector3(0, 0.2, 13)
+	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		g.set_physics_process(false)
+	# 0. gabarit commun : les 25 personnages ont leurs points d'attache, sculptés comme en ébauche
+	var good := 0
+	for who: String in HumanoidMercenaryBuilder.CHARACTERS:
+		var fine := true
+		for real: bool in [true, false]:
+			var b := HumanoidMercenaryBuilder.new()
+			b.character = who
+			b.sculpted = real
+			add_child(b)
+			for socket: String in ["HeadSocket", "HandSocket_R", "HandSocket_L", "OverheadHudAnchor"]:
+				fine = fine and b.find_child(socket, true, false) != null
+			await wait(1)
+			var head := (b.find_child("HeadSocket", true, false) as Node3D).global_position
+			var hud := (b.find_child("OverheadHudAnchor", true, false) as Node3D).global_position
+			var hand := (b.find_child("HandSocket_R", true, false) as Node3D).global_position
+			var ok := head.y > 1.0 and hud.y > head.y and hand.y < head.y + 0.5 and hand.x < 0.05
+			if not ok:
+				print("     ", who, " sculpté" if real else " ébauche", " tête ", head.snappedf(0.01), " HUD ", hud.snappedf(0.01), " main ", hand.snappedf(0.01))
+			fine = fine and ok
+			b.free()
+		good += 1 if fine else 0
+	check(good == 25, "gabarit commun posé sur %d personnages sur 25" % good)
+	var lost := 0
+	# 1. prime
+	check(mm.bounty_level() == 0 and mm.wanted() == 0, "personne aux trousses au départ")
+	mm.crime(&"relic")
+	check(mm.bounty_level() == 1 and mm.wanted() == 1, "relique volée : un traqueur")
+	mm.crime(&"spotted")
+	mm.crime(&"spotted")
+	check(mm.bounty == 31.0, "être vu ne compte pas deux fois de suite")
+	mm.enabled = true
+	await _until(func() -> bool: return mm.trackers().size() > 0, 1500)
+	mm.enabled = false
+	if mm.trackers().is_empty():
+		var map := p.get_world_3d().navigation_map
+		for q: Vector3 in [Vector3(0, 0, 13), Vector3(4, 0, 4), Vector3(-7, 0, 8), Vector3(0, 0, -21), Vector3(15, 0, 13), Vector3(0, 0, 22), Vector3(-17, 0, 20)]:
+			var at := NavigationServer3D.map_get_closest_point(map, q)
+			var way := NavigationServer3D.map_get_path(map, q, p.global_position, true)
+			var owner_id := NavigationServer3D.map_get_closest_point_owner(map, q)
+			var who := world.find_children("*", "NavigationRegion3D", true, false).filter(func(r: NavigationRegion3D) -> bool: return r.get_rid() == owner_id)
+			print("     choix ", q, " sol ", at.snappedf(0.1), " zone ", who[0].get_parent().name if who.size() else "?", " fin ", way[-1].snappedf(0.1) if way.size() else "-", " ", way.size())
+	check(mm.trackers().size() == 1, "un mercenaire se déploie")
+	if mm.trackers().size():
+		var hunter := mm.trackers()[0]
+		var far := hunter.global_position.distance_to(p.global_position)
+		check(far > 9.0, "%s arrive à %.0f m, rang %d" % [hunter.data.display_name, far, hunter.data.tier])
+		check(hunter.state() == MercenaryAI.State.HUNT, "il est en traque")
+		await _until(func() -> bool: return hunter.hunting(), 1800)
+		check(hunter.state() == MercenaryAI.State.COMBAT, "il trouve Vaelen seul, par la navigation")
+		# il perd sa trace, fouille, puis renonce
+		p.global_position = Vector3(0, 0.2, -40)
+		mm._inform = 999.0 # sans la rumeur, qui pourrait le remettre aussitôt sur la piste
+		var seen := {}
+		for i in 1500:
+			await get_tree().physics_frame
+			p.hp = p.max_hp()
+			if is_instance_valid(hunter):
+				seen[hunter.state()] = true
+			if seen.has(MercenaryAI.State.INVESTIGATE):
+				break
+		check(seen.has(MercenaryAI.State.INVESTIGATE), "trace perdue : il fouille la dernière position connue")
+	mm._inform = 0.0
+	mm.call_off()
+	p.set_physics_process(false)
+	for id: StringName in world.rooms: # partout où l'on se bat, un traqueur doit pouvoir venir
+		for at: Vector3 in [world.rooms[id].ghosts[0].global_position if world.rooms[id].ghosts.size() else (world.rooms[id].anchor_root.get_child(0) as Node3D).global_position]:
+			p.global_position = at
+			var found := 0
+			for i in 12:
+				found += 1 if mm._find_spot(p) != Vector3.INF else 0
+			print("     %s : %d sur 12" % [id, found])
+			lost += 1 if found < 6 else 0
+	check(lost == 0, "déploiement possible dans toutes les régions")
+	p.set_physics_process(true)
+	p.global_position = Vector3(0, 0.2, 13)
+	await wait(5)
+	if OS.get_cmdline_user_args().has("bref"):
+		return
+	# 2. chaque archétype blesse, chaque archétype peut tomber
+	for sheet in mm.roster:
+		p.hp = p.max_hp()
+		p.slowed = 0.0
+		await _settle()
+		var m := mm.deploy(p, sheet.id, Vector3(0, 0, 18.5))
+		await wait(3)
+		_face_off(m, 5.0)
+		m.last_known = p.global_position
+		var warned := 0
+		var hurt := 0.0
+		for i in 1500:
+			await get_tree().physics_frame
+			warned += 1 if m.mood == Ghost.Mood.WINDUP else 0
+			hurt = p.max_hp() - p.hp
+			if hurt > 1.0:
+				break
+		check(hurt > 1.0 and warned >= 24, "%s Lv. %d rang %d : annonce %d images, retire %d" % [sheet.short_name, m.level, m.data.tier, warned, hurt])
+		# parade, bris, exécution ; à distance, on va au contact
+		var hits := 0
+		for i in 3600:
+			await get_tree().physics_frame
+			p.hp = p.max_hp()
+			if m.mood == Ghost.Mood.BROKEN or not m.alive():
+				break
+			if m.time_to_hit() < 0.12 and not c.guard_held:
+				p.guard()
+				await wait(12)
+				c.release_guard()
+			elif c.state == ACCombatController.State.FREE and m.mood in [Ghost.Mood.CIRCLE, Ghost.Mood.RECOVER, Ghost.Mood.STUNNED]:
+				if m.global_position.distance_to(p.global_position) > 3.0:
+					p.auto_direction = (m.global_position - p.global_position).slide(Vector3.UP).normalized()
+				else:
+					p.auto_direction = Vector3.ZERO
+					hits += 1
+					p.attack(hits % 3 == 0)
+		p.auto_direction = Vector3.ZERO
+		await _settle()
+		if m.alive():
+			check(m.mood == Ghost.Mood.BROKEN and m.executable(), "%s : garde brisée" % sheet.short_name)
+			if m.global_position.distance_to(p.global_position) > 3.0:
+				p.global_position = m.global_position + m.global_basis.z * 1.8
+				await wait(2)
+			p.attack()
+			await _until(func() -> bool: return not c.director.running, 400)
+		check(not is_instance_valid(m) or not m.alive(), "%s tombe" % sheet.short_name)
+		check(mm.has_trophy(sheet.id) and Campaign.contracts_done.has("merc_%s_%d" % [sheet.id, m.data.tier]), "trophée et XP donnés")
+		mm.call_off()
+		await wait(5)
+	# 3. sauvegarde, exploits non répétables
+	var xp := Campaign.xp()
+	check(Campaign.grant("merc_ecorcheur_1", 50) == 0 and Campaign.xp() == xp, "la même tête ne paie pas deux fois")
+	mm.save_game()
+	mm.defeated_list = {}
+	mm.load_game()
+	check(mm.defeated_list.size() == 6, "six têtes relues du JSON")
+	# 4. interruption d'une quête, chute, reprise : rien de bloqué
+	mm.bounty = 70.0
+	check(QuestManager.start(&"q01_cathedral_choir"), "une quête commence")
+	var step := QuestManager.step_index(&"q01_cathedral_choir")
+	var m2 := mm.deploy(p, &"massacreur", Vector3(0, 0, 17))
+	await wait(3)
+	p.take_hit(9999.0, m2.global_position, null)
+	check(p.hp <= 0.0 and mm.bounty < mm.STEP, "chute : la prime retombe à %d" % mm.bounty)
+	await wait(240)
+	check(mm.trackers().is_empty() and p.hp > 0.0 and not p.locked, "les traqueurs repartent, Vaelen se relève")
+	check(QuestManager.state_of(&"q01_cathedral_choir") == QuestData.State.ACTIVE and QuestManager.step_index(&"q01_cathedral_choir") == step, "la quête reprend où elle en était")

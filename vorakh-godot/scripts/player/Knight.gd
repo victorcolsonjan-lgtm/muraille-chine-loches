@@ -30,6 +30,9 @@ const STRIKES := {
 	&"parade": { "hit": 0.0, "length": 0.7, "speed": 1.5 }, &"bond": { "hit": 0.0, "length": 0.9, "speed": 1.7 },
 }
 
+## Points d'attache communs à tous les personnages.
+var sockets := {}
+
 var _anim: AnimationPlayer
 var _cape: ShaderMaterial
 var _skeleton: Skeleton3D
@@ -42,6 +45,7 @@ var _on_guard := false
 func _init() -> void:
 	var model := preload("res://models/vaelen.glb").instantiate() as Node3D
 	add_child(model)
+	sockets = HumanoidMercenaryBuilder.equip(self, model)
 	_sword = model.find_child("Epee") as Node3D
 	_sword.visible = false # au repos, il la porte au dos
 	_skeleton = model.find_child("Skeleton3D") as Skeleton3D
@@ -50,9 +54,7 @@ func _init() -> void:
 		for i in mesh.get_surface_count():
 			(mesh.surface_get_material(i) as StandardMaterial3D).vertex_color_use_as_albedo = true
 	# l'épée suit la main, lame inclinée vers l'avant du poing
-	var hand := BoneAttachment3D.new()
-	_skeleton.add_child(hand)
-	hand.bone_name = "mainD"
+	var hand: Node3D = sockets["hand_r"]
 	_sword.get_parent().remove_child(_sword)
 	_sword.owner = null
 	hand.add_child(_sword)

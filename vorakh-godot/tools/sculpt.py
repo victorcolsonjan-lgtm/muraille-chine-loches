@@ -5,7 +5,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 import fast_simplification
 from glb import Glb
 
-MATS = {"tissu": (.92, 0), "peau": (.62, 0), "laiton": (.42, .85), "os": (.7, 0), "fer": (.5, .8), "bois": (.85, 0), "lueur": (.4, 0)}
+MATS = {"tissu": (.92, 0), "peau": (.62, 0), "laiton": (.42, .85), "os": (.7, 0), "fer": (.5, .8), "bois": (.85, 0), "lueur": (.4, 0), "cuir": (.6, 0), "acier": (.44, .62), "poil": (.95, 0), "chair": (.52, 0)}
 rng = np.random.default_rng(11)
 W = [(rng.normal(size=3) * f, rng.random() * 6.28, a) for f, a in [(9, 1), (13, .8), (21, .6), (34, .45), (47, .4), (70, .3)] for _ in range(3)]
 

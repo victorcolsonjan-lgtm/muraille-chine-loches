@@ -22,17 +22,19 @@ func _ready() -> void:
 	b.finish()
 	var names := a[1].split(",")
 	for i in names.size():
-		var being := Being.new()
+		var being: Being = MercenaryBody.new() if ResourceLoader.exists("res://models/mercs/%s.glb" % names[i]) else Being.new()
 		being.kind = names[i]
-		being.position = Vector3((i - (names.size() - 1) / 2.0) * 1.35, 0.1, 0)
+		being.position = Vector3((i - (names.size() - 1) / 2.0) * (1.35 if names.size() > 3 else 1.1), 0.1, 0)
 		being.rotation.y = deg_to_rad(float(a[2]) if a.size() > 2 else 0.0)
 		add_child(being)
 		if a.size() > 3:
+			if being is MercenaryBody:
+				(being as MercenaryBody).strike_clip = [&"leger1", &"lourd", &"vise", &"leger3", &"leger2", &"lance"][i % 6]
 			being.gesture(a[3])
 	var cam := Camera3D.new()
 	cam.fov = 30
 	add_child(cam)
-	cam.position = Vector3(0, 1.35, 2.6 + names.size() * 0.80)
+	cam.position = Vector3(0, 1.35, (2.6 + names.size() * 0.80) if names.size() > 3 else 4.0)
 	cam.look_at(Vector3(0, 1.12, 0))
 	for i in 12 + int(float(a[4]) * 60 if a.size() > 4 else 0.0):
 		await get_tree().process_frame

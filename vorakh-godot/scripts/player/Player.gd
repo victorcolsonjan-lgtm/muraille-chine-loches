@@ -35,6 +35,8 @@ var checkpoint := Vector3.ZERO
 ## Entrées des commandes tactiles : manche (x, y) et course.
 var touch_move := Vector2.ZERO
 var locked := false
+## Secondes restantes de ralentissement (piège, cendre).
+var slowed := 0.0
 var _calm := 0.0
 var _shake := 0.0
 var _wish := Vector3.ZERO
@@ -195,6 +197,7 @@ func max_hp() -> float:
 
 func power() -> float:
 	var base := 22.0 + (6.0 if QuestManager.has_reward(&"pioche_resonnante") else 0.0) + (8.0 if QuestManager.has_reward(&"gantelet_cendre") else 0.0)
+	base *= 1.08 if MercenaryManager.has_trophy(&"massacreur") else 1.0
 	return base * DifficultyScaler.player_power(Campaign.level())
 
 
@@ -310,10 +313,13 @@ func _physics_process(delta: float) -> void:
 		return
 	_calm += delta
 	if _calm > 5.0 and hp > 0.0:
-		hp = minf(max_hp(), hp + delta * (22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0))
+		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0)))
+	slowed -= delta
 	var speed := RUN if running() or auto_direction != Vector3.ZERO else WALK
 	if QuestManager.has_reward(&"carillon_givre"):
 		speed *= 1.1
+	if slowed > 0.0:
+		speed *= 0.55
 	var pace := combat.drive(wish, speed, delta)
 	if combat.follow_path():
 		return

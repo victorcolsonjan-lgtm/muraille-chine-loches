@@ -11,8 +11,6 @@ const KINDS := {
 	"revenant": [110.0, 2.5, 22.0, 10.0], "braises": [70.0, 3.3, 18.0, 11.0], "ciel": [70.0, 3.7, 16.0, 12.0],
 }
 const LEASH := 19.0
-const STRIKE := 2.0
-const RING := 3.4
 const REST := 60.0
 const LIGHT_WINDUP := 0.6
 const HEAVY_WINDUP := 0.95
@@ -35,8 +33,12 @@ var mood: Mood = Mood.PATROL
 ## Attaque en préparation : lourde = rouge, seule l'esquive protège.
 var heavy := false
 var guarding := false
+## Distance tenue en cercle, portée et ouverture des coups.
+var ring := 3.4
+var reach := 2.0
+var arc := 0.35
 
-var _being := Being.new()
+var _being: Being
 var _clock := 0.0
 var _hurt := 0.0
 var _shape := CollisionShape3D.new()
@@ -47,7 +49,8 @@ var _chain_left := 0
 var _cooldown := 0.0
 var _guard_for := 0.0
 var _side := 1.0
-var _head := Marker3D.new()
+var _head: Node3D
+var _hud_rise := 0.5
 var _player: Player
 
 
@@ -62,13 +65,12 @@ func _ready() -> void:
 	_shape.shape = form
 	_shape.position.y = 0.9
 	add_child(_shape)
+	_being = _make_body()
 	_being.kind = kind
 	add_child(_being)
-	# ancre commune à toutes les silhouettes : le centre de la tête, qui suit l'animation
-	var skull := _being.parts.get("tete", _being.parts["corps"]) as MeshInstance3D
-	skull.add_child(_head)
-	_head.position = skull.mesh.get_aabb().get_center()
-	var hud := EnemyOverheadHud.new()
+	_head = _being.head_anchor()
+	_hud_rise = (_being.sockets["hud"] as Node3D).global_position.y - _head.global_position.y
+	var hud := _make_hud()
 	hud.setup(self)
 	hud.top_level = true
 	add_child(hud)
@@ -78,11 +80,24 @@ func _ready() -> void:
 	reset()
 
 
+func _make_body() -> Being:
+	return Being.new()
+
+
+func _make_hud() -> EnemyOverheadHud:
+	return EnemyOverheadHud.new()
+
+
+## Vie, vitesse, dégâts et portée de vue avant l'effet de l'histoire.
+func base() -> Array:
+	return KINDS[kind]
+
+
 ## Force du spectre selon l'histoire. Jamais recalculée en plein combat.
 func _measure() -> void:
 	level = DifficultyScaler.enemy_level(region_level, Campaign.level(), bonus)
 	stats = DifficultyScaler.stats(Campaign.act(), Campaign.level(), Campaign.convergence() / 10, level)
-	max_hp = KINDS[kind][0] * float(stats["hp_mult"])
+	max_hp = base()[0] * float(stats["hp_mult"])
 	max_posture = stats["posture"] * (1.35 if kind == "revenant" else 1.0)
 	hp = max_hp
 
@@ -137,6 +152,12 @@ func executable() -> bool:
 
 func head_position() -> Vector3:
 	return _head.global_position
+
+
+## Au-dessus de la coiffe, en suivant les mouvements de la tête : repère de la barre de vie.
+func hud_position() -> Vector3:
+	var head := head_position()
+	return Vector3(head.x, maxf(head.y + 0.42, head.y + _hud_rise), head.z)
 
 
 func aura() -> Color:
@@ -235,24 +256,19 @@ func _physics_process(delta: float) -> void:
 		return
 	var to := (_player.global_position - global_position) if _player else Vector3(999, 0, 0)
 	var flat := to.slide(Vector3.UP)
-	var speed: float = KINDS[kind][1]
+	var speed: float = base()[1]
 	var wish := Vector3.ZERO
 	var watched := _player != null and _player.is_target()
 	if mood in [Mood.CIRCLE, Mood.PATROL]:
 		posture = maxf(0.0, posture - delta * (7.0 if mood == Mood.CIRCLE else 30.0))
 	match mood:
 		Mood.PATROL:
-			var goal := to_global_route(_leg) - global_position
-			goal.y = 0
-			if goal.length() < 0.7 or _clock > 14.0:
-				_leg = (_leg + 1) % route.size()
-				_clock = 0.0
-			else:
-				wish = goal.normalized() * speed * 0.42
+			wish = _patrol_step(speed, delta)
 			if watched and _notices(to, flat):
 				Sfx.play(self, &"plainte")
 				_enter(Mood.ALERT)
 				_call_neighbours()
+				MercenaryManager.crime(&"spotted")
 		Mood.ALERT:
 			_face(flat, delta * 8.0)
 			if _clock > 0.7:
@@ -260,23 +276,20 @@ func _physics_process(delta: float) -> void:
 				_side = 1.0 if randf() < 0.5 else -1.0
 				_enter(Mood.CIRCLE)
 		Mood.CIRCLE:
-			if not watched or global_position.distance_to(to_global_route(0)) > LEASH or absf(to.y) > 3.5 or flat.length() > 18.0:
-				hp = max_hp
-				_enter(Mood.PATROL)
+			if _gives_up(watched, to, flat):
+				_lose()
 			else:
 				wish = _circle(flat, speed)
 				_face(flat, delta * 7.0)
 				_think_guard(flat, delta)
-				if _cooldown <= 0.0 and flat.length() < RING + 1.2 and absf(to.y) < 1.8 and _may_attack():
-					var tier: int = stats["ai_tier"]
-					_chain_left = 0 if tier < 2 else randi_range(0, 2 if tier >= 5 else 1)
-					_begin_attack(tier >= 3 and randf() < 0.32, 0.0)
+				if _cooldown <= 0.0 and flat.length() < ring + 1.2 and absf(to.y) < 1.8 and _may_attack():
+					_choose_attack(flat)
 		Mood.WINDUP:
 			_windup_step(to, flat, delta)
-			if mood == Mood.WINDUP and flat.length() > STRIKE * 0.8 and _clock < _windup - 0.12:
+			if mood == Mood.WINDUP and flat.length() > reach * 0.8 and _clock < _windup - 0.12:
 				wish = flat.normalized() * speed * 1.5
 		Mood.RECOVER:
-			if _clock > (0.95 if heavy else 0.7):
+			if _clock > _recovery():
 				_cooldown = lerpf(2.4, 0.7, stats["aggressiveness"]) * randf_range(0.8, 1.25)
 				_enter(Mood.CIRCLE)
 		Mood.STUNNED:
@@ -296,13 +309,44 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, wish.z, delta * 16.0) + _push.z * delta * 20.0
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 12.0 * delta
 	move_and_slide()
+	_being.walk(global_basis.inverse() * velocity)
 	if position.y < route[0].y - 12.0:
 		reset()
 
 
+## Un pas de ronde.
+func _patrol_step(speed: float, _delta: float) -> Vector3:
+	var goal := (to_global_route(_leg) - global_position).slide(Vector3.UP)
+	if goal.length() < 0.7 or _clock > 14.0:
+		_leg = (_leg + 1) % route.size()
+		_clock = 0.0
+		return Vector3.ZERO
+	return goal.normalized() * speed * 0.42
+
+
+func _gives_up(watched: bool, to: Vector3, flat: Vector3) -> bool:
+	return not watched or global_position.distance_to(to_global_route(0)) > LEASH or absf(to.y) > 3.5 or flat.length() > 18.0
+
+
+## Perd la trace : le spectre reprend sa ronde, soigné.
+func _lose() -> void:
+	hp = max_hp
+	_enter(Mood.PATROL)
+
+
+func _choose_attack(_flat: Vector3) -> void:
+	var tier: int = stats["ai_tier"]
+	_chain_left = 0 if tier < 2 else randi_range(0, 2 if tier >= 5 else 1)
+	_begin_attack(tier >= 3 and randf() < 0.32, 0.0)
+
+
+func _recovery() -> float:
+	return 0.95 if heavy else 0.7
+
+
 ## Vu de face, entendu en courant, ou touché du coude.
 func _notices(to: Vector3, flat: Vector3) -> bool:
-	if absf(to.y) > 2.4 or flat.length() > float(KINDS[kind][3]):
+	if absf(to.y) > 2.4 or flat.length() > float(base()[3]):
 		return false
 	var seen := flat.normalized().dot(global_basis.z) > 0.05
 	var heard := flat.length() < 1.5 or flat.length() < 7.0 and _player.is_loud()
@@ -319,8 +363,8 @@ func _call_neighbours() -> void:
 func _circle(flat: Vector3, speed: float) -> Vector3:
 	var d := flat.length()
 	var dir := flat / maxf(d, 0.01)
-	var wish := dir * clampf((d - RING) * 1.4, -1.0, 1.0) * speed
-	if d < RING + 2.0:
+	var wish := dir * clampf((d - ring) * 1.4, -1.0, 1.0) * speed
+	if d < ring + 2.0:
 		wish += dir.cross(Vector3.UP) * _side * speed * 0.35
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		var gap := global_position - g.global_position
@@ -347,7 +391,7 @@ func _think_guard(flat: Vector3, delta: float) -> void:
 			guarding = false
 			_guard_for = randf_range(1.6, 3.4)
 			_being.gesture(&"hover_drift")
-	elif stats["ai_tier"] >= 3 and _guard_for <= 0.0 and flat.length() < RING + 0.6:
+	elif stats["ai_tier"] >= 3 and _guard_for <= 0.0 and flat.length() < ring + 0.6:
 		guarding = true
 		_guard_for = randf_range(1.0, 1.9)
 		_being.gesture(&"guard")
@@ -371,12 +415,12 @@ func _windup_step(to: Vector3, flat: Vector3, delta: float) -> void:
 	_face(flat, delta * (7.0 if _clock < _windup - 0.15 else 1.0))
 	if _clock < _windup:
 		return
-	if flat.length() < STRIKE + 0.55 and absf(to.y) < 1.8 and flat.normalized().dot(global_basis.z) > 0.35:
-		var out := _player.take_hit(float(KINDS[kind][2]) * float(stats["dmg_mult"]) * (1.6 if heavy else 1.0), global_position, self)
+	if flat.length() < reach + 0.55 and absf(to.y) < 1.8 and flat.normalized().dot(global_basis.z) > arc:
+		var out := _player.take_hit(float(base()[2]) * float(stats["dmg_mult"]) * (1.6 if heavy else 1.0), global_position, self)
 		if out == &"parry":
 			parried()
 			return
-	if _chain_left > 0 and flat.length() < STRIKE + 1.4:
+	if _chain_left > 0 and flat.length() < reach + 1.4:
 		_chain_left -= 1
 		_begin_attack(false, 0.0)
 	else:
