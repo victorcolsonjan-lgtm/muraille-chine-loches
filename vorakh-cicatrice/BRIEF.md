@@ -20,3 +20,10 @@
 - [ ] Créatures de l'Ossuaire
 - [ ] Créatures de la Carrière
 - [ ] Boss
+
+## État au 24 décembre (ce qui est fait et vérifié)
+- Territoire continu : tous les chemins parcourus par un robot dans les deux sens ; 8 lanternes, 6 éclats et 45 créatures atteignables à pied.
+- Histoire jouée du début à la fin par le robot : trois boss, choix, fin, mort et retour à la lanterne.
+- Cinq mouvements de Vaelen, combats, parade, esquive, exécution, trois boss : vérifiés sur images.
+- Sauvegarde, reprise, clavier, disposition tactile portrait et paysage : vérifiés.
+- Pas vérifié : fluidité sur une vraie carte graphique, écoute des sons, manette réelle, équilibre avec un vrai joueur.

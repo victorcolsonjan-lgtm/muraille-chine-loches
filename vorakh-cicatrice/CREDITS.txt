@@ -1,9 +1,9 @@
-Vorakh : La Fracture - ressources utilisées
+Vorakh : La Cicatrice des Anciens - ressources utilisées
 
 Corps de base des personnages : MakeHuman et ses contributeurs, licence CC0.
 Certaines matières (sols, murs, écorce, tissus) : Poly Haven (polyhaven.com), licence CC0.
 Mouvements humains : données de mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), base créée avec un financement NSF EIA-0196217, usage libre.
 Moteur 3D : three.js, licence MIT, https://github.com/mrdoob/three.js
 Polices : Cinzel et Alegreya, licence SIL Open Font License (voir le dossier pol).
-Musique : composée pour ce jeu, sans extrait ni mélodie existante.
-Le reste (armures, armes, cour, lumière, code, sons, textes) a été créé pour ce jeu.
+Musiques, bruitages et cris : repris de Vorakh : Le Dernier Roi, composés pour ce jeu, sans extrait ni mélodie existante.
+Le reste (architecture, relief, créatures sculptées, armures, armes, lumière, code, textes) a été créé pour ce jeu.

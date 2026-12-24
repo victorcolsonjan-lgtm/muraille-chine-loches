@@ -56,11 +56,12 @@ export const U = {
   uT: { value: 0 }, uCam: { value: new V3() }, uSA: { value: SOLEILS[0] }, uSB: { value: SOLEILS[1] }, uCoupe: { value: -999 },
   tF: { value: image('fissures') }, tG1: { value: null }, tG2: { value: null },
   tS0: { value: null }, tS1: { value: null }, uM0: { value: new THREE.Matrix4() }, uM1: { value: new THREE.Matrix4() }, uSP: { value: 1 / 2048 },
+  uLP: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLC: { value: Array.from({ length: 4 }, () => new V3()) },
   tSH: { value: null }, uSH: { value: new THREE.Matrix4() },
 };
 
 export const COMMUN = `
-uniform float uT,uSP,uCoupe;uniform vec3 uCam,uSA,uSB;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;
+uniform float uT,uSP,uCoupe;uniform vec3 uCam,uSA,uSB;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;uniform vec4 uLP[4];uniform vec3 uLC[4];
 float cou(float z){return 6.*sin(z*.03)+3.*sin(z*.071+1.);}
 // 0 : l'Ossuaire, 1 : la Carrière. Entre les deux, la Cicatrice mêle les roches sur une soixantaine de mètres.
 float monde(vec3 p){float n=texture2D(tF,p.xz*.011).b*.6+texture2D(tF,p.xz*.043+p.y*.02).b*.4;return smoothstep(-30.,24.,p.x-cou(p.z)+(n-.5)*46.+p.y*-.10);}
@@ -98,7 +99,7 @@ if(bs<.99)c+=eclat(uSA,vec3(1.7,2.35,2.75)*(1.-bs),N,V,df,F0,ro,nv,so)*carte(tS0
 if(bs>.01)c+=eclat(uSB,vec3(3.7,2.55,1.70)*bs,N,V,df,F0,ro,nv,so)*carte(tS1,uM1,pd,M);
 c*=oh;float vi=mix(mix(.55,1.,jo),mix(.55,1.,jo),b);
 vec3 hi=mix(vec3(.31,.475,.560),vec3(.33,.250,.215),b)*vi,lo=mix(vec3(.115,.225,.255),vec3(.235,.135,.095),b)*mix(.7,1.,jo);
-vec3 amb=mix(lo,hi,N.y*.5+.5)*ao,lu=lueurs(P,N)*mix(.55,1.,ao);c+=df*(amb+lu);
+vec3 amb=mix(lo,hi,N.y*.5+.5)*ao,lu=lueurs(P,N)*mix(.55,1.,ao);c+=df*(amb+lu);for(int i=0;i<4;i++){vec3 l=uLP[i].xyz-P;float d2=dot(l,l),w=max(0.,1.-d2/(uLP[i].w*uLP[i].w));if(w>0.){l*=inversesqrt(d2+1e-4);float at=w*w/(1.+d2*.30);c+=uLC[i]*at*(df*(max(0.,dot(N,l))*.8+.2)+F0*pow(max(0.,dot(N,normalize(l+V))),mix(60.,8.,ro))*(1.-ro)*1.5);}}
 vec3 R=reflect(-V,N),Fe=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);vec3 en=cielBas(normalize(vec3(R.x,max(R.y,.02),R.z)),mix(b,cote(R),.5))*mix(.22,1.,jo);en=mix(en,mix(lo,hi,.5)*.7+lu*.5,max(smoothstep(.25,-.25,R.y),ro*.45));
 return c+en*Fe*ao+lu*F0*(1.-ro)*1.6;}
 vec3 chaud(float t){return vec3(4.2,.95,.10)*smoothstep(.0,.55,t)*t+vec3(2.4,1.9,.55)*pow(max(0.,t),4.);}
