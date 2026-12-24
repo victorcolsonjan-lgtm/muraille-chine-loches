@@ -1,10 +1,11 @@
-# Vorakh : les six monuments (Godot 4.4 ou plus récent)
+# Vorakh (Godot 4.5 ou plus récent)
 
-Une carte compacte : six monuments autour d'une place, tous visitables, sans écran de chargement.
+Une carte compacte de treize lieux, tous visitables, sans écran de chargement. Dix quêtes obligatoires, une facultative, deux fins.
+Histoire et verrous : `BIBLE.md`. Matières, combat, mercenaires : `TECHNIQUE.md`.
 Vaelen se joue à la troisième personne et monte un cheval à taille réelle (1,65 m au garrot).
 
 ## Lancer
-1. Installer Godot 4.4+ (version standard) : https://godotengine.org/download
+1. Installer Godot 4.5+ (version standard) : https://godotengine.org/download
 2. Dans Godot : **Importer**, choisir `project.godot`, laisser l'import se terminer.
 3. **F5** lance la carte (`scenes/World.tscn`).
 
@@ -13,6 +14,10 @@ Vaelen se joue à la troisième personne et monte un cheval à taille réelle (1
 | Marcher, courir | ZQSD ou WASD, Maj | stick gauche, clic du stick |
 | Sauter | Espace | A |
 | Agir, monter, descendre | E | X |
+| Coup léger, coup lourd | F, R | |
+| Garde et parade, esquive | Q, C | |
+| Regard de l'aigle | T | |
+| Changer de qualité graphique | F9 | |
 | Voir par ses yeux | V | clic du stick droit |
 | Abandonner la quête | J | Select |
 
@@ -36,7 +41,8 @@ Vaelen se joue à la troisième personne et monte un cheval à taille réelle (1
 ## Vérifier
 ```
 godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- logique
-godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- crypte 0
+godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- q05_crypt_roots 0
 godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- cheval
+godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- matieres
 ```
-Monuments : `cathedrale`, `tour_balise`, `porte_statues`, `crypte`, `ruines`, `forteresse`. Le dernier chiffre est le choix final (0 ou 1).
+Autres essais : `combat`, `mercenaires`, `zones`, et chaque quête par son nom (`data/quests/`). Le chiffre est le choix final (0 ou 1) ; ajouter `prime` pour la jouer avec des mercenaires aux trousses.

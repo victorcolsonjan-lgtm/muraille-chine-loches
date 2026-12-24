@@ -199,6 +199,8 @@ func _stand(title: String, at: Vector3) -> void:
 func _night() -> void:
 	var e := Environment.new()
 	InteriorBase.configure_environment(e, { "sky": Color(0.03, 0.04, 0.06), "ambient": Color(0.42, 0.55, 0.78), "ambient_energy": 0.55, "fog": Color(0.115, 0.155, 0.21), "fog_density": 0.03, "volumetric": 0.012, "exposure": 1.35 })
+	if RenderingServer.get_current_rendering_method() != "forward_plus": # huit lumières par objet au plus : le clair de lune compense
+		e.ambient_light_energy = 1.3
 	var sky := WorldSky.new()
 	add_child(sky)
 	sky.setup(e)
