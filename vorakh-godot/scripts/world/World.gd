@@ -237,9 +237,11 @@ func _build_square() -> void:
 	b.rocks(Vector3(34, 0, 23.4), Vector3(61.4, 0, 23.4), 8, 4.0, "rock", true, true)
 	b.rocks(Vector3(70.6, 0, 23.4), Vector3(86, 0, 23.4), 8, 4.0, "rock", true, true)
 	_roads(b)
+	b.biome = &"lave"
 	b.rocks(Vector3(-24, 0, -19.6), Vector3(-34, 0, -19.6), 18, 6.0, "basalt", true, true)
 	b.rocks(Vector3(17, -24, 71), Vector3(-16, 0, 72), 12, 6.0, "rock", false, true)
 	b.rocks(Vector3(-15.6, 0, 58), Vector3(-15.6, 0, 70), 9, 4.0, "rock", true, true)
+	b.biome = &"lave"
 	# le volcan au-dessus de la forge
 	for i in 34:
 		var a := TAU * i / 34
@@ -258,6 +260,7 @@ func _build_square() -> void:
 		b.light(Vector3(-17, 14, z), Color(1.0, 0.36, 0.08), 9.0, 20.0)
 		b.brazier(Vector3(-19.5, 0, 4 + signf(z - 4) * 7.5), 1.5)
 	b.light(Vector3(-24, 5, 4), Color(1.0, 0.4, 0.1), 9.0, 18.0)
+	b.biome = &"neige"
 	# tertre de la crypte
 	b.rocks(Vector3(20.5, 0, -16.6), Vector3(29, 0, -16.6), 3.6, 2.6, "rock", false, true)
 	b.rocks(Vector3(21, 0, -8.4), Vector3(27, 0, -8.4), 3.0, 1.8, "rock", false, true)
@@ -269,14 +272,19 @@ func _build_square() -> void:
 
 ## Routes des laves et du hameau, de part et d'autre de la porte ; muret des ruines ; ceinture de la cité des neiges.
 func _roads(b: InteriorBuilder) -> void:
+	b.biome = &"lave"
 	b.floor_rect(-34, -24, -69, -17, 0.0, "basalt", 2.0)
+	b.biome = &"fantome"
 	b.floor_rect(24, 33.2, -60, -17, 0.0, "mud", 2.4)
+	b.biome = &"lave"
 	b.rocks(Vector3(-34.6, 0, -18), Vector3(-34.6, 0, -50.4), 9, 5.0, "basalt", true)
 	b.rocks(Vector3(-24, 0, -69.6), Vector3(-34, 0, -69.6), 9, 5.0, "basalt", true)
 	b.rocks(Vector3(-23.4, 0, -44.5), Vector3(-23.4, 0, -69), 9, 5.0, "basalt", true)
+	b.biome = &"fantome"
 	b.rocks(Vector3(23.4, 0, -44.5), Vector3(23.4, 0, -60), 8, 4.6, "ruin", true)
 	b.rocks(Vector3(23.4, 0, -60.4), Vector3(36, 0, -60.4), 8, 4.6, "ruin", true)
 	b.rocks(Vector3(36, 0, -27), Vector3(36, 0, -18), 8, 4.6, "ruin", true)
+	b.biome = &"lave"
 	for z: float in [-30.0, -40.0, -56.0]:
 		b.brazier(Vector3(-32, 0, z), 1.0)
 		Kit.lamp(b, Vector3(25.4, 0, z), PI / 2)
@@ -285,11 +293,13 @@ func _roads(b: InteriorBuilder) -> void:
 		b.lava_vein(p, p + Vector3(b.rng.randf_range(-1.5, 1.5), 0, -2.6), 0.12)
 	Kit.dead_tree(b, Vector3(31.4, 0, -33), 6.0)
 	Kit.dead_tree(b, Vector3(26.0, 0, -50), 5.0)
+	b.biome = &"ruines"
 	# ruines : muret percé d'une seule porte
 	for e: float in [-1.0, 1.0]:
 		b.wall(Vector3(e * 3.2, 0, 18.4), Vector3(e * 14.4, 0, 18.4), 3.4, 1.0)
 		b.crenels(Vector3(e * 4.0, 3.4, 18.4), Vector3(e * 14.4, 3.4, 18.4), 0.7, 0.4)
 		b.box(Vector3(e * 3.9, 2.6, 18.4), Vector3(1.6, 5.2, 1.6), "stone")
+	b.biome = &"neige"
 	# devant la cité des neiges
 	b.rocks(Vector3(-22, 0, -89.4), Vector3(5.6, 0, -89.4), 8, 5.0, "rock", true, true)
 	b.rocks(Vector3(11.4, 0, -89.4), Vector3(39, 0, -89.4), 8, 5.0, "rock", true, true)

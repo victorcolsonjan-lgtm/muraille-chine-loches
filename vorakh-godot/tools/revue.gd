@@ -3,9 +3,11 @@ extends Node3D
 
 
 func _ready() -> void:
+	MaterialLibrary.unpacked = true
 	var a := OS.get_cmdline_user_args()
-	var s := (load("res://scenes/Personnages.tscn") as PackedScene).instantiate()
-	s.set("sculpted", a.size() < 2)
+	var s := (load("res://scenes/%s.tscn" % ("Assemblee" if a.has("assemblee") else "Personnages")) as PackedScene).instantiate()
+	if not a.has("assemblee"):
+		s.set("sculpted", a.size() < 2)
 	add_child(s)
 	for i in 8:
 		await get_tree().process_frame

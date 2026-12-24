@@ -55,6 +55,7 @@ func _ready() -> void:
 	quest = QuestManager.quest_for_monument(StringName(monument_id))
 	builder = InteriorBuilder.new(hash(monument_id))
 	builder.name = "Volumes"
+	builder.biome = MaterialLibrary.PLACES[StringName(monument_id)]
 	region.add_child(builder)
 	plan.build(builder)
 	builder.finish()
@@ -163,6 +164,7 @@ static func configure_environment(e: Environment, m: Dictionary) -> void:
 	e.volumetric_fog_enabled = m.get("volumetric", 0.0) > 0.0
 	e.volumetric_fog_length = 60.0
 	tune_environment(e, m)
+	MobileGraphicsManager.tune(e)
 
 
 static func tune_environment(e: Environment, m: Dictionary) -> void:

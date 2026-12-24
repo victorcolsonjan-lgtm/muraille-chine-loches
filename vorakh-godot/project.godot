@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 QuestManager="*res://scripts/quests/QuestManager.gd"
 Campaign="*res://scripts/campaign/Campaign.gd"
 ACQuestDirector="*res://scripts/ac_quests/ac_quest_director.gd"
+MobileGraphicsManager="*res://scripts/graphics/mobile_graphics_manager.gd"
 MercenaryManager="*res://scripts/mercenaries/mercenary_manager.gd"
 
 [display]
@@ -26,7 +27,25 @@ common/physics_ticks_per_second=60
 world/map_use_async_iterations=false
 world/region_use_async_iterations=false
 
+[shader_globals]
+
+q_normal={
+"type": "float",
+"value": 1.0
+}
+q_emission={
+"type": "float",
+"value": 1.0
+}
+
 [rendering]
+
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_s3tc_bptc=true
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/use_debanding=true
 anti_aliasing/quality/msaa_3d=1
 occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2

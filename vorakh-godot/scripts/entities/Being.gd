@@ -8,37 +8,6 @@ const GHOSTS := {
 	"neige": Color(0.55, 0.82, 1.0), "mineur": Color(0.35, 0.95, 0.8), "banshee": Color(0.3, 1.0, 0.85),
 	"revenant": Color(0.4, 0.9, 1.0), "braises": Color(1.0, 0.38, 0.06), "ciel": Color(0.62, 0.45, 1.0),
 }
-const GHOST_SHADER := "shader_type spatial;
-render_mode cull_back, depth_draw_always, blend_mix, specular_schlick_ggx;
-uniform vec3 aura : source_color = vec3(0.4, 0.9, 1.0);
-uniform float body = 0.8;
-uniform float glow = 0.0;
-uniform float vanish : hint_range(0.0, 1.0) = 0.0;
-uniform float hurt = 0.0;
-uniform float pivot = 0.0;
-varying vec3 world;
-varying float low;
-float hash(vec3 p) { return fract(sin(dot(floor(p), vec3(12.99, 78.23, 37.72))) * 43758.5); }
-void vertex() {
-	float y = VERTEX.y + pivot;
-	low = smoothstep(1.0, 0.1, y);
-	VERTEX.x += (sin(TIME * 2.3 + y * 6.0) * 0.045 + sin(TIME * 3.7 + y * 11.0) * 0.018) * low;
-	VERTEX.z += (cos(TIME * 1.9 + y * 5.0) * 0.04 - 0.05) * low;
-	VERTEX += NORMAL * vanish * 0.05;
-	world = VERTEX + vec3(0.0, pivot, 0.0);
-}
-void fragment() {
-	float f = pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 2.2);
-	float n = hash(world * 38.0) * 0.6 + hash(world * 17.0) * 0.4;
-	if (n < vanish * 1.05) { discard; }
-	ALBEDO = COLOR.rgb * COLOR.rgb * 0.55;
-	ROUGHNESS = 0.6;
-	SPECULAR = 0.3;
-	EMISSION = COLOR.rgb * COLOR.rgb * 0.10 + mix(COLOR.rgb, aura, 0.5) * glow * 1.5 + aura * f * 0.42 + aura * smoothstep(0.12, 0.0, n - vanish) * step(0.01, vanish) * 3.0 + vec3(1.0, 0.9, 0.8) * hurt;
-	ALPHA = clamp(mix(body, 0.25, low * 0.8) + f * 0.25 + glow, 0.0, 1.0);
-}"
-
-static var _shared := {}
 
 @export var kind := "neige"
 
@@ -49,6 +18,8 @@ var sockets := {}
 var tree: AnimationTree
 var player: AnimationPlayer
 var _ghost_mats: Array[ShaderMaterial] = []
+var _veil: ShaderMaterial
+var _twitch_left := 0.0
 
 
 func _ready() -> void:
@@ -61,7 +32,7 @@ func _ready() -> void:
 		parts[String(m.name)] = m
 		for i in m.mesh.get_surface_count():
 			var source := m.mesh.surface_get_material(i) as StandardMaterial3D
-			m.set_surface_override_material(i, _ghost_material(source.resource_name, m.position.y) if is_ghost else _entity_material(source))
+			m.set_surface_override_material(i, _ghost_material(source.resource_name, m.position.y) if is_ghost else MaterialLibrary.body(source, 0.44, true))
 	# tout suit le tronc : la tête et les bras se penchent avec lui
 	for id in parts:
 		if id != "corps":
@@ -73,38 +44,8 @@ func _ready() -> void:
 
 
 func _ghost_material(slot: String, pivot: float) -> ShaderMaterial:
-	if not _shared.has("ghost"):
-		var shader := Shader.new()
-		shader.code = GHOST_SHADER
-		_shared["ghost"] = shader
-	var mat := ShaderMaterial.new()
-	mat.shader = _shared["ghost"]
-	mat.set_shader_parameter("aura", GHOSTS[kind])
-	mat.set_shader_parameter("body", 0.96 if kind == "revenant" else 0.84)
-	mat.set_shader_parameter("glow", 0.9 if slot == "lueur" else 0.0)
-	mat.set_shader_parameter("pivot", pivot)
+	var mat := MaterialLibrary.spirit(GHOSTS[kind], 0.96 if kind == "revenant" else 0.84, 0.9 if slot == "lueur" else 0.0, pivot)
 	_ghost_mats.append(mat)
-	return mat
-
-
-static func _entity_material(source: StandardMaterial3D) -> StandardMaterial3D:
-	var slot := source.resource_name
-	if _shared.has(slot):
-		return _shared[slot]
-	var mat := source.duplicate() as StandardMaterial3D
-	mat.vertex_color_use_as_albedo = true
-	if slot == "lueur":
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1.35, 1.2, 1.1)
-	else:
-		mat.albedo_color = Color(0.42, 0.42, 0.43)
-		mat.normal_enabled = true
-		mat.normal_texture = InteriorBuilder._noise(true)
-		mat.normal_scale = 0.8
-		mat.uv1_triplanar = true
-		mat.uv1_scale = Vector3.ONE * (3.4 if slot in ["laiton", "fer"] else 5.5)
-		mat.metallic_specular = 0.35
-	_shared[slot] = mat
 	return mat
 
 
@@ -128,8 +69,29 @@ func set_hurt(v: float) -> void:
 		mat.set_shader_parameter("hurt", v)
 
 
+## Tressaillement surréel (SURREAL_TWITCH, garde brisée, exécution) : le liseré s'embrase et le corps se déchire.
+func set_twitch(v: float) -> void:
+	if is_ghost:
+		for mat in _ghost_mats:
+			mat.set_shader_parameter("twitch", v)
+		return
+	if _veil == null:
+		_veil = MaterialLibrary.spirit(Color(0.62, 0.35, 1.0), 0.0)
+	_veil.set_shader_parameter("twitch", v)
+	for id in parts:
+		(parts[id] as MeshInstance3D).material_overlay = _veil if v > 0.01 else null
+
+
+func _process(delta: float) -> void:
+	if _twitch_left > 0.0:
+		_twitch_left -= delta
+		set_twitch(clampf(_twitch_left / 0.4, 0.0, 1.0))
+
+
 ## Joue un état par son nom.
 func gesture(clip: StringName, restart := false) -> void:
+	if clip in [&"glitch_twitch", &"broken", &"executed"]:
+		_twitch_left = 0.55 if clip == &"glitch_twitch" else 1.1
 	var playback := tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 	if restart:
 		playback.start(clip)

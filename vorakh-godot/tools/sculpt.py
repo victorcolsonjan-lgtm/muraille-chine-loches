@@ -14,6 +14,17 @@ def bruit(p):
     return sum(a * np.sin(p @ w + o) for w, o, a in W) / 4
 
 
+def plis(p):
+    """Plis d'étoffe : crêtes qui ondulent et se croisent, tantôt serrées, tantôt lisses. 0..1, 1 sur la crête."""
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    a = np.arctan2(x, z + .02)
+    v = 1.4 * np.sin(9 * x + 4 * y) + 1.1 * np.sin(13 * z - 7 * y + 1) + .7 * np.sin(23 * x + 17 * z + 11 * y)
+    r1 = (1 - np.abs(np.sin(29 * y + 2.2 * np.sin(a * 2 + 5 * y) + v))) ** 1.6
+    r2 = (1 - np.abs(np.sin(17 * y - 5 * a + 1.3 * v + 2))) ** 2
+    m = .5 + .5 * np.sin(8 * x - 6 * y + 7 * z + 1.7) * np.sin(11 * y + 5 * x)
+    return r1 * m + r2 * (1 - m) * .9
+
+
 def rgb(h):
     c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
     return np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -27,6 +38,8 @@ def rot(v, a):
 
 
 class Piece:
+    plis = .0075  # hauteur des plis d'étoffe, en mètres
+
     def __init__(self, nom, pivot=(0, 0, 0), vox=.012, tris=9000):
         self.nom, self.pivot, self.vox, self.tris, self.q = nom, np.array(pivot, float), vox, tris, []
 
@@ -253,14 +266,26 @@ class Piece:
             e = np.full(len(p), 1e9); e[ok] = np.abs(fn(p[ok])) + (.002 if cut else 0)
             w = e < best
             best = np.where(w, e, best); col[w] = c; mat[w] = names.index(m)
-        nr = np.zeros_like(p)
-        t = p[f]; fn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        def normales(p):
+            nr = np.zeros_like(p); t = p[f]; fn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+            for i in range(3):
+                np.add.at(nr, f[:, i], fn)
+            return nr / (np.linalg.norm(nr, axis=1, keepdims=True) + 1e-12), t, fn
+        # relief propre à chaque matière : plis de l'étoffe et du cuir, coups dans l'acier
+        etoffe = np.isin(mat, [names.index("tissu"), names.index("cuir")]) * np.where(mat == names.index("cuir"), .45, 1.)
+        fer = np.isin(mat, [names.index("acier"), names.index("fer")])
+        pl = plis(p + self.pivot)
+        nr, t, fn = normales(p)
+        sens = -1 if (fn * (t.mean(1) - p.mean(0))).sum() < 0 else 1
+        coups = np.clip(bruit(p * 1.9 + 3) - .45, 0, 1)
+        p = p + sens * nr * ((pl - .4) * self.plis * etoffe - .006 * coups * fer)[:, None]
+        t = p[f]; nr = np.zeros_like(p); fn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
         for i in range(3):
             np.add.at(nr, f[:, i], fn)
         nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-12
         if (fn * (t.mean(1) - p.mean(0))).sum() < 0:
             nr, f = -nr, f[:, ::-1]
-        lum = np.clip(1.32 - 1.25 * ao, .22, 1.1) * (1 + .22 * bruit(p * 2.3)) * (1 + .10 * bruit(p * 7))
+        lum = np.clip(1.32 - 1.25 * ao, .22, 1.1) * (1 + .22 * bruit(p * 2.3)) * (1 + .10 * bruit(p * 7)) * (1 + etoffe * (.5 * pl - .22))
         glow = mat == names.index("lueur")
         col = np.where(glow[:, None], col, col * lum[:, None])
         fm = np.where((mat[f] == names.index("lueur")).sum(1) >= 2, names.index("lueur"), np.median(mat[f], 1).astype(int))

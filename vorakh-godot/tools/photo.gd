@@ -8,6 +8,8 @@ func _ready() -> void:
 	World.skip_title = true
 	Campaign.checkpoint_path = "user://photo_reprise.json"
 	var args := OS.get_cmdline_user_args()
+	MaterialLibrary.unpacked = true
+	get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_DISABLED
 	var world: World = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 	add_child(world)
 	await get_tree().process_frame
@@ -42,5 +44,5 @@ func _ready() -> void:
 			world._process(0.5)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args[0], name_])
-		print(name_, " appels ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		print(name_, " ", MobileGraphicsManager.report(), " appels ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	get_tree().quit()

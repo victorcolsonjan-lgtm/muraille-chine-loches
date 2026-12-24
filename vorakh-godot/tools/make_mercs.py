@@ -194,35 +194,57 @@ def bras(c, manche, brassard, gant, g=1., nu=False, avant_nu=False, lac=5, ouver
     return b.main((x, 1.06, .004), (0, -1, .10), gant, 1.12 * min(g, 1.1), mat=m, up=(-e, 0, 0), open_=ouverte)
 
 
-def tete(peau, barbe=None, cheveux=None, masque=None, tris=9000, longue=0.):
-    """Vrai visage : front, arcades, nez, pommettes, mâchoire, oreilles."""
-    h = P("tete", "tete", .0042, tris)
+def tete(peau, barbe=None, cheveux=None, masque=None, tris=17000, longue=0.):
+    """Visage d'homme : crâne, tempes, arcades, paupières, globe et iris, nez à narines, pommettes, lèvres, mâchoire, barbe en mèches."""
+    h = P("tete", "tete", .0029, tris)
     c = V([0, 1.70, .012])
-    h.ell(c + [0, .028, -.018], (.074, .092, .092), peau, "chair", .02).ell(c + [0, -.045, .022], (.055, .060, .058), peau, "chair", .03)
-    h.ell(c + [0, -.092, .046], (.026, .020, .022), peau, "chair", .02).cap(c + [0, -.12, -.01], c + [0, -.05, -.015], .050, .052, peau, "chair", .03)
+    k = lambda *a: c + V(a)
+    rouge = "a97c66" if not masque else peau
+    # masses
+    h.ell(k(0, .030, -.020), (.0735, .090, .092), peau, "chair", .02).ell(k(0, .040, .030), (.058, .052, .045), peau, "chair", .02)
+    h.ell(k(0, -.040, .024), (.054, .062, .054), peau, "chair", .025).ell(k(0, -.092, .054), (.021, .017, .019), peau, "chair", .016)
+    h.cap(k(0, -.12, -.01), k(0, -.05, -.015), .050, .052, peau, "chair", .03)
     for e in (-1, 1):
-        h.cap(c + [e * .012, .026, .076], c + [e * .052, .026, .055], .0105, .010, peau, "chair", .010)
-        h.cap(c + [e * .014, .030, .083], c + [e * .050, .033, .064], .0055, .0035, cheveux or "3a2c20", "poil", .003)
-        h.ell(c + [e * .044, -.020, .048], (.021, .016, .020), peau, "chair", .02)
-        h.ell(c + [e * .031, .005, .084], (.0150, .0068, .016), "20120e", "chair", .007, True)
-        h.ell(c + [e * .031, .006, .062], .0135, "8c8478", "chair", .001).ell(c + [e * .030, .005, .0718], .0066, "10161a", "chair", .0005)
-        h.cap(c + [e * .016, .0135, .080], c + [e * .047, .012, .070], .0062, .0055, peau, "chair", .004)
-        h.ell(c + [e * .075, -.004, -.006], (.010, .026, .016), peau, "chair", .008)
-        h.cap(c + [e * .040, -.06, .035], c + [e * .062, -.03, -.005], .018, .020, peau, "chair", .02)
-    h.cap(c + [0, .018, .080], c + [0, -.020, .099], .0075, .011, peau, "chair", .009)
-    for e in (-1, 1):
-        h.ell(c + [e * .011, -.024, .090], (.0085, .007, .009), peau, "chair", .005)
+        h.cap(k(e * .058, -.035, -.006), k(e * .050, -.074, .012), .017, .016, peau, "chair", .018).cap(k(e * .050, -.074, .012), k(e * .014, -.095, .050), .015, .013, peau, "chair", .016)
+        h.ell(k(e * .045, -.016, .044), (.020, .015, .019), peau, "chair", .024).ell(k(e * .036, -.026, .058), (.015, .013, .010), rouge, "chair", .020)
+        h.ell(k(e * .050, -.048, .058), (.010, .015, .010), peau, "chair", .016, True)  # creux de la joue
+        h.cap(k(e * .010, .025, .081), k(e * .046, .029, .062), .0105, .0085, peau, "chair", .010)  # arcade
+        h.ell(k(e * .032, .004, .084), (.0165, .0100, .012), peau, "chair", .009, True)  # orbite
+        h.ell(k(e * .032, .004, .0655), .0128, "8f877b", "chair", .0004).ell(k(e * .0315, .0035, .0755), (.0062, .0062, .0040), "35505c", "chair", .0003).ell(k(e * .0315, .0035, .0782), (.0030, .0030, .0020), "050505", "chair", .0002)
+        haut = [(.0175, .0010, .0745), (.023, .0066, .0792), (.032, .0082, .0802), (.041, .0062, .0757), (.0475, .0015, .0675)]
+        bas = [(.0175, .0010, .0745), (.024, -.0034, .0777), (.032, -.0048, .0782), (.041, -.0032, .0737), (.0475, .0015, .0675)]
+        h.path([k(e * x, y, z) for x, y, z in haut], .0036, .0032, peau, "chair", .0025).path([k(e * x, y, z) for x, y, z in bas], .0022, .0022, peau, "chair", .0025)
+        h.path([k(e * x, y - .0022, z + .0012) for x, y, z in haut[1:]], .0011, .0010, "20120c", "poil", .0004)  # cils
+        for i in range(9):  # sourcil, poil par poil
+            t = i / 8
+            q = k(e * (.013 + .038 * t), .0285 + .0065 * np.sin(t * 2.2), .0915 - .022 * t ** 1.6)
+            h.cap(q, q + [e * .0085, .0030 - .004 * t, -.002], .0036, .0018, cheveux or "3a2c20", "poil", .0008)
+        h.ell(k(e * .0105, -.024, .0905), (.0078, .0068, .0095), peau, "chair", .004).ell(k(e * .0062, -.0305, .0945), (.0034, .0030, .0052), "2a120e", "chair", .0015, True)  # narine
+        h.cap(k(e * .017, -.023, .084), k(e * .029, -.050, .073), .0022, .0016, peau, "chair", .004, True)  # sillon
+        h.ell(k(e * .0755, -.002, -.008), (.008, .027, .016), peau, "chair", .006).ell(k(e * .083, .001, -.004), (.004, .017, .009), rouge, "chair", .004, True).ell(k(e * .0765, -.024, -.002), (.006, .008, .007), peau, "chair", .004)
+        h.cap(k(e * .046, -.085, -.030), k(e * .014, -.150, .030), .0105, .009, peau, "chair", .014)  # muscle du cou
+    h.path([k(0, .020, .0835), k(0, .004, .0915), k(0, -.012, .0990)], .0072, .0080, peau, "chair", .007).ell(k(0, -.0195, .1010), (.0098, .0088, .0095), rouge, "chair", .005)
     if not masque:
-        h.cap(c + [-.019, -.052, .076], c + [.019, -.052, .076], .0052, .0052, "8a4c40", "chair", .004).cap(c + [-.018, -.0475, .080], c + [.018, -.0475, .080], .0012, .0012, "2a1210", "chair", .002, True)
+        h.path([k(-.024, -.0525, .0745), k(-.010, -.0480, .0850), k(0, -.0495, .0865), k(.010, -.0480, .0850), k(.024, -.0525, .0745)], .0036, .0036, "8d6151", "chair", .003)
+        h.path([k(-.021, -.0555, .0750), k(0, -.0595, .0855), k(.021, -.0555, .0750)], .0042, .0042, "966757", "chair", .003)
+        h.path([k(-.024, -.0530, .0790), k(0, -.0532, .0900), k(.024, -.0530, .0790)], .0010, .0010, "240e0c", "chair", .0012)
     if barbe:
-        for i in range(46):
-            t = (i % 23) / 22 * 2 - 1
-            a = t * 1.45
-            r = i // 23
-            p = c + [np.sin(a) * (.060 - r * .012), -.052 - r * .022 - .012 * np.cos(a), .020 + np.cos(a) * (.052 - r * .006)]
-            h.cap(p, p + [np.sin(a) * .004, -.030 - longue * np.cos(a * .8) * (1 + .25 * (i % 3)), .012 * np.cos(a)], .0125, .004, barbe, "poil", .008)
+        g = np.random.default_rng(9)
+        for i in range(190):
+            a = g.uniform(-1.5, 1.5); t = g.random() ** .8
+            y = -.040 - .052 * t - .010 * np.cos(a)
+            r = V([np.sin(a) * (.0615 - .020 * t), y, .018 + np.cos(a) * (.0600 - .004 * t)])
+            L = (.013 + .015 * t + longue * t * max(0, np.cos(a * .9)) * 1.25) * g.uniform(.75, 1.2)
+            o = V([np.sin(a) * .15 - r[0] * 2.2 * t, -1, .28 * np.cos(a)]); o /= np.linalg.norm(o)
+            if abs(a) < .50 and -.062 < y < -.040:
+                continue
+            q = c + r
+            h.path([q, q + o * L * .55 + [0, 0, .002], q + o * L], .0052, .0016, barbe, "poil", .0022)
         for e in (-1, 1):
-            h.cap(c + [e * .004, -.036, .092], c + [e * .030, -.056, .074], .0065, .004, barbe, "poil", .005)
+            for i in range(9):
+                t = i / 8
+                q = k(e * (.003 + .022 * t), -.0385 - .006 * t, .0915 - .013 * t)
+                h.cap(q, q + [e * .010, -.0125 - .006 * t, -.004], .0040, .0016, barbe, "poil", .0016)
     return h
 
 
@@ -419,11 +441,11 @@ def arbaletrier():
 @fait
 def massacreur():
     peau = "b98a70"
-    t = tronc(peau, 1.12, "chair", 16000, .0055)
+    t = tronc(peau, 1.12, "chair", 26000, .005)
     for e in (-1, 1):
-        t.ell((e * .085, 1.415, .098), (.090, .062, .052), peau, "chair", .02).ell((e * .165, 1.30, -.02), (.055, .13, .09), peau, "chair", .04)
+        t.ell((e * .088, 1.440, .094), (.088, .052, .044), peau, "chair", .030, a=(.25, 0, e * -.18)).ell((e * .165, 1.30, -.02), (.055, .13, .09), peau, "chair", .04)
         for i in range(3):
-            t.ell((e * .036, 1.31 - i * .060, .117 - i * .004), (.036, .028, .022), peau, "chair", .010)
+            t.ell((e * .035, 1.325 - i * .056, .119 - i * .004), (.033, .025, .017), peau, "chair", .009)
         t.cap((e * .015, 1.530, .072), (e * .15, 1.535, .050), .011, .010, peau, "chair", .015)
     g = np.random.default_rng(9)
     for i in range(16):  # cicatrices
@@ -440,7 +462,7 @@ def massacreur():
     for e in (-1, 1):
         j.path([(e * .06, 1.0, .135), (e * .15, .90, .12), (e * .20, .93, .02)], .016, .016, CU, "cuir", .006)
     j.chaine((.225, 1.0, .02), (.235, .42, .03), .020, "5a5650", mat="acier")
-    h = tete(peau, "3c2a1c", "3a2a1c", longue=.045, tris=11000)
+    h = tete(peau, "3c2a1c", "3a2a1c", longue=.045)
     c = V([0, 1.70, .012])
     h.ell(c + [0, .062, -.030], (.052, .064, .085), "3a2a1c", "poil", .006)
     for i in range(5):  # tresses plaquées

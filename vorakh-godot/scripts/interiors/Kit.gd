@@ -358,7 +358,7 @@ static func lavafall(b: InteriorBuilder, top: Vector3, h: float, w: float, yaw :
 	var q := QuadMesh.new()
 	q.size = Vector2(w, h)
 	m.mesh = q
-	var mat := InteriorBuilder._lava_material().duplicate() as ShaderMaterial
+	var mat := MaterialLibrary.lava().duplicate() as ShaderMaterial
 	mat.set_shader_parameter("fall", 9.0)
 	m.material_override = mat
 	m.position = top - Vector3(0, h / 2, 0)
@@ -414,3 +414,29 @@ static func rails(b: InteriorBuilder, points: Array) -> void:
 		for j in n:
 			var p := a.lerp(c, (j + 0.5) / n)
 			b.box(p + Vector3(0, 0.05, 0), Vector3(1.6, 0.1, 0.24), "wood", false, Vector3(0, atan2(c.x - a.x, c.z - a.z) + b.rng.randf_range(-0.06, 0.06), 0))
+
+
+## Brasero en corbeille : barreaux de fer évasés à pointe recourbée, trois cercles, quatre pieds, bûches.
+static func basket(b: InteriorBuilder, p: Vector3, s := 1.0) -> void:
+	for i in 14:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 14)
+		var prev := p + (d * 0.26 + Vector3(0, 0.3, 0)) * s
+		for q: Array in [[0.46, 0.42], [0.52, 0.75], [0.56, 1.0], [0.68, 1.12], [0.66, 1.2]]:
+			var next := p + (d * float(q[0]) + Vector3(0, q[1], 0)) * s
+			b.beam(prev, next, 0.05 * s, "iron")
+			prev = next
+	for q: Array in [[0.45, 0.42], [0.51, 0.68], [0.555, 0.95]]:
+		for i in 18:
+			var u := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 18)
+			var v := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 18)
+			var up := Vector3(0, q[1], 0)
+			b.beam(p + (u * float(q[0]) + up) * s, p + (v * float(q[0]) + up) * s, 0.065 * s, "iron")
+	b.shape("prism", p + Vector3(0, 0.36, 0) * s, Vector3(0.9, 0.08, 0.9) * s, "iron")
+	for i in 4:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 0.5) / 4)
+		b.beam(p + (d * 0.3 + Vector3(0, 0.36, 0)) * s, p + d * 0.5 * s, 0.07 * s, "iron")
+	for i in 7:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
+		b.beam(p + (d * -0.3 + Vector3(0, 0.44 + i * 0.03, 0)) * s, p + (d * 0.32 + Vector3(0, 0.52 + i * 0.03, 0)) * s, 0.12 * s, "wood")
+	b.collide(p + Vector3(0, 0.6, 0) * s, Vector3(1.1, 1.2, 1.1) * s)
+	b.fire(p + Vector3(0, 0.5, 0) * s, s * 0.72)

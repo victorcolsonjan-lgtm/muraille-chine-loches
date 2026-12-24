@@ -3,7 +3,6 @@ extends Being
 ## Corps d'un mercenaire : silhouette sculptée sur le squelette de Vaelen, donc ses gestes captés aussi.
 
 static var _moves: AnimationLibrary
-static var _skins := {}
 
 ## Clip d'attaque choisi par l'IA, et temps voulu avant l'impact.
 var strike_clip := &"leger1"
@@ -29,7 +28,7 @@ func _ready() -> void:
 		var m := node as MeshInstance3D
 		_meshes.append(m)
 		for i in m.mesh.get_surface_count():
-			m.set_surface_override_material(i, _skin(m.mesh.surface_get_material(i) as StandardMaterial3D))
+			m.set_surface_override_material(i, MaterialLibrary.body(m.mesh.surface_get_material(i) as StandardMaterial3D))
 	if _moves == null:
 		var source := (load("res://models/vaelen.glb") as PackedScene).instantiate()
 		_moves = (source.find_child("AnimationPlayer") as AnimationPlayer).get_animation_library(&"").duplicate(true)
@@ -42,29 +41,6 @@ func _ready() -> void:
 	player.add_animation_library(&"", _moves)
 	player.play(&"repos")
 	player.seek(randf() * 3.0)
-
-
-static func _skin(source: StandardMaterial3D) -> StandardMaterial3D:
-	var slot := source.resource_name
-	if _skins.has(slot):
-		return _skins[slot]
-	var mat := source.duplicate() as StandardMaterial3D
-	mat.vertex_color_use_as_albedo = true
-	if slot == "lueur":
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(2.6, 2.1, 1.6)
-	else:
-		mat.albedo_color = Color.WHITE * (1.25 if slot == "acier" else 0.95)
-		mat.normal_enabled = true
-		mat.normal_texture = InteriorBuilder._noise(true)
-		mat.normal_scale = { "tissu": 1.0, "cuir": 0.85, "acier": 0.35, "chair": 0.18, "poil": 0.7 }.get(slot, 0.45)
-		mat.metallic_specular = 0.4
-		if slot == "chair":
-			mat.rim_enabled = true
-			mat.rim = 0.25
-			mat.rim_tint = 0.8
-	_skins[slot] = mat
-	return mat
 
 
 ## Main droite, d'où partent carreaux et bombes.

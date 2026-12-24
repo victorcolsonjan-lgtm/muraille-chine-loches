@@ -29,6 +29,8 @@ func _ready() -> void:
 		MercenaryManager.mercenary_spawned.connect(func(m: MercenaryAI) -> void: print("     traqueur : ", m.data.display_name, " Lv. ", m.data.level))
 	if args[0] == "logique":
 		_logic()
+	elif args[0] == "matieres":
+		await _materials()
 	else:
 		world = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 		add_child(world)
@@ -178,6 +180,9 @@ func travel(points: Array) -> bool:
 
 
 func _quest(id: StringName, pick: int) -> void:
+	check(QuestManager.quests.has(id), "quête connue : %s" % id)
+	if not QuestManager.quests.has(id):
+		return
 	var q := QuestManager.quests[id]
 	var need: Array[StringName] = []
 	for m in Campaign.main_quests():
@@ -778,3 +783,77 @@ func _zones() -> void:
 			at += r.navigation_mesh.get_vertices()[i] / poly.size()
 		at = r.to_global(at)
 		check(NavigationServer3D.map_get_closest_point(map, at).distance_to(at) < 0.6, "%s %s : %d polygones, présente dans la carte" % [r.get_parent().name, r.name, n])
+
+
+## Outil d'amélioration, profils graphiques, matières des personnages, compression.
+func _materials() -> void:
+	# une scène faite « à la main », avec de vieux matériaux
+	var old := Node3D.new()
+	add_child(old)
+	for q: Array in [["mur_nord", "", 0.0], ["poutre", "bois", 0.0], ["grille", "", 0.9], ["lanterne", "lueur", 0.0]]:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		body.add_child(shape)
+		var mesh := MeshInstance3D.new()
+		mesh.name = q[0]
+		mesh.mesh = BoxMesh.new()
+		var m := StandardMaterial3D.new()
+		m.resource_name = q[1]
+		m.metallic = q[2]
+		m.albedo_color = Color(0.4, 0.3, 0.2)
+		m.emission_enabled = q[1] == "lueur"
+		mesh.material_override = m
+		body.add_child(mesh)
+		old.add_child(body)
+	var man := HumanoidMercenaryBuilder.new()
+	man.character = "duelliste"
+	old.add_child(man)
+	var skin := (man.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0)
+	var r := MaterialUpgradeTool.upgrade(old, &"crypte")
+	check(r["remplacées"] == 3, "outil : trois matières remplacées (%s)" % r)
+	check(r["collisions_et_points_intacts"], "outil : collisions et points d'attache intacts")
+	check((man.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0) == skin, "outil : le personnage garde sa matière")
+	check((old.find_child("lanterne", true, false) as MeshInstance3D).material_override is StandardMaterial3D, "outil : la lueur est gardée")
+	check((old.find_child("mur_nord", true, false) as MeshInstance3D).material_override == MaterialLibrary.decor("mur", &"crypte", Color(0.4, 0.3, 0.2)), "outil : le mur prend la patine de la crypte")
+	check(MaterialLibrary.PLACES.values().all(func(b: StringName) -> bool: return MaterialLibrary.BIOMES.has(b)), "chaque lieu a son biome")
+	# fourchettes demandées
+	for q: Array in [["mur", 0.78, 0.92], ["stone", 0.78, 0.92], ["iron", 0.25, 0.55]]:
+		var f: Dictionary = MaterialLibrary.FAMILIES[q[0]]
+		check(f["r"][0] >= q[1] and f["r"][1] <= q[2], "rugosité %s dans la fourchette" % q[0])
+	check(MaterialLibrary.BODY["cuir"]["r"] >= 0.70 and MaterialLibrary.BODY["tissu"]["r"] <= 0.88, "rugosité cuir et tissu")
+	check(MaterialLibrary.BODY["chair"]["r"] >= 0.55 and MaterialLibrary.BODY["chair"]["r"] <= 0.75, "rugosité peau")
+	# profils
+	MobileGraphicsManager.save_path = "user://essai_graphismes.cfg"
+	var wall := MaterialLibrary.decor("mur", &"lave")
+	for i in 4:
+		MobileGraphicsManager.set_tier(i)
+		await get_tree().process_frame
+		check(wall.shader == (MaterialLibrary.DECOR_LITE if i < 2 else MaterialLibrary.DECOR), "profil %s : bon shader" % MobileGraphicsManager.NAMES[i])
+		check(is_equal_approx(get_viewport().scaling_3d_scale, MobileGraphicsManager.PROFILES[i]["scale"]), "profil %s : bonne échelle" % MobileGraphicsManager.NAMES[i])
+	MobileGraphicsManager.set_tier(1)
+	MobileGraphicsManager.set_tier(3)
+	MobileGraphicsManager._ready()
+	check(MobileGraphicsManager.tier == 3, "le profil choisi est relu")
+	DirAccess.remove_absolute(MobileGraphicsManager.save_path)
+	# tressaillement des spectres et des entités
+	for kind: String in ["banshee", "heraut"]:
+		var being := Being.new()
+		being.kind = kind
+		add_child(being)
+		being.gesture(&"glitch_twitch")
+		await get_tree().process_frame
+		var part := being.parts["corps"] as MeshInstance3D
+		var mat := (part.get_active_material(0) if kind == "banshee" else part.material_overlay) as ShaderMaterial
+		check(mat != null and float(mat.get_shader_parameter("twitch")) > 0.0, "%s : le liseré s'embrase" % kind)
+		for i in 60:
+			await get_tree().process_frame
+		check(kind == "banshee" or part.material_overlay == null, "%s : retour au calme" % kind)
+	# compression : les deux familles de formats, mipmaps partout
+	for file in DirAccess.get_files_at("res://textures"):
+		if file.ends_with(".import"):
+			var c := ConfigFile.new()
+			c.load("res://textures/" + file)
+			var formats: Array = c.get_value("remap", "metadata", {}).get("imported_formats", [])
+			check(c.get_value("params", "mipmaps/generate") and "etc2_astc" in formats and "s3tc_bptc" in formats, "%s : ASTC + BPTC, mipmaps" % file.get_basename())
+	old.queue_free()

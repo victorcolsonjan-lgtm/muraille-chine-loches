@@ -17,12 +17,35 @@ const COLORS := {
 	"thatch": Color(0.33, 0.27, 0.17), "grass": Color(0.24, 0.33, 0.14), "obsidian": Color(0.105, 0.1, 0.115), "mud": Color(0.2, 0.185, 0.165), "sand": Color(0.55, 0.47, 0.36),
 }
 
+const MASONRY := ["stone", "ruin", "dark", "basalt", "warm", "trim", "obsidian"]
+const PLAIN := ["plaster", "cloth", "grass", "moss", "mud", "thatch", "sand", "roof", "slate", "tile", "bone"]
+const FIR_SHADER := "shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+uniform sampler2D leaf : source_color, filter_linear_mipmap_anisotropic;
+varying float high;
+void vertex() {
+	high = clamp(NORMAL.y, 0.0, 1.0);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	VERTEX.xz += sin(TIME * 1.3 + w.xz * 0.7) * 0.012 * VERTEX.y;
+}
+void fragment() {
+	vec4 c = texture(leaf, UV);
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.35;
+	float frost = smoothstep(0.35, 0.8, high) * smoothstep(0.12, 0.32, c.g + UV.y * 0.18);
+	ALBEDO = mix(c.rgb * COLOR.rgb, vec3(0.62, 0.69, 0.78), FRONT_FACING ? frost * 0.75 : frost * 0.2);
+	ROUGHNESS = 0.95;
+	BACKLIGHT = vec3(0.05, 0.08, 0.04);
+}"
+
 static var _meshes := {}
 static var _mats := {}
 
 ## Objets nommés que les quêtes déplacent, allument ou cachent.
 var named: Dictionary[StringName, Node3D] = {}
 var tint := "stone"
+## Biome dont les matières prennent la patine (MaterialLibrary.BIOMES).
+var biome: StringName = &"neige"
 var rng := RandomNumberGenerator.new()
 
 var _batches := {}
@@ -51,6 +74,7 @@ static func unit_mesh(kind: String) -> Mesh:
 		"gem": mesh = _gem()
 		"rock": mesh = _rock()
 		"wedge": mesh = _wedge()
+		"fir": mesh = _fir_mesh()
 		_: push_error("Forme inconnue : " + kind)
 	_meshes[kind] = mesh
 	return mesh
@@ -117,46 +141,104 @@ static func _gem() -> ArrayMesh:
 	return st.commit()
 
 
+## Rocher taillé : sphère subdivisée rabattue sur des plans de cassure, puis grain ; arêtes vives, faces pleines.
 static func _rock() -> ArrayMesh:
 	var r := RandomNumberGenerator.new()
 	r.seed = 7
+	var cuts: Array[Vector4] = []
+	for i in 17:
+		var n := Vector3(r.randfn(), r.randfn(), r.randfn()).normalized()
+		cuts.append(Vector4(n.x, n.y, n.z, r.randf_range(0.36, 0.47)))
+	var grain := FastNoiseLite.new()
+	grain.frequency = 1.6
+	grain.fractal_octaves = 3
 	var g := (1.0 + sqrt(5.0)) / 2.0
+	var tris: Array[Vector3] = []
 	var v: Array[Vector3] = [Vector3(-1, g, 0), Vector3(1, g, 0), Vector3(-1, -g, 0), Vector3(1, -g, 0), Vector3(0, -1, g), Vector3(0, 1, g), Vector3(0, -1, -g), Vector3(0, 1, -g), Vector3(g, 0, -1), Vector3(g, 0, 1), Vector3(-g, 0, -1), Vector3(-g, 0, 1)]
-	for i in v.size():
-		v[i] = v[i].normalized() * r.randf_range(0.42, 0.6)
-	var f := [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]
+	for k: int in [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]:
+		tris.append(v[k].normalized())
+	for pass_ in 2:
+		var finer: Array[Vector3] = []
+		for i in range(0, tris.size(), 3):
+			var a := tris[i]
+			var b := tris[i + 1]
+			var c := tris[i + 2]
+			var ab := (a + b).normalized()
+			var bc := (b + c).normalized()
+			var ca := (c + a).normalized()
+			finer.append_array([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca])
+		tris = finer
+	var shaped := func(d: Vector3) -> Vector3:
+		var reach := 0.56
+		for q in cuts:
+			var along := d.dot(Vector3(q.x, q.y, q.z))
+			if along > 0.05:
+				reach = minf(reach, q.w / along)
+		return d * (reach + grain.get_noise_3dv(d * 2.0) * 0.035)
+	# normale : pente locale de la forme, donc nette d'une face de cassure à l'autre
+	var slope := func(d: Vector3) -> Vector3:
+		var s := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized() * 0.09
+		var t := d.cross(s).normalized() * 0.09
+		var n: Vector3 = (shaped.call((d + s).normalized()) - shaped.call((d - s).normalized())).cross(shaped.call((d + t).normalized()) - shaped.call((d - t).normalized())).normalized()
+		return n if n.dot(d) > 0.0 else -n
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(0, f.size(), 3):
-		_tri(st, v[f[i]], v[f[i + 1]], v[f[i + 2]])
+	for i in range(0, tris.size(), 3):
+		for k: int in [i, i + 2, i + 1]:
+			st.set_normal(slope.call(tris[k]))
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(shaped.call(tris[k]))
+	st.index()
+	return st.commit()
+
+
+## Ramure d'un sapin de 1 m de haut : étages de vraies branches qui retombent.
+static func _fir_mesh() -> ArrayMesh:
+	var r := RandomNumberGenerator.new()
+	r.seed = 3
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring in 11:
+		var t := ring / 10.0
+		var n := 8 - int(t * 4)
+		for i in n:
+			var a := TAU * (i + r.randf() * 0.5) / n + ring * 0.9
+			var out := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-out.z, 0, out.x)
+			var long := lerpf(0.30, 0.05, t) * r.randf_range(0.85, 1.15)
+			var wide := long * 0.42
+			var foot := Vector3(0, 0.16 + t * 0.80, 0)
+			var tip := foot + out * long + Vector3(0, -long * lerpf(0.62, 0.1, t), 0)
+			var up := (tip - foot).cross(side).normalized()
+			if up.y < 0.0:
+				up = -up
+			var mid := foot.lerp(tip, 0.5) + up * long * 0.12
+			for e: float in [-1.0, 1.0]: # deux pans en toit, avec une cassure à mi-branche
+				var drop := side * e * wide - up * wide * 0.45
+				for q: Array in [[foot, 0.0, mid, 0.5], [mid, 0.5, tip, 1.0]]:
+					var p: Array[Vector3] = [q[0], q[2], q[2] + drop, q[0] + drop]
+					var uv: Array[Vector2] = [Vector2(0.5, 1.0 - q[1]), Vector2(0.5, 1.0 - q[3]), Vector2(0.5 + e * 0.5, 1.0 - q[3]), Vector2(0.5 + e * 0.5, 1.0 - q[1])]
+					for k: int in [0, 1, 2, 0, 2, 3]:
+						st.set_normal((up + out * 0.5 + side * e * 0.35).normalized())
+						st.set_uv(uv[k])
+						st.add_vertex(p[k])
 	return st.commit()
 
 
 # ================= matières
 
-## Matière commune : la couleur vient de chaque instance, un bruit triplanaire léger donne le grain.
-static func batch_material(kind: String) -> StandardMaterial3D:
-	if _mats.has(kind):
-		return _mats[kind]
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE * (0.55 if kind == "wood" else 0.5)
-	m.albedo_texture = _noise(false)
-	m.normal_enabled = true
-	m.normal_texture = _noise(true)
-	m.normal_scale = 0.7
-	m.roughness = 0.92
-	if kind == "iron" or kind == "gold":
-		m.metallic = 0.75
-		m.roughness = 0.45
-	elif kind == "snow":
-		m.roughness = 0.75
-		m.normal_scale = 0.3
-	_mats[kind] = m
-	return m
+## Matière d'un lot : la teinte vient de chaque pièce, le dessin et la patine de la bibliothèque.
+static func batch_material(family: String, place: StringName) -> Material:
+	if family != "sapin":
+		return MaterialLibrary.decor(family, place)
+	if not _mats.has(family):
+		var shader := Shader.new()
+		shader.code = FIR_SHADER
+		var fir := ShaderMaterial.new()
+		fir.shader = shader
+		fir.set_shader_parameter("leaf", MaterialLibrary.texture("rameau"))
+		_mats[family] = fir
+	return _mats[family]
 
 
 static func _noise(as_normal: bool) -> NoiseTexture2D:
@@ -218,10 +300,24 @@ func _color(mat: String, spread := 0.06) -> Color:
 
 func put(kind: String, xf: Transform3D, mat := "stone", color := Color.TRANSPARENT) -> void:
 	var cell := Vector3i((xf.origin / CELL).floor())
-	var group := mat if mat in ["iron", "gold", "wood", "snow"] else "stone"
-	var key := "%s|%s|%s" % [kind, group, cell]
+	var group := "stone"
+	if kind == "fir":
+		group = "sapin"
+	elif mat in ["iron", "gold", "wood", "snow"]:
+		group = mat
+	elif mat in PLAIN:
+		group = "doux"
+	elif kind == "rock" or mat == "rock":
+		group = "roche"
+	elif kind == "box" and (mat in MASONRY or mat == tint):
+		var s := xf.basis.get_scale()
+		var dims := [s.x, s.y, s.z]
+		dims.sort()
+		if dims[1] > 1.25: # un pan de mur est maçonné ; une pierre seule est un bloc
+			group = "mur"
+	var key := "%s|%s|%s|%s" % [kind, group, biome, cell]
 	if not _batches.has(key):
-		_batches[key] = { "kind": kind, "mat": group, "xf": [], "col": [] }
+		_batches[key] = { "kind": kind, "mat": group, "biome": biome, "xf": [], "col": [] }
 	_batches[key]["xf"].append(xf)
 	_batches[key]["col"].append(_color(mat) if color.a == 0.0 else color)
 
@@ -634,10 +730,7 @@ func barrel(p: Vector3) -> void:
 
 func fir(p: Vector3, h := 5.0) -> void:
 	shape("prism", p + Vector3(0, h * 0.12, 0), Vector3(0.35, h * 0.3, 0.35), "wood")
-	for i in 4:
-		var t := i / 4.0
-		put("cone", Transform3D(Basis(Vector3.UP, i).scaled_local(Vector3(h * (0.5 - t * 0.34), h * 0.34, h * (0.5 - t * 0.34))), p + Vector3(0, h * (0.32 + t * 0.62), 0)), "moss", Color(0.16, 0.27, 0.23))
-		put("cone", Transform3D(Basis(Vector3.UP, i + 0.3).scaled_local(Vector3(h * (0.4 - t * 0.3), h * 0.26, h * (0.4 - t * 0.3))), p + Vector3(0, h * (0.375 + t * 0.62), 0)), "snow")
+	put("fir", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled_local(Vector3(h, h * 1.05, h)), p), "moss", Color(0.75, 0.8, 0.78).darkened(rng.randf() * 0.25))
 
 
 # ================= feux et lumières
@@ -733,7 +826,7 @@ func mover(id: StringName, center: Vector3, size: Vector3, mat := "stone", bars 
 		m.mesh = unit_mesh("box")
 		m.position = q[0]
 		m.scale = q[1]
-		m.material_override = plain_material((COLORS[tint if mat == "stone" else mat] as Color).lightened(0.04 * rng.randi_range(0, 2)))
+		m.material_override = MaterialLibrary.decor(mat if mat in ["iron", "gold", "wood"] else "stone", biome, (COLORS[tint if mat == "stone" else mat] as Color).lightened(0.04 * rng.randi_range(0, 2)), true)
 		body.add_child(m)
 	add_child(body)
 	named[id] = body
@@ -749,7 +842,7 @@ func lava(center: Vector3, size: Vector2, id: StringName = &"") -> void:
 	plane.size = size
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = plane
-	mesh.material_override = _lava_material()
+	mesh.material_override = MaterialLibrary.lava()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(mesh)
 	node.add_child(HazardArea.make(Vector3(size.x, 1.2, size.y), Vector3(0, -0.35, 0)))
@@ -764,32 +857,6 @@ func lava_vein(a: Vector3, c: Vector3, thick: float) -> void:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.transform = Transform3D(Basis.looking_at(c - a, Vector3.RIGHT).scaled_local(Vector3(thick * 1.6, thick, a.distance_to(c) * 1.35)), (a + c) / 2)
 	add_child(m)
-
-
-static func _lava_material() -> ShaderMaterial:
-	if _mats.has("lava"):
-		return _mats["lava"]
-	var shader := Shader.new()
-	shader.code = """shader_type spatial;
-render_mode unshaded;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-uniform float heat = 1.0;
-uniform float fall = 0.0;
-varying vec3 world;
-void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	vec2 p = (world.xz + vec2(world.y * 0.5, world.y * 0.35 + TIME * fall)) * 0.045;
-	float a = texture(noise, p + vec2(TIME * 0.008, TIME * 0.005)).r;
-	float b = texture(noise, p * 2.3 - vec2(TIME * 0.012, -TIME * 0.006) + a * 0.25).r;
-	float crust = smoothstep(0.76, 0.90, a * 0.55 + b * 0.45);
-	vec3 hot = mix(vec3(3.2, 1.15, 0.16), vec3(1.7, 0.30, 0.03), smoothstep(0.62, 0.85, b));
-	ALBEDO = mix(hot * heat * (0.92 + 0.08 * sin(TIME * 1.4 + a * 9.0)), vec3(0.055, 0.022, 0.018), crust);
-}"""
-	var m := ShaderMaterial.new()
-	m.shader = shader
-	m.set_shader_parameter("noise", _noise(false))
-	_mats["lava"] = m
-	return m
 
 
 ## Grand bloc qui masque ce qui est derrière lui (élagage par occlusion).
@@ -819,7 +886,7 @@ func finish() -> void:
 			mm.set_instance_color(i, data["col"][i])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
-		node.material_override = _glass_material() if data["mat"] == "glass" else batch_material(data["mat"])
+		node.material_override = _glass_material() if data["mat"] == "glass" else batch_material(data["mat"], data["biome"])
 		if data["mat"] == "glass":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)

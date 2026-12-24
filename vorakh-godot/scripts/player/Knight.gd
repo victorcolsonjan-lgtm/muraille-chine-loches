@@ -52,7 +52,7 @@ func _init() -> void:
 	for node in model.find_children("*", "MeshInstance3D"):
 		var mesh := (node as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
-			(mesh.surface_get_material(i) as StandardMaterial3D).vertex_color_use_as_albedo = true
+			(node as MeshInstance3D).set_surface_override_material(i, MaterialLibrary.body(mesh.surface_get_material(i) as StandardMaterial3D))
 	# l'épée suit la main, lame inclinée vers l'avant du poing
 	var hand: Node3D = sockets["hand_r"]
 	_sword.get_parent().remove_child(_sword)

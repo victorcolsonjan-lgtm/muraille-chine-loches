@@ -154,6 +154,12 @@ func _make(id: StringName, color: Color, size: float, dir: Vector3, speed: float
 	_weather[id] = p
 
 
+## Impose un ciel d'un coup (scènes fixes).
+func show_look(look: Dictionary) -> void:
+	_now = look.duplicate()
+	_apply()
+
+
 ## Glisse vers le ciel demandé. at : autour de qui tombe la neige. sheltered : sous un toit.
 func blend(look: StringName, at: Vector3, sheltered: bool, delta: float) -> void:
 	var goal: Dictionary = LOOKS[look]

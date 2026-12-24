@@ -21,7 +21,7 @@ func sky() -> StringName:
 
 
 func mood() -> Dictionary:
-	return { "sky": Color(0.02, 0.022, 0.028), "ambient": Color(0.34, 0.38, 0.46), "ambient_energy": 0.8, "fog": Color(0.12, 0.13, 0.15), "fog_density": 0.012, "volumetric": 0.012, "exposure": 1.4 }
+	return { "sky": Color(0.02, 0.022, 0.028), "ambient": Color(0.34, 0.38, 0.46), "ambient_energy": 2.3, "fog": Color(0.12, 0.13, 0.15), "fog_density": 0.012, "volumetric": 0.012, "exposure": 1.4 }
 
 
 func ghosts() -> Array[Dictionary]:

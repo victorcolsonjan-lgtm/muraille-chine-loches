@@ -3,6 +3,7 @@ extends Node3D
 
 
 func _ready() -> void:
+	MaterialLibrary.unpacked = true
 	var a := OS.get_cmdline_user_args()
 	var env := WorldEnvironment.new()
 	var e := Environment.new()

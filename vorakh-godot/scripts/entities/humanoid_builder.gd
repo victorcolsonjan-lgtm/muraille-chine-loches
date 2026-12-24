@@ -75,15 +75,16 @@ func rebuild() -> void:
 	_rig.scale = Vector3.ONE * height_scale
 
 
-## Les couleurs sont peintes dans les sommets du corps sculpté.
+## Matières de la bibliothèque ; les spectres prennent leur shader de brume.
 func _paint(model: Node3D) -> void:
+	var skinned := model.find_child("Skeleton3D", true, false) != null
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
-			var mat := (m.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
-			mat.vertex_color_use_as_albedo = true
-			mat.albedo_color = Color.WHITE * (0.95 if model.find_child("Skeleton3D", true, false) else 0.42)
-			mat.albedo_color.a = 1.0
-			m.set_surface_override_material(i, mat)
+			var source := m.mesh.surface_get_material(i) as StandardMaterial3D
+			if Being.GHOSTS.has(character):
+				m.set_surface_override_material(i, MaterialLibrary.spirit(Being.GHOSTS[character], 0.96 if character == "revenant" else 0.84, 0.9 if source.resource_name == "lueur" else 0.0, m.position.y))
+			else:
+				m.set_surface_override_material(i, MaterialLibrary.body(source, 0.95 if skinned else 0.44, not skinned))
 
 
 # ---------------- points d'attache
