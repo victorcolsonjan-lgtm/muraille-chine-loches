@@ -11,6 +11,7 @@ var victim: Ghost
 var running := false
 
 var _slow_left := 0.0
+var _next := Vector2(1.0, 0.0)
 var _clock := 0.0
 var _hit_at := 0.0
 var _end_at := 0.0
@@ -29,8 +30,9 @@ func _exit_tree() -> void:
 
 
 ## Ralenti bref, compté en temps réel.
-func slow(scale: float, seconds: float) -> void:
+func slow(scale: float, seconds: float, then_scale := 1.0, then_seconds := 0.0) -> void:
 	Engine.time_scale = scale
+	_next = Vector2(then_scale, then_seconds)
 	_slow_left = seconds
 
 
@@ -38,7 +40,10 @@ func _process(delta: float) -> void:
 	if _slow_left > 0.0:
 		_slow_left -= delta / Engine.time_scale
 		if _slow_left <= 0.0:
-			Engine.time_scale = 1.0
+			if _next.y > 0.0:
+				slow(_next.x, _next.y)
+			else:
+				Engine.time_scale = 1.0
 
 
 ## Où poser les pieds face à la victime, ou Vector3.INF si un mur ou le vide l'interdit.

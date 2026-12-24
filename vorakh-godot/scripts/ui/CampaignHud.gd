@@ -12,6 +12,10 @@ var _state := _label(16)
 var _goal := _label(18)
 var _card := _label(40)
 var _under := _label(20)
+var _contract := _label(15)
+var _call := _label(26)
+var _call_left := 0.0
+var _eye := ColorRect.new()
 var _red := ColorRect.new()
 var _page: Control
 var _cards: Array[PackedStringArray] = []
@@ -47,6 +51,20 @@ func _ready() -> void:
 	_goal.position = Vector2(124, 72)
 	_goal.modulate = GOLD
 	add_child(_goal)
+	_contract.position = Vector2(124, 100)
+	add_child(_contract)
+	_eye.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_eye.color = Color(0, 0, 0, 0)
+	_eye.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_eye)
+	_call.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_call.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
+	_call.offset_left = -400
+	_call.offset_right = 400
+	_call.offset_top = -250
+	_call.modulate = GOLD
+	add_child(_call)
+	_wire_combat()
 	for l: Label in [_card, _under]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -68,6 +86,20 @@ func _ready() -> void:
 		var memory := QuestManager.quests[id].memory
 		if memory != "":
 			QuestManager.message.emit("%s te rend %s." % [QuestManager.quests[id].giver, memory]))
+
+
+func _wire_combat() -> void:
+	ACQuestDirector.contract_activated.connect(func(c: ACQuestContract) -> void: show_card(c.code_name, "Contrat facultatif. " + c.order_text() + "."))
+	ACQuestDirector.contract_completed.connect(func(c: ACQuestContract, gained: int, _gate: String) -> void: show_card("Contrat rempli", "%s   +%d XP" % [c.code_name, gained]))
+	ACQuestDirector.contract_blocked.connect(func(why: String) -> void: QuestManager.message.emit(why))
+	Campaign.region_calmed.connect(func(_r: StringName, gained: int) -> void: show_card("Région apaisée", "Plus rien ne rôde ici, pour un temps.   +%d XP" % gained))
+	ACQuestDirector.chain_kill_window_opened.connect(func(n: int, _d: float) -> void: _say("Enchaîne   ×%d" % n, 3.6))
+	ACQuestDirector.eagle_pulse_triggered.connect(func(_o: Vector3, color: Color, _r: float) -> void: _eye.color = Color(color, 0.32))
+
+
+func _say(text: String, seconds: float) -> void:
+	_call.text = text
+	_call_left = seconds
 
 
 static func _roman(n: int) -> String:
@@ -94,6 +126,15 @@ func is_blocking() -> bool:
 
 func _process(delta: float) -> void:
 	_red.color.a = move_toward(_red.color.a, 0.0, delta * 0.55)
+	_eye.color.a = move_toward(_eye.color.a, 0.0, delta * 0.3)
+	_call_left -= delta
+	var over_level: bool = player != null and player.combat.engaged() and DifficultyScaler.threat(player.combat.target.level, Campaign.level())["skull"]
+	if over_level and _call_left <= 0.0:
+		_say("Trop puissant pour l'instant (Lv. %d) : fuis, ou brise sa garde." % player.combat.target.level, 0.3)
+	_call.modulate.a = clampf(_call_left * 3.0, 0.0, 1.0)
+	var c := ACQuestDirector.active_contract
+	_contract.text = "%s : %s" % [c.code_name, c.order_text()] if c else ""
+	_contract.modulate = Color(1.0, 0.55, 0.55)
 	_hold -= delta
 	if _hold <= 0.0 and not _cards.is_empty() and _page == null:
 		_card.text = _cards[0][0]
@@ -119,7 +160,9 @@ func _draw_ring() -> void:
 	_ring.draw_circle(c, 38, Color(0.03, 0.02, 0.06, 0.6))
 	_ring.draw_arc(c, 34, 0, TAU, 48, Color(1, 1, 1, 0.14), 6.0, true)
 	_ring.draw_arc(c, 34, -PI / 2, -PI / 2 + TAU * _shown / 100.0 + 0.001, 48, VIOLET, 6.0, true)
-	var hp := clampf(player.hp / Player.MAX_HP, 0.0, 1.0) if player else 1.0
+	var hp := clampf(player.hp / player.max_hp(), 0.0, 1.0) if player else 1.0
+	if player and player.combat.guard < 99.0: # garde de Vaelen
+		_ring.draw_arc(c, 19, -PI / 2, -PI / 2 + TAU * player.combat.guard / 100.0 + 0.001, 32, Color(0.75, 0.85, 1.0), 2.5, true)
 	_ring.draw_arc(c, 25, 0, TAU, 40, Color(0, 0, 0, 0.5), 5.0, true)
 	_ring.draw_arc(c, 25, -PI / 2, -PI / 2 + TAU * hp + 0.001, 40, Color(0.86, 0.2, 0.18) if hp < 0.35 else Color(0.85, 0.62, 0.42), 5.0, true)
 	var open := 2.0 + 7.0 * _shown / 100.0

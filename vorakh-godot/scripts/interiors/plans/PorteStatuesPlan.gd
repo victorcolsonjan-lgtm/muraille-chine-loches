@@ -18,6 +18,10 @@ func mood() -> Dictionary:
 	return { "sky": Color(0.5, 0.6, 0.74), "ambient": Color(0.36, 0.42, 0.56), "ambient_energy": 0.95, "fog": Color(0.3, 0.36, 0.48), "fog_density": 0.008, "volumetric": 0.006, "sun": Color(0.95, 0.96, 1.0), "sun_energy": 1.2, "sun_rot": Vector3(-46, 30, 0), "exposure": 1.35 }
 
 
+func ghosts() -> Array[Dictionary]:
+	return [{ "kind": "revenant", "route": [Vector3(3, 0.1, 9), Vector3(-3, 0.1, 9)] }, { "kind": "neige", "route": [Vector3(-9, 0.1, 13), Vector3(-4, 0.1, 16)] }]
+
+
 func build(b: InteriorBuilder) -> void:
 	b.floor_rect(-24, 24, 0, 25, 0.0, "snow", 3.0)
 	for i in 16:

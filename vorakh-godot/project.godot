@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 [autoload]
 QuestManager="*res://scripts/quests/QuestManager.gd"
 Campaign="*res://scripts/campaign/Campaign.gd"
+ACQuestDirector="*res://scripts/ac_quests/ac_quest_director.gd"
 
 [display]
 window/size/viewport_width=1280

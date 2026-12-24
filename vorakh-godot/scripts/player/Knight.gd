@@ -2,6 +2,7 @@ class_name Knight
 extends Node3D
 ## Vaelen (1,80 m) : armure, épée au dos, cape au vent, marche captée. Regarde +Z.
 
+const GRIP := 38.0
 const CAPE_SHADER := "shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tint : source_color, filter_linear_mipmap;
@@ -22,13 +23,20 @@ void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 }"
 
+## Gestes d'arme captés : instant de l'impact, durée utile et vitesse de jeu.
+const STRIKES := {
+	&"leger1": { "hit": 0.3, "length": 0.85, "speed": 1.25 }, &"leger2": { "hit": 0.58, "length": 1.05, "speed": 1.6 },
+	&"leger3": { "hit": 0.42, "length": 1.0, "speed": 1.3 }, &"lourd": { "hit": 0.62, "length": 1.45, "speed": 1.15 },
+	&"parade": { "hit": 0.0, "length": 0.7, "speed": 1.5 }, &"bond": { "hit": 0.0, "length": 0.9, "speed": 1.7 },
+}
+
 var _anim: AnimationPlayer
 var _cape: ShaderMaterial
 var _skeleton: Skeleton3D
 var _sword: Node3D
-var _swing := -1.0
 var _drawn := 0.0
-var _left := false
+var _busy := 0.0
+var _on_guard := false
 
 
 func _init() -> void:
@@ -41,9 +49,17 @@ func _init() -> void:
 		var mesh := (node as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
 			(mesh.surface_get_material(i) as StandardMaterial3D).vertex_color_use_as_albedo = true
+	# l'épée suit la main, lame inclinée vers l'avant du poing
+	var hand := BoneAttachment3D.new()
+	_skeleton.add_child(hand)
+	hand.bone_name = "mainD"
+	_sword.get_parent().remove_child(_sword)
+	_sword.owner = null
+	hand.add_child(_sword)
+	_sword.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(GRIP)), Vector3(0, -0.06, 0.02))
 	_anim = model.find_child("AnimationPlayer") as AnimationPlayer
 	for clip in _anim.get_animation_list():
-		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if STRIKES.has(StringName(clip)) else Animation.LOOP_LINEAR
 	var back := BoneAttachment3D.new()
 	_skeleton.add_child(back)
 	back.bone_name = "haut"
@@ -90,8 +106,17 @@ func match_speed(scale_factor: float) -> void:
 		_cape.set_shader_parameter("lift", clampf(scale_factor - 0.35, 0.0, 0.8) + 0.12)
 
 
-## Marche au sol à la vitesse v (m/s).
+## Marche au sol à la vitesse v (m/s), négative à reculons.
 func walk(v: float) -> void:
+	if _busy > 0.0:
+		return
+	var way := signf(v) if v != 0.0 else 1.0
+	v = absf(v)
+	if _on_guard:
+		if _anim.current_animation != &"garde":
+			play(&"garde")
+		_anim.speed_scale = 1.0
+		return
 	if v < 0.2:
 		if _anim.current_animation != &"repos":
 			play(&"repos")
@@ -106,43 +131,36 @@ func walk(v: float) -> void:
 		if _anim.current_animation != &"course":
 			play(&"course")
 		_anim.speed_scale = v / 4.4
+	_anim.speed_scale *= way
 	_cape.set_shader_parameter("lift", clampf(v * 0.055, 0.0, 0.5))
 
 
-## Coup d'épée : le bras se lève, fauche en travers, revient. Les coups alternent.
-func swing() -> void:
-	_swing = 0.0
-	_left = not _left
-	_drawn = 4.0
+## Joue un geste d'arme capté.
+func strike(clip: StringName, speed: float) -> void:
+	_drawn = 5.0
+	_busy = STRIKES[clip]["length"] / speed
+	_anim.speed_scale = 1.0
+	_anim.stop(true)
+	_anim.play(clip, 0.1, speed)
 
 
-func _ready() -> void:
-	process_priority = 2 # après l'AnimationPlayer
+func stop() -> void:
+	_busy = 0.0
+
+
+func guard(on: bool) -> void:
+	_on_guard = on
+	if on:
+		_drawn = 5.0
+
+
+## Épée au poing tant qu'un spectre le chasse.
+func armed(on: bool) -> void:
+	if on:
+		_drawn = maxf(_drawn, 2.0)
 
 
 func _process(delta: float) -> void:
+	_busy -= delta
 	_drawn -= delta
 	_sword.visible = _drawn > 0.0
-	if _swing < 0.0:
-		return
-	_swing += delta / 0.55
-	if _swing >= 1.0:
-		_swing = -1.0
-		return
-	# levé jusqu'à 0,3 ; frappe jusqu'à 0,55 ; retour
-	var up := smoothstep(0.0, 0.28, _swing) * (1.0 - smoothstep(0.3, 0.5, _swing))
-	var down := smoothstep(0.32, 0.52, _swing) * (1.0 - smoothstep(0.68, 1.0, _swing))
-	var side := -1.0 if _left else 1.0
-	_turn("haut", Vector3.UP, (up * -0.7 + down * 0.75) * side)
-	_turn("brasD", Vector3.RIGHT, up * -2.5 + down * -1.15)
-	_turn("brasD", Vector3.UP, (up * -0.4 + down * 0.8) * side)
-	_turn("avantD", Vector3.RIGHT, up * -0.9 + down * -0.1)
-
-
-## Tourne un os autour d'un axe du corps entier.
-func _turn(bone: String, axis: Vector3, angle: float) -> void:
-	var i := _skeleton.find_bone(bone)
-	var full := _skeleton.get_bone_global_pose(i)
-	var above := _skeleton.get_bone_parent(i)
-	var frame := _skeleton.get_bone_global_pose(above).basis if above >= 0 else Basis()
-	_skeleton.set_bone_pose_rotation(i, (frame.inverse() * (Basis(axis, angle) * full.basis)).get_rotation_quaternion())

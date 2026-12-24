@@ -42,6 +42,12 @@ var player: Player
 var bakes := 0
 var ghosts: Array[Ghost] = []
 
+## Niveau des spectres de chaque lieu ; ils ne descendent jamais plus de deux niveaux sous le joueur.
+const REGION_LEVEL: Dictionary[StringName, int] = {
+	&"tour_balise": 2, &"cite_neige": 3, &"porte_statues": 3, &"mines": 4, &"crypte": 5, &"hameau": 5, &"ruines": 6,
+	&"forteresse": 7, &"cite_lave": 7, &"port": 8, &"grand_pont": 9, &"citadelle_celeste": 10,
+}
+
 
 func _ready() -> void:
 	add_to_group(&"interiors")
@@ -75,6 +81,12 @@ func _ready() -> void:
 		var ghost := Ghost.new()
 		ghost.kind = g["kind"]
 		ghost.route.assign(g["route"])
+		ghost.region = StringName(monument_id)
+		ghost.region_level = REGION_LEVEL.get(StringName(monument_id), 1)
+		ghost.bonus = g.get("bonus", 0)
+		var contract := ACQuestDirector.contract_for(quest.id) if quest else null
+		if contract and (ghosts.is_empty() or contract.contract_type == ACQuestContract.ContractType.PURGE_WARDEN):
+			ghost.add_to_group(contract.target_group)
 		add_child(ghost)
 		ghosts.append(ghost)
 	ready_to_play.emit()

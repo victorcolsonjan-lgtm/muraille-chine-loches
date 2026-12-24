@@ -1,7 +1,8 @@
 extends Node
 ## Autoload. Histoire en cinq actes : XP, niveau de Convergence, verrous, objectif, fin.
 ##
-## Rien de tout cela n'est sauvegardé à part : l'XP, le niveau, l'acte et la jauge se recalculent
+## Le combat (contrats, régions apaisées) ajoute un peu d'XP, sauvegardée à part ; les verrous exigent toujours les quêtes.
+## Le reste n'est pas sauvegardé : l'XP, le niveau, l'acte et la jauge se recalculent
 ## à partir des quêtes résolues. La progression ne peut donc ni se désynchroniser ni se bloquer.
 
 signal xp_gained(amount: int, total: int)
@@ -50,16 +51,82 @@ const ENDINGS := {
 	&"refuser": { "title": "L'Aube", "text": "Vaelen baisse la lanterne et la souffle.\nCe qui marchait depuis la nuit de la Brèche s'assied enfin dans la neige.\nAu matin, dix veilleurs creusent une tombe, et le soleil se lève sans violet." },
 }
 
+const REGION_XP := 30
+
+signal region_calmed(region: StringName, xp_gained: int)
+
 var checkpoint_path := "user://reprise.json"
+var combat_path := "user://combat.json"
+var contracts_done: Dictionary = {} ## id -> XP reçue
+var calmed: Dictionary = {} ## région -> XP reçue
+var kills := 0
+var executions := 0
+var _down: Dictionary = {} # spectres dissous dans cette visite, par région
 var _level := 1
 var _xp := 0
 var _act := 1
+var _over := false
 
 
 func _ready() -> void:
 	QuestManager.gate = block_reason
 	QuestManager.quest_resolved.connect(func(_id: StringName, _choice: StringName) -> void: _recount(true))
+	load_combat()
 	_recount(false)
+
+
+# ---- combat
+
+## Un spectre est tombé. Vider une région une première fois rapporte de l'XP, une seule fois.
+func register_kill(ghost: Ghost, executed: bool) -> void:
+	kills += 1
+	executions += 1 if executed else 0
+	var here: Dictionary = _down.get_or_add(ghost.region, {})
+	here[ghost.get_path()] = true
+	var all := get_tree().get_nodes_in_group(&"ghosts").filter(func(g: Ghost) -> bool: return g.region == ghost.region)
+	if not calmed.has(ghost.region) and all.all(func(g: Ghost) -> bool: return here.has(g.get_path())):
+		calmed[ghost.region] = REGION_XP
+		region_calmed.emit(ghost.region, REGION_XP)
+		_recount(true)
+	save_combat()
+
+
+## Récompense d'un contrat, une seule fois. Renvoie faux s'il était déjà rempli.
+func finish_contract(contract: ACQuestContract) -> bool:
+	if contracts_done.has(contract.id):
+		return false
+	contracts_done[contract.id] = contract.xp_reward
+	save_combat()
+	_recount(true)
+	return true
+
+
+func save_combat() -> void:
+	var file := FileAccess.open(combat_path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({ "version": 1, "contracts": contracts_done, "calmed": calmed, "kills": kills, "executions": executions }))
+
+
+func load_combat() -> void:
+	contracts_done = {}
+	calmed = {}
+	kills = 0
+	executions = 0
+	_down = {}
+	if not FileAccess.file_exists(combat_path):
+		return
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(combat_path))
+	if not v is Dictionary:
+		return
+	var d := v as Dictionary
+	for key: String in ["contracts", "calmed"]:
+		var part: Variant = d.get(key)
+		if part is Dictionary:
+			for id: String in part:
+				if part[id] is float:
+					(contracts_done if key == "contracts" else calmed)[id if key == "contracts" else StringName(id)] = clampi(int(part[id]), 0, 200)
+	kills = int(d.get("kills", 0))
+	executions = int(d.get("executions", 0))
 
 
 # ---- lecture
@@ -166,6 +233,8 @@ func _recount(announce: bool) -> void:
 	for q: QuestData in QuestManager.quests.values():
 		if is_done(q.id):
 			_xp += q.xp_reward
+	for amount: int in contracts_done.values() + calmed.values():
+		_xp += amount
 	_level = 1
 	while _xp >= xp_for_level(_level + 1):
 		_level += 1
@@ -174,6 +243,7 @@ func _recount(announce: bool) -> void:
 		_act += 1
 	if not announce or _xp == before:
 		convergence_changed.emit(convergence())
+		_over = ending() != &""
 		return
 	xp_gained.emit(_xp - before, _xp)
 	for n in range(old_level + 1, _level + 1):
@@ -181,8 +251,9 @@ func _recount(announce: bool) -> void:
 	convergence_changed.emit(convergence())
 	for n in range(old_act + 1, _act + 1):
 		act_unlocked.emit(n)
-	if ending() != &"" and before < _xp and next_quest() == &"":
+	if ending() != &"" and next_quest() == &"" and not _over:
 		game_finished.emit(ending())
+	_over = ending() != &""
 
 
 func epilogue() -> String:
@@ -200,6 +271,10 @@ func new_game() -> void:
 	QuestManager.reset_all()
 	if FileAccess.file_exists(checkpoint_path):
 		DirAccess.remove_absolute(checkpoint_path)
+	if FileAccess.file_exists(combat_path):
+		DirAccess.remove_absolute(combat_path)
+	load_combat()
+	DifficultyScaler.mercy = 0.0
 	_recount(false)
 
 

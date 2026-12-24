@@ -19,6 +19,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	QuestManager.save_path = "user://essai_%s.json" % args[0]
 	Campaign.checkpoint_path = "user://essai_reprise_%s.json" % args[0]
+	Campaign.combat_path = "user://essai_combat_%s.json" % args[0]
 	Campaign.new_game()
 	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
 	_mode = args[0]
@@ -45,6 +46,8 @@ func _ready() -> void:
 	DirAccess.remove_absolute(QuestManager.save_path)
 	if FileAccess.file_exists(Campaign.checkpoint_path):
 		DirAccess.remove_absolute(Campaign.checkpoint_path)
+	if FileAccess.file_exists(Campaign.combat_path):
+		DirAccess.remove_absolute(Campaign.combat_path)
 	print("== %s : %s" % [args[0], "TOUT PASSE" if fails == 0 else "%d ECHEC(S)" % fails])
 	get_tree().quit(mini(fails, 1))
 
@@ -110,7 +113,7 @@ static var HALL := [Vector3(4, 0, 4), Vector3(4.5, 0, -4), Vector3(0, 0, -14), V
 static var NORTH := HALL + [Vector3(0, 0, -50), Vector3(8.5, 0, -80), Vector3(8.5, 0, -89), Vector3(8.5, 0, -96)]
 static var FORGE := [Vector3(-4, 0, 4), Vector3(-5, 0, 1), Vector3(-19, 0, 4), Vector3(-30, 0, 4)]
 static var LAVA := HALL + [Vector3(-22, 0, -31), Vector3(-29, 0, -33), Vector3(-29, 0, -58), Vector3(-36, 0, -60), Vector3(-57, 0, -60)]
-static var PORT := [Vector3(4, 0, 4), Vector3(14, 0, 8), Vector3(29, 0, 19), Vector3(66, 0, 18.8), Vector3(66, 0, 21), Vector3(66, 6, 36.6), Vector3(66, 6, 41)]
+static var PORT := [Vector3(4, 0, 4), Vector3(14, 0, 8), Vector3(27, 0, 14), Vector3(32, 0, 19.4), Vector3(64, 0, 19.4), Vector3(66, 0, 21), Vector3(66, 6, 36.6), Vector3(66, 6, 41)]
 static var BRIDGE := PORT + [Vector3(66, 6, 85.5), Vector3(66, 6, 92)]
 static var ROUTES := {
 	&"q01_cathedral_choir": [Vector3(4, 0, 4), Vector3(4, 0, 1), Vector3(26, 0, 3), Vector3(30, 0, 3)],
@@ -360,54 +363,193 @@ func _logic() -> void:
 	check(QuestManager.state_of(order[0]) == QuestData.State.NOT_STARTED and Campaign.level() == 1, "sauvegarde abîmée : nouvelle partie, pas de plantage")
 
 
-## Combat : un spectre voit, annonce, frappe ; l'esquive protège ; l'épée le dissout ; tomber ne perd rien.
+## Combat complet : alerte, attaque annoncée, parade, posture brisée, exécution, enchaînement, garde, saut, escalade, chute.
 func _combat() -> void:
 	Campaign.complete_quest(&"q01_cathedral_choir")
 	var p := world.player
+	var c := p.combat
+	p.checkpoint = Vector3(0, 0, 13)
+	# 1. sans défense, chaque espèce annonce puis touche
 	for id: StringName in [&"cite_neige", &"mines", &"hameau", &"cite_lave", &"grand_pont"]:
 		var g := world.rooms[id].ghosts[0]
-		p.global_position = g.global_position + g.global_basis.z * 5.0 + Vector3(0, 0.3, 0)
-		p.checkpoint = p.global_position
-		p.hp = 100.0
-		var seen := false
-		var first := 0
-		for i in 600:
-			await get_tree().physics_frame
-			if g.mood == Ghost.Mood.ATTACK and not seen:
-				seen = true
-				first = i
-			if p.hp < 100.0:
-				check(i - first >= 25, "%s : attaque annoncée %d images avant le coup, %d dégâts" % [g.kind, i - first, 100 - p.hp])
-				break
-		check(seen and p.hp < 100.0, "%s poursuit et touche" % g.kind)
-		var hits := 0
+		_face_off(g, 4.0)
+		var warned := 0
 		for i in 900:
 			await get_tree().physics_frame
-			if not g.alive():
+			if g.mood == Ghost.Mood.WINDUP:
+				warned += 1
+			if p.hp < p.max_hp() - 1.0:
 				break
-			if p._swing < 0.0 and g.global_position.distance_to(p.global_position) < 2.4:
-				hits += 1
-				p.attack()
-		check(not g.alive(), "%s dissous en %d coups" % [g.kind, hits])
-	var h := world.rooms[&"cite_neige"].ghosts[1]
-	p.checkpoint = Vector3(0, 0, 13)
-	p.global_position = h.global_position + Vector3(0, 0.2, 2)
-	p.hp = 5.0
+		if p.hp >= p.max_hp() - 1.0:
+			print("     ", g.kind, " humeur ", g.mood, " spectre ", g.global_position.snappedf(0.1), " joueur ", p.global_position.snappedf(0.1), " cible ", p.is_target(), " vu ", g._sees(p))
+		check(p.hp < p.max_hp() - 1.0 and warned >= 28, "%s Lv. %d : annonce %d images, retire %d" % [g.kind, g.level, warned, p.max_hp() - p.hp])
+	check(DifficultyScaler.threat(world.rooms[&"grand_pont"].ghosts[0].level, Campaign.level())["skull"], "crâne rouge sur un spectre bien trop fort")
+	# 2. parade, posture, exécution
+	var a := world.rooms[&"cite_neige"].ghosts[0]
+	a.reset()
+	_face_off(a, 3.0)
+	var parries := 0
+	for i in 2400:
+		await get_tree().physics_frame
+		if a.time_to_hit() < 0.12 and not c.guard_held:
+			var before := p.hp
+			p.guard()
+			await wait(14)
+			c.release_guard()
+			parries += 1 if p.hp == before else 0
+		if a.mood == Ghost.Mood.BROKEN:
+			break
+	if parries == 0:
+		print("     humeur ", a.mood, " spectre ", a.global_position.snappedf(0.1), " joueur ", p.global_position.snappedf(0.1), " vie ", p.hp, " état ", c.state)
+	check(a.mood == Ghost.Mood.BROKEN and parries > 0, "posture brisée après %d parade(s)" % parries)
+	check(a.executable() and _icon(a) == EnemyOverheadHud.Icon.EXECUTE, "icône d'exécution")
+	await _settle()
+	var kills := Campaign.executions
+	p.attack()
+	check(c.director.running and c.director.camera.current, "exécution lancée, caméra dédiée")
+	check(not p.get_collision_mask_value(1), "collisions suspendues pendant l'exécution")
+	await _until(func() -> bool: return not c.director.running, 400)
+	await wait(90)
+	check(not a.alive() and Campaign.executions == kills + 1, "spectre exécuté")
+	check(Engine.time_scale == 1.0 and p.get_collision_mask_value(1) and p._camera.current and c.state == ACCombatController.State.FREE, "temps, collisions, caméra et commandes rendus")
+	# 3. enchaînement sur le suivant
+	var room := world.rooms[&"grand_pont"]
+	for q in ["q02_beacon_oil", "q03_sentinel_oath", "q04_mine_echoes", "q05_crypt_roots", "q06_ruins_surveyor", "q07_cooled_heart", "q08_sky_anchors"]:
+		Campaign.complete_quest(StringName(q))
+	for g in room.ghosts:
+		g.reset()
+	var one := room.ghosts[0]
+	var two := room.ghosts[1]
+	_face_off(one, 2.4)
+	two.global_position = p.global_position + Vector3(-2, 0, 5)
+	await wait(2)
+	two._enter(Ghost.Mood.CIRCLE)
+	two._cooldown = 60.0
+	one.break_posture()
+	check(DifficultyScaler.threat(one.level, Campaign.level())["skull"] == false, "le même spectre n'a plus de crâne au bon niveau (Lv. %d)" % one.level)
+	p.attack()
+	await _until(func() -> bool: return not c.director.running, 400)
+	check(ACQuestDirector.chain_ready(), "fenêtre d'enchaînement ouverte")
+	var gap := two.global_position.distance_to(p.global_position)
+	p.attack()
+	check(c.director.running and c.director.victim == two, "enchaîne sur le second à %.1f m" % gap)
+	check(c.director._final, "exécution de clôture")
+	await _until(func() -> bool: return not c.director.running, 400)
+	await wait(60)
+	check(not one.alive() and not two.alive() and Campaign.calmed.has(&"grand_pont"), "région apaisée, XP donnée")
+	var xp := Campaign.xp()
+	Campaign.load_combat()
+	Campaign._recount(false)
+	check(Campaign.xp() == xp, "XP de combat relue du JSON")
+	check(not Campaign.is_done(&"q09_bridge_toll") and Campaign.block_reason(&"q10_inverted_lantern") != "", "l'XP de combat n'ouvre aucun sceau")
+	# 4. à l'épée seule
+	var m := world.rooms[&"cite_neige"].ghosts[1]
+	m.reset()
+	_face_off(m, 3.0)
+	var hits := 0
+	for i in 2400:
+		await get_tree().physics_frame
+		if not m.alive():
+			break
+		if c.state == ACCombatController.State.FREE:
+			hits += 1
+			p.attack(hits % 4 == 0)
+	check(not m.alive(), "%s vaincu à l'épée en %d ordres, vie %d / %d" % [m.kind, hits, p.hp, p.max_hp()])
+	# 5. garde, esquive, attaque rouge, saut par-dessus
+	await _settle()
+	var h := world.rooms[&"cite_neige"].ghosts[2]
+	h.reset()
+	_face_off(h, 1.8)
+	await wait(2)
+	h._enter(Ghost.Mood.CIRCLE)
+	h._cooldown = 60.0
+	p._knight.global_rotation.y = atan2(-p.global_basis.z.x, -p.global_basis.z.z)
+	p.guard()
+	await wait(50)
+	h.heavy = false
+	var full := p.hp
+	check(p.take_hit(20, h.global_position, h) == &"block" and p.hp > full - 6.0, "la garde amortit")
+	h.heavy = true
+	check(p.take_hit(20, h.global_position, h) == &"hit" and p.hp < full - 14.0, "l'attaque rouge traverse la garde")
+	c.release_guard()
+	await wait(60)
+	p.hp = p.max_hp()
+	p.dodge()
+	check(p.take_hit(50, h.global_position, h) == &"dodge" and p.hp == p.max_hp(), "l'esquive protège, même de l'attaque rouge")
+	await wait(60)
+	_face_off(h, 1.8)
+	h._enter(Ghost.Mood.CIRCLE)
+	h._cooldown = 60.0
+	c._pick()
+	p._wish = (h.global_position - p.global_position).normalized()
+	var side := (h.global_position - p.global_position).normalized()
+	check(c.jump() and c.state == ACCombatController.State.VAULT, "saut par-dessus le spectre")
+	await wait(45)
+	check((h.global_position - p.global_position).dot(side) < 0.0 and c.state == ACCombatController.State.FREE, "retombe derrière lui")
+	h.reset()
+	h.set_physics_process(false)
+	# 6. escalade d'une caisse de 1,5 m, refus d'un mur de 3 m
+	for height: float in [1.5, 3.0]:
+		p.global_position = Vector3(0, 0.1, 13)
+		var block := StaticBody3D.new()
+		var form := CollisionShape3D.new()
+		form.shape = BoxShape3D.new()
+		(form.shape as BoxShape3D).size = Vector3(2, height, 2)
+		block.add_child(form)
+		world.add_child(block)
+		block.global_position = Vector3(0, height / 2.0, 11.3)
+		await wait(20)
+		p._wish = Vector3(0, 0, -1)
+		var went := c.jump()
+		await wait(50)
+		check(went == (height < 2.0) and (p.global_position.y > 1.3) == (height < 2.0), "rebord de %.1f m : %s" % [height, "gravi" if went else "refusé"])
+		block.free()
+		await wait(30)
+	# 7. chute
+	var k := world.rooms[&"cite_neige"].ghosts[1]
+	k.reset()
+	_face_off(k, 3.0)
+	p.hp = 1.0
+	p._calm = 0.0
 	var fell := [false]
 	p.fell.connect(func() -> void: fell[0] = true)
-	for i in 900:
+	for i in 1200:
 		await get_tree().physics_frame
+		p._calm = 0.0
+		p.checkpoint = Vector3(0, 0, 13)
 		if fell[0]:
 			break
-	await wait(220)
-	check(fell[0] and p.hp == 100.0 and p.global_position.distance_to(Vector3(0, 0, 13)) < 1.5 and not p.locked, "tomber ramène au point de reprise, vie entière")
-	check(Campaign.is_done(&"q01_cathedral_choir"), "aucune quête perdue")
-	check(world.rooms[&"cite_neige"].ghosts[0].alive(), "les spectres reviennent à leur ronde")
-	p.dodge()
-	p.take_hit(50, p.global_position + Vector3(1, 0, 0))
-	check(p.hp == 100.0, "l'esquive protège")
+	await wait(230)
+	check(fell[0] and p.hp == p.max_hp() and p.global_position.distance_to(Vector3(0, 0, 13)) < 1.5 and not p.locked, "tomber ramène au point de reprise, vie entière")
+	check(Campaign.is_done(&"q08_sky_anchors") and DifficultyScaler.mercy > 0.0 and Engine.time_scale == 1.0, "aucune quête perdue, clémence accordée")
 	Campaign.save_checkpoint(Vector3(1, 2, 3))
 	check(Campaign.load_checkpoint(Vector3.ZERO) == Vector3(1, 2, 3), "point de reprise relu du disque")
+
+
+## Place Vaelen devant le spectre, à d mètres, tous deux face à face.
+func _face_off(g: Ghost, d: float) -> void:
+	var p := world.player
+	g.set_physics_process(true)
+	p.global_position = g.global_position + g.global_basis.z * d + Vector3(0, 0.2, 0)
+	var back := g.global_position - p.global_position
+	p.rotation.y = atan2(-back.x, -back.z)
+	p.velocity = Vector3.ZERO
+	p.hp = p.max_hp()
+
+
+func _icon(g: Ghost) -> EnemyOverheadHud.Icon:
+	return (g.get_children().filter(func(n: Node) -> bool: return n is EnemyOverheadHud)[0] as EnemyOverheadHud).icon()
+
+
+func _until(test: Callable, limit: int) -> void:
+	for i in limit:
+		if test.call():
+			return
+		await get_tree().physics_frame
+
+
+func _settle() -> void:
+	await _until(func() -> bool: return world.player.combat.state == ACCombatController.State.FREE, 120)
 
 
 ## Le robot se défend : il frappe les spectres trop proches.
@@ -415,6 +557,6 @@ func _physics_process(_delta: float) -> void:
 	if world == null or world.player == null or _mode == "combat":
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
-		if g.alive() and g.mood != Ghost.Mood.PATROL and g.global_position.distance_to(world.player.global_position) < 2.5:
+		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and world.player.combat.state == ACCombatController.State.FREE:
 			world.player.attack()
 			return

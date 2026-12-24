@@ -116,8 +116,12 @@ func set_hurt(v: float) -> void:
 
 
 ## Joue un état par son nom.
-func gesture(clip: StringName) -> void:
-	(tree.get("parameters/playback") as AnimationNodeStateMachinePlayback).travel(clip)
+func gesture(clip: StringName, restart := false) -> void:
+	var playback := tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if restart:
+		playback.start(clip)
+	else:
+		playback.travel(clip)
 
 
 func _add_life() -> void:
@@ -174,7 +178,7 @@ func _build_clips() -> void:
 	var lib := AnimationLibrary.new()
 	var base_y := 0.0
 	var z := Vector3.ZERO
-	for name_: StringName in [&"idle_breathe", &"hover_drift", &"quest_beckon", &"talk_gesticulate", &"talk_warn", &"give_item", &"quest_complete", &"quest_abandoned", &"glitch_twitch", &"attack"]:
+	for name_: StringName in [&"idle_breathe", &"hover_drift", &"quest_beckon", &"talk_gesticulate", &"talk_warn", &"give_item", &"quest_complete", &"quest_abandoned", &"glitch_twitch", &"attack", &"attack_heavy", &"guard", &"broken", &"executed"]:
 		var c := Animation.new()
 		var lift := 0.0
 		var body: Array = [[0.0, 1.0], [z, z]]
@@ -246,6 +250,32 @@ func _build_clips() -> void:
 				head = [[0.0, 0.5, 0.66, 1.25], [z, Vector3(-14, -10, 0), Vector3(12, 10, 0), z]]
 				right = [[0.0, 0.5, 0.66, 0.85, 1.25], [z, Vector3(-150, 0, -30), Vector3(-35, 0, 20), Vector3(-10, 0, 10), z]]
 				left = [[0.0, 0.5, 0.66, 1.25], [z, Vector3(-70, 0, 34), Vector3(-60, 0, -10), z]]
+			&"attack_heavy": # deux bras au ciel, 0,95 s, puis écrasement
+				c.length = 1.8
+				c.loop_mode = Animation.LOOP_NONE
+				body = [[0.0, 0.7, 0.86, 1.0, 1.3, 1.8], [z, Vector3(-24, 0, 0), Vector3(-26, 0, 0), Vector3(38, 0, 0), Vector3(34, 0, 0), z]]
+				head = [[0.0, 0.7, 1.0, 1.8], [z, Vector3(-20, 0, 0), Vector3(18, 0, 0), z]]
+				right = [[0.0, 0.65, 0.86, 1.0, 1.3, 1.8], [z, Vector3(-168, 0, -14), Vector3(-172, 0, -14), Vector3(-30, 0, 8), Vector3(-28, 0, 8), z]]
+				left = [[0.0, 0.65, 0.86, 1.0, 1.3, 1.8], [z, Vector3(-168, 0, 14), Vector3(-172, 0, 14), Vector3(-30, 0, -8), Vector3(-28, 0, -8), z]]
+			&"guard":
+				c.length = 1.4
+				body = [[0.0, 0.7, 1.4], [Vector3(-6, 14, 0), Vector3(-7, 15, 0), Vector3(-6, 14, 0)]]
+				right = [[0.0, 0.7, 1.4], [Vector3(-96, 0, 42), Vector3(-99, 0, 44), Vector3(-96, 0, 42)]]
+				left = [[0.0, 0.7, 1.4], [Vector3(-78, 0, -40), Vector3(-81, 0, -42), Vector3(-78, 0, -40)]]
+				head = [[0.0, 0.7, 1.4], [Vector3(8, -10, 0), Vector3(9, -10, 0), Vector3(8, -10, 0)]]
+			&"broken":
+				c.length = 1.3
+				body = [[0.0, 0.65, 1.3], [Vector3(20, 0, -5), Vector3(24, 0, 6), Vector3(20, 0, -5)]]
+				head = [[0.0, 0.65, 1.3], [Vector3(30, 10, 0), Vector3(36, -10, 0), Vector3(30, 10, 0)]]
+				right = [[0.0, 0.65, 1.3], [Vector3(-14, 0, -10), Vector3(-20, 0, -14), Vector3(-14, 0, -10)]]
+				left = [[0.0, 0.65, 1.3], [Vector3(-14, 0, 10), Vector3(-20, 0, 14), Vector3(-14, 0, 10)]]
+			&"executed":
+				c.length = 1.2
+				c.loop_mode = Animation.LOOP_NONE
+				body = [[0.0, 0.12, 0.5, 1.2], [z, Vector3(-30, 14, 8), Vector3(-42, 20, 14), Vector3(-50, 22, 16)]]
+				head = [[0.0, 0.12, 0.5, 1.2], [z, Vector3(-34, 0, 10), Vector3(-44, 10, 14), Vector3(-44, 10, 14)]]
+				right = [[0.0, 0.12, 0.5, 1.2], [z, Vector3(-60, 0, -60), Vector3(-40, 0, -80), Vector3(-30, 0, -84)]]
+				left = [[0.0, 0.12, 0.5, 1.2], [z, Vector3(-60, 0, 60), Vector3(-40, 0, 80), Vector3(-30, 0, 84)]]
 		_turn(c, "corps", body[0], body[1])
 		_turn(c, "tete", head[0], head[1])
 		_turn(c, "brasD", right[0], right[1])

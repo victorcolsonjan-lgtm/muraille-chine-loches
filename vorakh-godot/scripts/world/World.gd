@@ -156,6 +156,8 @@ func _process(delta: float) -> void:
 		var far := SIGHT_ISLES if room.name in ISLES and p.z > -20.0 else SIGHT
 		room.visible = gap < far
 		for g in room.ghosts:
+			if gap >= 25.0 and g.is_physics_processing():
+				g.forget() # loin du joueur : il ne doit plus compter comme poursuivant
 			g.set_physics_process(gap < 25.0)
 	if inside != current:
 		current = inside

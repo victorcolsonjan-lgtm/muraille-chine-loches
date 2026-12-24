@@ -90,6 +90,9 @@ for s in t / .46 * 2 * np.pi:
 g.animation("selle", t, {o: np.array(q) for o, q in K.items()}, {"bassin": np.tile([0, 1., 0], (13, 1))})
 
 
+FRAPPE = {"leger1": .3, "leger2": .58, "leger3": .42, "lourd": .62}
+
+
 def coup(nom, src, t0=0.0, t1=99.0):
     """Geste d'arme capté, joué une fois, cap ramené devant."""
     q = A["g"][src]
@@ -116,6 +119,10 @@ def coup(nom, src, t0=0.0, t1=99.0):
         main.append(P["mainD"] + Q["mainD"].apply([0, 0, 1.0]))
     v = np.linalg.norm(np.diff(main, axis=0), axis=1) / q["dt"]
     print(nom, "durée %.2f frappe %.2f vitesse %.1f" % ((len(rot) - 1) * q["dt"], (np.argmax(v) + .5) * q["dt"], v.max()), "cap %.2f" % np.arctan2(main[int(np.argmax(v))][0], main[int(np.argmax(v))][2]))
+    k = min(len(rot) - 1, int(FRAPPE.get(nom, 0) / q["dt"]))
+    # à l'impact, la poitrine fait face à la cible
+    f = (R.from_quat(rot[k, 0]) * R.from_quat(rot[k, 1]) * R.from_quat(rot[k, 2])).apply([0, 0, 1.0])
+    rot[:, 0] = (R.from_euler("y", -np.arctan2(f[0], f[2])) * R.from_quat(rot[:, 0])).as_quat()
     g.animation(nom, np.arange(len(rot)) * q["dt"], {o: rot[:, i] for i, o in enumerate(OS)}, {"bassin": np.stack([dep[:, 0] * 0, dep[:, 1], 0 * dep[:, 0]], 1)})
 
 

@@ -35,7 +35,7 @@ func ghosts() -> Array[Dictionary]:
 	return [
 		{ "kind": "revenant", "route": [Vector3(9, 0.1, -23), Vector3(15, 0.1, -18)] },
 		{ "kind": "banshee", "route": [Vector3(8, UP + 0.1, -17), Vector3(14, UP + 0.1, -23)] },
-		{ "kind": "banshee", "route": [Vector3(14, CAVE + 0.1, -17), Vector3(10, CAVE + 0.1, -23)] },
+		{ "kind": "banshee", "bonus": 3, "route": [Vector3(14, CAVE + 0.1, -17), Vector3(10, CAVE + 0.1, -23)] },
 		{ "kind": "banshee", "route": [Vector3(0, 0.1, -42), Vector3(6, 0.1, -38)] },
 	]
 
@@ -253,7 +253,7 @@ func _tavern(b: InteriorBuilder) -> void:
 func anchors() -> Array[Dictionary]:
 	var tear := Color(1.0, 0.85, 0.6)
 	return [
-		{ "id": "pleureur", "pos": Vector3(-2.6, 0, -22.6), "yaw": 0.3, "label": "Parler à l'automate", "look": "being", "kind": "automate", "accent": tear },
+		{ "id": "pleureur", "pos": Vector3(-3.2, 0, -21.2), "yaw": 0.3, "label": "Parler à l'automate", "look": "being", "kind": "automate", "accent": tear },
 		{ "id": "jouet_salle", "pos": Vector3(13.4, 0, -23.4), "label": "Prendre le cheval de bois", "look": "part", "accent": tear },
 		{ "id": "jouet_cave", "pos": Vector3(17.6, CAVE, -16.4), "label": "Prendre la poupée", "look": "part", "accent": tear },
 		{ "id": "jouet_etage", "pos": Vector3(6.4, UP, -16.0), "label": "Prendre le dessin", "look": "scroll", "accent": tear },
