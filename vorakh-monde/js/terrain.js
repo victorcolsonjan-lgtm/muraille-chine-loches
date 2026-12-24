@@ -124,8 +124,17 @@ function flou(src, nx, nz, r) { // flou en deux passes, deux fois, pour une cloc
   return a;
 }
 
+// Pied des murs : une carte du monde où chaque obstacle posé au sol étale une ombre de contact.
+export const uPied = { value: null };
+export function creerPieds(OBST) {
+  const w = TACTILE ? 1024 : 2048, h = Math.round(w * MONDE.H / MONDE.L), t = MONDE.L / w, D = new Uint8Array(w * h), R = 1.7;
+  for (const o of OBST) { const rond = o.r !== undefined, x0 = rond ? o.x - o.r : o.x0, x1 = rond ? o.x + o.r : o.x1, z0 = rond ? o.z - o.r : o.z0, z1 = rond ? o.z + o.r : o.z1; if (o.y1 - o.y0 < .5) continue; const g = solTerrain((x0 + x1) / 2, (z0 + z1) / 2); if (o.y0 > g + 1.2 || o.y1 < g + .3) continue;
+    const i0 = Math.max(0, Math.floor((x0 - R - MONDE.x0) / t)), i1 = Math.min(w - 1, Math.ceil((x1 + R - MONDE.x0) / t)), j0 = Math.max(0, Math.floor((z0 - R - MONDE.z0) / t)), j1 = Math.min(h - 1, Math.ceil((z1 + R - MONDE.z0) / t));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = MONDE.x0 + (i + .5) * t, z = MONDE.z0 + (j + .5) * t, d = rond ? Math.hypot(x - o.x, z - o.z) - o.r : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)); const v = 255 * Math.max(0, 1 - Math.max(0, d) / R) ** 1.5; if (v > D[j * w + i]) D[j * w + i] = v; } }
+  const T = new THREE.DataTexture(D, w, h, THREE.RedFormat); T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.unpackAlignment = 1; T.needsUpdate = true; uPied.value = T;
+}
 export const FS_ROCHE = `
-varying vec3 vP,vN;varying vec4 vD;uniform sampler2D tR,tRn,tGr,tGn,tDa,tDn,tHe,tHn;uniform float uLoin;
+varying vec3 vP,vN;varying vec4 vD;uniform sampler2D tR,tRn,tGr,tGn,tDa,tDn,tHe,tHn,tPied;uniform float uLoin;
 vec3 t3(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}
 vec3 n3(sampler2D t,vec3 p,vec3 w,vec2 m){return pente(nrm(texture2D(t,p.zy),m),nrm(texture2D(t,p.xz),m),nrm(texture2D(t,p.xy),m),w);}
 void main(){coupe(vP);vec3 N=normalize(vN),V=normalize(uCam-vP);float di=length(uCam-vP);vec3 B=uLoin>.5?bio(vP):bioN(vP);float mo=morte(B),b=monde(vP);
@@ -138,7 +147,7 @@ float e=mix(.13,.02,uLoin);vec2 m=vec2(.51,.498),h=vec2(.5);vec3 r1=t3(tR,pX*e,w
 vec3 al=mix(vec3(dot(r1*r1,vec3(.34))),r1*r1,.35)*(.45+1.5*r2.r);vec3 te=vec3(.70,.78,.84)*B.x+vec3(.74,.72,.62)*B.y+vec3(.76,.70,.62)*B.z+vec3(.60,.555,.55)*mo;al*=te*1.12;
 // bancs et coulures sur les parois
 {float mu=1.-w.y,va=textureLod(tF,vec2((vP.x+vP.z)*.0075,vP.y*.0026),2.5).b*.6+textureLod(tF,vec2((vP.x-vP.z)*.021,vP.y*.005+.2),2.5).b*.4;al*=mix(1.,mix(1.14,.56,smoothstep(.46,.60,va)),mu);vec3 gs=vec3(pX.x,pX.y+sin(vP.x*.05+vP.z*.037)*1.6,pX.z)*mix(.05,.012,uLoin);vec3 gr=texture2D(tGr,gs.zy).rgb*w.x+texture2D(tGr,gs.xy).rgb*w.z;float k=mu*(B.z*.75+mo*.50);gr=mix(vec3(dot(gr,vec3(.34))),gr,.20+.16*B.z);al=mix(al,gr*gr*mix(vec3(.60,.585,.60),vec3(.80,.74,.66),B.z)*(.35+1.3*r2.r),k);g=mix(g,g*.5+pente(nrm(texture2D(tGn,gs.zy),h),vec3(0.),nrm(texture2D(tGn,gs.xy),h),w)*1.1,k);}
-float ro=${rug('roche', 'lr*1.6')},ao=vD.x;
+float ro=${rug('roche', 'lr*1.6')},ao=vD.x;if(uLoin<.5){float pi=texture2D(tPied,uvG(vP.xz)).r;ao*=1.-.62*pi;al*=1.-.30*pi;}
 // terre battue des mines, poussière sombre de la Cicatrice
 {vec3 so=texture2D(tR,pX.xz*.17+.2).rgb;float t=plat*(B.z*.9+mo*.5)*smoothstep(.35,.62,q*.6+q2*.4+.05);al=mix(al,mix(vec3(.13,.115,.11),vec3(.245,.175,.115),B.z/(B.z+mo+.001))*(.72+.95*so.r),t);}
 // herbe : touffes photographiées à deux échelles, terre à nu par plaques
@@ -175,7 +184,7 @@ export function creerTerrain(scene) {
     const am = lisse(1.2, 2.8, Math.hypot(dx, dz)) * 1.5 * lisse(-1, 3, d), o = am * bruit(y * .42 + x * .03, (x + z) * .06 + 3), q = am * bruit(y * .42 + 40, (x - z) * .06); P[k * 3] = x + o; P[k * 3 + 1] = y; P[k * 3 + 2] = z + q;
     D[k * 4] = 255 * clamp(1 - (f1[k] - y) * .13 - (f2[k] - y) * .024, .16, 1); D[k * 4 + 1] = 255 * lisse(1.0, -1.7, d); D[k * 4 + 2] = 255 * Math.max(pave(x, z), d < 1 && (x > 190 && z > 280 || x < -500) ? .85 * lisse(.4, -1.2, d) : 0); D[k * 4 + 3] = 255 * braise(x, z); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, a = (j * nx + Math.max(0, i - 1)) * 3, b = (j * nx + Math.min(nx - 1, i + 1)) * 3, c = (Math.max(0, j - 1) * nx + i) * 3, d = (Math.min(nz - 1, j + 1) * nx + i) * 3; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[c], vy = P[d + 1] - P[c + 1], vz = P[d + 2] - P[c + 2]; let x = vy * uz - vz * uy, y = vz * ux - vx * uz, z = vx * uy - vy * ux; if (y < .02) y = .02; const l = Math.hypot(x, y, z) || 1; N[k * 3] = x / l; N[k * 3 + 1] = y / l; N[k * 3 + 2] = z / l; }
-  const aP = new THREE.BufferAttribute(P, 3), aN = new THREE.BufferAttribute(N, 3), aD = new THREE.BufferAttribute(D, 4, true), M = matiere(VS_SOL, FS_ROCHE, { ...texRoche(), uLoin: { value: 0 } }), CX = Math.floor((nx - 1) / 40), CZ = Math.floor((nz - 1) / 40), G = new THREE.Group();
+  const aP = new THREE.BufferAttribute(P, 3), aN = new THREE.BufferAttribute(N, 3), aD = new THREE.BufferAttribute(D, 4, true), M = matiere(VS_SOL, FS_ROCHE, { ...texRoche(), uLoin: { value: 0 }, tPied: uPied }), CX = Math.floor((nx - 1) / 40), CZ = Math.floor((nz - 1) / 40), G = new THREE.Group();
   // Morceaux de 40 cases, en trois finesses ; les bords restent fins pour que rien ne se fende.
   const maille = (i0, j0, i1, j1, s) => { const I = []; const v = (i, j) => j * nx + i; for (let j = j0; j < j1; j += s) for (let i = i0; i < i1; i += s) { const e = Math.min(i + s, i1), f = Math.min(j + s, j1); if (s > 1 && (i === i0 || j === j0 || e === i1 || f === j1)) { const B = []; for (let k = i; k < e; k += j === j0 ? 1 : s) B.push(v(k, j)); for (let k = j; k < f; k += e === i1 ? 1 : s) B.push(v(e, k)); for (let k = e; k > i; k -= f === j1 ? 1 : s) B.push(v(k, f)); for (let k = f; k > j; k -= i === i0 ? 1 : s) B.push(v(i, k)); const c = v((i + e) >> 1, (j + f) >> 1); for (let k = 0; k < B.length; k++) I.push(c, B[(k + 1) % B.length], B[k]); } else { const a = v(i, j), b = v(e, j), d = v(i, f), g = v(e, f); if (Math.abs(h[a] - h[g]) < Math.abs(h[b] - h[d])) I.push(a, d, g, a, g, b); else I.push(a, d, b, b, d, g); } } return I; };
   for (let c = 0; c < CX; c++) for (let l = 0; l < CZ; l++) { const i0 = c * 40, j0 = l * 40, i1 = c === CX - 1 ? nx - 1 : i0 + 40, j1 = l === CZ - 1 ? nz - 1 : j0 + 40; let mi = 1e9, ma = -1e9; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const y = h[j * nx + i]; mi = Math.min(mi, y); ma = Math.max(ma, y); } if (ma < -6) continue; const w = (i1 - i0) * p, z = (j1 - j0) * p, X = MONDE.x0 + i0 * p + w / 2, Z = MONDE.z0 + j0 * p + z / 2, s = new THREE.Sphere(new THREE.Vector3(X, (mi + ma) / 2, Z), Math.hypot(w / 2, (ma - mi) / 2, z / 2) + 2), L = [];

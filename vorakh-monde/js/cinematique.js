@@ -11,7 +11,7 @@ const _v = new V3(), COEUR = new V3(X_(792), -24, Z_(412)); let ctx, active = nu
 export const brancher = c => { ctx = c; };
 export const enCours = () => active;
 // Un seul déclenchement par fin de combat ; tout abandon (retour au titre, renaissance) passe par ici.
-export function annuler() { jeton++; active = null; F.uGris.value = 0; F.uEclair.value = 0; Son.sourdine = 1; ranger(); ctx?.bandeau(null); }
+export function annuler() { jeton++; active = null; F.uGris.value = 0; F.uEclair.value = 0; F.uNoir.value = 0; Son.sourdine = 1; ranger(); ctx?.bandeau(null); }
 const dehors = (p, vers) => { let g = 0; while (g++ < 18 && bouche(p[0], p[1], p[2])) for (let i = 0; i < 3; i++) p[i] = lerp(p[i], vers[i], .1); return p; };
 // particules propres au pays : givre, braises, embruns, cendres
 const BIOME = { 1: P => { J.fx.gerbe(P, 5, 4, [.62, .80, .95]); J.fx.braises(P, 3, 2, [.6, 2.6, 3.8], 1.6); }, 2: P => { J.fx.braises(P, 9, 4, [5, 1.5, .2], 1.6); J.fx.poussiere(P, 2, 2, [.14, .12, .11]); }, 3: P => { J.fx.gerbe(P, 9, 7, [.55, .85, .82]); J.fx.braises(P, 2, 2, [.4, 3, 1.2], 1.6); }, 4: P => { J.fx.braises(P, 6, 3.4, [2.4, .6, 4.2], 1.8); J.fx.braises(P, 5, 3.4, [4.6, 1.5, .25], 1.8); J.fx.poussiere(P, 2, 2.4, [.2, .16, .22]); } };

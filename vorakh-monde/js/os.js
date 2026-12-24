@@ -16,7 +16,7 @@ export function filet(f, a, b, p, creux = .5) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('aD', new THREE.BufferAttribute(D, 4)); g.setIndex(I); return g;
 }
 // Vertèbre : corps creusé en taille, canal, arc, grande épine penchée vers la queue, apophyses. L'axe est x.
-export function vertebre() {
+export function vertebre(pas = .17) {
   return filet((x, y, z) => {
     const r = H(y, z), ta = 1.62 - .34 * Math.cos(clamp(x / 1.5, -1, 1) * Math.PI * .5) + bruit(x * 1.4 + 3, y * 1.1 + z) * .10; let d = Math.max(r - ta, Math.abs(x) - 1.62) ; d = smax(r - ta, Math.abs(x) - 1.55, .35);
     d = smax(d, -(H((Math.abs(x) - 2.0) * 1.0, y * .55, z * .55) - .78), .25); // faces creuses
@@ -25,7 +25,7 @@ export function vertebre() {
     const s = capsule(x, y, z * 1.5, [0, 2.9, 0], [-1.9, 7.4, 0], .74, .40); d = smin(d, s, .5); d = smin(d, boule(x, y, z, [-1.95, 7.5, 0], [.75, .62, .48]), .4);
     for (const q of [1, -1]) { d = smin(d, capsule(x, y, z, [0, .9, q * 1.2], [-.7, 1.7, q * 3.6], .62, .36), .5); d = smin(d, capsule(x, y, z, [.6, 1.9, q * .8], [1.9, 2.4, q * .95], .36, .26), .3); }
     return d + bruit(x * 2.1 + z, y * 2.1) * .06;
-  }, [-3.2, -2.3, -4.4], [2.6, 8.5, 4.4], .17, .45);
+  }, [-3.2, -2.3, -4.4], [2.6, 8.5, 4.4], pas, .45);
 }
 // Crâne du léviathan, 20 m de long, museau vers -x ; on marche entre ses mâchoires (sol à y = 0).
 export function crane() {

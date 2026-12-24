@@ -90,7 +90,7 @@ float alea2(){return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.
 float carte(sampler2D t,mat4 K,vec3 p,mat2 M,float sp,float k0){vec3 s=(K*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s.xy,vec2(.002)))||any(greaterThan(s.xy,vec2(.998)))||s.z>1.)return 1.;float z=s.z-k0,e=sp*1.8;
 return (lireO(t,s.xy+M*vec2(.35,.1)*e,z)+lireO(t,s.xy+M*vec2(-.42,.5)*e,z)+lireO(t,s.xy+M*vec2(.1,-.8)*e,z)+lireO(t,s.xy+M*vec2(.75,.7)*e,z)+lireO(t,s.xy+M*vec2(-.95,-.3)*e,z)+lireO(t,s.xy+M*vec2(.8,-.7)*e,z))/6.;}
 float ombreD(vec3 p,mat2 M){vec3 s=(uM1*vec4(p,1.)).xyz;vec2 q=abs(s.xy);float a=max(q.x,q.y),f=smoothstep(.86,.98,a);float o=1.;if(a<.98)o=carte(tS1,uM1,p,M,uSQ,.0009);if(f>0.)o=mix(o,carte(tS0,uM0,p,M,uSP,.0016),f);return o;}
-float ombreH(vec3 p,mat2 M){vec3 s=(uSH*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(.01)))||any(greaterThan(s,vec3(.99))))return 1.;float z=s.z-.0025,t=1./1024.*1.8;return (lireO(tSH,s.xy+M*vec2(.4,.2)*t,z)+lireO(tSH,s.xy+M*vec2(-.6,.5)*t,z)+lireO(tSH,s.xy+M*vec2(.2,-.9)*t,z)+lireO(tSH,s.xy+M*vec2(-.8,-.6)*t,z))*.25;}
+float ombreH(vec3 p,mat2 M){vec3 s=(uSH*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(.01)))||any(greaterThan(s,vec3(.99))))return 1.;float z=s.z-.0016,t=1./1024.*1.8;return (lireO(tSH,s.xy+M*vec2(.4,.2)*t,z)+lireO(tSH,s.xy+M*vec2(-.6,.5)*t,z)+lireO(tSH,s.xy+M*vec2(.2,-.9)*t,z)+lireO(tSH,s.xy+M*vec2(-.8,-.6)*t,z))*.25;}
 // Lueurs de la lave, des cristaux et des feux : calculées au chargement, orientées par leur pente.
 vec3 lueurs(vec3 P,vec3 N){vec2 u=uvG(P.xz);if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))return vec3(0.);
 vec2 e=vec2(3./${MONDE.L}.,3./${MONDE.H}.);float vl=violet(P.z);vec4 a=texture2D(tG1,u),b=texture2D(tG2,u);vec4 ax=texture2D(tG1,u+vec2(e.x,0.))-texture2D(tG1,u-vec2(e.x,0.)),az=texture2D(tG1,u+vec2(0.,e.y))-texture2D(tG1,u-vec2(0.,e.y));
@@ -101,9 +101,9 @@ vec3 c=mix(vec3(3.6,.98,.16),vec3(1.7,.42,3.4),vl)*a.x*exp(-hl*.040)*pu*(.12+.88
 c+=vec3(.07,1.25,1.5)*a.y*h*ba*(.22+.78*DI(a.y,ax.y,az.y,-dy*.08));c+=vec3(.75,.26,1.9)*a.z*h*ba*(.22+.78*DI(a.z,ax.z,az.z,-dy*.08));
 c+=vec3(2.5,.95,.27)*b.x*h*(.88+.12*sin(uT*9.+P.x*.3)*sin(uT*5.3+P.z*.2))*(.15+.85*DI(b.x,bx.x,bz.x,-dy*.10));return c;}
 vec3 eclat(vec3 L,vec3 sc,vec3 N,vec3 V,vec3 df,vec3 F0,float ro,float nv,float so){float nl=dot(N,L),nd=max(nl,0.);vec3 H=normalize(L+V);float a2=ro*ro;a2=max(a2*a2,.0008);float nh=max(0.,dot(N,H)),q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q),k=(ro+1.)*(ro+1.)*.125,G=1./((nd*(1.-k)+k)*(nv*(1.-k)+k)*4.);
-vec3 F=F0+(1.-F0)*pow(1.-max(0.,dot(V,H)),5.);float we=mix(nd,max(0.,(nl+so)/(1.+so)),step(.001,so));return sc*(df*we+nd*min(D*G,24.)*F);}
+vec3 F=F0+(1.-F0)*pow(1.-clamp(dot(V,H),0.,1.),5.);float we=mix(nd,max(0.,(nl+so)/(1.+so)),step(.001,so));return sc*(df*we+nd*min(D*G,24.)*F);}
 vec3 eclairer(vec3 P,vec3 N,vec3 V,vec3 al,float ro,float me,float ao,float b,float so){ro=clamp(ro*uRug,.04,1.);
-float an=alea2()*6.2831,nv=max(.03,dot(N,V)),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P;vec3 Ng=normalize(cross(dFdx(P),dFdy(P)));if(dot(Ng,V)<0.)Ng=-Ng;pd+=Ng*(.09+.34*(1.-abs(dot(Ng,uSB))));float oh=ombreH(pd,M);vec3 c=eclat(uSB,mix(vec3(3.0,3.15,3.35),vec3(3.6,2.75,2.0),uBi.z),N,V,df,F0,ro,nv,so)*ombreD(pd,M);
+float an=alea2()*6.2831,nv=clamp(dot(N,V),.03,1.),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P;vec3 Ng=normalize(cross(dFdx(P),dFdy(P)));if(dot(Ng,V)<0.)Ng=-Ng;pd+=Ng*(.09+.34*(1.-abs(dot(Ng,uSB))));float oh=ombreH(pd,M);vec3 c=eclat(uSB,mix(vec3(3.0,3.15,3.35),vec3(3.6,2.75,2.0),uBi.z),N,V,df,F0,ro,nv,so)*ombreD(pd,M);
 c*=oh*gOmb;float gr=grotte(P);if(gr>0.)c*=mix(1.,rai(P)*1.3,gr);float vi=mix(mix(.88,1.12,jo),mix(.60,1.,jo),b);
 vec3 hi=mix(vec3(.46,.56,.66),vec3(.44,.39,.37),uBi.z),lo=mix(vec3(.22,.26,.30),vec3(.24,.18,.15),uBi.z);
 vec3 amb=mix(lo,hi,N.y*.5+.5)*ao*mix(vec3(1.),vec3(1.25,1.08,.95)+.6*rai(P),gr),lu=lueurs(P,N)*mix(.55,1.,ao);c+=df*(amb+lu);for(int i=0;i<4;i++){vec3 l=uLP[i].xyz-P;float d2=dot(l,l),w=max(0.,1.-d2/(uLP[i].w*uLP[i].w));if(w>0.){l*=inversesqrt(d2+1e-4);float at=w*w/(1.+d2*.30);c+=uLC[i]*at*(df*(max(0.,dot(N,l))*.8+.2)+F0*pow(max(0.,dot(N,normalize(l+V))),mix(60.,8.,ro))*(1.-ro)*1.5);}}
@@ -132,7 +132,9 @@ float flaque(vec3 P,float ny,float h,float b){float q=texture2D(tF,P.xz*.017+.3)
 vec3 pente(vec3 a,vec3 d,vec3 f,vec3 w){return vec3(0.,a.y,a.x)*w.x+vec3(d.x,0.,-d.y)*w.y+vec3(f.x,f.y,0.)*w.z;}
 void coupe(vec3 p){if(p.y<uCoupe)discard;}
 `;
-export const matiere = (vs, fs, u = {}, o = {}) => suivre(new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: vs, fragmentShader: COMMUN + fs, ...o }));
+// lumière ajoutée : elle ne touche pas à l'alpha de l'image, où le sol range son humidité
+const AJOUT = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+export const matiere = (vs, fs, u = {}, o = {}) => suivre(new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: vs, fragmentShader: COMMUN + fs, ...o, ...(o.blending === THREE.AdditiveBlending ? AJOUT : {}) }));
 // Sommet d'un décor, en instances ou non. aD.w : amplitude du balancement (chaînes, cordes, lanternes).
 export const VS_DECOR = `
 attribute vec4 aD;varying vec3 vP,vN,vL;varying vec4 vD;uniform float uT;
