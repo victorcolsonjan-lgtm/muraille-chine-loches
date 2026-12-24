@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_ff55x"]
+
+[resource]
+script = ExtResource("1_ff55x")
+id = &"huile_guetteur"
+title = "La dernière huile du guetteur"
+monument_id = &"tour_balise"
+synopsis = "« Je garde trois jarres pour la nuit où ils reviendront. » Le brasier du sommet n'a jamais été rallumé."
+campaign_link = "Le rapport raconte la chute de l'avant-poste. La campagne ne vérifie jamais ce que tu en fais."
+trigger_anchor = &"carnet_guetteur"
+steps = Array[Dictionary]([{
+"hint": "Une jarre sur l'échafaudage, une dans la chambre, une dans la réserve.",
+"id": "jarres",
+"notes": {
+&"huile_chambre": "Le lit est fait. Personne n'y a dormi la dernière nuit.",
+&"huile_echafaudage": "La jarre est marquée d'une croix. Dessous, une liste de noms.",
+&"huile_reserve": "Les vannes portent des repères gravés : bas à droite, milieu en bas, haut à gauche."
+},
+"targets": [&"huile_echafaudage", &"huile_chambre", &"huile_reserve"],
+"text": "Réunir les jarres d'huile",
+"type": "collect"
+}, {
+"hint": "Vanne basse à droite, vanne du milieu en bas, vanne haute à gauche.",
+"id": "circuit",
+"labels": ["Aiguille en haut", "Aiguille à droite", "Aiguille en bas", "Aiguille à gauche"],
+"solution": {
+&"vanne_basse": 1,
+&"vanne_haute": 3,
+&"vanne_milieu": 2
+},
+"targets": [&"vanne_basse", &"vanne_milieu", &"vanne_haute"],
+"text": "Régler les trois vannes du circuit",
+"type": "align"
+}, {
+"hint": "Le rapport est sur la terrasse, à côté du feu.",
+"id": "rapport",
+"options": [{
+"id": "transmettre",
+"label": "Garder le rapport : la vérité doit se savoir",
+"result": "L'ordre venait du Souverain : laisser l'avant-poste mourir pour gagner une nuit."
+}, {
+"id": "bruler",
+"label": "Brûler le rapport : les familles ont assez souffert",
+"result": "Le papier se tord. En bas, on dira qu'ils ont tenu jusqu'au bout."
+}],
+"targets": [&"rapport"],
+"text": "Décider du rapport, au sommet",
+"type": "choice"
+}])
+states = {
+"abandoned": "Le vent referme le carnet.",
+"active": "L'huile sent encore la résine.",
+"before": "La tour est froide. Un carnet traîne au corps de garde.",
+"resolved": "Le feu brûle. Le monte-charge extérieur mène au sommet."
+}
+rewards = Array[Dictionary]([{
+"id": "lanterne_guetteur",
+"label": "Lanterne du guetteur",
+"text": "Ta lumière devient bleue.",
+"type": "cosmetic"
+}, {
+"id": "monte_charge",
+"label": "Monte-charge",
+"text": "Le plateau dehors, à droite de la tour, rejoint la terrasse.",
+"type": "shortcut"
+}, {
+"id": "lore_rapport",
+"label": "Rapport de l'avant-poste",
+"only_if": "transmettre",
+"text": "« Ordre reçu. Nous ne sonnerons pas l'alarme. »",
+"type": "lore"
+}])

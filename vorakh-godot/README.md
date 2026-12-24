@@ -1,0 +1,42 @@
+# Vorakh : les six monuments (Godot 4.4 ou plus récent)
+
+Une carte compacte : six monuments autour d'une place, tous visitables, sans écran de chargement.
+Vaelen se joue à la troisième personne et monte un cheval à taille réelle (1,65 m au garrot).
+
+## Lancer
+1. Installer Godot 4.4+ (version standard) : https://godotengine.org/download
+2. Dans Godot : **Importer**, choisir `project.godot`, laisser l'import se terminer.
+3. **F5** lance la carte (`scenes/World.tscn`).
+
+| Action | Clavier | Manette |
+|---|---|---|
+| Marcher, courir | ZQSD ou WASD, Maj | stick gauche, clic du stick |
+| Sauter | Espace | A |
+| Agir, monter, descendre | E | X |
+| Voir par ses yeux | V | clic du stick droit |
+| Abandonner la quête | J | Select |
+
+## Assembler dans l'éditeur
+1. **Un seul monument** : ouvrir `scenes/interiors/Crypte.tscn`, puis **F6**. Les six scènes héritent de `InteriorBase.tscn` ; seule la propriété `monument_id` change.
+2. **Poser un monument dans ton monde** : instancier sa scène, placer son origine au seuil, axe +Z vers l'extérieur. Dans l'inspecteur : vider `Exit Scene`, décocher `Own Environment` et `Spawn Player`. `scripts/world/World.gd` fait exactement cela.
+3. **Autoload** : dans un autre projet, ajouter `scripts/quests/QuestManager.gd` sous le nom `QuestManager` (Projet > Paramètres > Chargement automatique).
+4. **Changer un volume** : modifier le plan dans `scripts/interiors/plans/`. Tout passe par `b.wall`, `b.pillar`, `b.stairs`, `b.rib`… Les collisions et la navigation suivent.
+5. **Changer une quête** : cliquer sur un fichier de `data/quests/` et l'éditer dans l'inspecteur.
+   `tools/make_quests.gd` **réécrit** ces fichiers à partir de ses propres textes : ne le relancer que si c'est lui qu'on a modifié.
+6. **Ajouter une ancre** : une ligne dans `anchors()` du plan, puis son identifiant dans `targets` d'une étape.
+
+## Comment c'est rangé
+- `scripts/quests/` : données et logique des quêtes. Ne connaît aucune scène. Sauvegarde : `user://quetes_secondaires.json`.
+- `scripts/interiors/InteriorBuilder.gd` : générateur 3D. Visuel en `MultiMesh`, collisions en formes simples.
+- `scripts/interiors/InteriorBase.gd` : assemble plan, navigation, ancres, ambiance.
+- `scripts/interactables/InteractableAnchor.gd` : objets que l'on utilise.
+- `scripts/player/` : joueur, Vaelen, cheval.
+- `tools/make_horse.py`, `tools/make_vaelen.py` : fabriquent `models/*.glb` (inutile pour jouer).
+
+## Vérifier
+```
+godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- logique
+godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- crypte 0
+godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- cheval
+```
+Monuments : `cathedrale`, `tour_balise`, `porte_statues`, `crypte`, `ruines`, `forteresse`. Le dernier chiffre est le choix final (0 ou 1).

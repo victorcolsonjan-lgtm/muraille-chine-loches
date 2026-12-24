@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_6nuqy"]
+
+[resource]
+script = ExtResource("1_6nuqy")
+id = &"arpenteur_precipice"
+title = "L'arpenteur du précipice"
+monument_id = &"ruines"
+synopsis = "La sacoche contient un croquis inachevé : un passage sûr au-dessus du vide. Il manque trois plans."
+campaign_link = "Le tracé longe la Cicatrice. La route de la campagne passe ailleurs."
+trigger_anchor = &"sacoche"
+steps = Array[Dictionary]([{
+"hint": "Un plan sur une pile au-dessus du vide, un sur le chemin de ronde, un en haut du donjon. Ne t'arrête pas sur les planches.",
+"id": "plans",
+"notes": {
+&"plan_donjon": "« Borne nord : viser en bas, vers l'esplanade. »",
+&"plan_pile": "« Borne ouest : viser à droite, vers le donjon. »",
+&"plan_ronde": "« Borne est : viser à gauche. »"
+},
+"targets": [&"plan_pile", &"plan_ronde", &"plan_donjon"],
+"text": "Récupérer les plans de l'arpenteur",
+"type": "collect"
+}, {
+"hint": "Borne ouest à droite, borne est à gauche, borne nord en bas.",
+"id": "bornes",
+"labels": ["La visée pointe en haut", "La visée pointe à droite", "La visée pointe en bas", "La visée pointe à gauche"],
+"solution": {
+&"borne_est": 3,
+&"borne_nord": 2,
+&"borne_ouest": 1
+},
+"targets": [&"borne_ouest", &"borne_est", &"borne_nord"],
+"text": "Orienter les trois bornes de visée",
+"type": "align"
+}, {
+"hint": "La table de l'arpenteur est au dernier étage du donjon.",
+"id": "trace",
+"options": [{
+"id": "signer",
+"label": "Signer du nom de l'arpenteur",
+"result": "« Tracé achevé par Ysolde Marn, arpenteuse. » Le nom restera."
+}, {
+"id": "partager",
+"label": "Laisser la carte ouverte à tous",
+"result": "Pas de nom. Juste une ligne claire au-dessus du vide."
+}],
+"targets": [&"table_arpenteur"],
+"text": "Achever le tracé en haut du donjon",
+"type": "choice"
+}])
+states = {
+"abandoned": "Le vent reprend la sacoche.",
+"active": "Les planches ne tiennent qu'un instant.",
+"before": "Le vent tourne les pages d'une sacoche oubliée.",
+"resolved": "Un pont solide mène à la première pile."
+}
+rewards = Array[Dictionary]([{
+"id": "pont_sur",
+"label": "Pont de l'arpenteuse",
+"text": "Un passage sûr rejoint la première pile.",
+"type": "shortcut"
+}, {
+"id": "carte_arpenteuse",
+"label": "Carte de l'arpenteuse",
+"text": "Au dos, une phrase : « Je n'ai jamais eu peur du vide, seulement de m'arrêter. »",
+"type": "lore"
+}])

@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/World.gd" id="1"]
+
+[node name="World" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.698, -0.663, 0)
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 110.0

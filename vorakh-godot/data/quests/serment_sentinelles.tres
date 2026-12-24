@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_1xbu6"]
+
+[resource]
+script = ExtResource("1_1xbu6")
+id = &"serment_sentinelles"
+title = "Le serment des sentinelles"
+monument_id = &"porte_statues"
+synopsis = "« Quatre clans ont juré de tenir cette porte. Un seul a payé. Trouve les plaques, et tu sauras lequel. »"
+campaign_link = "Le clan du Loup est celui de Vaelen. Cela éclaire son passé sans changer la campagne."
+trigger_anchor = &"capitaine"
+steps = Array[Dictionary]([{
+"hint": "Une plaque dans la cour, une au corps de garde, une près du treuil.",
+"id": "plaques",
+"notes": {
+&"plaque_cour": "« Le Loup regarde vers le bas : il pleure les siens. L'Ours tourne le dos, à gauche. »",
+&"plaque_garde": "« Le Corbeau garde les yeux à droite, vers la route. »",
+&"plaque_treuil": "« Le Cerf aussi baisse la tête. »"
+},
+"targets": [&"plaque_cour", &"plaque_garde", &"plaque_treuil"],
+"text": "Lire les plaques du serment",
+"type": "collect"
+}, {
+"hint": "Le Loup et le Cerf vers le bas, le Corbeau à droite, l'Ours à gauche.",
+"id": "blasons",
+"labels": ["Le blason regarde vers le haut", "Le blason regarde à droite", "Le blason regarde vers le bas", "Le blason regarde à gauche"],
+"solution": {
+&"blason_cerf": 2,
+&"blason_corbeau": 1,
+&"blason_loup": 2,
+&"blason_ours": 3
+},
+"targets": [&"blason_loup", &"blason_corbeau", &"blason_cerf", &"blason_ours"],
+"text": "Orienter les quatre blasons",
+"type": "align"
+}, {
+"hint": "Le registre est ouvert devant la grande niche.",
+"id": "dette",
+"options": [{
+"id": "effacer",
+"label": "Effacer la dette du clan du Loup",
+"result": "L'encre pâlit. La grande sentinelle relève son épée d'un pouce."
+}, {
+"id": "assumer",
+"label": "Signer, et prendre la dette à ton nom",
+"result": "Ta signature sèche aussitôt. Quelqu'un, quelque part, est libre."
+}],
+"targets": [&"registre_dettes"],
+"text": "Régler la dette au registre",
+"type": "choice"
+}])
+states = {
+"abandoned": "La sentinelle hoche la tête. Elle a l'habitude.",
+"active": "Les blasons grincent sur leurs axes.",
+"before": "Les statues semblent attendre un nom.",
+"resolved": "Les feux de la grande niche ne s'éteindront plus."
+}
+rewards = Array[Dictionary]([{
+"id": "embleme_loup",
+"label": "Emblème du Loup",
+"text": "Un blason à porter sur la cape.",
+"type": "cosmetic"
+}, {
+"id": "lore_serment",
+"label": "Le serment des quatre clans",
+"text": "Trois clans sont partis la première nuit. Le Loup est resté.",
+"type": "lore"
+}])

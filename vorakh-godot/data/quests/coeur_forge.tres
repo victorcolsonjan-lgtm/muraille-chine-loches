@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_if75a"]
+
+[resource]
+script = ExtResource("1_if75a")
+id = &"coeur_forge"
+title = "Le cœur refroidi de la forge"
+monument_id = &"forteresse"
+synopsis = "« Mon maître a gelé le cœur pour arrêter les machines. Il est resté de l'autre côté. Aide-moi à baisser la lave. »"
+campaign_link = "Le prototype devait remplacer un pilier. L'histoire principale continue avec ou sans lui."
+trigger_anchor = &"apprentie"
+steps = Array[Dictionary]([{
+"hint": "L'apprentie répète : ouest en bas, canal à droite, est en bas.",
+"id": "vannes",
+"labels": ["Aiguille en haut", "Aiguille à droite", "Aiguille en bas", "Aiguille à gauche"],
+"solution": {
+&"vanne_canal": 1,
+&"vanne_est": 2,
+&"vanne_ouest": 2
+},
+"targets": [&"vanne_ouest", &"vanne_canal", &"vanne_est"],
+"text": "Régler les vannes pour baisser la lave",
+"type": "align"
+}, {
+"hint": "La chaussée est sortie de la lave. Les pièces sont de l'autre côté.",
+"id": "pieces",
+"notes": {
+&"piece_moule": "Au fond du moule, deux mains gravées : celle du maître et celle de l'apprentie.",
+&"piece_noyau": "Le noyau bat lentement, comme un cœur.",
+&"piece_soufflet": "La valve est encore tiède."
+},
+"targets": [&"piece_soufflet", &"piece_noyau", &"piece_moule"],
+"text": "Traverser et réunir les pièces du prototype",
+"type": "collect"
+}, {
+"hint": "Le cœur gelé est au centre du foyer.",
+"id": "coeur",
+"options": [{
+"id": "rallumer",
+"label": "Rallumer la forge pour l'apprentie",
+"result": "Le feu revient. Elle pleure et travaille en même temps."
+}, {
+"id": "prototype",
+"label": "Emporter le prototype",
+"result": "Le noyau s'accorde à ta main. La forge, elle, ne battra plus."
+}],
+"targets": [&"coeur_forge"],
+"text": "Décider du sort du cœur",
+"type": "choice"
+}])
+states = {
+"abandoned": "L'apprentie s'assoit près du canal. Elle attendra.",
+"active": "La lave gronde sous la halle.",
+"before": "La forge est froide au milieu de la lave.",
+"resolved": "La chaussée restera hors de la lave."
+}
+rewards = Array[Dictionary]([{
+"id": "chaussee_forge",
+"label": "Chaussée de la forge",
+"text": "Le canal reste franchissable.",
+"type": "shortcut"
+}, {
+"id": "lame_reforgee",
+"label": "Lame reforgée",
+"only_if": "rallumer",
+"text": "Un tranchant de braise pour ton épée.",
+"type": "cosmetic"
+}, {
+"id": "noyau_froid",
+"label": "Noyau froid",
+"only_if": "prototype",
+"text": "Un éclat bleu serti dans la garde de ton épée.",
+"type": "cosmetic"
+}])

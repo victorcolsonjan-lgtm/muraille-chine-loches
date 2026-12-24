@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/QuestData.gd" id="1_rk21n"]
+
+[resource]
+script = ExtResource("1_rk21n")
+id = &"echo_racines"
+title = "L'écho sous les racines"
+monument_id = &"crypte"
+synopsis = "« Ces cristaux répètent ce qu'ils ont entendu. Rapporte-moi cinq éclats, et la crypte nous parlera. »"
+campaign_link = "La fresque montre les quatre piliers vivants avant leur chute. C'est un éclairage, jamais une condition."
+trigger_anchor = &"archeologue"
+steps = Array[Dictionary]([{
+"hint": "Trois éclats dans la salle basse, deux sur la terrasse du fond.",
+"id": "eclats",
+"notes": {
+&"eclat_1": "L'éclat murmure : « le Vide… »",
+&"eclat_2": "L'éclat murmure : « …a bu l'eau… »",
+&"eclat_3": "L'éclat murmure : « …l'eau a usé la pierre… »",
+&"eclat_4": "L'éclat murmure : « …la pierre a gardé les racines. »",
+&"eclat_5": "L'éclat vibre avec les quatre grands cristaux du fond."
+},
+"targets": [&"eclat_1", &"eclat_2", &"eclat_3", &"eclat_4", &"eclat_5"],
+"text": "Rassembler les éclats résonnants",
+"type": "collect"
+}, {
+"fail": "L'écho se brouille. Reprends au Vide.",
+"hint": "Le Vide, l'eau, la pierre, les racines.",
+"id": "chant",
+"targets": [&"cristal_vide", &"cristal_eau", &"cristal_pierre", &"cristal_racine"],
+"text": "Faire chanter les grands cristaux dans l'ordre",
+"type": "sequence"
+}, {
+"hint": "Le mur du fond s'est ouvert.",
+"id": "fresque",
+"options": [{
+"id": "reveler",
+"label": "Tout raconter à l'archéologue",
+"result": "« Alors les gardiens n'étaient pas des monstres. Il faudra l'écrire. »"
+}, {
+"id": "taire",
+"label": "Garder ce secret pour toi",
+"result": "Tu souffles la lumière. Certaines choses ont mérité l'oubli."
+}],
+"targets": [&"fresque"],
+"text": "Lire la fresque derrière le mur",
+"type": "choice"
+}])
+states = {
+"abandoned": "L'archéologue range ses carnets et t'attend.",
+"active": "Les cristaux répètent tes pas.",
+"before": "Les cristaux se taisent quand tu approches.",
+"resolved": "La chambre des racines reste ouverte."
+}
+rewards = Array[Dictionary]([{
+"id": "chambre_racines",
+"label": "Chambre des racines",
+"text": "La salle cachée reste accessible.",
+"type": "shortcut"
+}, {
+"id": "lore_piliers",
+"label": "Les quatre piliers vivants",
+"only_if": "reveler",
+"text": "Ils n'ont pas été vaincus. Ils ont été abandonnés.",
+"type": "lore"
+}])
