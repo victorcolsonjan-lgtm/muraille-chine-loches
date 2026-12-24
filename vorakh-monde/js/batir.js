@@ -4,6 +4,7 @@ import { solTerrain, surChemin, dFaille, PONTS, PUITS, PUITS2, CITADELLE, DONJON
 import { Maille, K, OBST, tour, arcade, brasero, colonne, fenetre, creneaux, surP, angP, balustrade, treillis, mat, chaine, lanterne, potence } from './macon.js';
 import { vertebre, crane, tube, couler } from './os.js';
 import { MARCHES } from './monde.js';
+import { rug, rel } from './materiaux.js';
 import { agrandir, creerVoute } from './regions.js';
 export { OBST, pan, pilier, mur, longue, eboulis, caisse, tonneau, tente, feuCamp, rails, wagon, tourCarree, pontCorde };
 export const CHUTES = [], MOBILES = [], FUMEES = [];
@@ -19,17 +20,17 @@ float q=tri(tF,vP*.047,w).b,q2=tri(tF,vP*.19+.4,w).b;vec3 al=vec3(.1),n=N,em=vec
 if(k==4){vec2 g=w.x>.5?vP.zy:vP.xy,d=vec2(g.x+g.y*.62,g.x-g.y*.62)/.34,f=.5-abs(fract(d)-.5),i=floor(d);float fo=max(fwidth(d.x),fwidth(d.y)),pl=mix(smoothstep(.030-fo*.3,.060+fo,min(f.x,f.y)),.84,smoothstep(.25,.9,fo)),h=fract(sin(dot(i,vec2(12.9,78.2)))*4375.5);h=mix(h,.5,smoothstep(.2,.7,fo));
 float s=.88+.12*sin(uT*3.1+vD.z*40.)*sin(uT*1.7+vD.z*17.),o=texture2D(tF,g*.16+vD.z).b,sa=texture2D(tF,g*1.3).b;vec3 c=mix(vec3(2.1,.66,.115),vec3(2.9,1.45,.48),h*.6+o*.4)*(.28+.75*h)*(.25+1.35*o)*mix(.55,1.15,sa)*s*pl;c+=vec3(.012,.010,.009)*(1.-pl);gl_FragColor=vec4(brume(c,vP,.7),1.);return;}
 if(k==7){float f=texture2D(tF,vP.xz*.4+vec2(uT*.03,0.)).g;gl_FragColor=vec4(brume(chaud(.55+.6*f),vP,.6),1.);return;}
-if(k==0||k==5){float e=k==5?.62:.25;vec3 c=tri(tMo,pX*e,w);n=normalize(N+trn(tMn,pX*e,w,vec2(.595,.58))*1.2);al=c*c*2.0;ha=c.g;ro=.92-.35*c.g;pi=1.;if(k==5){// ardoises : rangs décalés, chacune sa teinte, l'ombre du rang du dessus
+if(k==0||k==5){float e=k==5?.62:.25;vec3 c=tri(tMo,pX*e,w);n=normalize(N+trn(tMn,pX*e,w,vec2(.595,.58))*${rel('moellon')});al=c*c*2.0;ha=c.g;ro=${rug('moellon', 'c.g*1.3')};me=.02;pi=1.;if(k==5){// ardoises : rangs décalés, chacune sa teinte, l'ombre du rang du dessus
 vec2 g=vec2(w.x>w.z?vP.z:vP.x,vP.y*.92)*vec2(2.6,3.4);g.x+=sin(floor(g.y)*2.4)*.5+floor(g.y)*.5;vec2 i=floor(g),f=fract(g);float h1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),fo=smoothstep(.9,.25,fwidth(g.y)),bo=smoothstep(.0,.07,f.x)*smoothstep(1.,.93,f.x),ba=smoothstep(.0,.10,f.y-h1*.10),om=mix(1.,.55,smoothstep(.70,1.,f.y));vec3 rc=tri(tR,vP*.5+h1*3.,w);
 al=(rc*rc*1.5+.012)*mix(vec3(.62,.68,.82),vec3(.95,.84,.74),h1*.8)*mix(.75,(.5+.8*h1)*mix(.25,1.,bo*ba)*om*1.35,fo);n=normalize(N+(vec3(0.,(f.y-.5)*-.35+(h1-.5)*.25,0.)+vec3(w.z,0.,w.x)*(h1-.5)*.22)*fo+trn(tRn,vP*.5,w,vec2(.51,.498))*.4);ro=.42+.3*h1;ha=.45+.2*h1;}}
-else if(k==9){vec3 c=tri(tMo,vP*.72,w);n=normalize(N+trn(tMn,vP*.72,w,vec2(.595,.58))*1.0);al=c*c*vec3(1.75,1.08,.84);ha=c.g;ro=.88;pi=1.;}
-else if(k==1){vec3 r=tri(tR,pX*.21,w);n=normalize(N+trn(tRn,pX*.21,w,vec2(.51,.498))*.8);al=vec3(dot(r*r,vec3(.34)))*.5+r*r*1.3;ha=r.g;ro=.74;pi=1.;}
-else if(k==2){vec2 u=w.y>.5?vP.zx:(w.x>.5?vP.zy:vP.xy);vec3 c=texture2D(tBo,u*.42+vD.z).rgb;al=c*c*1.7*vec3(1.,.92,.84);ha=c.g*1.4;ro=.82;vec2 h=texture2D(tBn,u*.42+vD.z).xy-.5;n=normalize(N+vec3(h.x,h.y,h.x)*.35);}
-else if(k==3){vec3 c=tri(tRo,vP*.33,w);n=normalize(N+trn(tRr,vP*.33,w,vec2(.5))*.9);float me_=smoothstep(.20,.10,c.r-c.b);al=c*c*2.6;me=.35+.45*me_;ro=mix(.82,.42,me_);ha=.5;}
+else if(k==9){vec3 c=tri(tMo,vP*.72,w);n=normalize(N+trn(tMn,vP*.72,w,vec2(.595,.58))*${rel('moellon')});al=c*c*vec3(1.75,1.08,.84);ha=c.g;ro=.88;pi=1.;}
+else if(k==1){vec3 r=tri(tR,pX*.21,w);n=normalize(N+trn(tRn,pX*.21,w,vec2(.51,.498))*${rel('roche')});al=vec3(dot(r*r,vec3(.34)))*.5+r*r*1.3;ha=r.g;ro=${rug('dalles', 'r.g*1.5')};pi=1.;}
+else if(k==2){vec2 u=w.y>.5?vP.zx:(w.x>.5?vP.zy:vP.xy);vec3 c=texture2D(tBo,u*.42+vD.z).rgb;al=c*c*1.7*vec3(1.,.92,.84);ha=c.g*1.4;ro=${rug('bois', 'c.g*1.6')};vec2 h=texture2D(tBn,u*.42+vD.z).xy-.5;n=normalize(N+vec3(h.x,h.y,h.x)*uRel*${rel('bois')}*.8);}
+else if(k==3){vec3 c=tri(tRo,vP*.33,w);n=normalize(N+trn(tRr,vP*.33,w,vec2(.5))*${rel('rouille')});float me_=smoothstep(.20,.10,c.r-c.b);al=c*c*2.6;me=mix(.20,.85,me_);ro=mix(.88,.44,me_);ha=.5;}
 else if(k==8){float g=texture2D(tF,vP.xy*.6+vP.z*.4).b;al=mix(vec3(.075,.072,.075),vec3(.11,.055,.030),smoothstep(.5,.68,g));me=.8;ro=.36+.35*g;}
 else if(k==10){vec2 u=vec2(vP.x+vP.z,vP.y);vec3 c=tri(tF,vP*.31,w),t=tri(tF,vP*2.6,w);al=mix(vec3(.30,.255,.185),vec3(.075,.030,.026),step(.75,vD.z))*(.45+.8*c.b)*(.75+.5*t.b);if(vD.z>.75)al=mix(al,vec3(.045,.043,.046),smoothstep(.45,.62,c.b));n=normalize(N+(vec3(t.b,c.b,t.r)-.4)*.35);ro=.93;ha=.5;al/=.74+.52*vD.z;}
 else if(k==11){vec3 c=tri(tF,vP*.23,w);al=mix(vec3(.20,.33,.40),vec3(.52,.62,.68),smoothstep(.35,.7,c.b+N.y*.25));n=normalize(N+(c-.4)*.22);ro=mix(.12,.5,smoothstep(.45,.7,c.b));ha=.6;}
-else if(k==6){vec3 c=tri(tOs,vL*0.+vP*.135,w),d=tri(tOs,vP*.51+.3,w);n=normalize(N+trn(tOn,vP*.135,w,vec2(.5))*1.1+trn(tOn,vP*.51+.3,w,vec2(.5))*.6);al=c*c*(.84+.30*d.g)*mix(vec3(1.02,1.,.94),vec3(1.02,.88,.74),b);ha=.5;ro=.74-.28*c.g;}
+else if(k==6){vec3 c=tri(tOs,vL*0.+vP*.135,w),d=tri(tOs,vP*.51+.3,w);n=normalize(N+trn(tOn,vP*.135,w,vec2(.5))*${rel('os')}+trn(tOn,vP*.51+.3,w,vec2(.5))*.6);al=c*c*(.84+.30*d.g)*mix(vec3(1.02,1.,.94),vec3(1.02,.88,.74),b);ha=.5;ro=${rug('os', 'c.g*1.2')};}
 al*=.74+.52*vD.z;if(k<2||k==5||k==9){// coulures de pluie et de suie, lichen pâle
 float mv=1.-smoothstep(.35,.8,abs(N.y)),cu=textureLod(tF,vec2((vP.x+vP.z)*.047,vP.y*.009),3.).b*.6+textureLod(tF,vec2((vP.x-vP.z)*.13,vP.y*.017+.3),2.6).b*.4;al*=mix(1.,.60,smoothstep(.49,.60,cu+(ha-.5)*.06)*mv);al*=mix(1.,1.18,smoothstep(.47,.38,cu)*mv);float li=smoothstep(.70,.80,q2*.6+tri(tF,vP*.55,w).b*.5);al=mix(al,vec3(.30,.30,.22)*(.4+ha),li*.45);}al*=k==6?mix(.88,1.04,smoothstep(.2,.7,q)):mix(.68,1.12,smoothstep(.3,.62,q));float ao=vD.x*mix(.7,1.,smoothstep(.15,.4,ha));
 vec3 B=bio(vP);float mort=morte(B),mou=smoothstep(.50,.74,q+(N.y-.4)*.22+(q2-.5)*.25)*smoothstep(-.35,.5,N.y)*(1.-me)*(B.y*.75+B.x*.15)*(k==6?.5:1.);al=mix(al,vec3(.060,.075,.032)*(.6+1.1*ha),mou);
@@ -38,6 +39,7 @@ float po=smoothstep(.45,.9,N.y+(ha-.42)*.4+(q-.5)*.5)*(B.z*.65+mort*.28);al=mix(
 // neige posée sur tout ce qui est plat, soufflée dans les creux
 float nei=smoothstep(.50,.74,N.y+(ha-.45)*-.35+(q2-.5)*.42)*smoothstep(.4,.7,B.x)+smoothstep(.62,.80,q2+(.5-ha)*.5)*smoothstep(.5,.9,B.x)*.35;nei=clamp(nei,0.,1.);al=mix(al,vec3(.50,.56,.635)*(.88+.12*q2),nei);ro=mix(ro,.62,nei);me*=1.-nei;n=normalize(mix(n,N,nei*.75));
 if((k==1||k==0)&&nei<.2){float fl=flaque(vP,N.y,ha,b);al*=mix(1.,.58,fl);ro=mix(ro,.06,fl);n=normalize(mix(n,N,fl*.93));mo=fl*.92;}
+{float tr=trempe(vP)*(1.-nei);ro=mix(ro,clamp(ro*.42,.25,.45),tr*(.35+.65*smoothstep(-.2,.6,N.y)));al*=1.-.28*tr;}
 vec3 c=eclairer(vP,n,V,al,clamp(ro,.05,.95),me,ao,b,k==6?.18:0.);
 gl_FragColor=vec4(brume(c,vP,.85),1.-mo);}`;
 let MAT; export const matBati = () => MAT || (MAT = matiere(VS_DECOR, FS_BATI, { tMo: { value: image('moellon') }, tMn: { value: image('moellon_n') }, tR: { value: image('roche') }, tRn: { value: image('roche_n') }, tBo: { value: image('bois') }, tBn: { value: image('bois_n') }, tOs: { value: image('os') }, tOn: { value: image('os_n') }, tRo: { value: image('rouille') }, tRr: { value: image('rouille_n') } }, { side: THREE.DoubleSide }));

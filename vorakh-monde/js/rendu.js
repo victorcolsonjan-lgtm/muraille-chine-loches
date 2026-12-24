@@ -1,8 +1,10 @@
 // Image : ombres calculées une fois pour le décor, ombre fine du héros, halo, contact des volumes et étalonnage.
 import { uEau, presEau } from './terrain.js';
+import { calibrer } from './materiaux.js';
 import { THREE, U, V3, SOLEIL, $, TACTILE, clamp, lerp } from './base.js';
 export const rendu = new THREE.WebGLRenderer({ canvas: $('jeu'), antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false });
 rendu.outputColorSpace = THREE.LinearSRGBColorSpace; rendu.toneMapping = THREE.NoToneMapping; rendu.autoClear = false; rendu.info.autoReset = false; rendu.setClearColor(0x000000, 1);
+calibrer(rendu);
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .12, 2000);
 export const Q = { echelle: 1, detail: !TACTILE };
 
@@ -51,13 +53,13 @@ const pRef = passe(`uniform sampler2D t;uniform highp sampler2D tD;uniform vec2 
 void main(){float m=1.-texture2D(t,vU).a;gl_FragColor=vec4(0.);if(m<.03)return;float z=z_(vU);if(z>90.)return;vec3 P=vec3((vU*2.-1.)*uTan,1.)*z,I=normalize(P),D=reflect(I,uHaut);float co=max(0.,-dot(I,uHaut)),F=.02+.98*pow(1.-co,5.);
 float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.12+.1*a,ps=0.;for(int i=0;i<34;i++){vec3 q=P+D*s;if(q.z<.15)break;vec2 u=pr(q);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float d=q.z-z_(u);if(d>0.&&d<max(.5,(s-ps)*1.6)){float lo=ps,hi=s;for(int k=0;k<5;k++){float mi=(lo+hi)*.5;vec3 w=P+D*mi;if(w.z>z_(pr(w)))hi=mi;else lo=mi;}u=pr(P+D*hi);
 vec2 e=smoothstep(vec2(0.),vec2(.10),u)*smoothstep(vec2(0.),vec2(.10),1.-u);gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(6.))*e.x*e.y*min(1.,F*1.5)*m,1.);return;}ps=s;s=s*1.17+.05*(.7+.6*a);}}`, { t: v(null), tD: v(null), uNF: v(new THREE.Vector2(.12, 2000)), uTan: v(V2()), uHaut: v(new V3()) });
-const pFin = passe(`uniform sampler2D t,tB,tO,tS;uniform float uRef;uniform vec2 p;uniform float uExp,uT,uAO,uB,uVoile;
+const pFin = passe(`uniform sampler2D t,tB,tO,tS;uniform float uRef;uniform vec2 p;uniform float uExp,uT,uAO,uB,uVoile,uGris,uEclair,uNoir;
 vec3 aces(vec3 x){x*=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.4329510)+.238081;x=a/b;return clamp(x*1.,0.,1.);}
 void main(){vec2 q=vU-.5;vec3 c=texture2D(t,vU).rgb;if(uAO>.5){float o=(texture2D(tO,vU+p*vec2(1.,1.)).r+texture2D(tO,vU+p*vec2(-1.,1.)).r+texture2D(tO,vU+p*vec2(1.,-1.)).r+texture2D(tO,vU+p*vec2(-1.,-1.)).r)*.25;float l=dot(c,vec3(.3,.5,.2));c*=mix(o,1.,smoothstep(.8,2.2,l));}
 if(uRef>.5)c+=(texture2D(tS,vU+p).rgb+texture2D(tS,vU-p).rgb+texture2D(tS,vU+p*vec2(1.,-1.)).rgb+texture2D(tS,vU-p*vec2(1.,-1.)).rgb)*.25;
 c+=texture2D(tB,vU).rgb*mix(.105,.07,uB);c*=uExp;
 const mat3 O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);const mat3 I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);c=I*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);c=clamp(O*c,0.,1.);
-float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,mix(1.0,.93,uB));c=mix(c,c*c*(3.-2.*c),mix(.18,.26,uB));c*=1.-dot(q,q)*.62;c=pow(max(c,0.),vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5)-.5)*.018;gl_FragColor=vec4(c*(1.-uVoile),1.);}`, { t: v(null), tB: v(null), tO: v(null), tS: v(null), uRef: v(0), p: v(V2()), uExp: v(1), uT: U.uT, uAO: v(1), uB: v(0), uVoile: v(0) });
+float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,mix(1.0,.93,uB));c=mix(c,c*c*(3.-2.*c),mix(.18,.26,uB));c*=1.-dot(q,q)*.62;c=pow(max(c,0.),vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5)-.5)*.018;c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.92,.96,1.02)*.8,uGris);c=mix(c,vec3(1.,.965,.86),uEclair);c*=1.-uNoir;gl_FragColor=vec4(c*(1.-uVoile),1.);}`, { t: v(null), tB: v(null), tO: v(null), tS: v(null), uRef: v(0), p: v(V2()), uExp: v(1), uT: U.uT, uAO: v(1), uB: v(0), uVoile: v(0), uGris: v(0), uEclair: v(0), uNoir: v(0) });
 let RT, MB = [], MH = [], RO, RS, L = 0, H = 0;
 export function taille() {
   const dpr = Math.min(devicePixelRatio || 1, TACTILE ? 1.5 : 1.5) * Q.echelle, w = innerWidth, h = innerHeight; rendu.setPixelRatio(1); rendu.setSize(Math.max(2, Math.round(w * dpr)), Math.max(2, Math.round(h * dpr)), false); L = rendu.domElement.width; H = rendu.domElement.height; cam.aspect = w / h; cam.fov = w < h ? 72 : 56; cam.updateProjectionMatrix();

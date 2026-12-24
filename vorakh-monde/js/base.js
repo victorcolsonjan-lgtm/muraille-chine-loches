@@ -39,13 +39,8 @@ export async function lire(n) {
   if (u[0] === 0x1f && u[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return b;
 }
-const IMG = {}; export const attentes = [];
-export function image(n, bord) {
-  if (IMG[n]) return IMG[n];
-  const t = IMG[n] = new THREE.Texture(); t.wrapS = t.wrapT = bord ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = TACTILE ? 4 : 8;
-  attentes.push(new Promise((ok, non) => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; avance.lus += 150000; avance.suivi?.(); ok(); }; i.onerror = () => non(new Error('image ' + n)); i.src = 'img/' + n + '.webp'; }));
-  return t;
-}
+import { texture, attentes, quandLu, uMat, suivre } from './materiaux.js';
+export { attentes }; export const image = texture; quandLu(() => { avance.lus += 150000; avance.suivi?.(); });
 
 // ---- valeurs partagées par toutes les matières
 // Un pixel de la carte peinte (1344 x 756) vaut 0,744 m.
@@ -56,6 +51,7 @@ export const VOUTE = { x: -83.3, z: 364.6, a: 88, b: 52, y0: 31, dy: 17, tx: -96
 // Deux lumières du ciel : l'orage qui entre par la mer, et le couchant poussiéreux de la carrière.
 export const SOLEIL = new V3(-.62, .56, .55).normalize();
 export const U = {
+  ...uMat,
   uT: { value: 0 }, uCam: { value: new V3() }, uSA: { value: SOLEIL }, uSB: { value: SOLEIL }, uBi: { value: new V3(1, 0, 0) }, uCoupe: { value: -999 },
   tF: { value: image('fissures') }, tG1: { value: null }, tG2: { value: null },
   tS0: { value: null }, tS1: { value: null }, uM0: { value: new THREE.Matrix4() }, uM1: { value: new THREE.Matrix4() }, uSP: { value: 1 / 2048 }, uSQ: { value: 1 / 2048 },
@@ -64,7 +60,7 @@ export const U = {
 };
 
 export const COMMUN = `
-uniform float uT,uSP,uSQ,uCoupe;uniform vec3 uCam,uSA,uSB,uBi;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;uniform vec4 uLP[4];uniform vec3 uLC[4];uniform float uDet;float gOmb=1.;
+uniform float uT,uSP,uSQ,uCoupe;uniform vec3 uCam,uSA,uSB,uBi;uniform sampler2D tF,tG1,tG2;uniform highp sampler2D tS0,tS1,tSH;uniform mat4 uM0,uM1,uSH;uniform vec4 uLP[4];uniform vec3 uLC[4];uniform float uDet,uRug,uRel,uEmi;float gOmb=1.;
 #ifdef ENVI
 uniform samplerCube tEnv;uniform float uEnv;
 #endif
@@ -106,7 +102,7 @@ c+=vec3(.07,1.25,1.5)*a.y*h*ba*(.22+.78*DI(a.y,ax.y,az.y,-dy*.08));c+=vec3(.75,.
 c+=vec3(2.5,.95,.27)*b.x*h*(.88+.12*sin(uT*9.+P.x*.3)*sin(uT*5.3+P.z*.2))*(.15+.85*DI(b.x,bx.x,bz.x,-dy*.10));return c;}
 vec3 eclat(vec3 L,vec3 sc,vec3 N,vec3 V,vec3 df,vec3 F0,float ro,float nv,float so){float nl=dot(N,L),nd=max(nl,0.);vec3 H=normalize(L+V);float a2=ro*ro;a2=max(a2*a2,.0008);float nh=max(0.,dot(N,H)),q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q),k=(ro+1.)*(ro+1.)*.125,G=1./((nd*(1.-k)+k)*(nv*(1.-k)+k)*4.);
 vec3 F=F0+(1.-F0)*pow(1.-max(0.,dot(V,H)),5.);float we=mix(nd,max(0.,(nl+so)/(1.+so)),step(.001,so));return sc*(df*we+nd*min(D*G,24.)*F);}
-vec3 eclairer(vec3 P,vec3 N,vec3 V,vec3 al,float ro,float me,float ao,float b,float so){
+vec3 eclairer(vec3 P,vec3 N,vec3 V,vec3 al,float ro,float me,float ao,float b,float so){ro=clamp(ro*uRug,.04,1.);
 float an=alea2()*6.2831,nv=max(.03,dot(N,V)),jo=jour(P);mat2 M=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 F0=mix(vec3(.04),al,me),df=al*(1.-me),pd=P;vec3 Ng=normalize(cross(dFdx(P),dFdy(P)));if(dot(Ng,V)<0.)Ng=-Ng;pd+=Ng*(.09+.34*(1.-abs(dot(Ng,uSB))));float oh=ombreH(pd,M);vec3 c=eclat(uSB,mix(vec3(3.0,3.15,3.35),vec3(3.6,2.75,2.0),uBi.z),N,V,df,F0,ro,nv,so)*ombreD(pd,M);
 c*=oh*gOmb;float gr=grotte(P);if(gr>0.)c*=mix(1.,rai(P)*1.3,gr);float vi=mix(mix(.88,1.12,jo),mix(.60,1.,jo),b);
 vec3 hi=mix(vec3(.46,.56,.66),vec3(.44,.39,.37),uBi.z),lo=mix(vec3(.22,.26,.30),vec3(.24,.18,.15),uBi.z);
@@ -118,8 +114,10 @@ vec3 ev=textureLod(tEnv,R,ro*6.2).rgb;ev=min(ev,vec3(9.));en=mix(en,ev*1.25+.02*
 vec2 ab=vec2(-1.04,1.04)*(min((1.-ro)*(1.-ro),exp2(-9.28*nv))*(1.-ro)+(ro*-.0275+.0425))+vec2(ro*-.572+1.04,ro*.022-.04);en*=(F0*ab.x+max(ab.y,0.))*so2/max(Fe*ao,vec3(1e-3));
 #endif
 return c+en*Fe*ao+lu*F0*(1.-ro)*mix(1.6,.55,me);}
-vec3 chaud(float t){return vec3(4.2,.95,.10)*smoothstep(.0,.55,t)*t+vec3(2.4,1.9,.55)*pow(max(0.,t),4.);}
-vec3 nrm(vec4 t,vec2 m){return vec3((t.xy-m)*2.,1.);}
+vec3 chaud(float t){return uEmi*(vec3(4.2,.95,.10)*smoothstep(.0,.55,t)*t+vec3(2.4,1.9,.55)*pow(max(0.,t),4.));}
+vec3 nrm(vec4 t,vec2 m){return vec3((t.xy-m)*2.*uRel,1.);}
+// Tempête sur la Citadelle, sa chaussée et son cap : la pierre y est trempée.
+float trempe(vec3 P){vec2 d=P.xz-vec2(257.4,-121.3);float t=clamp(dot(d,vec2(.985,-.174))/290.,0.,1.);return max(smoothstep(118.,86.,length(d)),max(smoothstep(72.,50.,length(P.xz-vec2(543.,-171.7))),smoothstep(26.,12.,length(d-vec2(.985,-.174)*290.*t))*step(.2,t)));}
 // Relief creusé : le regard descend dans la hauteur de la matière (alpha), puis le soleil y porte son ombre.
 vec3 creuser(sampler2D t,vec3 P,vec3 N,vec3 V,float e,float pr,float di,float b){
 #ifdef PARA
@@ -130,11 +128,11 @@ float u=(ph-ps)/max(1e-4,(ph-ps)+(s-h));s=mix(ps,s,clamp(u,0.,1.));P+=T*s;vec3 L
 #endif
 return P;}
 // Pellicule d'eau : flaques dans les creux des sols de l'Ossuaire. L'alpha de l'image dit au reflet où passer.
-float flaque(vec3 P,float ny,float h,float b){float q=texture2D(tF,P.xz*.017+.3).b*.65+texture2D(tF,P.xz*.061).b*.35;return smoothstep(.47,.60,q+(.5-h)*.22)*smoothstep(.90,.985,ny)*(1.-smoothstep(.25,.7,b))*step(.9,1.-bio(P).x);}
+float flaque(vec3 P,float ny,float h,float b){float q=texture2D(tF,P.xz*.017+.3).b*.65+texture2D(tF,P.xz*.061).b*.35;return smoothstep(.47,.60,q+(.5-h)*.22+trempe(P)*.13)*smoothstep(.90,.985,ny)*(1.-smoothstep(.25,.7,b))*step(.9,1.-bio(P).x);}
 vec3 pente(vec3 a,vec3 d,vec3 f,vec3 w){return vec3(0.,a.y,a.x)*w.x+vec3(d.x,0.,-d.y)*w.y+vec3(f.x,f.y,0.)*w.z;}
 void coupe(vec3 p){if(p.y<uCoupe)discard;}
 `;
-export const matiere = (vs, fs, u = {}, o = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: vs, fragmentShader: COMMUN + fs, ...o });
+export const matiere = (vs, fs, u = {}, o = {}) => suivre(new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: vs, fragmentShader: COMMUN + fs, ...o }));
 // Sommet d'un décor, en instances ou non. aD.w : amplitude du balancement (chaînes, cordes, lanternes).
 export const VS_DECOR = `
 attribute vec4 aD;varying vec3 vP,vN,vL;varying vec4 vD;uniform float uT;

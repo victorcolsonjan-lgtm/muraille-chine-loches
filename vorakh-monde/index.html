@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Vorakh : La Cicatrice des Anciens</title>
-<meta name="claude:search" content="Jeu d'action et d'aventure en 3D dans le navigateur, dark fantasy. On joue Vaelen, chevalier mort réveillé par une voix, dans un seul territoire sans écran de chargement : l'Ossuaire des Abysses, la Cicatrice des Anciens et la Carrière de Sang. Combat à l'épée avec parade, esquive et exécution, trois boss (Nymeria, Morvanna, le Roi doré), histoire à trois fins, raccourcis et secrets. Clavier, souris, manette ou doigts.">
+<title>Vorakh : Les Quatre Piliers</title>
+<meta name="claude:search" content="Jeu d'action et d'aventure en 3D dans le navigateur, dark fantasy. On joue Vaelen dans un seul grand territoire sans écran de chargement : Nivharden, les Mines de Vorakh, la Citadelle du Souverain et la Cicatrice. Quatre boss géants (Colosse des Glaces, Golem de Basalte, Hydre des Profondeurs, Titan de la Faille), quatre espèces de créatures, douze coffres, une histoire qui change selon qui on épargne, quatre fins. Clavier, souris, manette ou doigts.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/jeu.css">
 </head>
 <body>
 <canvas id="jeu" tabindex="-1" aria-label="Vaelen, chevalier au heaume cornu, dans le monde de Vorakh"></canvas>
-<div id="voileMort"><b>La braise vacille</b></div><div id="sang"></div>
+<div id="sang"></div>
 <div id="hud">
   <div id="etat"><div class="j" id="jPv"><i></i><u></u></div><div class="j" id="jEnd"><u></u></div><div id="bas"><span id="gourdes" aria-label="Gourdes de braise"></span><div class="j" id="jBr"><u></u></div></div></div>
   <div id="but"><b></b><span></span></div>
@@ -20,16 +20,18 @@
   <div id="agir"><button type="button"></button></div><div id="lecon" role="status"></div><div id="trouve"><b></b><p></p></div>
   <div id="doigts"><button type="button" data-a="leger" class="g">Frapper</button><button type="button" data-a="lourd">Lourd</button><button type="button" data-a="garde">Parer</button><button type="button" data-a="esquive">Esquive</button><button type="button" data-a="soin" class="p">Soin</button><button type="button" data-a="rage" class="p">Braise</button><button type="button" data-a="cible" class="p">Viser</button></div>
 </div>
+<div id="bandeau" role="status"><b></b><span></span></div>
 <div id="stick"><i></i></div>
 <div id="cine"><i></i><i></i><button type="button" id="passer">Passer</button></div><div id="dit" role="status"><b></b><p></p></div>
 <div id="choix"><div><h2>Le cœur attend</h2><div id="choixB"></div></div></div>
-<div id="carte" class="plein"><div class="cadre"><header><h2>Le territoire</h2><button type="button" data-ferme>Fermer</button></header><canvas id="plan" width="1040" height="580"></canvas><p id="carteT"></p><div id="voyages"></div></div></div>
+<div id="carte" class="plein"><div class="cadre"><header><h2>Le territoire</h2><button type="button" data-ferme>Fermer</button></header><canvas id="plan" width="1200" height="690"></canvas><p id="carteT"></p><div id="voyages"></div></div></div>
 <div id="pause" class="plein"><div class="cadre etroit"><header><h2>Pause</h2><button type="button" data-ferme>Reprendre</button></header>
   <div class="cmd clavier"><p><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher</p><p><kbd>Maj</kbd> courir</p><p><kbd>Clic gauche</kbd> frapper</p><p><kbd>F</kbd> coup lourd</p><p><kbd>Clic droit</kbd> garder, parer</p><p><kbd>Espace</kbd> esquiver</p><p><kbd>R</kbd> boire une gourde</p><p><kbd>A</kbd> libérer la braise</p><p><kbd>Tab</kbd> viser un ennemi</p><p><kbd>E</kbd> agir</p><p><kbd>M</kbd> carte</p><p><kbd>Échap</kbd> pause</p></div>
   <p class="aideC">Éclat doré : pare au dernier moment. Éclat rouge : esquive, rien d’autre n’arrête ce coup. Frapper en courant ou après une esquive donne une estocade.</p>
   <div class="reg"><button type="button" id="oFacile" aria-pressed="false">Combats adoucis</button><button type="button" id="oSon" aria-pressed="true">Son</button><button type="button" id="oImage" aria-pressed="false">Image allégée</button><button type="button" id="oPlein">Plein écran</button><button type="button" id="oTitre">Revenir au titre</button></div></div></div>
-<div id="titre"><div><h1>Vorakh</h1><p>La Cicatrice des Anciens</p><div id="menu"><button type="button" id="reprendre" hidden>Reprendre</button><button type="button" id="entrer">Nouvelle partie</button></div></div></div>
-<div id="fin"><div><p id="finT"></p><b>Vorakh : La Cicatrice des Anciens</b><button type="button" id="finB">Revenir dans le monde</button></div></div>
+<div id="titre"><div><h1>Vorakh</h1><p>Les Quatre Piliers</p><div id="menu"><button type="button" id="reprendre" hidden>Reprendre</button><button type="button" id="entrer">Nouvelle partie</button></div></div></div>
+<div id="tombe"><div><b>VAELEN EST TOMBÉ</b><p id="tombeP"></p><div><button type="button" id="tombeA">Reprendre à l’arène</button><button type="button" id="tombeL">Revenir à la lanterne</button></div></div></div>
+<div id="fin"><div><b id="finH"></b><p id="finT"></p><p id="finR"></p><div><button type="button" id="finB">Continuer l’exploration</button><button type="button" id="finN">Nouvelle partie</button></div></div></div>
 <div id="charge"><b>Vorakh</b><div id="barre"><div id="barreF"></div></div><span id="etatC">Chargement…</span></div>
 <script type="module" src="js/principal.js"></script>
 </body>

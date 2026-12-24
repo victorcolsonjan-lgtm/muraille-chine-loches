@@ -1,5 +1,6 @@
 // Le relief, relevé sur la carte peinte : côtes, fleuve gelé, montagnes, mines, Cicatrice, île de la Citadelle.
 import { THREE, U, MONDE, X_, Z_, ECH, VOUTE, clamp, lerp, lisse, bruit, fbm, crete, alea, semer, image, lire, matiere, TACTILE } from './base.js';
+import { rug, rel } from './materiaux.js';
 const P2 = L => L.map(([a, b, ...r]) => [X_(a), Z_(b), ...r]);
 // ---- tracés, en pixels de la carte
 const COTE = P2([[-900, -900], [560, -900], [575, 55], [552, 78], [545, 100], [572, 120], [608, 138], [648, 160], [700, 152], [768, 146], [812, 126], [842, 118], [848, 150], [842, 190], [838, 236], [862, 278], [892, 312], [925, 344], [975, 360], [1030, 366], [1085, 358], [1112, 330], [1150, 318], [1176, 348], [1205, 372], [1255, 384], [1330, 392], [2400, 420], [2400, 1700], [352, 1700], [350, 756], [345, 715], [322, 688], [300, 668], [262, 668], [236, 680], [196, 676], [166, 648], [154, 622], [166, 596], [194, 574], [198, 550], [178, 528], [146, 524], [118, 512], [106, 494], [126, 466], [140, 448], [118, 424], [84, 412], [40, 424], [-900, 430]]);
@@ -137,7 +138,7 @@ float e=mix(.13,.02,uLoin);vec2 m=vec2(.51,.498),h=vec2(.5);vec3 r1=t3(tR,pX*e,w
 vec3 al=mix(vec3(dot(r1*r1,vec3(.34))),r1*r1,.35)*(.45+1.5*r2.r);vec3 te=vec3(.70,.78,.84)*B.x+vec3(.74,.72,.62)*B.y+vec3(.76,.70,.62)*B.z+vec3(.60,.555,.55)*mo;al*=te*1.12;
 // bancs et coulures sur les parois
 {float mu=1.-w.y,va=textureLod(tF,vec2((vP.x+vP.z)*.0075,vP.y*.0026),2.5).b*.6+textureLod(tF,vec2((vP.x-vP.z)*.021,vP.y*.005+.2),2.5).b*.4;al*=mix(1.,mix(1.14,.56,smoothstep(.46,.60,va)),mu);vec3 gs=vec3(pX.x,pX.y+sin(vP.x*.05+vP.z*.037)*1.6,pX.z)*mix(.05,.012,uLoin);vec3 gr=texture2D(tGr,gs.zy).rgb*w.x+texture2D(tGr,gs.xy).rgb*w.z;float k=mu*(B.z*.75+mo*.50);gr=mix(vec3(dot(gr,vec3(.34))),gr,.20+.16*B.z);al=mix(al,gr*gr*mix(vec3(.60,.585,.60),vec3(.80,.74,.66),B.z)*(.35+1.3*r2.r),k);g=mix(g,g*.5+pente(nrm(texture2D(tGn,gs.zy),h),vec3(0.),nrm(texture2D(tGn,gs.xy),h),w)*1.1,k);}
-float ro=.80-.2*lr,ao=vD.x;
+float ro=${rug('roche', 'lr*1.6')},ao=vD.x;
 // terre battue des mines, poussière sombre de la Cicatrice
 {vec3 so=texture2D(tR,pX.xz*.17+.2).rgb;float t=plat*(B.z*.9+mo*.5)*smoothstep(.35,.62,q*.6+q2*.4+.05);al=mix(al,mix(vec3(.13,.115,.11),vec3(.245,.175,.115),B.z/(B.z+mo+.001))*(.72+.95*so.r),t);}
 // herbe : touffes photographiées à deux échelles, terre à nu par plaques
@@ -145,7 +146,7 @@ float he=B.y*smoothstep(.60,.80,N.y+(lr-.3)*.4+(q2-.5)*.25)*smoothstep(.33,.45,q
 // chemin beige, tassé, bordé de cailloux
 if(chem>.01){vec3 c=texture2D(tR,pX.xz*.23).rgb,d=texture2D(tR,vP.zx*.61+.4).rgb;vec3 v=mix(vec3(.31,.25,.175),vec3(.40,.345,.265),q2)*(.40+1.1*c.r+.6*d.g);v=mix(v,vec3(.50,.49,.47)*(.5+c.r),B.x*.75);v=mix(v,vec3(.20,.175,.16)*(.5+1.5*c.r),mo*.55);vec3 nn=nrm(texture2D(tRn,pX.xz*.23),m);al=mix(al,v,chem*.94);g=mix(g,vec3(nn.x,0.,-nn.y)*.8,chem);ro=mix(ro,.9,chem);}
 // dallages
-if(pav>.01){vec2 u=pX.xz*.21;vec4 dc=texture2D(tDa,u);vec3 dn=nrm(texture2D(tDn,u),h);float jo=smoothstep(.30,.55,dc.a);al=mix(al,dc.rgb*dc.rgb*vec3(.62,.61,.62)*(.35+.65*jo),pav);g=mix(g,vec3(dn.x,0.,-dn.y)*.9,pav);ro=mix(ro,.55+.3*q2,pav);}
+if(pav>.01){vec2 u=pX.xz*.21;vec4 dc=texture2D(tDa,u);vec3 dn=nrm(texture2D(tDn,u),h);float jo=smoothstep(.30,.55,dc.a);al=mix(al,dc.rgb*dc.rgb*vec3(.62,.61,.62)*(.35+.65*jo),pav);g=mix(g,vec3(dn.x,0.,-dn.y)*${rel('dalles')},pav);ro=mix(ro,mix(${rug('dalles', 'q2')},${rug('dalles', 'q2')}*.44,trempe(vP)),pav);}
 // neige : elle tient sur ce qui est plat, coule dans les couloirs, laisse percer la pierre
 float alt=smoothstep(34.,54.,vP.y+(q-.5)*24.)*smoothstep(150.,60.,vP.z)*smoothstep(330.,250.,vP.x),sn=max(B.x,alt*.95),nt=smoothstep(.60,.80,N.y+(q3-.5)*.42*(1.-w.y*w.y)+(q-.5)*.18+(lr-.3)*-.45+(q2-.5)*.18+sn*.05)*smoothstep(.35,.65,sn+(q2-.5)*.4);nt*=1.-chem*.72;nt*=1.-pav*smoothstep(.44,.56,q2)*.8;
 if(nt>.01){float gr=texture2D(tF,vP.xz*.55).b,du=texture2D(tF,vP.xz*vec2(.05,.13)).b;al=mix(al,vec3(.50,.56,.635)*(.84+.16*gr)*(.84+.22*du),nt);g=mix(g,vec3(texture2D(tF,vP.xz*.31+.1).b-.5,0.,gr-.5)*.32,nt);ro=mix(ro,.62,nt);ao=mix(ao,1.,nt*.4);}

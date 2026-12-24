@@ -1,7 +1,7 @@
 // Semis : gravats, éclats de pierre et herbes sèches posés au sol autour du héros, toujours aux mêmes endroits.
 import { THREE, matiere, TACTILE } from './base.js';
-import { sol, tablier } from './monde.js';
-import { OBST, K } from './macon.js';
+import { sol, tablier, autour } from './monde.js';
+import { K } from './macon.js';
 import { matBati } from './batir.js';
 const PAS = 1.5, R = TACTILE ? 10 : 18, NC = TACTILE ? 900 : 2600, NH = TACTILE ? 260 : 900;
 const hac = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647 - 58391); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -17,8 +17,8 @@ export function creerSemis(scene) {
     `varying vec3 vP;varying vec2 vT;void main(){coupe(vP);float b=monde(vP);vec3 V=normalize(uCam-vP),N=normalize(vec3(V.x*.35,1.,V.z*.35));vec3 a=mix(vec3(.030,.052,.024),vec3(.105,.120,.055),vT.x),c=mix(vec3(.10,.060,.034),vec3(.36,.245,.130),vT.x);vec3 al=mix(a,c,b)*(.65+.7*vT.y);vec3 l=eclairer(vP,N,V,al,.8,0.,.30+.70*vT.x,b,.6);gl_FragColor=vec4(brume(l,vP,.9),1.);}`, {}, { side: THREE.DoubleSide }), NH);
   for (const m of [mc, mh]) { m.frustumCulled = false; m.count = 0; m.userData.sansOmbre = 1; m.userData.loin = 1; scene.add(m); }
 }
-const O = new THREE.Object3D(), dans = (x, z, y) => OBST.some(o => y < o.y1 - .1 && y + .5 > o.y0 && (o.r !== undefined ? (x - o.x) ** 2 + (z - o.z) ** 2 < o.r * o.r : x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1));
-const bord = (x, z, y) => OBST.some(o => y < o.y1 - .1 && y + .5 > o.y0 && (o.r !== undefined ? Math.hypot(x - o.x, z - o.z) < o.r + 1.1 : x > o.x0 - 1.1 && x < o.x1 + 1.1 && z > o.z0 - 1.1 && z < o.z1 + 1.1));
+const O = new THREE.Object3D(), dans = (x, z, y) => autour(x, z).some(o => y < o.y1 - .1 && y + .5 > o.y0 && (o.r !== undefined ? (x - o.x) ** 2 + (z - o.z) ** 2 < o.r * o.r : x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1));
+const bord = (x, z, y) => autour(x, z).some(o => y < o.y1 - .1 && y + .5 > o.y0 && (o.r !== undefined ? Math.hypot(x - o.x, z - o.z) < o.r + 1.1 : x > o.x0 - 1.1 && x < o.x1 + 1.1 && z > o.z0 - 1.1 && z < o.z1 + 1.1));
 function semer(i, j, y) {
   const L = [], den = bruit(i * .23 + 40, j * .23), her = bruit(i * .17, j * .17 + 70);
   for (let n = 0; n < 16; n++) {
