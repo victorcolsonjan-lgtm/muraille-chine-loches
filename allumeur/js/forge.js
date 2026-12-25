@@ -1,5 +1,6 @@
 // La forge : tous les vaisseaux sont bâtis ici, plaque par plaque. L'avant est vers -Z.
 import * as THREE from '../lib/three.module.min.js';
+import { DETAILS } from './campagne/escadres.js';
 let graine = 7; export const semer = s => { graine = s; }; export const al = (a = 1, b = 0) => { graine = (graine * 16807) % 2147483647; return b + (a - b) * (graine / 2147483647); };
 
 export class Coque { // rassemble des centaines de pièces en un seul maillage
@@ -143,7 +144,7 @@ function fuselage(co, S, teinte = 1) { for (let i = 0; i < S.length - 1; i++) { 
 function verriere(g, y, z, l, h, p) { const s = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * .55), v = new THREE.Mesh(s, matieres().verre); v.scale.set(l, h, p); v.position.set(0, y, z); g.add(v); }
 
 export function vaisseau(id, teinte, plus = {}) {
-  const g = new THREE.Group(), M = matieres(), co = new Coque(3.1), feux = [], T = teinte; semer(id.length * 31 + 3); let canons;
+  const g = new THREE.Group(), M = matieres(), co = new Coque(3.1), feux = [], T = teinte; co.rond = .34; co.mince = .1; semer(id.length * 31 + 3); let canons;
   if (id === 'corbeau') { // l'aile noire de la grande image
     fuselage(co, [[-7.6, .10, -.12, .04], [-6.6, .34, -.24, .16], [-4.6, .74, -.42, .5, .4], [-2.4, 1.05, -.62, .86, .4], [.2, 1.3, -.78, 1.0, .45], [2.4, 1.36, -.8, .98, .5], [4.0, 1.1, -.6, .8, .5]]);
     verriere(g, .5, -3.5, .42, .5, 1.45); co.boite(0, 1.02, -1.0, .8, .36, 2.6, 1.3, { fin: .55, finh: .5 }); co.boite(0, 1.2, 1.6, .5, .5, 3.0, 1.0, { fin: .4, finh: .3, biais: -.1 }); co.boite(0, 1.42, 2.7, .16, .5, 1.3, .7, { fin: .4 });
@@ -185,17 +186,14 @@ export function vaisseau(id, teinte, plus = {}) {
   g.add(co.finir(M.chasse)); g.userData = { feux, canons }; return g;
 }
 
-const modeles = {}; // chasseurs : une géométrie par camp
+let TOLE2 = null; const modeles = {}; // chasseurs : une géométrie par camp
 export function chasseur(ami) {
   const k = ami ? 'ami' : 'noir'; if (!modeles[k]) {
     const g = new THREE.Group(), co = new Coque(3.4), feux = [], T = ami ? 0x2f9bff : 0xff2a10; semer(ami ? 91 : 77);
-    if (ami) { fuselage(co, [[-6.4, .1, -.1, .05], [-4, .6, -.4, .4, .4], [-.6, 1.0, -.6, .85, .4], [3.2, .95, -.55, .75, .5]], 1.25); lame(co, g, [.9, .1, -1.4, 2.4, .5], [6.6, -.4, 1.6, 2.4, .06], { n: 4, feu: T, feux: [[.2, .9, .8, 1, .12]], teinte: 1.2 }); lame(co, g, [.7, .5, 1.2, 3.0, .24], [1.7, 2.3, 3.0, 3.8, .06], { n: 2, teinte: 1.2 }); }
-    else { fuselage(co, [[-5.2, .16, -.16, .06], [-3.2, .8, -.5, .42, .4], [-.4, 1.25, -.75, .8, .4], [2.8, 1.1, -.6, .7, .5]], 1.1); co.boite(0, .95, .4, .9, .5, 2.6, 1.3, { fin: .5, finh: .3 }); lame(co, g, [1.1, .25, -1.6, 2.2, .56], [6.4, 1.3, -4.4, -3.7, .06], { n: 4, feu: T, feux: [[.15, .92, .82, 1, .15], [.15, .92, .82, -1, .13]] }); lame(co, g, [1.0, -.3, -.4, 2.6, .44], [4.6, -2.0, 1.6, 2.4, .06], { n: 3, feu: T, feux: [[.2, .9, .6, 1, .13], [.2, .9, .6, -1, .13]] }); const o = new THREE.Mesh(new THREE.OctahedronGeometry(.42), braise(T, 5)); o.position.set(0, .66, -2.6); g.add(o); }
-    for (const s of [-1, 1]) reacteur(co, g, s * .72, .05, 3.4, .6, ami ? 0x3fa8ff : 0xff4a18, feux); g.add(co.finir(ami ? M_ami() : matieres().noir)); modeles[k] = g;
+const lum = new Coque(1); DETAILS[ami ? 'ch0' : 'ch1'](co, lum); const m = co.finir(TOLE2 ??= (() => { const q = matieres().chasse.clone(); q.onBeforeCompile = matieres().chasse.onBeforeCompile; q.side = THREE.DoubleSide; return q; })()), e = lum.finir(braise(T, 2.2)); m.geometry.scale(.58, .58, .58); e.geometry.scale(.58, .58, .58); if (!ami) { const C = m.geometry.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * 1.15, C.getY(i) * .8, C.getZ(i) * .78); } g.add(m, e); for (const s of [-1, 1]) { const f = flamme(ami ? 0x3fa8ff : 0xff4a18, .5, 6.5); f.position.set(s * (ami ? 1.45 : 1.02), 0, ami ? 3.75 : 3.2); g.add(f); feux.push(f); } modeles[k] = g;
   }
   const c = modeles[k].clone(true); c.scale.setScalar(1.7); return c;
 }
-const M_ami = () => matieres().chasse;
 
 // ---- les géants : croiseur et station. Rend { groupe, moities, boites, noyaux }
 function hérisser(co, x0, x1, y, z0, z1, n, h, sens) { for (let i = 0; i < n; i++) { const w = al(14, 2), p = al(26, 4), t = al(h, 1); co.boite(al(x1, x0), y + sens * t / 2, al(z1, z0), w, t, p, al(1.35, .6)); } }

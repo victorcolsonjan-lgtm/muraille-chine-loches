@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Dernier Soleil</title>
-<meta name="claude:search" content="Dernier Soleil est un jeu vidéo spatial en 3D : une histoire, une campagne de dix missions et des batailles à trente soldats. On pilote un vaisseau entre les planètes de quatre systèmes, on combat la Flotte Noire, on se pose sur les grands vaisseaux pour les explorer à pied, on rallume les soleils éteints et on traverse des passages à quatre dimensions. Jouable au téléphone et au clavier.">
+<title>Soleil et Nuit</title>
+<meta name="claude:search" content="Soleil et Nuit est un jeu vidéo spatial en 3D : une histoire, une campagne de dix missions et des batailles à trente soldats. On pilote un vaisseau entre les planètes de quatre systèmes, on combat la Flotte Noire, on se pose sur les grands vaisseaux pour les explorer à pied, on rallume les soleils éteints et on traverse des passages à quatre dimensions. Jouable au téléphone et au clavier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600&family=Saira+Extra+Condensed:wght@300;600&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
 <body>
 <div id="scene">
   <canvas id="toile"></canvas><canvas id="hud"></canvas><div id="voile"></div><div id="bandes"><i></i><i></i></div>
+  <div id="face" hidden><i></i><i></i><b id="faceN"></b><u>VS</u></div>
   <div id="titre"><b></b><span></span></div><div id="mot"></div><div id="dit"><b></b><span></span></div>
   <div id="tactile" hidden>
     <div id="regard" hidden></div>
@@ -26,7 +27,7 @@
   <button id="bVoyage" hidden><span></span></button>
   <button id="bPause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <section id="menu" hidden>
-    <h1>Dernier Soleil</h1><p id="accroche">Les étoiles s'éteignent. Bats-toi pour la dernière.</p>
+    <h1>Soleil et Nuit</h1><p id="accroche">Les étoiles s'éteignent. Bats-toi pour la dernière.</p>
     <div id="hangar"><button id="versVaisseau">Vaisseau</button><button id="versArmes">Armes</button></div>
     <div id="lancer"><button id="quetes">Quêtes</button><button id="jouer">Histoire</button><button id="campagne">Campagne</button><button id="neuf" hidden>Nouvelle partie</button></div>
   </section>
@@ -44,7 +45,7 @@
   </section>
   <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="quetes">Quêtes</button><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="vaisseau">Vaisseau</button><button data-p="armes">Armes</button><button data-p="coffres">Coffres</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
   <section id="bilan" hidden></section>
-  <section id="charge"><h1>Dernier Soleil</h1><div><i id="barre"></i></div></section>
+  <section id="charge"><h1>Soleil et Nuit</h1><div><i id="barre"></i></div></section>
 </div>
 <script type="module" src="js/jeu.js"></script>
 </body>

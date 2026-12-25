@@ -1,4 +1,4 @@
-# Dernier Soleil (ex « L'Allumeur »)
+# Soleil et Nuit (ex « Dernier Soleil », ex « L'Allumeur »)
 
 Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fabriqué par le code : ciels, planètes, vaisseaux, sons. Seules les voix sont des fichiers (`voix/`).
 
@@ -28,3 +28,11 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/kit.js` : le soldat, le fusil et la navette de la fiche OrbitalGroundKit ; la navette n'appartient qu'aux ennemis
 - `kit/*.glb` : les trois modèles exportés en glTF 2.0 (le jeu ne les charge pas)
 - `outils/bataille.py` : compose `musique/bataille.mp3`
+
+## Commandes, têtes et chasseurs
+- `js/commandes.js` : manche flottant (plein régime à 62 px), gros boutons colorés, visée en glissant depuis le bouton de tir (`cmd.ax/ay`), `vibrer()`.
+- Manche lâché, le vaisseau garde son cap : aucune aide ne le fait tourner. Le looping est un geste (`bouclerLoop` dans `js/jeu.js`) : manche tenu tout en haut, ou esquive + manche en haut.
+- `js/tetes.js` : un casque par camp et par chef, deux visages (Nour, Sol). `densite(.66)` allège les formes sur téléphone.
+- `js/campagne/escadres.js` : chasseurs détaillés, utilisés de près ; de loin `guerre.js` garde ses modèles légers.
+- `presenter()` (`js/jeu.js`) : écran « VS » des duels et bandeau des chefs. Les quêtes montrent un portrait 3D.
+- La sauvegarde garde l'ancienne clé `dernier-soleil` pour ne rien effacer.
