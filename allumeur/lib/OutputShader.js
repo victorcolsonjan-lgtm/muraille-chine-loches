@@ -55,6 +55,7 @@ const OutputShader = {
 		void main() {
 
 			gl_FragColor = texture2D( tDiffuse, vUv );
+			if ( ! ( gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0 ) ) gl_FragColor.rgb = vec3( 0.0 );
 
 			// tone mapping
 

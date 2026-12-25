@@ -52,6 +52,8 @@ const LuminosityHighPassShader = {
 		void main() {
 
 			vec4 texel = texture2D( tDiffuse, vUv );
+			if ( ! ( texel.r + texel.g + texel.b < 200.0 ) || ! ( texel.r + texel.g + texel.b >= 0.0 ) ) texel = vec4( 0.0 );
+			texel.rgb = clamp( texel.rgb, 0.0, 12.0 );
 
 			float v = luminance( texel.xyz );
 

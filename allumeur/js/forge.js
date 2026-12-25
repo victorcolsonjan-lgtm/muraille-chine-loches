@@ -34,18 +34,20 @@ class Coque { // rassemble des centaines de pièces en un seul maillage
 // ---- matières peintes : plaques, rivets, rayures ; fenêtres allumées pour les géants
 const toile = n => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const texture = (c, couleur) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (couleur) t.colorSpace = THREE.SRGBColorSpace; return t; };
-function plaques(n, geant) {
+// clair : luminosité moyenne des plaques ; fen : couleurs des fenêtres allumées
+function plaques(n, clair, fen) {
+  const geant = !!fen;
   const [ch, h] = toile(n), [cc, c] = toile(n), [cr, r] = toile(n), [ce, e] = toile(n);
   h.fillStyle = '#808080'; h.fillRect(0, 0, n, n); c.fillStyle = '#6d6f75'; c.fillRect(0, 0, n, n); r.fillStyle = '#6a6a6a'; r.fillRect(0, 0, n, n); e.fillStyle = '#000'; e.fillRect(0, 0, n, n);
   const coupe = (x, y, w, l, k) => {
     if (k > 0 && (w > n / 7 || l > n / 7 || al() < .55) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
-    const g = Math.round(118 + al() * 30), t = Math.round(66 + al() * 62), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
+    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * 62), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
     h.fillStyle = `rgb(${g},${g},${g})`; h.fillRect(x + E, y + E, w - 2 * E, l - 2 * E); h.fillStyle = '#1c1c1c'; h.fillRect(x, y, w, E); h.fillRect(x, y, E, l);
     c.fillStyle = `rgb(${t},${t + 1},${t + 5})`; c.fillRect(x, y, w, l); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x, y, w, E); c.fillRect(x, y, E, l); c.fillStyle = 'rgba(190,195,205,.16)'; c.fillRect(x + E, y + E, w - E, E);
     r.fillStyle = `rgb(${b},${b},${b})`; r.fillRect(x, y, w, l);
     if (al() < .4) { h.fillStyle = '#3c3c3c'; for (let i = 5 * E; i < w - 5 * E; i += 11 * E) { h.fillRect(x + i, y + 4 * E, E * 2, E * 2); h.fillRect(x + i, y + l - 6 * E, E * 2, E * 2); } }
     if (al() < .22) { h.fillStyle = '#2e2e2e'; for (let i = 6 * E; i < l - 8 * E; i += 6 * E) h.fillRect(x + w * .2, y + i, w * .6, 2 * E); }
-    if (geant && al() < .34) { const f = al(), cou = f < .82 ? [255, 190, 120] : f < .92 ? [255, 90, 50] : [190, 220, 255]; for (let j = 7 * E; j < l - 7 * E; j += 9 * E) { if (al() < .45) continue; for (let i = 6 * E; i < w - 6 * E; i += 6 * E) if (al() < .5) { const a = .25 + al() * .75; e.fillStyle = `rgba(${cou},${a})`; e.fillRect(x + i, y + j, 3 * E, 2 * E); } } }
+    if (geant && al() < .34) { const f = al(), cou = fen[f < .74 ? 0 : f < .9 ? 1 : 2]; for (let j = 7 * E; j < l - 7 * E; j += 9 * E) { if (al() < .45) continue; for (let i = 6 * E; i < w - 6 * E; i += 6 * E) if (al() < .5) { const a = .25 + al() * .75; e.fillStyle = `rgba(${cou},${a})`; e.fillRect(x + i, y + j, 3 * E, 2 * E); } } }
   };
   coupe(0, 0, n, n, 9);
   for (let i = 0; i < 240; i++) { const x = al() * n, y = al() * n, l = al() * n * .1; c.strokeStyle = `rgba(${al() < .5 ? '210,210,220' : '10,10,12'},${al() * .22})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (al() - .5) * 5); c.stroke(); r.strokeStyle = 'rgba(30,30,30,.4)'; r.beginPath(); r.moveTo(x, y); r.lineTo(x + l, y); r.stroke(); }
@@ -53,16 +55,20 @@ function plaques(n, geant) {
   const H = h.getImageData(0, 0, n, n).data, [cn, N] = toile(n), I = N.createImageData(n, n), a = (x, y) => H[(((y + n) % n) * n + (x + n) % n) * 4] / 255;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (a(x - 1, y) - a(x + 1, y)) * 2.2, dy = (a(x, y + 1) - a(x, y - 1)) * 2.2, k = 127.5 / Math.hypot(dx, dy, 1), i = (y * n + x) * 4; I.data[i] = 127.5 + dx * k; I.data[i + 1] = 127.5 + dy * k; I.data[i + 2] = 127.5 + k; I.data[i + 3] = 255; }
   N.putImageData(I, 0, 0);
-  return { map: texture(cc, true), roughnessMap: texture(cr), normalMap: texture(cn), ...(geant ? { emissiveMap: texture(ce, true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 3.2 } : {}) };
+  return { map: texture(cc, true), roughnessMap: texture(cr), normalMap: texture(cn), ...(geant ? { emissiveMap: texture(ce, true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 5 } : {}) };
 }
 let MAT = null;
 export function matieres(petit) {
-  if (MAT) return MAT; semer(5); const n = petit ? 512 : 1024;
-  const base = { vertexColors: true, metalness: .82, roughness: 1, envMapIntensity: 1.15 };
-  MAT = { chasse: new THREE.MeshStandardMaterial({ ...base, color: 0x8a8d96, ...plaques(n, false) }), geant: new THREE.MeshStandardMaterial({ ...base, color: 0x74777f, metalness: .6, ...plaques(n, true) }),
-    verre: new THREE.MeshStandardMaterial({ color: 0x05070b, metalness: .9, roughness: .08, envMapIntensity: 2 }) };
+  if (MAT) return MAT; semer(5); const n = petit ? 768 : 1024;
+  const base = { vertexColors: true, metalness: .62, roughness: .95, envMapIntensity: 1.25 }, chaud = [[255, 176, 96], [255, 70, 36], [255, 226, 190]], froid = [[90, 176, 255], [170, 220, 255], [255, 214, 160]], N = (m, ...a) => new THREE.MeshStandardMaterial({ ...base, ...m, ...plaques(...a) });
+  const ps = document.createElement('canvas'); ps.width = 256; ps.height = 128; { const c = ps.getContext('2d'); c.fillStyle = '#c9ced8'; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { c.fillStyle = `rgb(${10 + (i * 7 + j * 5) % 14},${34 + (i * 5 + j * 11) % 22},${96 + (i * 13 + j * 7) % 40})`; c.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); } }
+  MAT = { chasse: N({ color: 0x868a96, metalness: .8, roughness: .8 }, n, 128), noir: N({ color: 0x8a7f7c }, n, 118), geant: N({ color: 0x7d7a7a, metalness: .5 }, n, 120, chaud), bleu: N({ color: 0x858b99, metalness: .5 }, n, 132, froid),
+    clair: N({ color: 0xa9aebb, metalness: .35, roughness: .8 }, n >> 1, 190), or: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xe0a648, metalness: .95, roughness: .34, envMapIntensity: 1.8 }),
+    solaire: new THREE.MeshStandardMaterial({ map: texture(ps, true), metalness: .75, roughness: .25, envMapIntensity: 1.6 }), dome: new THREE.MeshStandardMaterial({ color: 0xa8dcff, metalness: .3, roughness: .05, transparent: true, opacity: .3, envMapIntensity: 2.4 }),
+    verre: new THREE.MeshStandardMaterial({ color: 0x142c44, metalness: .95, roughness: .06, envMapIntensity: 3 }) };
   MAT.chasse.normalScale.set(.8, .8); // un reflet trop fort ferait un carré blanc dans le halo
-  for (const m of Object.values(MAT)) m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb=clamp(gl_FragColor.rgb,vec3(0.),vec3(4.));'); };
+  MAT.noir.userData.lisere = new THREE.Color(.26, .03, .012); MAT.chasse.userData.lisere = new THREE.Color(.07, .1, .15); // un liseré détache les silhouettes du noir
+  for (const m of Object.values(MAT)) m.onBeforeCompile = s => { s.uniforms.lisere = { value: m.userData.lisere || new THREE.Color(.05, .07, .1) }; s.fragmentShader = 'uniform vec3 lisere;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n { float bord=1.-abs(dot(normalize(vViewPosition),normal)); gl_FragColor.rgb+=lisere*bord*bord*bord; } gl_FragColor.rgb=clamp(gl_FragColor.rgb,vec3(0.),vec3(1.9));'); };
   return MAT;
 }
 export const braise = (c, f = 5) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(f) });
@@ -72,63 +78,79 @@ export function flamme(c, r, l) {
   const g = new THREE.CylinderGeometry(r, r * .12, l, 14, 10, true); g.rotateX(Math.PI / 2); g.translate(0, 0, l / 2); g.scale(1, 1, 1);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(c) }, p: { value: 1 }, t: { value: 0 }, L: { value: l } },
     vertexShader: 'uniform float L,p; varying float k; varying vec3 n,v; void main(){ vec3 q=position; k=q.z/L; q.z*=.35+p; q.xy*=1.+.25*(1.-k)*(p-1.); vec4 w=modelViewMatrix*vec4(q,1.); n=normalMatrix*normal; v=-w.xyz; gl_Position=projectionMatrix*w; }',
-    fragmentShader: 'uniform vec3 c; uniform float t,p; varying float k; varying vec3 n,v; void main(){ float f=abs(dot(normalize(n),normalize(v))); float a=pow(1.-k,1.7)*(.35+.65*f)*(.86+.14*sin(k*46.-t*40.)); vec3 q=mix(c,vec3(1.),pow(1.-k,7.)*.4); gl_FragColor=vec4(q*a*(.8+p*.6),a); }' }));
+    fragmentShader: 'uniform vec3 c; uniform float t,p; varying float k; varying vec3 n,v; void main(){ float f=abs(dot(normalize(n),normalize(v))); float a=pow(max(0.,1.-k),1.7)*(.35+.65*f)*(.86+.14*sin(k*46.-t*40.)); vec3 q=mix(c,vec3(1.),pow(max(0.,1.-k),7.)*.4); gl_FragColor=vec4(q*a*(.8+p*.6),a); }' }));
   return m;
 }
 
 function reacteur(co, g, x, y, z, r, teinte, feux) { // tuyère à huit pans, anneaux et cœur
-  co.tube(x, y, z - r * 1.6, r * .72, r * 1.02, r * 2.2, 8, .8); co.tube(x, y, z - r * .35, r * 1.16, r * 1.16, r * .5, 8, 1.15); co.tube(x, y, z + r * .12, r * 1.04, r * .9, r * .5, 8, .55);
+  co.tube(x, y, z - r * 1.6, r * .72, r * 1.02, r * 2.2, 14, .8); co.tube(x, y, z - r * .35, r * 1.16, r * 1.16, r * .5, 14, 1.2); for (let i = 0; i < 14; i++) { const a = (i + .5) / 14 * 6.2832, b = a + .36, R = r * 1.1, q = r * .88, p = (w, k, e) => [x + Math.cos(w) * k, y + Math.sin(w) * k, z + e]; co.loft([p(a, R, -r * .1), p(b, R, -r * .1), p(b, r * .96, -r * .1), p(a, r * .96, -r * .1)], [p(a, q * 1.08, r * .55), p(b, q * 1.08, r * .55), p(b, q, r * .55), p(a, q, r * .55)], i % 2 ? .7 : 1.1); }
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; co.boite(x + Math.cos(a) * r * 1.12, y + Math.sin(a) * r * 1.12, z - r * .7, r * .34, r * .34, r * 1.7, 1.1, { fin: .5 }); }
-  const an = new THREE.Mesh(new THREE.TorusGeometry(r * .74, r * .09, 6, 8), braise(teinte, 3)); an.rotation.z = Math.PI / 8; an.position.set(x, y, z + r * .4);
-  const di = new THREE.Mesh(new THREE.CircleGeometry(r * .66, 16), braise(teinte, 2.6)); di.position.set(x, y, z + r * .385);
-  const co2 = new THREE.Mesh(new THREE.CircleGeometry(r * .33, 16), braise(new THREE.Color(teinte).lerp(new THREE.Color(1, 1, 1), .45), 3)); co2.position.set(x, y, z + r * .42);
-  const fl = flamme(teinte, r * .62, r * 7); fl.position.set(x, y, z + r * .4); g.add(an, di, co2, fl); feux.push(fl);
+  const an = new THREE.Mesh(new THREE.TorusGeometry(r * .74, r * .09, 6, 20), braise(teinte, 1.6)); an.rotation.z = Math.PI / 8; an.position.set(x, y, z + r * .4);
+  const di = new THREE.Mesh(new THREE.CircleGeometry(r * .66, 16), braise(teinte, 1.25)); di.position.set(x, y, z + r * .385);
+  const co2 = new THREE.Mesh(new THREE.CircleGeometry(r * .33, 16), braise(new THREE.Color(teinte).lerp(new THREE.Color(1, 1, 1), .25), 2.2)); co2.position.set(x, y, z + r * .42);
+  const fl = flamme(teinte, r * .7, r * 11); fl.position.set(x, y, z + r * .4); g.add(an, di, co2, fl); feux.push(fl);
 }
-const trait = (g, a, b, e, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.BoxGeometry(e, e, A.distanceTo(B)), braise(c, 4.5)); m.position.copy(A).lerp(B, .5); m.lookAt(B); g.add(m); };
+const trait = (g, a, b, e, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.BoxGeometry(e, e, A.distanceTo(B)), braise(c, 1.9)); m.position.copy(A).lerp(B, .5); m.lookAt(B); g.add(m); };
+
+const mix = (a, b, t) => a + (b - a) * t;
+// Aile en lame : section en losange, blindage en écailles par-dessus, fentes lumineuses.
+// r et t : [x, y, zAvant, zArriere, épaisseur] à la racine et au bout
+function lame(co, g, r, t, { n = 5, feu = null, feux = [], teinte = 1, dessous = true, ecailles = true } = {}) {
+  const P = (s, u, c, d, h = 0) => { const e = mix(r[4], t[4], u) / 2, k = c < .36 ? c / .36 : (1 - c) / .64, cote = Math.abs(t[1] - r[1]) > Math.abs(t[0] - r[0]); const q = [mix(r[0], t[0], u), mix(r[1], t[1], u), mix(mix(r[2], r[3], c), mix(t[2], t[3], c), u)], o = d * (e * k + h); if (cote) q[0] += o; else q[1] += o; q[0] *= s; return q; };
+  for (const s of [-1, 1]) {
+    const S = u => [P(s, u, 0, 1), P(s, u, .36, 1), P(s, u, 1, 1), P(s, u, .36, -1)]; const N = 4; for (let i = 0; i < N; i++) co.loft(S(i / N), S((i + 1) / N), teinte * .62, i === 0 || i === N - 1);
+    if (ecailles) for (const d of dessous ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = (i + .05) / n * .93 + .02, b = (i + .93) / n * .93 + .02, dec = .05 * (i % 2); for (const [c0, c1, tt] of [[.05, .335, 1.25], [.39, .6 + dec, 1.0], [.635 + dec, .9, .8]]) { const h = .055 + .03 * ((i + (c0 > .3 ? 1 : 0)) % 2), biais = .03; co.loft([P(s, a, c0, d, h), P(s, b, c0 + biais, d, h * .8), P(s, b, c1, d, h * .8), P(s, a, c1 - biais, d, h)], [P(s, a, c0, d, -.03), P(s, b, c0, d, -.03), P(s, b, c1, d, -.03), P(s, a, c1, d, -.03)], teinte * tt * al(1.18, .84)); } }
+    if (feu) for (const [u0, u1, c, d, ep] of feux) trait(g, P(s, u0, c, d, .09), P(s, u1, c, d, .07), ep || .07, feu);
+  }
+}
+// fuselage à huit pans : [z, demi-largeur, bas, haut, pan coupé]
+const pan = ([z, l, b, h, k = .45]) => { const m = mix(b, h, .5); return [[-l * k, b, z], [l * k, b, z], [l, mix(b, m, .55), z], [l, mix(m, h, .35), z], [l * k, h, z], [-l * k, h, z], [-l, mix(m, h, .35), z], [-l, mix(b, m, .55), z]]; };
+function fuselage(co, S, teinte = 1) { for (let i = 0; i < S.length - 1; i++) { co.loft(pan(S[i]), pan(S[i + 1]), teinte * (i % 2 ? .92 : 1.08), i === 0 || i === S.length - 2); const j = S[i + 1], e = 1.035; if (i && i < S.length - 2) { const a = [j[0] - .06, j[1] * e, j[2] * e, j[3] * e, j[4]], b = [j[0] + .06, j[1] * e, j[2] * e, j[3] * e, j[4]]; co.loft(pan(a), pan(b), teinte * .5); } } }
+function verriere(g, y, z, l, h, p) { const s = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * .55), v = new THREE.Mesh(s, matieres().verre); v.scale.set(l, h, p); v.position.set(0, y, z); g.add(v); }
 
 export function vaisseau(id, teinte) {
-  const g = new THREE.Group(), M = matieres(), co = new Coque(4.2), feux = [], T = teinte; semer(id.length * 31 + 3); let canons;
-  const aile = (P, y0, y1, ep0, ep1, teint = 1) => { for (const s of [false, true]) { // P : contour vu de dessus, y monte vers le bout
-    const L = Math.max(...P.map(q => q[0])), l = Math.min(...P.map(q => q[0])), k = q => (q[0] - l) / (L - l || 1), h = (q, e) => [q[0], y0 + (y1 - y0) * k(q) + e * (ep0 + (ep1 - ep0) * k(q)) / 2, q[1]]; co.loft(P.map(q => h(q, 1)), P.map(q => h(q, -1)), teint, true, s); } };
-  if (id === 'corbeau') {
-    // corps : nez en lame, dos à arête, verrière
-    co.loft([[-.12, -.1, -9], [.12, -.1, -9], [.12, .06, -9], [-.12, .06, -9]], [[-.95, -.55, -3.4], [.95, -.55, -3.4], [.7, .62, -3.4], [-.7, .62, -3.4]], 1.05); co.loft([[-.95, -.55, -3.4], [.95, -.55, -3.4], [.7, .62, -3.4], [-.7, .62, -3.4]], [[-1.15, -.75, 3.6], [1.15, -.75, 3.6], [.72, 1.2, 3.6], [-.72, 1.2, 3.6]], .95);
-    co.boite(0, 1.05, 1.6, .62, .7, 5.2, 1.2, { fin: .35, finh: .3, biais: -.2 }); co.boite(0, 1.5, 3.3, .34, .5, 1.6, .7, { fin: .5 });
-    // ailes en plaques qui se chevauchent
-    aile([[.8, -4.2], [2.4, -1.4], [2.7, 3.2], [.8, 3.6]], .28, .1, .9, .62, 1); aile([[2.2, -1.9], [5.4, .9], [5.3, 3.3], [2.2, 3.3]], .16, -.24, .5, .3, .85); aile([[4.9, .2], [11.4, 4.9], [10.2, 5.2], [4.9, 3.5]], -.12, -1.0, .32, .05, 1.1);
-    for (let i = 0; i < 5; i++) { const x = 1.25 + i * .78, z = -3 + i * .72; aile([[x, z], [x + .62, z + .5], [x + .62, z + 3.7 - i * .25], [x, z + 3.9 - i * .25]], .62 - i * .11, .52 - i * .11, .16, .12, i % 2 ? 1.35 : .75); }
-    for (const s of [-1, 1]) { co.boite(s * 1.55, -.55, 1.5, .8, .8, 4.6, .7, { fin: .55 }); co.boite(s * 1.25, -1.0, 3.4, .55, .5, 1.5, 1.2); co.boite(s * 5.2, -.35, .9, .26, .26, 3.6, .8, { fin: .5 }); trait(g, [s * 1.95, .56, -.6], [s * 2.4, .42, 1.5], .07, T); trait(g, [s * 5.4, -.03, 1.4], [s * 8.9, -.52, 3.75], .055, T); trait(g, [s * .78, .98, 1.9], [s * .8, 1.06, 3.4], .05, T); }
-    reacteur(co, g, 0, .25, 4.1, .78, T, feux); reacteur(co, g, -3.1, -.55, 3.9, .7, T, feux); reacteur(co, g, 3.1, -.55, 3.9, .7, T, feux); canons = [[-5.2, -.35, -1.4], [5.2, -.35, -1.4]];
-    const v = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), M.verre); v.scale.set(.42, .36, 1.5); v.position.set(0, .55, -3.6); g.add(v);
-  } else if (id === 'faucon') {
-    co.loft([[-.08, -.08, -10], [.08, -.08, -10], [.08, .05, -10], [-.08, .05, -10]], [[-.7, -.45, -2.5], [.7, -.45, -2.5], [.5, .5, -2.5], [-.5, .5, -2.5]], 1.05); co.loft([[-.7, -.45, -2.5], [.7, -.45, -2.5], [.5, .5, -2.5], [-.5, .5, -2.5]], [[-.8, -.5, 4.2], [.8, -.5, 4.2], [.5, .7, 4.2], [-.5, .7, 4.2]], .9);
-    aile([[.5, 1.6], [7.2, -3.6], [7.6, -3.3], [5.4, 2.0], [.5, 4.2]], .1, .5, .5, .06, 1); aile([[.6, .8], [2.9, .2], [2.9, 3.6], [.6, 4.4]], .32, .4, .5, .3, .8); aile([[1.0, 2.6], [1.5, 2.6], [1.9, 5.4], [1.7, 5.6]], .3, 2.3, .5, .12, 1.2); aile([[1.0, -4.8], [2.3, -3.6], [2.2, -3.2], [.7, -3.4]], .02, .12, .16, .05, 1.2);
-    for (const s of [-1, 1]) { trait(g, [s * 1.2, .42, 1.2], [s * 6.6, .62, -2.9], .05, T); co.boite(s * 2.9, .25, .6, .24, .24, 5, .8, { fin: .4 }); }
-    reacteur(co, g, -1.7, .15, 4.6, .74, T, feux); reacteur(co, g, 1.7, .15, 4.6, .74, T, feux); canons = [[-2.9, .25, -2], [2.9, .25, -2]]; const v = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), M.verre); v.scale.set(.34, .34, 1.8); v.position.set(0, .42, -3.2); g.add(v);
-  } else {
-    co.loft([[-.9, -.5, -7.4], [.9, -.5, -7.4], [.7, .3, -7.4], [-.7, .3, -7.4]], [[-1.9, -1.1, -2], [1.9, -1.1, -2], [1.4, 1.1, -2], [-1.4, 1.1, -2]], 1.05); co.boite(0, 0, 1.2, 3.7, 2.2, 6.4, .9); co.boite(0, 1.45, 1.7, 1.8, .9, 4.2, 1.15, { fin: .5, finh: .3, biais: -.3 });
-    aile([[1.7, -3.2], [5.6, -.6], [5.9, 3.4], [1.7, 4.2]], .3, .1, 1.2, .7, 1); aile([[2.2, -2.2], [5.0, -.2], [5.0, 2.6], [2.2, 3.2]], .95, .55, .3, .25, 1.3);
-    for (const s of [-1, 1]) { co.boite(s * 6.4, 0, .4, 1.1, 1.3, 8.4, .8, { fin: .35, finh: .5 }); co.boite(s * 6.4, .8, 2, .6, .5, 3, 1.2, { fin: .4 }); co.tube(s * 3.2, -.95, -2.4, .3, .3, 5, 8, .7); for (let i = 0; i < 4; i++) co.boite(s * (2.6 + i * .7), -1.0, 1.2, .5, .5, 2.4, i % 2 ? .7 : 1.2); trait(g, [s * 6.4, .68, -2.6], [s * 6.4, 1.08, .4], .07, T); trait(g, [s * 1.3, 1.0, -2], [s * 1.75, 1.16, 2.4], .06, T); }
-    for (const [x, y, r] of [[-1.05, -.2, .8], [1.05, -.2, .8], [-6.4, 0, .66], [6.4, 0, .66]]) reacteur(co, g, x, y, 4.7, r, T, feux); canons = [[-3.2, -.95, -5], [3.2, -.95, -5]]; const v = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), M.verre); v.scale.set(.6, .4, 1.2); v.position.set(0, .82, -3.2); g.add(v);
+  const g = new THREE.Group(), M = matieres(), co = new Coque(3.1), feux = [], T = teinte; semer(id.length * 31 + 3); let canons;
+  if (id === 'corbeau') { // l'aile noire de la grande image
+    fuselage(co, [[-7.6, .10, -.12, .04], [-6.6, .34, -.24, .16], [-4.6, .74, -.42, .5, .4], [-2.4, 1.05, -.62, .86, .4], [.2, 1.3, -.78, 1.0, .45], [2.4, 1.36, -.8, .98, .5], [4.0, 1.1, -.6, .8, .5]]);
+    verriere(g, .5, -3.5, .42, .5, 1.45); co.boite(0, 1.02, -1.0, .8, .36, 2.6, 1.3, { fin: .55, finh: .5 }); co.boite(0, 1.2, 1.6, .5, .5, 3.0, 1.0, { fin: .4, finh: .3, biais: -.1 }); co.boite(0, 1.42, 2.7, .16, .5, 1.3, .7, { fin: .4 });
+    for (const s of [-1, 1]) { // épaules blindées, entrées d'air, nacelles
+      co.boite(s * 1.55, .32, .2, 1.1, .8, 3.8, 1.2, { fin: .6, finh: .45, biais: -.15 }); co.boite(s * 1.62, .78, .9, .74, .24, 2.2, 1.45, { fin: .7 }); co.boite(s * 1.7, -.3, -1.0, .72, .62, 2.6, .55, { fin: .7 }); co.boite(s * .92, .62, -2.1, .3, .22, 2.2, 1.35, { fin: .3 }); co.boite(s * 1.72, .02, 2.6, 1.3, 1.3, 2.4, .85, { fin: .85 }); co.boite(s * 1.72, .74, 2.5, .8, .2, 1.8, 1.4, { fin: .75 }); co.boite(s * .7, -.86, .6, .5, .24, 4.4, .7, { fin: .3 });
+      co.boite(s * .34, -.06, -7.4, .1, .1, 1.8, 1.2, { fin: .3 }); trait(g, [s * 1.1, .68, -1.15], [s * 1.2, .9, -.2], .06, T); trait(g, [s * 2.3, -.15, 1.8], [s * 2.38, -.12, 3.3], .09, T); trait(g, [s * .8, -.98, -.8], [s * .8, -.98, 1.6], .06, T); trait(g, [s * .3, .2, -6.1], [s * .56, .42, -4.9], .035, T); }
+    lame(co, g, [1.7, .1, -1.6, 2.9, .62], [8.7, -1.15, -4.2, -3.7, .05], { n: 6, feu: T, feux: [[.28, .62, .8, 1, .085], [.34, .8, .93, 1, .06], [.3, .75, .8, -1, .08]] });
+    lame(co, g, [1.6, .35, 1.2, 3.8, .42], [6.9, 1.35, .7, 1.2, .05], { n: 4, feu: T, feux: [[.3, .82, .7, 1, .07]], teinte: .9 });
+    lame(co, g, [1.5, -.5, 1.0, 3.7, .36], [3.3, -3.1, 3.4, 4.1, .05], { n: 3, feu: T, feux: [[.2, .85, .5, 1, .09], [.2, .85, .5, -1, .09]], teinte: .85 });
+    reacteur(co, g, -1.72, .02, 4.25, .72, T, feux); reacteur(co, g, 1.72, .02, 4.25, .72, T, feux); reacteur(co, g, 0, .1, 4.4, .42, T, feux); canons = [[-4.4, -.45, -3.4], [4.4, -.45, -3.4]];
+  } else if (id === 'faucon') { // fin, tout en longueur, ailes en croissant
+    fuselage(co, [[-9.2, .06, -.07, .03], [-7.2, .3, -.2, .16], [-4.4, .6, -.36, .42, .4], [-1.6, .82, -.5, .72, .4], [1.4, .95, -.56, .74, .5], [4.2, .8, -.42, .6, .5]], 1.15);
+    verriere(g, .4, -3.9, .34, .44, 1.7); co.boite(0, .86, .4, .5, .34, 3.4, 1.35, { fin: .4, finh: .3 });
+    for (const s of [-1, 1]) { co.boite(s * 1.25, .05, 1.4, .95, .95, 5.0, 1.0, { fin: .55, finh: .5 }); co.boite(s * 1.25, .58, 1.8, .55, .2, 3.0, 1.5, { fin: .6 }); trait(g, [s * .62, .6, -1.4], [s * .7, .74, .8], .05, T); trait(g, [s * 1.75, .05, .2], [s * 1.75, .05, 3.0], .06, T); }
+    lame(co, g, [1.3, .1, -.8, 3.1, .5], [5.6, .45, .1, 1.7, .2], { n: 4, feu: T, feux: [[.2, .95, .78, 1, .07]] }); lame(co, g, [5.6, .45, .1, 1.7, .2], [7.7, .95, -4.6, -4.2, .04], { n: 3, feu: T, feux: [[.05, .8, .8, 1, .06]] }); lame(co, g, [1.0, .4, 2.2, 4.2, .24], [2.1, 2.7, 4.2, 5.2, .05], { n: 3, feu: T, feux: [[.25, .9, .6, 1, .06]] }); lame(co, g, [.5, -.05, -6.0, -4.6, .14], [2.1, .05, -4.9, -4.5, .04], { n: 2 });
+    reacteur(co, g, -1.25, .05, 4.5, .66, T, feux); reacteur(co, g, 1.25, .05, 4.5, .66, T, feux); canons = [[-5.6, .45, -1], [5.6, .45, -1]];
+  } else { // forteresse volante
+    fuselage(co, [[-6.6, .7, -.4, .1, .6], [-5.2, 1.15, -.7, .55, .5], [-2.6, 1.6, -1.0, 1.0, .5], [.6, 1.9, -1.15, 1.2, .55], [3.4, 1.9, -1.1, 1.15, .55], [4.6, 1.5, -.8, .9, .5]]);
+    verriere(g, .55, -3.9, .62, .62, 1.15); co.boite(0, 1.4, .6, 1.5, .6, 3.6, 1.25, { fin: .55, finh: .4, biais: -.15 }); co.tube(0, 1.9, .4, .5, .42, .4, 12, 1.1, 'y'); co.boite(-.18, 2.0, -1.0, .13, .13, 2.4, .7); co.boite(.18, 2.0, -1.0, .13, .13, 2.4, .7);
+    for (const s of [-1, 1]) { co.boite(s * 5.6, -.05, .6, 1.3, 1.4, 7.4, 1.0, { fin: .45, finh: .5 }); co.boite(s * 5.6, .74, 1.2, .9, .3, 4.4, 1.4, { fin: .5 }); co.boite(s * 6.3, -.05, 1.0, .24, .8, 4.6, 1.3, { fin: .6 }); co.boite(s * 2.3, .5, .4, .9, 1.0, 4.8, 1.2, { fin: .6 }); for (let i = 0; i < 4; i++) co.tube(s * (2.7 + (i % 2) * .55), -.75 - (i >> 1) * .5, -.4, .23, .23, 2.6, 10, i % 2 ? .8 : 1.2); trait(g, [s * 5.6, .92, -.8], [s * 5.6, .92, 2.8], .08, T); trait(g, [s * 6.46, 0, -.6], [s * 6.46, 0, 2.6], .08, T); trait(g, [s * 1.75, .98, -1.6], [s * 2.05, 1.06, 2.2], .06, T); co.tube(s * 3.9, -.5, -3.0, .17, .2, 4.2, 10, .7); }
+    lame(co, g, [2.0, .15, -2.6, 3.4, 1.0], [5.2, .05, -1.0, 3.0, .7], { n: 3, feu: T, feux: [[.1, .9, .8, 1, .08]] }); lame(co, g, [5.9, .1, -1.6, 2.4, .4], [8.6, -.7, .6, 1.6, .06], { n: 3, feu: T, feux: [[.15, .8, .7, 1, .07]] }); lame(co, g, [1.4, .8, 2.0, 4.4, .3], [2.4, 2.7, 3.8, 5.0, .08], { n: 2 });
+    for (const [x, y, r] of [[-1.0, 0, .7], [1.0, 0, .7], [-5.6, -.05, .64], [5.6, -.05, .64]]) reacteur(co, g, x, y, 5.0, r, T, feux); canons = [[-3.9, -.5, -5.2], [3.9, -.5, -5.2]];
   }
   g.add(co.finir(M.chasse)); g.userData = { feux, canons }; return g;
 }
 
-let chasseurModele = null; // une seule géométrie pour tous les chasseurs noirs
-export function chasseur() {
-  if (!chasseurModele) {
-    const g = new THREE.Group(), co = new Coque(5), feux = []; semer(77);
-    co.loft([[-.2, -.15, -5.5], [.2, -.15, -5.5], [.2, .1, -5.5], [-.2, .1, -5.5]], [[-1, -.7, 0], [1, -.7, 0], [.7, .8, 0], [-.7, .8, 0]], 1); co.boite(0, 0, 1.6, 2, 1.5, 3.4, .8);
-    for (const s of [false, true]) { co.loft([[.8, .3, -1.4], [5.6, 1.1, -3.6], [5.9, 1.1, -3.2], [4.2, .7, 1.6], [.8, .3, 2.6]], [[.8, -.2, -1.4], [5.6, 1.0, -3.6], [5.9, 1.0, -3.2], [4.2, .5, 1.6], [.8, -.2, 2.6]], 1.1, true, s); co.loft([[.8, 0, -.4], [4.0, -1.9, 1.0], [3.6, -1.9, 2.4], [.8, 0, 2.8]], [[.8, -.5, -.4], [4.0, -2.0, 1.0], [3.6, -2.0, 2.4], [.8, -.5, 2.8]], .8, true, s); }
-    for (const s of [-1, 1]) { trait(g, [s * 1.2, .42, -.8], [s * 4.8, 1.05, -2.6], .1, 0xff3a12); reacteur(co, g, s * .95, 0, 3.6, .7, 0xff5a1e, feux); }
-    const o = new THREE.Mesh(new THREE.OctahedronGeometry(.42), braise(0xff3010, 6)); o.position.set(0, .62, -1.4); g.add(o); g.add(co.finir(matieres().chasse)); chasseurModele = g;
+const modeles = {}; // chasseurs : une géométrie par camp
+export function chasseur(ami) {
+  const k = ami ? 'ami' : 'noir'; if (!modeles[k]) {
+    const g = new THREE.Group(), co = new Coque(3.4), feux = [], T = ami ? 0x2f9bff : 0xff2a10; semer(ami ? 91 : 77);
+    if (ami) { fuselage(co, [[-6.4, .1, -.1, .05], [-4, .6, -.4, .4, .4], [-.6, 1.0, -.6, .85, .4], [3.2, .95, -.55, .75, .5]], 1.25); lame(co, g, [.9, .1, -1.4, 2.4, .5], [6.6, -.4, 1.6, 2.4, .06], { n: 4, feu: T, feux: [[.2, .9, .8, 1, .12]], teinte: 1.2 }); lame(co, g, [.7, .5, 1.2, 3.0, .24], [1.7, 2.3, 3.0, 3.8, .06], { n: 2, teinte: 1.2 }); }
+    else { fuselage(co, [[-5.2, .16, -.16, .06], [-3.2, .8, -.5, .42, .4], [-.4, 1.25, -.75, .8, .4], [2.8, 1.1, -.6, .7, .5]], 1.1); co.boite(0, .95, .4, .9, .5, 2.6, 1.3, { fin: .5, finh: .3 }); lame(co, g, [1.1, .25, -1.6, 2.2, .56], [6.4, 1.3, -4.4, -3.7, .06], { n: 4, feu: T, feux: [[.15, .92, .82, 1, .15], [.15, .92, .82, -1, .13]] }); lame(co, g, [1.0, -.3, -.4, 2.6, .44], [4.6, -2.0, 1.6, 2.4, .06], { n: 3, feu: T, feux: [[.2, .9, .6, 1, .13], [.2, .9, .6, -1, .13]] }); const o = new THREE.Mesh(new THREE.OctahedronGeometry(.42), braise(T, 5)); o.position.set(0, .66, -2.6); g.add(o); }
+    for (const s of [-1, 1]) reacteur(co, g, s * .72, .05, 3.4, .6, ami ? 0x3fa8ff : 0xff4a18, feux); g.add(co.finir(ami ? M_ami() : matieres().noir)); modeles[k] = g;
   }
-  const c = chasseurModele.clone(true); c.scale.setScalar(1.25); return c;
+  const c = modeles[k].clone(true); c.scale.setScalar(1.7); return c;
 }
+const M_ami = () => matieres().chasse;
 
 // ---- les géants : croiseur et station. Rend { groupe, moities, boites, noyaux }
 function hérisser(co, x0, x1, y, z0, z1, n, h, sens) { for (let i = 0; i < n; i++) { const w = al(14, 2), p = al(26, 4), t = al(h, 1); co.boite(al(x1, x0), y + sens * t / 2, al(z1, z0), w, t, p, al(1.35, .6)); } }
-export function croiseur(taille, noyaux, g0) {
+export function croiseur(taille, noyaux, g0, ami) {
   semer(1000 + g0 * 77); const M = matieres(), g = new THREE.Group(), moities = [], boites = [], pts = [], L = 230 * taille, l = 34 * taille, h = 20 * taille;
   for (const k of [-1, 1]) {
     const co = new Coque(70), m = new THREE.Group();
@@ -136,21 +158,32 @@ export function croiseur(taille, noyaux, g0) {
     else { co.loft([[-l * .9, -h * .62, 0], [l * .9, -h * .62, 0], [l * .6, h * .62, 0], [-l * .6, h * .62, 0]], [[-l, -h * .7, L * .72], [l, -h * .7, L * .72], [l * .7, h * .75, L * .72], [-l * .7, h * .75, L * .72]], .85); co.boite(0, h * 1.0, L * .42, l * .8, h * .8, L * .42, 1.05, { fin: .6, finh: .5, biais: -h * .15 }); co.boite(0, h * 1.6, L * .5, l * .42, h * .7, L * .16, 1.2, { fin: .7 }); co.boite(0, h * 2.4, L * .52, 3 * taille, h * 1.5, 8 * taille, .8, { fin: .5 }); for (const s of [-1, 1]) { co.boite(s * l * 1.15, -h * .1, L * .38, l * .5, h * .6, L * .5, .75, { fin: .4, finh: .6 }); co.boite(s * l * .32, h * 2.0, L * .54, 1.6, h, 4, .8); } }
     const a = k < 0 ? -L * .8 : 0, b = k < 0 ? 0 : L * .7, W = k < 0 ? .4 : .62;
     hérisser(co, -l * W, l * W, h * .52, a, b, 90, 7 * taille, 1); hérisser(co, -l * W, l * W, -h * .5, a, b, 70, 9 * taille, -1); for (let i = 0; i < 50; i++) { const z = al(b, a), s = al() < .5 ? -1 : 1, q = l * (k < 0 ? .3 + .5 * (1 + z / L) : .88); co.boite(s * q, al(h * .35, -h * .35), z, al(9, 3), al(7, 2), al(34, 6), al(1.35, .6)); } for (let i = 0; i < 9; i++) co.boite(al(l * .4, -l * .4), h * .7 + 8, al(b, a), .8, al(34, 12) * taille, .8, .7);
-    m.add(co.finir(M.geant)); g.add(m); moities.push(m);
-    if (k > 0) for (const [x, y, r] of [[-l * .55, 0, 9], [l * .55, 0, 9], [0, h * .1, 12]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * taille, 20), braise(0xff5a22, 4)); d.position.set(x, y, L * .725); const f = flamme(0xff4a1a, r * taille * .9, 90 * taille); f.position.copy(d.position); m.add(d, f); }
+    m.add(co.finir(ami ? M.bleu : M.geant)); g.add(m); moities.push(m); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = k * L * (.12 + i * .15), q = k < 0 ? l * mix(.76, .5, i / 3) : l * .98; trait(m, [s * q, h * .12, z], [s * q * (k < 0 ? .93 : 1), h * .12, z + L * .07], 1.5, ami ? 0x3aa6ff : 0xff3c18); }
+    if (k > 0) for (const [x, y, r] of [[-l * .55, 0, 9], [l * .55, 0, 9], [0, h * .1, 12]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * taille, 20), braise(ami ? 0x3f9cff : 0xff5a22, 4)); d.position.set(x, y, L * .725); const f = flamme(ami ? 0x2f8cff : 0xff4a1a, r * taille * .9, 90 * taille); f.position.copy(d.position); m.add(d, f); }
   }
   boites.push([0, 0, -L * .45, l * .55, h * .75, L * .5], [0, h * .3, L * .36, l * 1.1, h * 1.3, L * .38]);
-  for (let i = 0; i < noyaux; i++) { const f = noyaux === 1 ? .5 : i / (noyaux - 1), z = -L * .5 + f * L * 1.05, haut = i % 2 === 0; const av = z < 0, o = noyau(taille); o.position.set(haut ? 0 : (i % 4 === 1 ? 1 : -1) * l * (av ? .75 : 1.1), haut ? h * (av ? 1.0 : z > L * .3 ? 2.4 : z > -L * .06 ? 1.95 : 1.1) : 0, z); moities[av ? 0 : 1].add(o); pts.push(o); }
+  if (noyaux) for (let i = 0; i < noyaux; i++) { const f = noyaux === 1 ? .5 : i / (noyaux - 1), z = -L * .5 + f * L * 1.05, haut = i % 2 === 0; const av = z < 0, o = noyau(taille); o.position.set(haut ? 0 : (i % 4 === 1 ? 1 : -1) * l * (av ? .75 : 1.1), haut ? h * (av ? 1.0 : z > L * .3 ? 2.4 : z > -L * .06 ? 1.95 : 1.1) : 0, z); moities[av ? 0 : 1].add(o); pts.push(o); }
   g.userData = { moities, boites, noyaux: pts, rayon: L }; return g;
 }
 function noyau(t) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.IcosahedronGeometry(6.5 * t, 1), braise(0xff2a12, 3.2)), b = new THREE.Mesh(new THREE.TorusGeometry(9.5 * t, 1.1 * t, 6, 20), matieres().chasse), c = b.clone(); a.name = 'coeur'; b.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(b.geometry.attributes.position.count * 3).fill(1), 3)); c.rotation.x = Math.PI / 2; g.add(a, b, c); g.userData = { vie: 130, max: 130 }; return g; }
 
-export function station() { // deux grands anneaux traversés de tours
-  semer(4242); const M = matieres(), co = new Coque(80), g = new THREE.Group();
-  const arc = (R, e, y, ep) => { const n = 72; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1.02) / n * Math.PI * 2, s = (q, r, z) => [Math.cos(q) * r, z, Math.sin(q) * r], c = q => [s(q, R - e, y - ep), s(q, R + e, y - ep), s(q, R + e * .8, y + ep), s(q, R - e * .8, y + ep)]; co.loft(c(a), c(b), al(1.2, .8), false); if (i % 2) { const q = (a + b) / 2, r = R + al(e, -e) * .7; co.boite(Math.cos(q) * r, y + ep + 2, Math.sin(q) * r, al(16, 5), al(9, 3), al(16, 5), al(1.3, .7)); } } };
-  arc(230, 22, 0, 9); arc(170, 9, 46, 5); arc(205, 7, -34, 4);
-  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, r = i ? 215 : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, H = i ? al(190, 90) : 330; co.boite(x, 0, z, i ? 26 : 54, H, i ? 26 : 54, .9); co.boite(x, H * .5 + 30, z, i ? 12 : 26, 90, i ? 12 : 26, .8); co.boite(x, H * .5 + 100, z, 3, 90, 3, .7); co.boite(x, -H * .62, z, i ? 14 : 30, H * .3, i ? 14 : 30, .8); for (let j = 0; j < 16; j++) co.boite(x + al(18, -18), al(H * .45, -H * .5), z + al(18, -18), al(20, 6), al(24, 6), al(20, 6), al(1.3, .6)); if (i) { const c = 10; for (let j = 1; j < c; j++) co.boite(x * j / c, 0, z * j / c, 15, 7, 15, .8); } }
-  g.add(co.finir(M.geant)); g.userData = { rayon: 260, boites: [[0, 60, 0, 32, 230, 32]] }; return g;
+export function station() { // la cité en anneaux : ponts blindés, tours, serre sous verre, lumières bleues
+  semer(4242); const M = matieres(), co = new Coque(64), clair = new Coque(26), or = new Coque(18), g = new THREE.Group();
+  const arc = (c, R, e, y, ep, n = 96, pas = 1) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + (i % 8 === 7 ? .9 : 1)) / n * Math.PI * 2, s = (q, r, z) => [Math.cos(q) * r, z, Math.sin(q) * r], k = q => [s(q, R - e, y - ep * .5), s(q, R - e * .8, y - ep), s(q, R + e * .8, y - ep), s(q, R + e, y - ep * .4), s(q, R + e, y + ep * .4), s(q, R + e * .8, y + ep), s(q, R - e * .8, y + ep), s(q, R - e, y + ep * .5)]; if (i % pas === 0) c.loft(k(a), k(b), [1.15, .9, 1.05, .8][i % 4], false); } };
+  const pose = (c, a, r, y, l, h, p, t) => { c.m.makeRotationY(-a).setPosition(Math.cos(a) * r, y, Math.sin(a) * r); c.boite(0, 0, 0, l, h, p, t); c.m.identity(); };
+  arc(co, 232, 30, 0, 10); arc(clair, 262, 3, 3, 3, 96); arc(clair, 236, 10, 12, 2.4, 96); arc(clair, 201, 2.5, 6, 3); arc(co, 150, 18, 4, 7); arc(clair, 150, 6, 12, 2); arc(co, 78, 24, 8, 8); arc(or, 118, 3, 2, 2.5, 72, 2); arc(co, 214, 12, -20, 8); arc(or, 243, 5, -13, 3, 96, 2);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; pose(clair, a, 232 + al(14, -14), 13 + al(4, 0), al(22, 9), al(7, 3), al(14, 6), al(1.4, .8)); if (i % 2) pose(co, a, 262, 0, 9, al(18, 9), 8, 1); if (i % 3 === 0) pose(or, a, 150 + al(8, -8), 14, 9, 5, 7, 1); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .2; pose(co, a, 170, 2, 130, 7, 13, .95); pose(clair, a, 170, 7, 126, 2, 5, 1.3); pose(or, a, 170, -4, 120, 2, 4, 1);
+    const R = 236, H = i % 2 ? 70 : 118, x = Math.cos(a) * R, z = Math.sin(a) * R; co.tube(x, H / 2 - 4, z, 17, 9, H, 8, 1, 'y'); clair.tube(x, H * .7, z, 13.5, 12, 6, 8, 1.3, 'y'); co.tube(x, H + 14, z, 7, 3, 40, 8, .9, 'y'); clair.tube(x, H + 52, z, 1.4, .3, 50, 6, .8, 'y'); co.tube(x, -36, z, 5, 14, 50, 8, .9, 'y'); for (let j = 0; j < 5; j++) pose(j % 2 ? clair : co, a, R + al(16, -16), al(H * .6, 10), al(12, 5), al(24, 8), al(12, 5), al(1.3, .7)); }
+  // flèche centrale
+  let y = 0; for (const [r0, r1, h, c] of [[56, 48, 34, co], [51, 50, 5, clair], [40, 32, 56, co], [35, 34, 5, clair], [26, 20, 74, co], [23, 22, 4, or], [15, 9, 80, co], [10, 9, 4, clair], [6, 2, 90, co], [1.4, .2, 70, clair]]) { c.tube(0, 14 + y + h / 2, 0, r0, r1, h, 12, 1, 'y'); y += h; }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; pose(co, a, 34, 60 + al(20, 0), 10, al(110, 50), 8, al(1.2, .8)); pose(clair, a, 24, 130, 5, al(80, 40), 4, 1.2); }
+  y = 0; for (const [r0, r1, h, c] of [[44, 58, 40, co], [30, 40, 46, co], [33, 33, 4, or], [12, 24, 60, co], [1, 9, 70, clair]]) { c.tube(0, -4 - y - h / 2, 0, r0, r1, h, 12, .95, 'y'); y += h; }
+  // panneaux solaires et serres
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .6; for (const e of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(110, .8, 34), M.solaire); p.position.set(Math.cos(a) * 335 - Math.sin(a) * e * 22, 2, Math.sin(a) * 335 + Math.cos(a) * e * 22); p.rotation.y = -a; g.add(p); } pose(clair, a, 320, 2, 130, 3, 4, 1.2);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(17, 32, 14, 0, 6.2832, 0, Math.PI / 2), M.dome), b = a + .52; s.position.set(Math.cos(b) * 150, 11, Math.sin(b) * 150); const v = new THREE.Mesh(new THREE.SphereGeometry(13, 14, 7, 0, 6.2832, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2f7a3c, emissive: 0x1c6a34, emissiveIntensity: .8, roughness: 1, flatShading: true })); v.scale.y = .55; v.position.copy(s.position); g.add(v, s); }
+  const L = new THREE.InstancedMesh(new THREE.SphereGeometry(1.5, 8, 6), braise(0x49b4ff, 5), 104), m4 = new THREE.Matrix4(); for (let i = 0; i < 104; i++) { const a = i / 104 * 6.2832; L.setMatrixAt(i, m4.makeTranslation(Math.cos(a) * 263, i % 2 ? 6 : -5, Math.sin(a) * 263)); } g.add(L);
+  g.add(co.finir(M.bleu), clair.finir(M.clair), or.finir(M.or)); g.userData = { rayon: 262, boites: [[0, 100, 0, 46, 260, 46]] }; return g;
 }
 export function rocher(k) { // astéroïde : boule bosselée à cratères
   const g = new THREE.IcosahedronGeometry(1, 5), p = g.attributes.position, v = new THREE.Vector3(), cr = []; semer(300 + k * 19); for (let i = 0; i < 13; i++) cr.push([new THREE.Vector3(al() - .5, al() - .5, al() - .5).normalize(), al(.55, .16)]);
