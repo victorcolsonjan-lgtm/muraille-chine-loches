@@ -33,7 +33,7 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `outils/bataille.py` : compose `musique/bataille.mp3`
 
 ## Commandes, têtes et chasseurs
-- `js/commandes.js` : manche flottant (plein régime à 62 px), gros boutons colorés, visée en glissant depuis le bouton de tir (`cmd.ax/ay`), `vibrer()`.
+- `js/commandes.js` : manche flottant (plein régime à 62 px), boutons sobres (verre sombre, anneau fin, icône blanche, blanc plein à l'appui), visée en glissant depuis le bouton de tir (`cmd.ax/ay`), `vibrer()`.
 - Manche lâché, le vaisseau garde son cap : aucune aide ne le fait tourner. Le looping est un geste (`bouclerLoop` dans `js/jeu.js`) : manche tenu tout en haut, ou esquive + manche en haut.
 - `js/tetes.js` : un casque par camp et par chef, deux visages (Nour, Sol). `densite(.66)` allège les formes sur téléphone.
 - `js/campagne/escadres.js` : chasseurs détaillés, utilisés de près ; de loin `guerre.js` garde ses modèles légers.
