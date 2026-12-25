@@ -95,11 +95,15 @@ const trait = (g, a, b, e, c) => { const A = new THREE.Vector3(...a), B = new TH
 const mix = (a, b, t) => a + (b - a) * t;
 // Aile en lame : section en losange, blindage en écailles par-dessus, fentes lumineuses.
 // r et t : [x, y, zAvant, zArriere, épaisseur] à la racine et au bout
-function lame(co, g, r, t, { n = 5, feu = null, feux = [], teinte = 1, dessous = true, ecailles = true } = {}) {
+function lame(co, g, r, t, { solide = 1, n = 5, feu = null, feux = [], teinte = 1, dessous = true, ecailles = true } = {}) {
+  r = [...r]; t = [...t]; r[4] *= 1.45 * solide; t[4] = Math.max(.15, t[4] * 1.6);
   const P = (s, u, c, d, h = 0) => { const e = mix(r[4], t[4], u) / 2, k = c < .36 ? c / .36 : (1 - c) / .64, cote = Math.abs(t[1] - r[1]) > Math.abs(t[0] - r[0]); const q = [mix(r[0], t[0], u), mix(r[1], t[1], u), mix(mix(r[2], r[3], c), mix(t[2], t[3], c), u)], o = d * (e * k + h); if (cote) q[0] += o; else q[1] += o; q[0] *= s; return q; };
   for (const s of [-1, 1]) {
     const S = u => [P(s, u, 0, 1), P(s, u, .36, 1), P(s, u, 1, 1), P(s, u, .36, -1)]; const N = 4; for (let i = 0; i < N; i++) co.loft(S(i / N), S((i + 1) / N), teinte * .62, i === 0 || i === N - 1);
     if (ecailles) for (const d of dessous ? [1, -1] : [1]) for (let i = 0; i < n; i++) { const a = (i + .05) / n * .93 + .02, b = (i + .93) / n * .93 + .02, dec = .05 * (i % 2); for (const [c0, c1, tt] of [[.05, .335, 1.25], [.39, .6 + dec, 1.0], [.635 + dec, .9, .8]]) { const h = .055 + .03 * ((i + (c0 > .3 ? 1 : 0)) % 2), biais = .03; co.loft([P(s, a, c0, d, h), P(s, b, c0 + biais, d, h * .8), P(s, b, c1, d, h * .8), P(s, a, c1 - biais, d, h)], [P(s, a, c0, d, -.03), P(s, b, c0, d, -.03), P(s, b, c1, d, -.03), P(s, a, c1, d, -.03)], teinte * tt * al(1.18, .84)); } }
+    // longerons : une poutre sur le bord d'attaque, une au bord de fuite, et l'attache à la coque
+    const barre = (c, u0, u1, e0, e1, tt) => { const q = (u, e) => { const [x, y, z] = P(s, u, c, 1); return [[x, y - e, z - e], [x, y + e, z - e], [x, y + e, z + e], [x, y - e, z + e]]; }; for (let i = 0; i < 3; i++) { const a = mix(u0, u1, i / 3), b = mix(u0, u1, (i + .94) / 3); co.loft(q(a, mix(e0, e1, i / 3)), q(b, mix(e0, e1, (i + 1) / 3)), teinte * tt * (i % 2 ? .9 : 1.1)); } };
+    if (ecailles) { barre(.03, 0, .97, r[4] * .2, .05, 1.35); barre(.95, 0, .9, r[4] * .16, .045, .6); const S2 = (u, k) => [P(s, u, .02, 1, k), P(s, u, .36, 1, k * 1.6), P(s, u, .97, 1, k), P(s, u, .97, -1, k), P(s, u, .36, -1, k * 1.6), P(s, u, .02, -1, k)]; co.loft(S2(0, .16), S2(.13, .1), teinte * 1.05); co.loft(S2(.15, .09), S2(.19, .09), teinte * .55); }
     if (feu) for (const [u0, u1, c, d, ep] of feux) trait(g, P(s, u0, c, d, .09), P(s, u1, c, d, .07), ep || .07, feu);
   }
 }
@@ -133,6 +137,7 @@ export function vaisseau(id, teinte) {
     lame(co, g, [2.0, .15, -2.6, 3.4, 1.0], [5.2, .05, -1.0, 3.0, .7], { n: 3, feu: T, feux: [[.1, .9, .8, 1, .08]] }); lame(co, g, [5.9, .1, -1.6, 2.4, .4], [8.6, -.7, .6, 1.6, .06], { n: 3, feu: T, feux: [[.15, .8, .7, 1, .07]] }); lame(co, g, [1.4, .8, 2.0, 4.4, .3], [2.4, 2.7, 3.8, 5.0, .08], { n: 2 });
     for (const [x, y, r] of [[-1.0, 0, .7], [1.0, 0, .7], [-5.6, -.05, .64], [5.6, -.05, .64]]) reacteur(co, g, x, y, 5.0, r, T, feux); canons = [[-3.9, -.5, -5.2], [3.9, -.5, -5.2]];
   }
+  const Z = id === 'titan' ? 4.55 : id === 'faucon' ? 4.1 : 3.95; for (let i = 0; i < 26; i++) co.boite(al(.85, -.85), al(.5, -.45), Z + al(.12, 0), al(.42, .1), al(.3, .08), al(.4, .15), al(1.5, .5)); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) co.tube(s * (.35 + i * .16), -.5 + i * .1, Z - .6, .06, .06, 1.7, 6, 1.3);
   g.add(co.finir(M.chasse)); g.userData = { feux, canons }; return g;
 }
 
@@ -165,7 +170,7 @@ export function croiseur(taille, noyaux, g0, ami) {
   if (noyaux) for (let i = 0; i < noyaux; i++) { const f = noyaux === 1 ? .5 : i / (noyaux - 1), z = -L * .5 + f * L * 1.05, haut = i % 2 === 0; const av = z < 0, o = noyau(taille); o.position.set(haut ? 0 : (i % 4 === 1 ? 1 : -1) * l * (av ? .75 : 1.1), haut ? h * (av ? 1.0 : z > L * .3 ? 2.4 : z > -L * .06 ? 1.95 : 1.1) : 0, z); moities[av ? 0 : 1].add(o); pts.push(o); }
   g.userData = { moities, boites, noyaux: pts, rayon: L }; return g;
 }
-function noyau(t) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.IcosahedronGeometry(6.5 * t, 1), braise(0xff2a12, 3.2)), b = new THREE.Mesh(new THREE.TorusGeometry(9.5 * t, 1.1 * t, 6, 20), matieres().chasse), c = b.clone(); a.name = 'coeur'; b.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(b.geometry.attributes.position.count * 3).fill(1), 3)); c.rotation.x = Math.PI / 2; g.add(a, b, c); g.userData = { vie: 130, max: 130 }; return g; }
+function noyau(t) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.IcosahedronGeometry(6.5 * t, 1), braise(0xff2a12, 3.2)), b = new THREE.Mesh(new THREE.TorusGeometry(9.5 * t, 1.1 * t, 6, 20), matieres().chasse), c = b.clone(); a.name = 'coeur'; b.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(b.geometry.attributes.position.count * 3).fill(1), 3)); c.rotation.x = Math.PI / 2; g.add(a, b, c); g.userData = { vie: 130, max: 130, r: 13 * t }; return g; }
 
 export function station() { // la cité en anneaux : ponts blindés, tours, serre sous verre, lumières bleues
   semer(4242); const M = matieres(), co = new Coque(64), clair = new Coque(26), or = new Coque(18), g = new THREE.Group();
