@@ -20,6 +20,8 @@ var _home: Camera3D
 var _back := Vector3.INF
 var _back_yaw := 0.0
 var _frozen: Array[Node] = []
+## Ceux qu'on voit dans le film : la fille, le monstre, les morts. « scene » d'un plan : nom -> [x, y, z, angle, taille].
+var _cast: Dictionary[String, Node3D] = {}
 
 
 func _ready() -> void:
@@ -35,6 +37,14 @@ func _ready() -> void:
 			_frozen.append(g)
 			g.process_mode = PROCESS_MODE_DISABLED
 			(g as Node3D).visible = false
+	for who: String in ["elia", "monstre", "mort_a", "mort_b"]:
+		var body: Node3D = Elia.new() if who == "elia" else Being.new()
+		if body is Being:
+			(body as Being).kind = { "monstre": "observateur", "mort_a": "revenant", "mort_b": "neige" }[who]
+		body.top_level = true
+		body.visible = false
+		player.add_child(body)
+		_cast[who] = body
 	_home = player.get_viewport().get_camera_3d()
 	player.add_child(_cam)
 	_cam.top_level = true
@@ -121,6 +131,13 @@ func _frame() -> void:
 	_black.color.a = clampf(dark, 0.0, 1.0)
 	if s.get("noir", false):
 		return
+	var scene: Dictionary = s.get("scene", {})
+	for who in _cast:
+		_cast[who].visible = scene.has(who)
+		if scene.has(who):
+			var at: Array = scene[who]
+			_cast[who].global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(at[3])).scaled(Vector3.ONE * float(at[4])), Vector3(at[0], at[1], at[2]))
+	WorldSky.film = lerpf(s.get("faille", 1.0), s.get("faille_fin", s.get("faille", 1.0)), smoothstep(0.1, 0.6, k))
 	var from := _point(s, "de")
 	var to := _point(s, "vers")
 	var eye := from.lerp(to, k)
@@ -151,6 +168,9 @@ func end() -> void:
 		return
 	_home.make_current()
 	_cam.queue_free()
+	WorldSky.film = -1.0
+	for who in _cast:
+		_cast[who].queue_free()
 	_show_game(true)
 	for g in _frozen:
 		if is_instance_valid(g):

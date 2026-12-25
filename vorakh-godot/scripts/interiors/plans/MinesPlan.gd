@@ -149,10 +149,10 @@ func anchors() -> Array[Dictionary]:
 	return [
 		{ "id": "grum", "pos": Vector3(2.6, 0, -6.0), "yaw": 0.2, "label": "Parler à Grum", "look": "being", "kind": "scribe", "accent": echo },
 		{ "id": "puits", "pos": Vector3(4, LOW, -26.0), "label": "Écouter le puits", "look": "marker", "accent": echo },
-		{ "id": "eclat_a", "pos": Vector3(-11.2, LOW, -36.2), "label": "Prendre l'éclat résonnant", "look": "part", "accent": echo },
-		{ "id": "eclat_b", "pos": Vector3(14.6, LOW, -38.6), "label": "Prendre l'éclat résonnant", "look": "part", "accent": echo },
-		{ "id": "eclat_c", "pos": Vector3(3.6, LOW, -50.6), "label": "Prendre l'éclat résonnant", "look": "part", "accent": echo },
-		{ "id": "galerie", "pos": Vector3(-4, LOW, -48.6), "yaw": 0.0, "label": "Parler à la galerie effondrée", "look": "lectern", "accent": echo },
+		{ "id": "eclat_a", "pos": Vector3(-11.2, LOW, -36.2), "label": "Prendre le cristal", "look": "part", "accent": echo },
+		{ "id": "eclat_b", "pos": Vector3(14.6, LOW, -38.6), "label": "Prendre le cristal", "look": "part", "accent": echo },
+		{ "id": "eclat_c", "pos": Vector3(3.6, LOW, -50.6), "label": "Prendre le cristal", "look": "part", "accent": echo },
+		{ "id": "galerie", "pos": Vector3(-4, LOW, -48.6), "yaw": 0.0, "label": "Approcher de la galerie", "look": "lectern", "accent": echo },
 	]
 
 

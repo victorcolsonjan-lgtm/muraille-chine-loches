@@ -112,10 +112,7 @@ func _ready() -> void:
 
 
 func _wire_combat() -> void:
-	ACQuestDirector.contract_activated.connect(func(c: ACQuestContract) -> void: show_card(c.code_name, c.order_text()))
-	ACQuestDirector.contract_completed.connect(func(c: ACQuestContract, gained: int, _gate: String) -> void: show_card("Contrat rempli", "%s   +%d XP" % [c.code_name, gained]))
 	ACQuestDirector.contract_blocked.connect(func(why: String) -> void: QuestManager.message.emit(why))
-	Campaign.region_calmed.connect(func(_r: StringName, gained: int) -> void: show_card("Région apaisée", "+%d XP" % gained))
 	ACQuestDirector.chain_kill_window_opened.connect(func(n: int, _d: float) -> void: _say("Enchaîne   ×%d" % n, 3.6))
 	ACQuestDirector.eagle_pulse_triggered.connect(func(_o: Vector3, color: Color, _r: float) -> void: _eye.color = Color(color, 0.32))
 
@@ -124,23 +121,23 @@ func _wire_forts() -> void:
 	FortManager.fort_changed.connect(func(f: Fort) -> void:
 		if f.state == Fort.State.DECOUVERT and not f.has_meta(&"annonce"):
 			f.set_meta(&"annonce", true)
-			show_card(f.title(), f.data["genre"])
+			show_card(f.title(), "")
 		elif f.state == Fort.State.ALERTE:
 			_say("On t'a vu", 2.0))
-	FortManager.alarm_raised.connect(func(f: Fort) -> void: _say("L'alarme est donnée : %s" % ("fais taire la cloche" if f.data["alarme"] == "cloche" else "étouffe le brasier"), 4.0))
-	FortManager.fort_freed.connect(func(f: Fort, xp: int) -> void: show_card("%s : libéré" % f.title(), "+%d XP" % xp))
+	FortManager.alarm_raised.connect(func(f: Fort) -> void: _say("Fais taire la cloche" if f.data["alarme"] == "cloche" else "Éteins le brasier", 4.0))
+	FortManager.fort_freed.connect(func(f: Fort, _xp: int) -> void: show_card("Fort libéré", f.title()))
 
 
 func _wire_missions() -> void:
 	MissionManager.mission_changed.connect(func(m: Mission) -> void:
 		if m.state in [Mission.State.TAIL, Mission.State.WALK] and not m.has_meta(&"annonce"):
 			m.set_meta(&"annonce", true)
-			show_card(m.data["titre"], m.data["consigne"] + ".")
+			show_card(m.data["titre"], "")
 		elif m.state == Mission.State.OFF:
 			m.remove_meta(&"annonce"))
 	MissionManager.alliance_formed.connect(func(camp: String) -> void:
 		var c: Dictionary = MissionManager.sheet["camps"][camp]
-		show_card("Alliance : %s" % c["nom"], c["effet"]))
+		show_card("Nouveaux alliés", c["nom"]))
 
 
 func _wire_mercenaries() -> void:
@@ -148,15 +145,14 @@ func _wire_mercenaries() -> void:
 		if n > 0:
 			_say(["", "On parle de toi", "Ta tête est mise à prix", "La Compagnie te cherche", "Prime de sang", "Mort ou vif"][n], 2.6))
 	MercenaryManager.mercenary_spawned.connect(func(m: MercenaryAI) -> void:
-		var busy := Campaign.next_quest() != &"" and QuestManager.state_of(Campaign.next_quest()) == QuestData.State.ACTIVE
-		show_card(m.data.display_name, ("Il interrompt ta quête. " if busy else "Il suit ta trace. ") + m.data.weaknesses))
+		show_card(m.data.display_name, m.data.weaknesses))
 	MercenaryManager.mercenary_defeated.connect(func(m: MercenaryAI, xp: int, trophy: String) -> void:
 		var gains := PackedStringArray()
 		if xp > 0:
 			gains.append("+%d XP" % xp)
 		if trophy != "":
-			gains.append("%s : %s" % [trophy, m.data.trophy_effect])
-		show_card("%s est tombé" % m.data.display_name, "   ".join(gains) if gains.size() else "Il ne lui restait rien à prendre."))
+			gains.append(trophy)
+		show_card("%s est tombé" % m.data.display_name, "   ".join(gains)))
 
 
 func _say(text: String, seconds: float) -> void:
@@ -178,7 +174,7 @@ func hurt() -> void:
 
 func fallen() -> void:
 	_red.color.a = 0.9
-	_cards.push_front(PackedStringArray(["Vaelen vacille", "Rien n'est perdu."]))
+	_cards.push_front(PackedStringArray(["Vaelen vacille", ""]))
 	_hold = 0.0
 
 
@@ -203,7 +199,7 @@ func _process(delta: float) -> void:
 		_say("Trop fort : fuis, ou brise sa garde", 0.3)
 	_call.modulate.a = clampf(_call_left * 3.0, 0.0, 1.0)
 	var c := ACQuestDirector.active_contract
-	_contract.text = "%s : %s" % [c.code_name, c.order_text()] if c else ""
+	_contract.text = c.order_text() if c else ""
 	_contract.modulate = Color(1.0, 0.55, 0.55)
 	_hold -= delta
 	if _hold <= 0.0 and not _cards.is_empty() and _page == null:
@@ -260,7 +256,7 @@ func title(on_play: Callable) -> void:
 		_close_page()
 		prologue(on_play)
 	var buttons: Array = [["Commencer", open_]] if fresh else [["Continuer", play.bind(false)], ["Revoir l'ouverture", open_], ["Nouvelle partie", play.bind(true)]]
-	_open_page("VORAKH", "La Convergence", "", buttons)
+	_open_page("VORAKH", "Sauve ta fille", "", buttons)
 
 
 ## L'ouverture filmée, puis le jeu.

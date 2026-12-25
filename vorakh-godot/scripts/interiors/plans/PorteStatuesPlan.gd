@@ -154,7 +154,7 @@ func anchors() -> Array[Dictionary]:
 		{ "id": "blason_loup", "pos": Vector3(-6.6, 0, -8.8), "yaw": 0.3, "label": "Prendre le blason du Loup", "look": "part", "accent": Color(0.6, 0.78, 1.0) },
 		{ "id": "blason_ours", "pos": Vector3(-9.4, 0, -7.0), "yaw": 0.9, "label": "Prendre le blason de l'Ours", "look": "part", "accent": Color(1.0, 0.5, 0.3) },
 		{ "id": "blason_corbeau", "pos": Vector3(-6.4, 0, -2.6), "yaw": -0.4, "label": "Prendre le blason du Corbeau", "look": "part", "accent": Color(0.7, 0.7, 0.75) },
-		{ "id": "registre_serment", "pos": Vector3(0, 0, -35), "label": "Ouvrir le registre du serment", "look": "lectern", "accent": gold },
+		{ "id": "registre_serment", "pos": Vector3(0, 0, -35), "label": "Ouvrir le registre", "look": "lectern", "accent": gold },
 	]
 
 

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ugg0f")
 id = &"q04_mine_echoes"
-title = "L'écho sous les rails"
+title = "La trace des enfants"
 monument_id = &"mines"
 giver = "Grum des Profondeurs"
 giver_kind = "scribe"
@@ -14,60 +14,59 @@ act = 2
 required_level = 4
 required_quests = Array[StringName]([&"q03_sentinel_oath"])
 xp_reward = 250
-memory = "le souffle"
-synopsis = "« En bas, ils creusent encore vers toi. Suis le rail, rapporte trois éclats. Et garde ta hache près de la main. »"
-campaign_link = "Les mineurs creusaient pour sauver Vaelen. C'est leur galerie qui a ouvert la Brèche : la bonté a fait plus de dégâts que la peur."
+synopsis = "« Les soldats ont fait passer les enfants par mes galeries. Mes mineurs les ont suivis, et la roche est tombée. Rapporte trois cristaux : ils gardent leurs voix. »"
+campaign_link = "Les enfants sont vivants. Le monstre a besoin d'eux."
 trigger_anchor = &"grum"
 steps = Array[Dictionary]([{
-"hint": "Le rail du bas passe sous la passerelle.",
+"hint": "Suis le rail du bas, sous la passerelle.",
 "id": "puits",
 "notes": {
-&"puits": "Au fond du puits, quelqu'un compte à voix basse. Il s'arrête quand tu te penches."
+&"puits": "Des petites traces de pas. Les enfants sont passés ici."
 },
 "targets": [&"puits"],
 "text": "Descends au puits",
 "type": "collect"
 }, {
-"hint": "Trois wagonnets, trois éclats. Les Esprits des Mines rôdent.",
+"hint": "Un dans chaque wagonnet. Attention aux spectres.",
 "id": "eclats",
 "notes": {
-&"eclat_a": "L'éclat vibre : « …encore un mètre… »",
-&"eclat_b": "L'éclat vibre : « …je l'entends qui frappe, de l'autre côté… »",
-&"eclat_c": "L'éclat vibre : « …Vaelen, tiens bon, on arrive. »"
+&"eclat_a": "« Les enfants sont vivants… »",
+&"eclat_b": "« Il les emmène à la Citadelle… »",
+&"eclat_c": "« N'aie pas peur, Élia… »"
 },
 "targets": [&"eclat_a", &"eclat_b", &"eclat_c"],
-"text": "Prends les trois éclats",
+"text": "Prends les trois cristaux",
 "type": "collect"
 }, {
-"hint": "La galerie effondrée, derrière le puits.",
+"hint": "Elle est derrière le puits.",
 "id": "galerie",
 "options": [{
 "id": "liberer",
-"label": "Leur dire que tu es sorti",
-"result": "Les coups s'arrêtent. Une pioche tombe, puis dix. Puis le silence, enfin."
+"label": "Libérer l'âme des mineurs",
+"result": "Les pioches se taisent. Ils sont en paix."
 }, {
 "id": "sceller_galerie",
-"label": "Sceller la galerie",
-"result": "La pierre retombe. De l'autre côté, on tape une fois, pour dire merci."
+"label": "Fermer la galerie",
+"result": "Plus personne ne se perdra ici."
 }],
 "targets": [&"galerie"],
-"text": "Décide de la galerie",
+"text": "Va à la galerie effondrée",
 "type": "choice"
 }])
 states = {
-"abandoned": "La plume reprend, plus vite.",
-"active": "« Trois éclats. Je tiens déjà la page. »",
-"before": "Une plume gratte dans le noir.",
-"resolved": "« Ta page est blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse. »"
+"abandoned": "« Mes mineurs attendront. Ils ont l'habitude. »",
+"active": "« Trois cristaux, dans les wagonnets. »",
+"before": "« Tu cherches les enfants ? Moi aussi, je les ai cherchés. »",
+"resolved": "« Tu as entendu ? Le monstre ne tue pas les enfants. Il a besoin d'eux. Demande au Voyant pourquoi. »"
 }
 rewards = Array[Dictionary]([{
 "id": "pioche_resonnante",
-"label": "Objet clé : Pioche Résonnante",
-"text": "Tes coups portent plus fort. La Crypte, les Ruines et le Hameau sont ouverts.",
+"label": "Objet clé : Pioche de Grum",
+"text": "Tu frappes plus fort. La Crypte, les Ruines et le Hameau sont ouverts.",
 "type": "buff"
 }, {
 "id": "lore_veines",
-"label": "Carte des Veines Oubliées",
-"text": "Toutes les galeries convergent vers un point : la porte fermée.",
+"label": "Carnet d'un mineur",
+"text": "« La petite Élia chante pour calmer les autres. Elle dit que son père arrive. »",
 "type": "lore"
 }])

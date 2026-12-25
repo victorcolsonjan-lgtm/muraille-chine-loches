@@ -98,7 +98,7 @@ func anchors() -> Array[Dictionary]:
 		{ "id": "fiole_fendue", "pos": Vector3(-2.4, 5, -2.2), "label": "Prendre la fiole", "look": "vial", "accent": Color(0.7, 0.35, 0.12) },
 		{ "id": "fiole_trouble", "pos": Vector3(-0.8, 10, -5.8), "label": "Prendre la fiole", "look": "vial", "accent": Color(0.75, 0.68, 0.55) },
 		{ "id": "fiole_claire", "pos": Vector3(3.2, 10, -4.2), "label": "Prendre la fiole", "look": "vial", "accent": Color(1.0, 0.6, 0.12) },
-		{ "id": "vasque", "pos": Vector3(3.0, 15, -2.6), "yaw": -0.6, "label": "Décider de la dernière huile", "look": "lectern", "accent": oil },
+		{ "id": "vasque", "pos": Vector3(3.0, 15, -2.6), "yaw": -0.6, "label": "Ouvrir la vasque", "look": "lectern", "accent": oil },
 	]
 
 

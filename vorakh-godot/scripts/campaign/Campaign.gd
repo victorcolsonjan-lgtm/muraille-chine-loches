@@ -12,43 +12,43 @@ signal convergence_changed(percent: int)
 signal game_finished(ending: StringName)
 
 const ACTS: Array[Dictionary] = [
-	{ "id": 1, "title": "La neige qui se souvient", "quests": [&"q01_cathedral_choir", &"q02_beacon_oil"], "level": 1, "requires": [],
-		"curse": "On doit un nom à Vaelen : celui qui a fait fermer la porte." },
-	{ "id": 2, "title": "Ceux qui ont fermé la porte", "quests": [&"q03_sentinel_oath", &"q04_mine_echoes"], "level": 3, "requires": [&"q01_cathedral_choir", &"q02_beacon_oil"],
-		"curse": "Ceux du dehors se relèvent. Ils le reconnaissent avant qu'il ne les voie." },
-	{ "id": 3, "title": "Ce que la pierre a gardé", "quests": [&"q05_crypt_roots", &"q06_ruins_surveyor"], "level": 5, "requires": [&"q03_sentinel_oath", &"q04_mine_echoes"],
-		"curse": "Son ombre prend du retard. La faille s'ouvre comme un œil." },
-	{ "id": 4, "title": "La chaleur empruntée", "quests": [&"q07_cooled_heart", &"q08_sky_anchors"], "level": 7, "requires": [&"q05_crypt_roots", &"q06_ruins_surveyor"],
-		"curse": "Il sait qu'il est mort à la porte. Il continue." },
-	{ "id": 5, "title": "Le regard", "quests": [&"q09_bridge_toll", &"q10_inverted_lantern"], "level": 9, "requires": [&"q07_cooled_heart", &"q08_sky_anchors"],
-		"curse": "Le nom qu'il cherchait est au bout du pont." },
+	{ "id": 1, "title": "Retrouver Élia", "quests": [&"q01_cathedral_choir", &"q02_beacon_oil"], "level": 1, "requires": [],
+		"curse": "Un monstre a pris les enfants de Vorakh, dont Élia, la fille de Vaelen." },
+	{ "id": 2, "title": "Le traître", "quests": [&"q03_sentinel_oath", &"q04_mine_echoes"], "level": 3, "requires": [&"q01_cathedral_choir", &"q02_beacon_oil"],
+		"curse": "Quelqu'un de la ville a ouvert la porte au monstre." },
+	{ "id": 3, "title": "Le secret du monstre", "quests": [&"q05_crypt_roots", &"q06_ruins_surveyor"], "level": 5, "requires": [&"q03_sentinel_oath", &"q04_mine_echoes"],
+		"curse": "Les enfants sont vivants. Le monstre a besoin d'eux." },
+	{ "id": 4, "title": "Une arme contre lui", "quests": [&"q07_cooled_heart", &"q08_sky_anchors"], "level": 7, "requires": [&"q05_crypt_roots", &"q06_ruins_surveyor"],
+		"curse": "Il faut une lame qui blesse le monstre, et une route vers lui." },
+	{ "id": 5, "title": "La Citadelle", "quests": [&"q09_bridge_toll", &"q10_inverted_lantern"], "level": 9, "requires": [&"q07_cooled_heart", &"q08_sky_anchors"],
+		"curse": "Élia est au bout du pont." },
 ]
 ## Choix de clémence : ils nuancent l'épilogue, jamais la progression.
 const MERCY: Array[StringName] = [&"chanter", &"allumer", &"briser", &"liberer", &"transmettre", &"dire", &"detruire", &"noter", &"payer", &"refuser", &"partager"]
 const EPILOGUE := {
-	&"chanter": "Dans la cathédrale, quarante voix chantent chaque hiver un nom qu'aucun livre ne porte.",
-	&"bruler_partition": "La cathédrale se tait. La neige y tombe droite, enfin sans personne à appeler.",
-	&"allumer": "La balise brûle. On ne sait plus qui l'entretient.",
-	&"garder": "La tour reste noire, et la dernière huile a sauvé ceux qui fuyaient.",
-	&"sceller": "La Porte des Sentinelles tient le serment. Plus personne ne le relit.",
-	&"briser": "Alaric a rendu sa clé. Son horloge s'est arrêtée à l'heure juste.",
-	&"liberer": "Au fond des mines, les pioches sont posées en cercle. Le vent y passe librement.",
-	&"sceller_galerie": "La galerie est murée. Certaines nuits, on frappe encore, poliment.",
-	&"dire": "Le Voyant raconte la vérité à qui la demande. Peu la demandent.",
-	&"taire": "Le Voyant garde le secret, et ses racines ont refleuri.",
-	&"transmettre": "Des enfants franchissent les Ruines sur les plans d'une arpenteuse morte.",
-	&"effacer": "Les hautes arches n'ont plus de carte. Elles n'ont plus de chutes non plus.",
-	&"detruire": "La forge refroidit. Ignis réapprend à fondre des cloches.",
-	&"achever": "Le prototype bat sous la montagne, régulier, patient.",
-	&"noter": "Les îles savent qu'elles dérivent. Elles ont recommencé à se dire adieu.",
-	&"omettre": "Le journal d'Aria est calme. Les îles s'éloignent sans que personne le sache.",
-	&"payer": "Le Pénitent a sonné une dernière fois. La cloche était juste.",
-	&"passer": "Le Pénitent compte toujours. Il lui manquera toujours un nom.",
+	&"chanter": "Béatrice rouvre la cathédrale. On y chante de nouveau.",
+	&"bruler_partition": "La cathédrale est calme. Béatrice y accueille les familles.",
+	&"allumer": "La balise d'Eldrin brûle chaque nuit.",
+	&"garder": "Vingt familles ont passé l'hiver au chaud.",
+	&"sceller": "Alaric vit seul, avec ce qu'il a fait.",
+	&"briser": "Alaric répare la ville, pierre par pierre.",
+	&"liberer": "Les mineurs reposent en paix.",
+	&"sceller_galerie": "La galerie est fermée. Grum y pose des fleurs.",
+	&"dire": "Le Voyant raconte l'histoire des gardiens aux enfants.",
+	&"taire": "Le Voyant garde le secret des gardiens.",
+	&"transmettre": "Tout le monde connaît le chemin des arches.",
+	&"effacer": "Seul l'Érudit connaît encore le chemin.",
+	&"detruire": "Ignis ne forge plus que des outils.",
+	&"achever": "Le soldat de métal garde la porte de la ville.",
+	&"noter": "Aria a tout avoué. Les familles lui ont pardonné.",
+	&"omettre": "Aria n'a rien dit. Chaque jour, elle ramène quelqu'un chez lui.",
+	&"payer": "Le Grand Pont est libre pour tous.",
+	&"passer": "Le Pénitent attend toujours son dû.",
 }
 const ENDINGS := {
-	&"accepter": { "title": "Le Veilleur", "text": "Vaelen soutient le regard. La faille se ferme, et lui avec.\nLa vallée vit. Elle ne saura jamais ce qui la garde." },
-	&"partager": { "title": "La Relève", "text": "Vaelen tend la lanterne. Une main la prend. Puis une autre.\nCe n'est plus un serment. C'est un tour de garde." },
-	&"refuser": { "title": "L'Aube", "text": "Vaelen souffle la lanterne, et s'assied enfin dans la neige.\nAu matin, la porte est ouverte. Personne ne sait ce qui entrera." },
+	&"accepter": { "title": "Le Gardien", "text": "Élia et les enfants sont libres. La faille se ferme, et Vaelen reste de l'autre côté.\nChaque soir, sa fille allume une lanterne pour lui." },
+	&"partager": { "title": "Tous ensemble", "text": "Tous ceux que Vaelen a aidés sont venus. Ensemble, ils ferment la faille.\nIl prend sa fille par la main, et ils rentrent à la maison." },
+	&"refuser": { "title": "Père et fille", "text": "Vaelen brise la lanterne et emporte sa fille. Les enfants sont libres, mais la faille reste ouverte.\nDemain, il faudra encore se battre." },
 }
 
 const REGION_XP := 30
@@ -225,7 +225,7 @@ func next_quest() -> StringName:
 func objective() -> String:
 	var q := next_quest()
 	if q == &"":
-		return "La faille s'est refermée."
+		return "Libère les derniers forts" if freed_forts() < 13 else ""
 	var data := QuestManager.quests[q]
 	if QuestManager.state_of(q) == QuestData.State.ACTIVE:
 		return QuestManager.progress_text(q)
@@ -286,43 +286,38 @@ func epilogue() -> String:
 ## Ce que valent les forts repris : chacun libère des vivants, chacun ôte un clou à la faille.
 func fort_echo() -> String:
 	var n := freed_forts()
-	return "Les forts sont tombés. Tout le monde est libre, et la faille n'a plus un seul clou." if n >= 9 else ("La moitié des feux sont éteints. On dort mieux, et il fait plus froid." if n >= 4 else "Les forts tiennent toujours. Chaque soir, on y raye un nom.")
+	return "Tous les forts sont libres. Plus personne n'obéit au monstre." if n >= 9 else ("La moitié des forts sont libres." if n >= 4 else "Beaucoup de soldats obéissent encore au monstre.")
 
 
 func freed_forts() -> int:
 	return get_tree().get_nodes_in_group(&"forts").filter(func(f: Fort) -> bool: return f.state == Fort.State.LIBERE).size()
 
 
-## Le carnet : tout ce que l'écran de jeu ne montre pas.
+## Neuf sceaux ferment la route de la Citadelle : un par quête, avant la dernière.
+func seals_broken() -> int:
+	return mini(main_quests().filter(is_done).size(), 9)
+
+
+## Le carnet : le but, l'histoire jusqu'ici en une phrase par quête, puis ce que l'écran de jeu ne montre pas.
 func journal() -> String:
-	var out := PackedStringArray()
+	var out := PackedStringArray(["TON BUT", "Sauver Élia, ta fille, prisonnière à la Citadelle." if ending() == &"" else ENDINGS[ending()]["text"], "Sceaux brisés : %d sur 9" % seals_broken()])
 	var q := next_quest()
 	if q != &"":
 		var d := QuestManager.quests[q]
-		out.append("MAINTENANT\n%s\n%s, %s." % [objective(), d.giver, d.place])
-		if QuestManager.state_of(q) == QuestData.State.ACTIVE:
-			out.append(String(QuestManager.current_step(q).get("hint", "")))
-	out.append("\nVAELEN\nChapitre %d : %s. Niveau %d, %d XP. Forts libérés : %d." % [_act, ACTS[_act - 1]["title"], _level, _xp, freed_forts()])
-	var back := PackedStringArray()
+		out.append("\nMAINTENANT\n" + objective())
+		out.append(String(QuestManager.current_step(q).get("hint", "")) if QuestManager.state_of(q) == QuestData.State.ACTIVE else d.place.left(1).to_upper() + d.place.substr(1) + ".")
+	var story := PackedStringArray()
+	var things := PackedStringArray()
 	var read := PackedStringArray()
 	for id in QuestManager.quests:
 		if is_done(id):
-			var d := QuestManager.quests[id]
-			if d.memory != "":
-				back.append("%s, par %s" % [d.memory, d.giver])
-			for r: Dictionary in d.rewards:
-				if r["type"] == "lore":
-					read.append("%s\n%s" % [r["label"], r["text"]])
-	if back.size():
-		out.append("\nCE QU'ON LUI A RENDU\n" + "\n".join(back))
-	if read.size():
-		out.append("\nCE QU'IL A LU\n" + "\n".join(read))
-	var told := PackedStringArray()
-	for id: String in Narrator.lines:
-		if Narrator.heard.has(id) and (id.begins_with("chapitre/") or id == "revelation"):
-			told.append(Narrator.lines[id]["texte"])
-	if told.size():
-		out.append("\nCE QU'IL A COMPRIS\n" + "\n".join(told))
+			story.append(QuestManager.quests[id].campaign_link)
+			for r: Dictionary in QuestManager.quests[id].rewards:
+				(read if r["type"] == "lore" else things).append("%s : %s" % [String(r["label"]).trim_prefix("Objet clé : "), r["text"]])
+	for part: Array in [["L'HISTOIRE JUSQU'ICI", story], ["TES OBJETS", things], ["CE QUE TU AS LU", read]]:
+		if (part[1] as PackedStringArray).size():
+			out.append("\n%s\n%s" % [part[0], "\n".join(part[1])])
+	out.append("\nNiveau %d, %d XP. Forts libérés : %d." % [_level, _xp, freed_forts()])
 	return "\n".join(out)
 
 

@@ -37,9 +37,7 @@ func _ready() -> void:
 	FortManager.fort_freed.connect(func(f: Fort, _xp: int) -> void: on("fort_libre", f.id))
 	FortManager.fort_changed.connect(func(f: Fort) -> void:
 		if f.state == Fort.State.INFILTRATION:
-			on("fort_entree", f.id)
-		elif f.state == Fort.State.ALERTE:
-			on("fort_alerte", f.id))
+			on("fort_entree", f.id))
 
 
 ## Un moment du jeu : dit la ligne prévue, s'il y en a une. Renvoie les lignes retenues.

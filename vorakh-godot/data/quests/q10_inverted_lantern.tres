@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_e5uw3")
 id = &"q10_inverted_lantern"
-title = "La lanterne à l'envers"
+title = "Sauver Élia"
 monument_id = &"citadelle_celeste"
 giver = "L'Observateur aux Yeux Multiples"
 giver_kind = "observateur"
@@ -14,25 +14,24 @@ act = 5
 required_level = 10
 required_quests = Array[StringName]([&"q09_bridge_toll"])
 xp_reward = 550
-memory = "le regard"
-synopsis = "« Tu nous as tenus debout. Trouve l'ombre qui n'est plus à toi. Retourne la lanterne. Et regarde-nous. »"
-campaign_link = "L'Observateur est tout ce que la vallée a refusé de voir, la nuit où l'on a frappé."
+synopsis = "« Tu veux ta fille, chevalier ? Elle est dans ma lanterne. Trouve son ombre, retourne la lanterne, et viens me parler du prix. »"
+campaign_link = "Élia est libre."
 trigger_anchor = &"observateur"
 steps = Array[Dictionary]([{
-"hint": "Trois silhouettes sur le sol. Deux fuient la grande lumière. La troisième marche vers elle.",
+"hint": "Trois ombres au sol. Celle d'Élia marche vers la lumière.",
 "id": "ombre",
 "notes": {
-&"ombre_libre": "L'ombre marche vers la lumière. Elle a ta taille. Elle ne t'attend plus."
+&"ombre_libre": "C'est elle. C'est Élia."
 },
 "targets": [&"ombre_libre"],
-"text": "Trouve l'ombre libre",
+"text": "Trouve l'ombre d'Élia",
 "type": "collect",
 "wrong": {
-&"ombre_sage_a": "Cette ombre fuit la lumière, comme toutes les ombres.",
-&"ombre_sage_b": "Elle fuit la lumière, elle aussi. Elle a peur, c'est tout."
+&"ombre_sage_a": "Ce n'est pas elle.",
+&"ombre_sage_b": "Ce n'est pas elle."
 }
 }, {
-"hint": "Le haut est en bas, ici. Fais comme la nef.",
+"hint": "La flamme doit brûler vers le bas.",
 "id": "lanterne",
 "labels": ["La flamme monte", "La flamme penche vers toi", "La flamme brûle vers le bas", "La flamme penche vers la faille"],
 "solution": {
@@ -42,35 +41,40 @@ steps = Array[Dictionary]([{
 "text": "Retourne la lanterne",
 "type": "align"
 }, {
-"hint": "Tous les yeux sont ouverts. Ils t'attendent.",
+"hint": "Il attend sous la rosace.",
 "id": "regard",
 "options": [{
 "id": "accepter",
-"label": "Tenir la faille, pour toujours",
-"result": "Mille paupières se ferment sur toi, doucement, comme on borde un enfant."
+"label": "Prendre la place d'Élia",
+"result": "« Papa ? » Élia sort de la lumière. Tu y entres."
 }, {
 "id": "refuser",
-"label": "Souffler la lanterne",
-"result": "La flamme hésite. Tu lui dis merci. Elle s'en va."
+"label": "Briser la lanterne et fuir avec elle",
+"result": "La lanterne éclate. Tu serres ta fille contre toi."
+}, {
+"id": "partager",
+"label": "Fermer la faille tous ensemble",
+"needs": "partage",
+"result": "Isaure, Corvin, Odran : ils sont tous venus."
 }],
 "targets": [&"observateur"],
-"text": "Réponds au regard",
+"text": "Affronte le monstre",
 "type": "choice"
 }])
 states = {
-"abandoned": "« NOUS POUVONS ATTENDRE. TOI, NON. »",
-"active": "« NOUS VOYONS. »",
-"before": "Quelque chose te regarde, avec patience.",
-"resolved": "« Voilà. Nous avons fini de regarder. »"
+"abandoned": "« Tu abandonnes déjà ta fille ? »",
+"active": "« Trouve son ombre. »",
+"before": "« Je t'attendais, père. »",
+"resolved": "« Alors c'est ton choix. Reprends ton enfant. »"
 }
 rewards = Array[Dictionary]([{
 "id": "oeil_laiton",
-"label": "Objet clé : Œil de Laiton",
-"text": "Il ne voit rien. Il se souvient.",
+"label": "Objet clé : Œil du monstre",
+"text": "Il ne regardera plus personne.",
 "type": "cosmetic"
 }, {
 "id": "lore_ailleurs",
-"label": "Fragment d'Ailleurs",
-"text": "« Ce n'est pas la mort qui a ouvert la faille. C'est le refus de la dire. »",
+"label": "Mot d'Élia",
+"text": "« Je savais que tu viendrais. »",
 "type": "lore"
 }])

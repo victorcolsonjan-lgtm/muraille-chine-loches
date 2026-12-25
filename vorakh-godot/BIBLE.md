@@ -2,17 +2,17 @@
 
 *Fichier écrit par `tools/make_bible.py` à partir des textes du jeu.*
 
-Vaelen cherche qui a donné l'ordre de fermer la porte sur lui. Il l'a signé lui-même. Prémisse, camps, actes et voix : `HISTOIRE.md`.
+Un monstre a pris Élia, la fille de Vaelen. Neuf sceaux ferment la route de la Citadelle. Histoire et voix : `HISTOIRE.md`.
 
 ## Les cinq actes
 
-| Acte | Titre | Niveau d'entrée | Ce que la malédiction fait |
+| Acte | Titre | Niveau d'entrée | Ce qu'on y apprend |
 |---|---|---|---|
-| 1 | La neige qui se souvient | 1 | On doit un nom à Vaelen : celui qui a fait fermer la porte. |
-| 2 | Ceux qui ont fermé la porte | 3 | Ceux du dehors se relèvent. Ils le reconnaissent avant qu'il ne les voie. |
-| 3 | Ce que la pierre a gardé | 5 | Son ombre prend du retard. La faille s'ouvre comme un œil. |
-| 4 | La chaleur empruntée | 7 | Il sait qu'il est mort à la porte. Il continue. |
-| 5 | Le regard | 9 | Le nom qu'il cherchait est au bout du pont. |
+| 1 | Retrouver Élia | 1 | Un monstre a pris les enfants de Vorakh, dont Élia, la fille de Vaelen. |
+| 2 | Le traître | 3 | Quelqu'un de la ville a ouvert la porte au monstre. |
+| 3 | Le secret du monstre | 5 | Les enfants sont vivants. Le monstre a besoin d'eux. |
+| 4 | Une arme contre lui | 7 | Il faut une lame qui blesse le monstre, et une route vers lui. |
+| 5 | La Citadelle | 9 | Élia est au bout du pont. |
 
 ## Progression bloquante
 
@@ -20,213 +20,214 @@ Un palier s'ouvre si **le niveau est atteint ET les quêtes requises sont résol
 
 | Acte / Palier | Quête requise | Niveau requis | XP / Gain | Verrou levé |
 |---|---|---|---|---|
-| 1 | aucune | 1 | **Le chant brisé de la rosace** : 100 XP, Carillon de Givre | Tu te déplaces un peu plus vite. La sacristie s'ouvre. |
-| 1 | Le chant brisé de la rosace | 2 | **La dernière huile du guetteur** : 150 XP, Lanternes Économes | Ta lumière devient bleue, et le monte-charge de la tour se débloque. |
-| 2 | Le chant brisé de la rosace, La dernière huile du guetteur | 3 | **Le serment des sentinelles** : 200 XP, Sceau du Guet | La porte nord s'ouvre sur la Cité des Neiges. |
-| 2 | Le serment des sentinelles | 4 | **L'écho sous les rails** : 250 XP, Pioche Résonnante | Tes coups portent plus fort. La Crypte, les Ruines et le Hameau sont ouverts. |
-| 3 | L'écho sous les rails | 5 | **L'écho sous les racines** : 300 XP, Éclat Cristallin | Tu résistes mieux aux spectres. |
-| 3 | L'écho sous les racines | 6 | **L'arpenteur du précipice** : 350 XP, Compas d'Altitude | Un pont solide rejoint la première pile. La route des laves est ouverte. |
-| 4 | L'arpenteur du précipice | 7 | **Le cœur refroidi de la forge** : 400 XP, Gantelet de Cendre | Ta lame brûle les spectres. Le passage vers l'Île du Port est ouvert. |
-| 4 | Le cœur refroidi de la forge | 8 | **Les chaînes d'Aeryn** : 450 XP, Boussole d'Éther | La barbacane nord du Grand Pont s'ouvre. |
-| 5 | Les chaînes d'Aeryn | 9 | **Le péage du Grand Pont** : 500 XP, Jeton de Traversée | La Citadelle Céleste est ouverte. |
-| 5 | Le péage du Grand Pont | 10 | **La lanterne à l'envers** : 550 XP, Œil de Laiton | Il ne voit rien. Il se souvient. |
+| 1 | aucune | 1 | **Les trois cloches** : 100 XP, Carillon de Givre | Tu te déplaces plus vite. La sacristie est ouverte. |
+| 1 | Les trois cloches | 2 | **La tour de guet** : 150 XP, Lanterne bleue | Ta lumière devient bleue. Le monte-charge de la tour marche. |
+| 2 | Les trois cloches, La tour de guet | 3 | **Le traître** : 200 XP, Sceau du Guet | La Cité des Neiges est ouverte. |
+| 2 | Le traître | 4 | **La trace des enfants** : 250 XP, Pioche de Grum | Tu frappes plus fort. La Crypte, les Ruines et le Hameau sont ouverts. |
+| 3 | La trace des enfants | 5 | **Le secret de la faille** : 300 XP, Éclat Cristallin | Tu résistes mieux aux spectres. |
+| 3 | Le secret de la faille | 6 | **La route coupée** : 350 XP, Compas d'Altitude | Un pont solide rejoint les arches. La route des laves est ouverte. |
+| 4 | La route coupée | 7 | **Une arme contre lui** : 400 XP, Gantelet de Cendre | Ta lame brûle les spectres. La route du port est ouverte. |
+| 4 | Une arme contre lui | 8 | **Le bateau des enfants** : 450 XP, Boussole d'Éther | Le Grand Pont est ouvert. |
+| 5 | Le bateau des enfants | 9 | **Le Grand Pont** : 500 XP, Jeton de passage | La Citadelle Céleste est ouverte. |
+| 5 | Le Grand Pont | 10 | **Sauver Élia** : 550 XP, Œil du monstre | Il ne regardera plus personne. |
 
 ## Les dix fiches
 
-### Q01 · Le chant brisé de la rosace
+### Q01 · Les trois cloches
 
-**Sœur Béatrice**, au chœur de la Cathédrale de Givre, à l'est de la place. Acte 1, niveau 1, 100 XP. Souvenir rendu : la voix.
+**Sœur Béatrice**, au chœur de la Cathédrale de Givre, à l'est de la place. Acte 1, niveau 1, 100 XP.
 
-> « J'ai avalé leurs visages pour qu'ils ne gèlent pas. J'ai gardé ta voix, aussi. Sonne les trois cloches, du grave au clair. »
+> « Ta fille est vivante, Vaelen. Je l'ai vue passer. Le monstre l'emmène à la Citadelle. Sonne mes trois cloches : elles briseront un sceau. »
 
 1. Sonne les cloches, du grave au clair.
-2. Aligne le prisme.
-3. Rends la partition.
+2. Tourne le prisme vers la rosace.
+3. Rapporte la partition à Béatrice.
 
-- **Choix A**, Chanter avec les morts : Quarante voix sortent d'une seule bouche. L'une d'elles est la tienne.
-- **Choix B**, Brûler la partition : Les visages se ferment un à un. Le dernier te sourit comme à un frère.
-- **Gains** : Carillon de Givre ; Chronique du Chœur Muet
-- **Lien** : Béatrice a gardé la voix de Vaelen : le récit de l'ouverture, c'était lui. Son Église prie le Onzième, à condition qu'il reste mort.
+- **Choix A**, Chanter pour les disparus : Toute la cathédrale chante avec toi.
+- **Choix B**, Brûler la partition : Le silence revient.
+- **Gains** : Carillon de Givre ; Lettre de Béatrice
+- **Lien** : Sœur Béatrice a vu Élia vivante. Le monstre l'emmène à la Citadelle.
 
-### Q02 · La dernière huile du guetteur
+### Q02 · La tour de guet
 
-**Eldrin l'Éclaireur**, au pied de la Tour-balise, au sud-ouest. Acte 1, niveau 2, 150 XP. Souvenir rendu : la lumière.
+**Eldrin l'Éclaireur**, au pied de la Tour-balise, au sud-ouest. Acte 1, niveau 2, 150 XP.
 
-> « On a scié l'escalier derrière toi. Regarde le bois. Puis trouve la dernière résine. »
+> « J'étais de garde, cette nuit-là. Quelqu'un a scié mon échafaudage pour m'empêcher de donner l'alerte. Regarde le bois, puis monte à la balise. »
 
 1. Examine l'échafaudage.
 2. Trouve la résine.
-3. Décide au sommet.
+3. Monte à la balise.
 
-- **Choix A**, Rallumer la balise : Le feu prend. Tout en bas, un à un, des volets s'ouvrent.
-- **Choix B**, Garder l'huile pour les fuyards : La tour reste noire. Vingt lanternes vivront une nuit de plus.
-- **Gains** : Lanternes Économes ; Journal de Garde Nord
-- **Lien** : Vaelen n'a pas été oublié dehors par hasard : quelqu'un a scié l'escalier de la balise.
+- **Choix A**, Rallumer la balise : Toute la vallée voit la lumière. Les gens reprennent espoir.
+- **Choix B**, Donner l'huile aux familles : La tour reste noire, mais vingt familles auront chaud.
+- **Gains** : Lanterne bleue ; Journal d'Eldrin
+- **Lien** : Quelqu'un a ouvert la porte au monstre. Eldrin l'a vu : c'est le capitaine Alaric.
 
-### Q03 · Le serment des sentinelles
+### Q03 · Le traître
 
-**Capitaine Alaric**, devant la Porte des Sentinelles, au nord. Acte 2, niveau 3, 200 XP. Souvenir rendu : la parole.
+**Capitaine Alaric**, devant la Porte des Sentinelles, au nord. Acte 2, niveau 3, 200 XP.
 
-> « L'ordre était signé. J'ai obéi. Regarde mes statues, trouve leur blason, et dis-moi si j'ai eu tort. »
+> « Oui, c'est moi. Le monstre allait tuer toute la ville. Il voulait les enfants, alors j'ai ouvert la porte. Trouve mon blason, et juge-moi. »
 
 1. Examine les deux statues.
-2. Trouve le blason.
-3. Décide du serment.
+2. Trouve le blason du loup.
+3. Juge Alaric.
 
-- **Choix A**, Sceller le serment : La sentinelle abaisse son épée. La porte du nord s'ouvre, et te compte.
-- **Choix B**, Briser le serment : Le registre se fend. La porte du nord s'ouvre, et ne se refermera plus.
-- **Gains** : Sceau du Guet ; Édit des Portes Fermées
-- **Lien** : Alaric a fermé la porte sur Vaelen. Il protège l'auteur de l'ordre, et Vaelen croit que c'est un lâche.
+- **Choix A**, Ne pas lui pardonner : Alaric baisse la tête et t'ouvre la porte.
+- **Choix B**, Lui pardonner : Alaric pleure, et t'ouvre la porte.
+- **Gains** : Sceau du Guet ; Marché d'Alaric
+- **Lien** : Alaric, l'ami de Vaelen, a livré les enfants pour sauver la ville.
 
-### Q04 · L'écho sous les rails
+### Q04 · La trace des enfants
 
-**Grum des Profondeurs**, à l'entrée des mines, au fond de la Cité des Neiges. Acte 2, niveau 4, 250 XP. Souvenir rendu : le souffle.
+**Grum des Profondeurs**, à l'entrée des mines, au fond de la Cité des Neiges. Acte 2, niveau 4, 250 XP.
 
-> « En bas, ils creusent encore vers toi. Suis le rail, rapporte trois éclats. Et garde ta hache près de la main. »
+> « Les soldats ont fait passer les enfants par mes galeries. Mes mineurs les ont suivis, et la roche est tombée. Rapporte trois cristaux : ils gardent leurs voix. »
 
 1. Descends au puits.
-2. Prends les trois éclats.
-3. Décide de la galerie.
+2. Prends les trois cristaux.
+3. Va à la galerie effondrée.
 
-- **Choix A**, Leur dire que tu es sorti : Les coups s'arrêtent. Une pioche tombe, puis dix. Puis le silence, enfin.
-- **Choix B**, Sceller la galerie : La pierre retombe. De l'autre côté, on tape une fois, pour dire merci.
-- **Gains** : Pioche Résonnante ; Carte des Veines Oubliées
-- **Lien** : Les mineurs creusaient pour sauver Vaelen. C'est leur galerie qui a ouvert la Brèche : la bonté a fait plus de dégâts que la peur.
+- **Choix A**, Libérer l'âme des mineurs : Les pioches se taisent. Ils sont en paix.
+- **Choix B**, Fermer la galerie : Plus personne ne se perdra ici.
+- **Gains** : Pioche de Grum ; Carnet d'un mineur
+- **Lien** : Les enfants sont vivants. Le monstre a besoin d'eux.
 
-### Q05 · L'écho sous les racines
+### Q05 · Le secret de la faille
 
-**Le Voyant aux Racines**, dans la Crypte aux Cristaux, à l'est de la place. Acte 3, niveau 5, 300 XP. Souvenir rendu : la mémoire.
+**Le Voyant aux Racines**, dans la Crypte aux Cristaux, à l'est de la place. Acte 3, niveau 5, 300 XP.
 
-> « Il y a six piliers. Combien portent un nom ? Compte. Puis rends-leur du feu, loin de la glace. »
+> « La faille s'est déjà ouverte, autrefois. Des gardiens l'ont fermée. Compte les piliers qui portent un nom, et je te dirai comment. »
 
 1. Compte les piliers gravés.
 2. Allume deux braseros.
 3. Regarde la fresque.
 
-- **Choix A**, Tout regarder : Cinq silhouettes sur la fresque. La cinquième porte ta lanterne.
-- **Choix B**, Cacher la cinquième silhouette : Tu couvres la cinquième silhouette de ta main. Elle est froide, et à ta taille.
-- **Gains** : Éclat Cristallin ; Liturgie des Pierres
-- **Lien** : Retournement : celui qui frappait à la porte avec une hache, c'était Vaelen. Il est mort là, et le Sceau tient sur lui.
+- **Choix A**, Regarder jusqu'au bout : Le dernier gardien était un père, lui aussi.
+- **Choix B**, Détourner les yeux : Tu as déjà compris.
+- **Gains** : Éclat Cristallin ; Prière des gardiens
+- **Lien** : La lumière des enfants garde la faille ouverte. Pour les libérer, quelqu'un doit prendre leur place.
 
-### Q06 · L'arpenteur du précipice
+### Q06 · La route coupée
 
-**L'Érudit Mille-Pattes**, aux Ruines du Précipice, au sud de la place. Acte 3, niveau 6, 350 XP. Souvenir rendu : la mesure.
+**L'Érudit Mille-Pattes**, aux Ruines du Précipice, au sud de la place. Acte 3, niveau 6, 350 XP.
 
-> « Quarante jambes, et pas une n'ose le vide. Rapporte mon astrolabe. Nous saurons ce que tu pèses. »
+> « La route de la Citadelle s'est effondrée. Passe par les hautes arches et rapporte mon astrolabe. Je te trouverai un autre chemin. »
 
 1. Passe les hautes arches.
 2. Prends l'astrolabe.
-3. Décide des relevés.
+3. Retourne voir l'Érudit.
 
-- **Choix A**, Transmettre les relevés : « La faille s'ouvre d'un pas à chacun de tes pas. J'aurais préféré me tromper. »
-- **Choix B**, Effacer les relevés : La craie part sous ta paume. L'Érudit n'a rien vu. Il a tout noté.
-- **Gains** : Compas d'Altitude ; Plans des Arches Hautes
-- **Lien** : La faille grandit à chaque pas de Vaelen, et à chaque fort libéré : les feux de la Garnison la tenaient vraiment.
+- **Choix A**, Donner la carte à tous : Les familles pourront fuir par ce chemin.
+- **Choix B**, Garder la carte secrète : Les soldats ne la trouveront pas.
+- **Gains** : Compas d'Altitude ; Carte de l'Érudit
+- **Lien** : Il reste un seul chemin vers la Citadelle : le Grand Pont.
 
-### Q07 · Le cœur refroidi de la forge
+### Q07 · Une arme contre lui
 
-**Ignis, Maître de la Forge**, dans la Forge du Volcan, à l'ouest de la place. Acte 4, niveau 7, 400 XP. Souvenir rendu : la chaleur.
+**Ignis, Maître de la Forge**, dans la Forge du Volcan, à l'ouest de la place. Acte 4, niveau 7, 400 XP.
 
-> « J'ai forgé ton remplaçant avant de te pleurer. Ferme la vanne, dans ma cité. Puis prends le cœur qui bat. »
+> « Aucune lame ne blesse ce monstre. Mais je peux changer la tienne. Ferme la vanne de lave, puis prends le cœur qui bat encore. »
 
 1. Ferme la vanne.
 2. Prends le cœur qui bat.
-3. Décide du prototype.
+3. Décide du soldat de métal.
 
-- **Choix A**, Détruire le prototype : Le noyau se tait dans ta main. La forge reprend son souffle, et toi le tien.
-- **Choix B**, Achever le prototype : Un cœur de métal se met à battre. Quelqu'un prendra ta place, si tu la quittes.
-- **Gains** : Gantelet de Cendre ; Registre des Fonderies
-- **Lien** : La Garnison a voulu un veilleur qui obéisse sans se souvenir.
+- **Choix A**, Détruire le soldat du monstre : Il ne servira jamais le monstre.
+- **Choix B**, Le finir, pour nous : Un soldat de métal se lève. Il est de ton côté.
+- **Gains** : Gantelet de Cendre ; Commande du monstre
+- **Lien** : Ignis a forgé une lame de feu. Elle peut blesser le monstre.
 
-### Q08 · Les chaînes d'Aeryn
+### Q08 · Le bateau des enfants
 
-**Aria la Navigatrice**, sur l'Île du Port, au-delà de la Cathédrale. Acte 4, niveau 8, 450 XP. Souvenir rendu : la direction.
+**Aria la Navigatrice**, sur l'Île du Port, au-delà de la Cathédrale. Acte 4, niveau 8, 450 XP.
 
-> « Trois visages. Un part, un reste, un ment. Vérifie mes runes, tends l'ancre, et tiens mon journal. »
+> « Je connais la route du Grand Pont. Mais les chaînes de l'île vont lâcher. Vérifie mes trois runes, et tends l'ancre vers le sud. »
 
 1. Vérifie les trois runes.
 2. Tends l'ancre vers le sud.
-3. Remplis le journal.
+3. Remplis le journal d'Aria.
 
-- **Choix A**, Écrire la vérité : « Onze brasses vers la faille. Que chacun le sache. » Deux des trois visages pleurent.
-- **Choix B**, Écrire que tout va bien : « Rien à signaler. » Le troisième visage sourit.
-- **Gains** : Boussole d'Éther ; Traité des Îles Liées
-- **Lien** : Les Passeurs promettent aux familles un retour qu'ils savent impossible. Aria tenait leurs comptes.
+- **Choix A**, Écrire toute la vérité : Aria signe sous tes mots.
+- **Choix B**, Cacher sa faute : Aria te remercie à voix basse.
+- **Gains** : Boussole d'Éther ; Liste des passagers
+- **Lien** : Aria a transporté les enfants, de force. Elle ouvre la route du pont.
 
-### Q09 · Le péage du Grand Pont
+### Q09 · Le Grand Pont
 
-**Le Pénitent au Clocher**, à l'entrée du Grand Pont, au sud de l'Île du Port. Acte 5, niveau 9, 500 XP. Souvenir rendu : le prix.
+**Le Pénitent au Clocher**, à l'entrée du Grand Pont, au sud de l'Île du Port. Acte 5, niveau 9, 500 XP.
 
-> « Un coup par mort. Il m'en manque un. Trouve la cloche fêlée. Puis paie, ou passe. »
+> « La Citadelle est au bout de ce pont. Les spectres le gardent. Traverse, trouve la cloche fêlée, et la porte s'ouvrira. »
 
 1. Traverse le pont.
 2. Trouve la cloche fêlée.
-3. Paie, ou passe.
+3. Ouvre la porte de la Citadelle.
 
-- **Choix A**, Donner ton nom : Loin derrière toi, une cloche sonne juste pour la première fois.
-- **Choix B**, Passer sans rien dire : La barbacane s'ouvre quand même. Derrière toi, le compte recommence.
-- **Gains** : Jeton de Traversée ; Charte des Passeurs
-- **Lien** : Second retournement : l'ordre de fermer la porte, c'est Vaelen qui l'a signé avant de monter à la balise.
+- **Choix A**, Payer pour les suivants : Après toi, tout le monde passera.
+- **Choix B**, Passer sans payer : La porte s'ouvre quand même.
+- **Gains** : Jeton de passage ; Chanson d'Élia
+- **Lien** : Le dernier sceau est brisé. Élia est en haut de la Citadelle.
 
-### Q10 · La lanterne à l'envers
+### Q10 · Sauver Élia
 
-**L'Observateur aux Yeux Multiples**, sous la rosace de la Citadelle Céleste, au bout du Grand Pont. Acte 5, niveau 10, 550 XP. Souvenir rendu : le regard.
+**L'Observateur aux Yeux Multiples**, sous la rosace de la Citadelle Céleste, au bout du Grand Pont. Acte 5, niveau 10, 550 XP.
 
-> « Tu nous as tenus debout. Trouve l'ombre qui n'est plus à toi. Retourne la lanterne. Et regarde-nous. »
+> « Tu veux ta fille, chevalier ? Elle est dans ma lanterne. Trouve son ombre, retourne la lanterne, et viens me parler du prix. »
 
-1. Trouve l'ombre libre.
+1. Trouve l'ombre d'Élia.
 2. Retourne la lanterne.
-3. Réponds au regard.
+3. Affronte le monstre.
 
-- **Choix A**, Tenir la faille, pour toujours : Mille paupières se ferment sur toi, doucement, comme on borde un enfant.
-- **Choix B**, Souffler la lanterne : La flamme hésite. Tu lui dis merci. Elle s'en va.
-- **Gains** : Œil de Laiton ; Fragment d'Ailleurs
-- **Lien** : L'Observateur est tout ce que la vallée a refusé de voir, la nuit où l'on a frappé.
+- **Choix A**, Prendre la place d'Élia : « Papa ? » Élia sort de la lumière. Tu y entres.
+- **Choix B**, Briser la lanterne et fuir avec elle : La lanterne éclate. Tu serres ta fille contre toi.
+- **Gains** : Œil du monstre ; Mot d'Élia
+- **Lien** : Élia est libre.
 
 ## Quête facultative
 
-### S01 · Les larmes de l'automate
+### S01 · Les jouets perdus
 
 **L'Automate Pleureur**, au Hameau des Exécuteurs, à l'est de la Porte des Sentinelles. Acte 3, niveau 5, 120 XP.
 
-> « Je gardais les enfants de la taverne. Ils sont partis. Rapporte ce qu'ils ont laissé. »
+> « Je gardais les enfants du village. Le monstre les a pris. Rapporte leurs trois jouets, et joue leur berceuse. »
 
-1. Reprends trois souvenirs.
-2. Rejoue la berceuse.
-3. Réponds-lui.
+1. Rapporte trois jouets.
+2. Joue la berceuse.
+3. Réponds à l'automate.
 
-- **Choix A**, « Ils ne reviendront pas. » : Les trois visages cessent de pleurer, l'un après l'autre.
-- **Choix B**, « Ils dorment. » : « Alors je vais marcher sans bruit. »
-- **Gains** : Ressort de l'automate ; Le dessin des onze
-- **Lien** : Facultative. La taverne hantée n'est jamais nécessaire pour avancer.
+- **Choix A**, « Je vais les ramener. » : Il cesse de pleurer.
+- **Choix B**, « Ils dorment. » : « Alors je ne ferai pas de bruit. »
+- **Gains** : Ressort de l'automate ; Dessin d'Élia
+- **Lien** : L'automate attend le retour des enfants du village.
 
 ## Fins
 
-- **Le Veilleur** (accepter) : Vaelen soutient le regard. La faille se ferme, et lui avec. La vallée vit. Elle ne saura jamais ce qui la garde.
-- **L'Aube** (refuser) : Vaelen souffle la lanterne, et s'assied enfin dans la neige. Au matin, la porte est ouverte. Personne ne sait ce qui entrera.
+- **Le Gardien** (accepter) : Élia et les enfants sont libres. La faille se ferme, et Vaelen reste de l'autre côté. Chaque soir, sa fille allume une lanterne pour lui.
+- **Tous ensemble** (partager) : Tous ceux que Vaelen a aidés sont venus. Ensemble, ils ferment la faille. Il prend sa fille par la main, et ils rentrent à la maison.
+- **Père et fille** (refuser) : Vaelen brise la lanterne et emporte sa fille. Les enfants sont libres, mais la faille reste ouverte. Demain, il faudra encore se battre.
 
 Les choix nuancent l'épilogue, jamais la progression. Choix de clémence : chanter, allumer, briser, liberer, transmettre, dire, detruire, noter, payer, refuser, partager.
 
 | Choix | Ce que l'épilogue en dit |
 |---|---|
-| chanter | Dans la cathédrale, quarante voix chantent chaque hiver un nom qu'aucun livre ne porte. |
-| bruler_partition | La cathédrale se tait. La neige y tombe droite, enfin sans personne à appeler. |
-| allumer | La balise brûle. On ne sait plus qui l'entretient. |
-| garder | La tour reste noire, et la dernière huile a sauvé ceux qui fuyaient. |
-| sceller | La Porte des Sentinelles tient le serment. Plus personne ne le relit. |
-| briser | Alaric a rendu sa clé. Son horloge s'est arrêtée à l'heure juste. |
-| liberer | Au fond des mines, les pioches sont posées en cercle. Le vent y passe librement. |
-| sceller_galerie | La galerie est murée. Certaines nuits, on frappe encore, poliment. |
-| dire | Le Voyant raconte la vérité à qui la demande. Peu la demandent. |
-| taire | Le Voyant garde le secret, et ses racines ont refleuri. |
-| transmettre | Des enfants franchissent les Ruines sur les plans d'une arpenteuse morte. |
-| effacer | Les hautes arches n'ont plus de carte. Elles n'ont plus de chutes non plus. |
-| detruire | La forge refroidit. Ignis réapprend à fondre des cloches. |
-| achever | Le prototype bat sous la montagne, régulier, patient. |
-| noter | Les îles savent qu'elles dérivent. Elles ont recommencé à se dire adieu. |
-| omettre | Le journal d'Aria est calme. Les îles s'éloignent sans que personne le sache. |
-| payer | Le Pénitent a sonné une dernière fois. La cloche était juste. |
-| passer | Le Pénitent compte toujours. Il lui manquera toujours un nom. |
+| chanter | Béatrice rouvre la cathédrale. On y chante de nouveau. |
+| bruler_partition | La cathédrale est calme. Béatrice y accueille les familles. |
+| allumer | La balise d'Eldrin brûle chaque nuit. |
+| garder | Vingt familles ont passé l'hiver au chaud. |
+| sceller | Alaric vit seul, avec ce qu'il a fait. |
+| briser | Alaric répare la ville, pierre par pierre. |
+| liberer | Les mineurs reposent en paix. |
+| sceller_galerie | La galerie est fermée. Grum y pose des fleurs. |
+| dire | Le Voyant raconte l'histoire des gardiens aux enfants. |
+| taire | Le Voyant garde le secret des gardiens. |
+| transmettre | Tout le monde connaît le chemin des arches. |
+| effacer | Seul l'Érudit connaît encore le chemin. |
+| detruire | Ignis ne forge plus que des outils. |
+| achever | Le soldat de métal garde la porte de la ville. |
+| noter | Aria a tout avoué. Les familles lui ont pardonné. |
+| omettre | Aria n'a rien dit. Chaque jour, elle ramène quelqu'un chez lui. |
+| payer | Le Grand Pont est libre pour tous. |
+| passer | Le Pénitent attend toujours son dû. |
 
 ## Données (JSON)
 

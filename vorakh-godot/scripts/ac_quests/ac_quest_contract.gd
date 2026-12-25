@@ -32,8 +32,8 @@ enum ContractType {
 
 func order_text() -> String:
 	match contract_type:
-		ContractType.RECON_SYNC: return "Monte au point haut et lance le Regard de l'aigle"
-		ContractType.HEIST_RELIC: return "Prends ce que demande la quête, puis fais retomber l'alerte"
-		ContractType.PURGE_WARDEN: return "Abats le gardien et son cercle"
-		ContractType.RIFT_SEVERANCE: return "Coupe l'ancre du spectre marqué : exécute-le"
-	return "Élimine la cible marquée"
+		ContractType.RECON_SYNC: return "Monte au point haut et observe"
+		ContractType.HEIST_RELIC: return "Vole l'objet et disparais"
+		ContractType.PURGE_WARDEN: return "Abats le gardien"
+		ContractType.RIFT_SEVERANCE: return "Exécute le spectre marqué"
+	return "Élimine la cible"

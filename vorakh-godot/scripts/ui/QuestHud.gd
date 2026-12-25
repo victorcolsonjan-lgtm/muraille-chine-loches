@@ -39,7 +39,7 @@ func _ready() -> void:
 		_hold = seconds + 0.4)
 	QuestManager.reward_granted.connect(func(_id: StringName, r: Dictionary) -> void:
 		if r["type"] != "lore": # les écrits vont dans le carnet
-			_queue.append("%s\n%s" % [String(r["label"]).trim_prefix("Objet clé : "), r["text"]]))
+			_queue.append(String(r["label"]).trim_prefix("Objet clé : ")))
 	QuestManager.choice_requested.connect(_on_choice_requested)
 	campaign.player = get_parent() as Player
 	add_child(campaign)

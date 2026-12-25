@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_fx3xm")
 id = &"s01_weeping_automaton"
-title = "Les larmes de l'automate"
+title = "Les jouets perdus"
 monument_id = &"hameau"
 giver = "L'Automate Pleureur"
 giver_kind = "automate"
@@ -15,57 +15,57 @@ required_level = 5
 required_quests = Array[StringName]([&"q04_mine_echoes"])
 xp_reward = 120
 mandatory = false
-synopsis = "« Je gardais les enfants de la taverne. Ils sont partis. Rapporte ce qu'ils ont laissé. »"
-campaign_link = "Facultative. La taverne hantée n'est jamais nécessaire pour avancer."
+synopsis = "« Je gardais les enfants du village. Le monstre les a pris. Rapporte leurs trois jouets, et joue leur berceuse. »"
+campaign_link = "L'automate attend le retour des enfants du village."
 trigger_anchor = &"pleureur"
 steps = Array[Dictionary]([{
-"hint": "Un dans la grande salle, un à la cave, un à l'étage. Les spectres y sont mauvais.",
+"hint": "Un dans la grande salle, un à la cave, un à l'étage.",
 "id": "jouets",
 "notes": {
-&"jouet_cave": "Une poupée avec trois visages. Elle lui ressemble.",
-&"jouet_etage": "Un dessin : dix bonshommes, et un onzième, dehors, dans la neige.",
-&"jouet_salle": "Un cheval de bois, la crinière usée par une petite main."
+&"jouet_cave": "Une poupée.",
+&"jouet_etage": "Un dessin : une petite fille, et un chevalier à cornes.",
+&"jouet_salle": "Un cheval de bois."
 },
 "targets": [&"jouet_salle", &"jouet_cave", &"jouet_etage"],
-"text": "Reprends trois souvenirs",
+"text": "Rapporte trois jouets",
 "type": "collect"
 }, {
 "fail": "Fausse note. Recommence par le plus petit.",
-"hint": "Petit, moyen, grand : la berceuse descend.",
+"hint": "Petit gong, moyen, puis grand.",
 "id": "boite",
 "targets": [&"gong_petit", &"gong_moyen", &"gong_grand"],
-"text": "Rejoue la berceuse",
+"text": "Joue la berceuse",
 "type": "sequence"
 }, {
 "hint": "Il attend près du puits.",
 "id": "adieu",
 "options": [{
 "id": "verite",
-"label": "« Ils ne reviendront pas. »",
-"result": "Les trois visages cessent de pleurer, l'un après l'autre."
+"label": "« Je vais les ramener. »",
+"result": "Il cesse de pleurer."
 }, {
 "id": "mensonge",
 "label": "« Ils dorment. »",
-"result": "« Alors je vais marcher sans bruit. »"
+"result": "« Alors je ne ferai pas de bruit. »"
 }],
 "targets": [&"pleureur"],
-"text": "Réponds-lui",
+"text": "Réponds à l'automate",
 "type": "choice"
 }])
 states = {
-"abandoned": "L'huile coule, sans bruit.",
-"active": "« Ils aimaient la berceuse du petit au grand. »",
-"before": "Un cliquetis, puis un sanglot.",
-"resolved": "« Merci. J'ai remonté mon ressort pour la première fois depuis longtemps. »"
+"abandoned": "Il se remet à pleurer.",
+"active": "« Trois jouets. Et leur berceuse. »",
+"before": "Il pleure. Ses mains tiennent une petite chaussure.",
+"resolved": "« Merci. Ramène-les, chevalier. Je laisse la lumière allumée. »"
 }
 rewards = Array[Dictionary]([{
 "id": "ressort_automate",
-"label": "Ressort de l'automate",
-"text": "Tu récupères ta santé plus vite.",
+"label": "Objet clé : Ressort de l'automate",
+"text": "Tu guéris plus vite.",
 "type": "buff"
 }, {
 "id": "lore_dessin",
-"label": "Le dessin des onze",
-"text": "Les enfants savaient. Les enfants savent toujours.",
+"label": "Dessin d'Élia",
+"text": "« Mon papa et moi. »",
 "type": "lore"
 }])

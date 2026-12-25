@@ -5,64 +5,63 @@
 [resource]
 script = ExtResource("1_3cgt1")
 id = &"q01_cathedral_choir"
-title = "Le chant brisé de la rosace"
+title = "Les trois cloches"
 monument_id = &"cathedrale"
 giver = "Sœur Béatrice"
 giver_kind = "tour"
 place = "au chœur de la Cathédrale de Givre, à l'est de la place"
 act = 1
 xp_reward = 100
-memory = "la voix"
-synopsis = "« J'ai avalé leurs visages pour qu'ils ne gèlent pas. J'ai gardé ta voix, aussi. Sonne les trois cloches, du grave au clair. »"
-campaign_link = "Béatrice a gardé la voix de Vaelen : le récit de l'ouverture, c'était lui. Son Église prie le Onzième, à condition qu'il reste mort."
+synopsis = "« Ta fille est vivante, Vaelen. Je l'ai vue passer. Le monstre l'emmène à la Citadelle. Sonne mes trois cloches : elles briseront un sceau. »"
+campaign_link = "Sœur Béatrice a vu Élia vivante. Le monstre l'emmène à la Citadelle."
 trigger_anchor = &"beatrice"
 steps = Array[Dictionary]([{
-"fail": "La glace étouffe la note. Reprends par la cloche la plus grave, près du mur.",
-"hint": "Deux cloches encadrent le chœur. La plus claire est à la tribune, sous la rosace : l'escalier de la tour gauche y mène.",
+"fail": "Mauvais ordre. Recommence par la plus grave.",
+"hint": "Deux cloches sont près du chœur. La plus claire est à la tribune : prends l'escalier de la tour gauche.",
 "id": "cloches",
 "targets": [&"cloche_grave", &"cloche_moyenne", &"cloche_claire"],
 "text": "Sonne les cloches, du grave au clair",
 "type": "sequence"
 }, {
-"hint": "Le prisme doit boire la lumière de la rosace : tourne-le vers la nef.",
+"hint": "Le prisme est au chœur. La rosace est au bout de la nef.",
 "id": "prisme",
 "labels": ["Le prisme regarde le chœur", "Le prisme regarde la cloche claire", "Le prisme regarde la rosace, au bout de la nef", "Le prisme regarde la porte de la sacristie"],
 "solution": {
 &"prisme_givre": 2
 },
 "targets": [&"prisme_givre"],
-"text": "Aligne le prisme",
+"text": "Tourne le prisme vers la rosace",
 "type": "align"
 }, {
-"hint": "La glace de l'autel s'est fendue sur une partition. Béatrice l'attend.",
+"hint": "Béatrice t'attend au chœur.",
 "id": "partition",
 "options": [{
 "id": "chanter",
-"label": "Chanter avec les morts",
-"result": "Quarante voix sortent d'une seule bouche. L'une d'elles est la tienne."
+"label": "Chanter pour les disparus",
+"result": "Toute la cathédrale chante avec toi."
 }, {
 "id": "bruler_partition",
 "label": "Brûler la partition",
-"result": "Les visages se ferment un à un. Le dernier te sourit comme à un frère."
+"result": "Le silence revient."
 }],
 "targets": [&"beatrice"],
-"text": "Rends la partition",
+"text": "Rapporte la partition à Béatrice",
 "type": "choice"
 }])
 states = {
-"abandoned": "Les quarante visages se détournent ensemble.",
-"active": "« Écoute. Le grave porte, l'aigu pardonne. »",
-"before": "Sous la glace, quelque chose retient sa respiration.",
-"resolved": "« Cette voix qui te suit depuis la neige, c'est la tienne. Je te la rends. »"
+"abandoned": "« Reviens vite. Élia t'attend. »",
+"active": "« Les cloches. De la plus grave à la plus claire. »",
+"before": "« Vaelen ? Approche. J'ai vu ta fille. »",
+"resolved": "« Le sceau est brisé. Ta fille pleurait, mais elle t'appelait. Elle sait que tu viendras. »"
 }
 rewards = Array[Dictionary]([{
 "id": "carillon_givre",
 "label": "Objet clé : Carillon de Givre",
-"text": "Tu te déplaces un peu plus vite. La sacristie s'ouvre.",
+"text": "Tu te déplaces plus vite. La sacristie est ouverte.",
 "type": "buff"
 }, {
 "id": "lore_choeur",
-"label": "Chronique du Chœur Muet",
-"text": "« Le onzième veilleur chantait faux. Nous lui avions gardé la place du milieu. »",
+"label": "Lettre de Béatrice",
+"text": "« J'ai caché douze enfants dans la crypte. Je n'ai pas pu cacher Élia. »",
 "type": "lore"
 }])

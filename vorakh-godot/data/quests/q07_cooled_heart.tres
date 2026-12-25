@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_aoo62")
 id = &"q07_cooled_heart"
-title = "Le cœur refroidi de la forge"
+title = "Une arme contre lui"
 monument_id = &"forteresse"
 giver = "Ignis, Maître de la Forge"
 giver_kind = "souverain"
@@ -14,12 +14,11 @@ act = 4
 required_level = 7
 required_quests = Array[StringName]([&"q06_ruins_surveyor"])
 xp_reward = 400
-memory = "la chaleur"
-synopsis = "« J'ai forgé ton remplaçant avant de te pleurer. Ferme la vanne, dans ma cité. Puis prends le cœur qui bat. »"
-campaign_link = "La Garnison a voulu un veilleur qui obéisse sans se souvenir."
+synopsis = "« Aucune lame ne blesse ce monstre. Mais je peux changer la tienne. Ferme la vanne de lave, puis prends le cœur qui bat encore. »"
+campaign_link = "Ignis a forgé une lame de feu. Elle peut blesser le monstre."
 trigger_anchor = &"ignis"
 steps = Array[Dictionary]([{
-"hint": "Elle est dans la Cité des Laves, sur la porte du pont. Aiguille en bas : fermée.",
+"hint": "Dans la Cité des Laves, sur la porte du pont. Aiguille en bas.",
 "id": "vanne",
 "labels": ["Aiguille en haut : ouverte", "Aiguille à droite : à demi ouverte", "Aiguille en bas : fermée", "Aiguille à gauche : à demi ouverte"],
 "solution": {
@@ -29,52 +28,52 @@ steps = Array[Dictionary]([{
 "text": "Ferme la vanne",
 "type": "align",
 "wrong": {
-&"vanne_est": "La vanne de décharge. La pression la tient ouverte.",
-&"vanne_ouest": "La vanne principale. La toucher noierait la halle."
+&"vanne_est": "Ce n'est pas la bonne vanne.",
+&"vanne_ouest": "Ce n'est pas la bonne vanne."
 }
 }, {
-"hint": "La chaussée est sortie de la lave. Trois noyaux au fond de la halle : cherche celui qui bat.",
+"hint": "Trois noyaux au fond de la halle. Un seul bat.",
 "id": "noyau",
 "notes": {
-&"noyau_tiede": "Il bat. Lentement. Tu cherches ton pouls pour comparer, et tu ne le trouves pas."
+&"noyau_tiede": "Celui-ci bat encore."
 },
 "targets": [&"noyau_tiede"],
 "text": "Prends le cœur qui bat",
 "type": "collect",
 "wrong": {
-&"noyau_brulant": "Trop chaud : la scorie se fend quand tu approches.",
-&"noyau_froid": "Froid, terne, mort."
+&"noyau_brulant": "Celui-ci est trop chaud.",
+&"noyau_froid": "Celui-ci est mort."
 }
 }, {
-"hint": "Le cœur gelé est au centre du foyer.",
+"hint": "Il est au centre du foyer.",
 "id": "prototype",
 "options": [{
 "id": "detruire",
-"label": "Détruire le prototype",
-"result": "Le noyau se tait dans ta main. La forge reprend son souffle, et toi le tien."
+"label": "Détruire le soldat du monstre",
+"result": "Il ne servira jamais le monstre."
 }, {
 "id": "achever",
-"label": "Achever le prototype",
-"result": "Un cœur de métal se met à battre. Quelqu'un prendra ta place, si tu la quittes."
+"label": "Le finir, pour nous",
+"result": "Un soldat de métal se lève. Il est de ton côté."
 }],
 "targets": [&"prototype"],
-"text": "Décide du prototype",
+"text": "Décide du soldat de métal",
 "type": "choice"
 }])
 states = {
-"abandoned": "La couronne coule un peu plus bas.",
-"active": "« La cité est à l'ouest de la porte des Sentinelles. Suis la cendre. »",
-"before": "De l'or tiède goutte sur les dalles.",
-"resolved": "« Je l'avais fait à ta taille. Sans les remords. »"
+"abandoned": "« Mon feu reste allumé. »",
+"active": "« La vanne est dans la Cité des Laves. »",
+"before": "« Avec cette lame, tu ne lui feras rien. »",
+"resolved": "« Voilà. Ta lame brûle, maintenant. Même lui, il la sentira. »"
 }
 rewards = Array[Dictionary]([{
 "id": "gantelet_cendre",
 "label": "Objet clé : Gantelet de Cendre",
-"text": "Ta lame brûle les spectres. Le passage vers l'Île du Port est ouvert.",
+"text": "Ta lame brûle les spectres. La route du port est ouverte.",
 "type": "buff"
 }, {
 "id": "lore_fonderies",
-"label": "Registre des Fonderies",
-"text": "« Modèle n° 11. Taille : la sienne. Poids : corriger. »",
+"label": "Commande du monstre",
+"text": "« Forge-moi des soldats qui n'ont pas peur. » Ignis a répondu non, et a perdu un œil.",
 "type": "lore"
 }])

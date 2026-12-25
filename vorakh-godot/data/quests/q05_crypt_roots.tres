@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_242or")
 id = &"q05_crypt_roots"
-title = "L'écho sous les racines"
+title = "Le secret de la faille"
 monument_id = &"crypte"
 giver = "Le Voyant aux Racines"
 giver_kind = "voyant"
@@ -14,65 +14,64 @@ act = 3
 required_level = 5
 required_quests = Array[StringName]([&"q04_mine_echoes"])
 xp_reward = 300
-memory = "la mémoire"
-synopsis = "« Il y a six piliers. Combien portent un nom ? Compte. Puis rends-leur du feu, loin de la glace. »"
-campaign_link = "Retournement : celui qui frappait à la porte avec une hache, c'était Vaelen. Il est mort là, et le Sceau tient sur lui."
+synopsis = "« La faille s'est déjà ouverte, autrefois. Des gardiens l'ont fermée. Compte les piliers qui portent un nom, et je te dirai comment. »"
+campaign_link = "La lumière des enfants garde la faille ouverte. Pour les libérer, quelqu'un doit prendre leur place."
 trigger_anchor = &"voyant"
 steps = Array[Dictionary]([{
-"hint": "Les gravures luisent faiblement, à hauteur d'homme. Fais le tour avant de répondre à la stèle.",
+"hint": "Fais le tour des piliers, puis réponds à la stèle.",
 "id": "compte",
 "options": [{
 "id": "trois",
 "label": "Trois",
-"result": "La stèle reste sombre. Un pilier t'a échappé."
+"result": "Non. Il en manque un."
 }, {
 "id": "quatre",
 "label": "Quatre",
 "ok": true,
-"result": "« Quatre morts pour quatre piliers. Et toi, tu étais déjà en route. »"
+"result": "Quatre gardiens. Et une place vide."
 }, {
 "id": "six",
 "label": "Six",
-"result": "La stèle reste sombre. Deux d'entre eux n'ont jamais eu de nom."
+"result": "Non. Deux piliers n'ont pas de nom."
 }],
 "targets": [&"stele"],
 "text": "Compte les piliers gravés",
 "type": "answer"
 }, {
-"hint": "Deux braseros sont assez loin de la glace. Les autres la feraient éclater.",
+"hint": "Choisis ceux qui sont loin de la glace.",
 "id": "braseros",
 "notes": {
-&"brasero_nord": "Quelque chose, derrière le mur, se remet à pousser.",
-&"brasero_sud": "La flamme monte, droite. La glace ne bronche pas."
+&"brasero_nord": "Le mur du fond s'ouvre.",
+&"brasero_sud": "Le feu prend."
 },
 "targets": [&"brasero_sud", &"brasero_nord"],
 "text": "Allume deux braseros",
 "type": "collect",
 "wrong": {
-&"brasero_glace_e": "Une fissure court dans la glace. Trop près : tu retiens ta flamme.",
-&"brasero_glace_o": "Le cristal voisin gémit. Trop près : tu retiens ta flamme."
+&"brasero_glace_e": "Trop près de la glace.",
+&"brasero_glace_o": "Trop près de la glace."
 }
 }, {
 "hint": "Le mur du fond s'est ouvert.",
 "id": "fresque",
 "options": [{
 "id": "dire",
-"label": "Tout regarder",
-"result": "Cinq silhouettes sur la fresque. La cinquième porte ta lanterne."
+"label": "Regarder jusqu'au bout",
+"result": "Le dernier gardien était un père, lui aussi."
 }, {
 "id": "taire",
-"label": "Cacher la cinquième silhouette",
-"result": "Tu couvres la cinquième silhouette de ta main. Elle est froide, et à ta taille."
+"label": "Détourner les yeux",
+"result": "Tu as déjà compris."
 }],
 "targets": [&"fresque"],
 "text": "Regarde la fresque",
 "type": "choice"
 }])
 states = {
-"abandoned": "Le grand œil se ferme à demi.",
-"active": "« Ne compte pas avec tes yeux. Les tiens sont neufs. »",
-"before": "Des racines respirent sous les dalles.",
-"resolved": "« Tu te souviens, maintenant. La hache, la porte, le froid. Pardon. »"
+"abandoned": "« La vérité ne bougera pas. Reviens. »",
+"active": "« Compte les piliers gravés. »",
+"before": "« Je sais pourquoi il a pris ta fille. »",
+"resolved": "« Le monstre se sert de la lumière des enfants pour garder la faille ouverte. Pour la fermer, un gardien doit prendre leur place. »"
 }
 rewards = Array[Dictionary]([{
 "id": "eclat_cristallin",
@@ -81,7 +80,7 @@ rewards = Array[Dictionary]([{
 "type": "buff"
 }, {
 "id": "lore_pierres",
-"label": "Liturgie des Pierres",
-"text": "« Il faut un vivant pour tenir le cinquième pilier. Ou quelqu'un qui croit l'être. »",
+"label": "Prière des gardiens",
+"text": "« Un seul peut fermer la faille, s'il reste. Plusieurs peuvent la fermer, et rentrer. »",
 "type": "lore"
 }])

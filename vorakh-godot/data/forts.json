@@ -129,13 +129,13 @@
    "documents": [
     {
      "titre": "Registre de garde",
-     "texte": "Troisième nuit sans relève. Maelis reste face à la mer de neige et n'écoute plus les marches derrière elle."
+     "texte": "Maelis regarde toujours vers la neige. On peut arriver dans son dos par l'escalier."
     }
    ],
    "prisonnier": {
     "genre": "relique",
-    "nom": "Mèche de la première nuit",
-    "texte": "Elle brûle sans rien consumer."
+    "nom": "Lanterne d'Eldrin",
+    "texte": "Elle a servi à prévenir le village."
    },
    "liberation": [
     "capitaine",
@@ -283,18 +283,18 @@
    ],
    "documents": [
     {
-     "titre": "Psaume raturé",
-     "texte": "Quelqu'un a remplacé chaque « lumière » par « silence ». L'écriture est celle d'Osric."
+     "titre": "Ordre du monstre",
+     "texte": "Plus de prières. Plus de cloches. Les habitants ne doivent plus espérer."
     },
     {
      "titre": "Compte du bedeau",
-     "texte": "Quarante pas du chœur à la nef. Il s'arrête toujours au même endroit, tête basse."
+     "texte": "Osric compte ses pas à voix haute. On l'entend venir de loin."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "Le dernier enfant de chœur",
-    "texte": "Je n'ai pas chanté pour eux. Pas une note."
+    "texte": "Merci ! Je m'étais caché quand ils ont pris les autres."
    },
    "liberation": [
     "capitaine",
@@ -500,17 +500,17 @@
    "documents": [
     {
      "titre": "Ordre de Haldor",
-     "texte": "Que nul ne parle aux statues. Elles se souviennent de ce que nous avons juré."
+     "texte": "Personne ne doit savoir qu'Alaric a ouvert la porte."
     },
     {
      "titre": "Note d'armurier",
-     "texte": "Genouillère fendue. Le capitaine refuse qu'on y touche."
+     "texte": "Le genou droit de Haldor est cassé. Il tourne mal."
     }
    ],
    "prisonnier": {
     "genre": "relique",
-    "nom": "Moitié de serment",
-    "texte": "Gravée dans le bronze. L'autre moitié est à l'intérieur de la porte."
+    "nom": "Clé de la porte",
+    "texte": "La clé qu'Alaric a donnée au monstre."
    },
    "liberation": [
     "capitaine",
@@ -724,17 +724,17 @@
    "documents": [
     {
      "titre": "Lettre non envoyée",
-     "texte": "Sigrun écrit qu'elle n'entend plus rien quand le vent tourne aux tours. Elle demande qu'on ne le dise à personne."
+     "texte": "« Près des tours, le vent m'empêche d'entendre. Ne le dis à personne. » Sigrun"
     },
     {
-     "titre": "Rôle des portes",
-     "texte": "Un nom rayé par soir, et la Brèche recule d'un pas. C'est cher. C'est moins cher qu'une ville."
+     "titre": "Liste du monstre",
+     "texte": "Les enfants de cette rue sont déjà partis pour la Citadelle."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "Une guetteuse de la tour nord",
-    "texte": "J'ai vu ton feu depuis la muraille. J'ai menti pour toi."
+    "texte": "Je t'ai vu arriver. Je n'ai rien dit aux autres."
    },
    "liberation": [
     "capitaine",
@@ -996,17 +996,17 @@
    "documents": [
     {
      "titre": "Carnet d'éboulement",
-     "texte": "Vorn est resté deux jours sous la roche. Il n'entend plus du côté gauche."
+     "texte": "Depuis l'éboulement, Vorn est sourd de l'oreille gauche."
     },
     {
-     "titre": "Tarif des chaînes",
-     "texte": "Un anneau par jour de retard. Personne ici ne finit jamais sa dette."
+     "titre": "Ordre de travail",
+     "texte": "Les mineurs restent enchaînés tant que les enfants ne sont pas passés."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "Un mineur enchaîné",
-    "texte": "Trois coups sur la roche. C'est comme ça qu'on se dit qu'on est vivants."
+    "texte": "Merci. J'ai vu passer les enfants. Ta fille marchait devant."
    },
    "liberation": [
     "capitaine",
@@ -1242,17 +1242,17 @@
    "documents": [
     {
      "titre": "Plan des fosses",
-     "texte": "Chaque tombe porte un nom, sauf une. Aldric s'y agenouille plus longtemps."
+     "texte": "Aldric s'agenouille devant chaque tombe. C'est le bon moment pour l'approcher."
     },
     {
-     "titre": "Prière des racines",
-     "texte": "Ce qui pousse ici a des oreilles. Marche comme on enterre : lentement."
+     "titre": "Avertissement",
+     "texte": "Les morts entendent les pas. Marche lentement."
     }
    ],
    "prisonnier": {
     "genre": "relique",
-    "nom": "Anneau sans nom",
-    "texte": "Il va exactement au doigt de Vaelen."
+    "nom": "Anneau du quatrième gardien",
+    "texte": "Il est resté dans la faille pour sauver les siens."
    },
    "liberation": [
     "capitaine",
@@ -1492,18 +1492,18 @@
    ],
    "documents": [
     {
-     "titre": "Sentence en blanc",
-     "texte": "Kaspar signe avant que le nom soit écrit. Sa cagoule n'a que deux fentes, tournées vers le sol."
+     "titre": "Note d'un soldat",
+     "texte": "Avec sa cagoule, Kaspar ne voit pas ce qui vient d'en haut."
     },
     {
-     "titre": "Liste des absents",
-     "texte": "Tout le hameau y est. Même celui qui l'a écrite."
+     "titre": "Ordre du monstre",
+     "texte": "Trouvez les familles cachées. Amenez-moi leurs enfants."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "L'aubergiste",
-    "texte": "Ils ont pendu l'enseigne. Ils disaient que c'était pour s'entraîner."
+    "texte": "Merci. Ils voulaient savoir où sont les enfants. Je n'ai rien dit."
    },
    "liberation": [
     "capitaine",
@@ -1746,18 +1746,18 @@
    ],
    "documents": [
     {
-     "titre": "Relevé impossible",
-     "texte": "Le précipice est plus large de l'intérieur. L'Arpenteur lève les yeux chaque fois que l'aiguille s'arrête."
+     "titre": "Note d'un soldat",
+     "texte": "L'Arpenteur lève les yeux chaque fois que son astrolabe s'arrête."
     },
     {
-     "titre": "Dernière borne",
-     "texte": "Ici finit la carte. On a rayé « ici » et « finit »."
+     "titre": "La route",
+     "texte": "Le monstre a détruit la route, pour que personne ne suive les enfants."
     }
    ],
    "prisonnier": {
     "genre": "relique",
-    "nom": "Aiguille d'astrolabe",
-    "texte": "Elle indique toujours l'endroit que l'on vient de quitter."
+    "nom": "Boussole cassée",
+    "texte": "Elle montre la direction de la Citadelle."
    },
    "liberation": [
     "capitaine",
@@ -1974,17 +1974,17 @@
    "documents": [
     {
      "titre": "Journal de forge",
-     "texte": "Brannoc fixe le métal blanc sans verre fumé. Il ne distingue plus une ombre d'un homme."
+     "texte": "À force de fixer le feu, Brannoc ne voit plus dans l'ombre."
     },
     {
      "titre": "Consigne du brasier",
-     "texte": "Celui qui l'allume ferme la herse derrière lui. Il n'y a pas d'exception."
+     "texte": "Si le brasier s'allume, on ferme la herse."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "Une forgeronne",
-    "texte": "C'est moi qui ai trempé leurs lames. Mal, exprès."
+    "texte": "Merci. J'ai raté leurs épées exprès. Elles casseront vite."
    },
    "liberation": [
     "capitaine",
@@ -2203,17 +2203,17 @@
    "documents": [
     {
      "titre": "Veille des coulées",
-     "texte": "Ysolde compte les bulles. Elle dit que la lave la prévient toujours. Les corniches, elle les laisse aux corbeaux."
+     "texte": "Ysolde surveille la lave. Elle ne regarde jamais les corniches."
     },
     {
-     "titre": "Impôt de cendre",
-     "texte": "Une poignée par foyer. Ceux qui n'ont plus de foyer paient double."
+     "titre": "Ordre d'Ysolde",
+     "texte": "Tout le monde travaille. Celui qui s'arrête sera puni."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "Un porteur d'eau",
-    "texte": "De l'eau, ici. Ils ont trouvé ça suspect."
+    "texte": "Merci. J'apportais de l'eau à ceux qui travaillent. Ils m'ont enfermé."
    },
    "liberation": [
     "capitaine",
@@ -2446,17 +2446,17 @@
    "documents": [
     {
      "titre": "Livre de bord",
-     "texte": "Aucun navire depuis onze ans. Rourke note encore le vent, puis tourne le dos à la brume."
+     "texte": "Quand la brume monte, Rourke tourne le dos au quai."
     },
     {
      "titre": "Manifeste",
-     "texte": "Cargaison : des ancres. Destination : en haut."
+     "texte": "Cargaison : trente enfants. Destination : la Citadelle."
     }
    ],
    "prisonnier": {
     "genre": "relique",
     "nom": "Boussole d'Aeryn",
-    "texte": "L'aiguille pointe vers le ciel."
+    "texte": "Elle montre la route du Grand Pont."
    },
    "liberation": [
     "capitaine",
@@ -2660,13 +2660,13 @@
    "documents": [
     {
      "titre": "Barème du péage",
-     "texte": "Pour un vivant : un souvenir. Pour un mort : le silence. Le Péager recompte toujours deux fois."
+     "texte": "Le Péager compte ses pièces, dos au vide."
     }
    ],
    "prisonnier": {
     "genre": "relique",
-    "nom": "Pièce à une seule face",
-    "texte": "Elle retombe toujours sur ce que l'on craint."
+    "nom": "Pièce du monstre",
+    "texte": "Le monstre payait les soldats avec."
    },
    "liberation": [
     "capitaine",
@@ -2821,17 +2821,17 @@
    "documents": [
     {
      "titre": "Étiquette de la cour",
-     "texte": "Le Chambellan salue le trône toutes les heures. Personne n'ose lui dire qu'il est vide."
+     "texte": "Le Chambellan salue longuement le trône, même vide."
     },
     {
-     "titre": "Ordre de minuit",
-     "texte": "« Fermez. Même si c'est moi. » La signature a été découpée au couteau."
+     "titre": "Note du monstre",
+     "texte": "La petite Élia a la lumière la plus forte. Gardez-la près de moi."
     }
    ],
    "prisonnier": {
     "genre": "prisonnier",
     "nom": "La gardienne des lanternes",
-    "texte": "Ils ont retourné toutes les lumières. Je suis la seule à l'avoir remarqué."
+    "texte": "Merci. J'apporte à manger aux enfants. Ta fille va bien. Dépêche-toi."
    },
    "liberation": [
     "capitaine",

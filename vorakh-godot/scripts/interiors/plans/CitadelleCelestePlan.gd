@@ -157,7 +157,7 @@ func _nave(b: InteriorBuilder) -> void:
 
 func anchors() -> Array[Dictionary]:
 	return [
-		{ "id": "observateur", "pos": Vector3(0, 0.4, END + 5.0), "yaw": 0.0, "label": "Regarder l'Observateur", "look": "being", "kind": "observateur", "accent": VIOLET },
+		{ "id": "observateur", "pos": Vector3(0, 0.4, END + 5.0), "yaw": 0.0, "label": "Parler au monstre", "look": "being", "kind": "observateur", "accent": VIOLET },
 		{ "id": "ombre_sage_a", "pos": Vector3(-3.4, 0, F - 9.0), "yaw": 0.0, "label": "Observer l'ombre", "look": "shadow", "accent": VIOLET },
 		{ "id": "ombre_libre", "pos": Vector3(3.2, 0, F - 14.0), "yaw": PI, "label": "Observer l'ombre", "look": "shadow", "accent": VIOLET },
 		{ "id": "ombre_sage_b", "pos": Vector3(-2.6, 0, F - 18.4), "yaw": 0.0, "label": "Observer l'ombre", "look": "shadow", "accent": VIOLET },
@@ -165,7 +165,25 @@ func anchors() -> Array[Dictionary]:
 	]
 
 
-func apply(room: InteriorBase, _state: QuestData.State, step: int, choice: StringName, _animated: bool) -> void:
+func apply(room: InteriorBase, _state: QuestData.State, step: int, choice: StringName, animated: bool) -> void:
 	var big := room.piece(&"grande_lumiere") as OmniLight3D
 	big.light_color = Color(1.0, 0.86, 0.62) if choice in [&"refuser", &"partager"] else Color(0.85, 0.66, 1.0)
 	big.light_energy = 9.0 + step * 2.0
+	if choice == &"" or room.has_node(^"Elia"):
+		return
+	# la fin : le monstre se défait, Élia sort de la lumière
+	var girl := Elia.new()
+	girl.name = "Elia"
+	girl.position = Vector3(0.9, 0.4, END + 6.4)
+	room.add_child(girl)
+	for a: InteractableAnchor in room.find_children("*", "InteractableAnchor", true, false):
+		if a.anchor_id != &"observateur":
+			continue
+		if animated:
+			girl.scale = Vector3.ONE * 0.01
+			var t := room.create_tween()
+			t.tween_property(a, ^"scale", Vector3(0.05, 1.6, 0.05), 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.parallel().tween_property(girl, ^"scale", Vector3.ONE, 0.8).set_delay(1.6)
+			t.tween_property(a, ^"position:y", -60.0, 0.0)
+		else:
+			a.position.y = -60.0

@@ -1,34 +1,34 @@
 {
   "camps": {
-    "passeurs": { "nom": "Les Passeurs", "effet": "Leurs remèdes te suivent : tes blessures se ferment plus vite." },
-    "garnison": { "nom": "La Garnison", "effet": "Les gardes hésitent avant de te reconnaître." },
-    "seuil": { "nom": "Ceux du Seuil", "effet": "Les spectres mettent plus longtemps à te voir." }
+    "passeurs": { "nom": "Les Passeurs", "effet": "Tu guéris plus vite." },
+    "garnison": { "nom": "La Garnison", "effet": "Les gardes te repèrent moins vite." },
+    "seuil": { "nom": "Les Spectres libres", "effet": "Les spectres te repèrent moins vite." }
   },
   "seuil_alliance": 2,
   "reglages": { "ecoute_m": 9.5, "trop_pres_m": 4.0, "ideal_max_m": 17.0, "perdue_m": 30.0, "perdue_s": 9.0, "attente_escorte_m": 9.0, "foule_rayon_m": 2.3, "xp": 20 },
   "missions": {
     "m1_messager": {
-      "titre": "L'ombre du messager", "lieu": "cite_neige", "acte": 2, "apres": "", "genre": "filature", "repli": "poursuite",
+      "titre": "L'espion", "lieu": "cite_neige", "acte": 2, "apres": "", "genre": "filature", "repli": "poursuite",
       "donneur": { "nom": "Isaure", "corps": "duelliste", "teinte": "c8d2ff", "pos": [-8.6, 0.1, -6.4], "regard": [0, -8] },
-      "offre": "L'homme au manteau gris, sous l'arche. Il s'appelle Corvin. Suis-le de loin, je dois savoir à qui il parle.",
+      "offre": "L'homme au manteau gris s'appelle Corvin. Je crois qu'il nous trahit. Suis-le de loin, et découvre à qui il parle.",
       "consigne": "Suis Corvin sans te faire voir",
       "cible": { "nom": "Corvin", "corps": "alchimiste", "teinte": "b8b8c8", "allure": 1.75, "vue": 13.0 },
       "etapes": [
-        { "pos": [0.4, 0.1, -6.6], "arret": 2.5, "dit": "Personne derrière. Il n'y a jamais personne derrière." },
-        { "pos": [3.4, 0.1, -12.4], "arret": 4.5, "retourne": true, "dit": "Du pain noir, deux pièces. Lise aurait préféré le blanc." },
-        { "pos": [1.6, 0.1, -20.4], "arret": 2.0, "dit": "Quarante noms. Quarante. Je ne les ai pas lus, je n'ai fait que les compter." },
-        { "pos": [-2.0, 4.1, -28.4], "arret": 4.5, "retourne": true, "dit": "Qui est là ? ... Le vent. Encore le vent." },
-        { "pos": [-6.4, 4.1, -33.4], "arret": 2.5, "dit": "Il a promis. Il ouvrira la porte, et elle sera derrière." }
+        { "pos": [0.4, 0.1, -6.6], "arret": 2.5, "dit": "Personne ne me suit. Bien." },
+        { "pos": [3.4, 0.1, -12.4], "arret": 4.5, "retourne": true, "dit": "Du pain pour Lise. Elle aura faim, quand elle rentrera." },
+        { "pos": [1.6, 0.1, -20.4], "arret": 2.0, "dit": "Quarante familles sur cette liste. Pardonnez-moi." },
+        { "pos": [-2.0, 4.1, -28.4], "arret": 4.5, "retourne": true, "dit": "Qui est là ? ... Ce n'est que le vent." },
+        { "pos": [-6.4, 4.1, -33.4], "arret": 2.5, "dit": "Il a promis de me rendre ma fille. Il a promis." }
       ],
       "rencontre": {
         "pos": [-6.2, 4.1, -38.4], "consigne": "Écoute la rencontre sans te montrer",
         "autre": { "nom": "Le sergent Odran", "corps": "avantgarde", "teinte": "a8a49c", "pos": [-4.4, 4.1, -39.6] },
         "paroles": [
           ["Odran", "La liste."],
-          ["Corvin", "Tous ceux que les passeurs cachent au Hameau. Comme convenu."],
-          ["Odran", "La Brèche se nourrit d'eux. Je coupe ce qui la nourrit, c'est tout."],
-          ["Corvin", "Vous aviez dit que vous les déplaceriez."],
-          ["Odran", "Et toi que tu ne poserais pas de question. Tiens, ta clé du Seuil. Va voir ta fille."]
+          ["Corvin", "Toutes les familles cachées au Hameau. Et leurs enfants."],
+          ["Odran", "Bien. Le monstre veut d'autres enfants."],
+          ["Corvin", "Et ma fille ? Vous aviez promis de me rendre Lise."],
+          ["Odran", "Quand il aura ce qu'il veut. Pas avant."]
         ]
       },
       "fuite": [[-2.0, 4.1, -28.6], [-2.0, 0.1, -17.4], [9.0, 0.1, -24.4], [16.0, 0.1, -40.0], [21.5, 0.1, -52.0]],
@@ -39,75 +39,75 @@
       ],
       "hauts": { "texte": "La corniche des charpentiers longe la rue, à l'ouest du marché.", "marches": [[[-9.2, 0, -8.6], [-9.2, 4.6, -14.6]], [[-9.2, 4.6, -20.0], [-9.2, 7.0, -23.6]]], "planches": [[[-9.2, 4.6, -14.6], [-9.2, 4.6, -20.0]], [[-9.2, 7.0, -23.6], [-10.4, 7.0, -28.0]], [[-10.4, 7.0, -28.0], [-10.4, 7.0, -38.2]]] },
       "indices": [
-        { "id": "ruban", "pos": [6.0, 0.1, -17.2], "titre": "Un ruban d'enfant", "texte": "Gelé dans la rigole, sous l'étal. Un nom brodé : Lise. Il sort d'une poche qu'on a trop fouillée." },
-        { "id": "traces", "pos": [-5.8, 4.1, -28.6], "titre": "Des traces de bottes ferrées", "texte": "Des clous de garnison, une seule paire, toujours le même trajet. Il vient ici chaque soir." }
+        { "id": "ruban", "pos": [6.0, 0.1, -17.2], "titre": "Un ruban de petite fille", "texte": "Un nom est brodé dessus : Lise. C'est la fille de Corvin." },
+        { "id": "traces", "pos": [-5.8, 4.1, -28.6], "titre": "Des traces de bottes ferrées", "texte": "Un soldat vient ici chaque soir. Corvin travaille avec lui." }
       ],
       "decision": {
-        "ecoute": "Odran a la liste des cachés du Hameau. Corvin a une clé du Seuil. Personne ne t'a vu.",
-        "attrape": "Corvin est à terre, la liste dans la main. « Ma fille est de l'autre côté. Je n'ai rien demandé d'autre. »",
-        "mort": "Corvin ne parlera plus. La liste est dans sa manche, avec le dessin d'une enfant.",
+        "ecoute": "Corvin livre les familles aux soldats, pour revoir sa fille Lise.",
+        "attrape": "Corvin est à terre, la liste dans la main. « Le monstre a pris ma fille. Comme la tienne. »",
+        "mort": "Corvin est mort. Il avait la liste, et le dessin d'une petite fille.",
         "options": [
-          { "id": "prevenir", "texte": "Prévenir Isaure : le Hameau est vendu", "camps": { "passeurs": 2 }, "suite": "Isaure lit les noms jusqu'au bout. « On les déplace cette nuit. Viens avec moi. »" },
-          { "id": "marchander", "texte": "Rendre la liste à Odran, et garder le silence", "camps": { "garnison": 2, "passeurs": -1 }, "suite": "Odran range la liste. « Je saurai m'en souvenir. Eux aussi, sans doute. »" },
-          { "id": "laisser_filer", "texte": "Laisser Corvin rejoindre le Seuil", "camps": { "seuil": 2 }, "sauf": ["mort"], "suite": "Corvin s'éloigne sans courir. Quelque chose, très loin, lui répond." },
-          { "id": "ruban", "texte": "Rendre à Corvin le ruban de Lise", "camps": { "seuil": 1, "passeurs": 1 }, "sauf": ["mort"], "indice": "ruban", "suite": "Il le reconnaît avant de le toucher. Il te donne la liste sans que tu la demandes." }
+          { "id": "prevenir", "texte": "Prévenir Isaure", "camps": { "passeurs": 2 }, "suite": "« Il faut cacher les familles cette nuit. Viens avec moi. »" },
+          { "id": "marchander", "texte": "Donner la liste aux soldats", "camps": { "garnison": 2, "passeurs": -1 }, "suite": "« Bon choix, chevalier. Les soldats s'en souviendront. »" },
+          { "id": "laisser_filer", "texte": "Laisser partir Corvin", "camps": { "seuil": 2 }, "sauf": ["mort"], "suite": "Corvin part chercher sa fille. Les spectres le laissent passer." },
+          { "id": "ruban", "texte": "Lui promettre de sauver Lise aussi", "camps": { "seuil": 1, "passeurs": 1 }, "sauf": ["mort"], "indice": "ruban", "suite": "Tu lui rends son ruban. Il pleure, et te donne la liste." }
         ]
       }
     },
     "m2_marche": {
       "titre": "Marche avec moi", "lieu": "hameau", "acte": 3, "apres": "m1_messager", "genre": "escorte",
       "donneur": { "nom": "Isaure", "corps": "duelliste", "teinte": "c8d2ff", "pos": [-1.6, 0.1, -10.2], "regard": [0, -6] },
-      "offre": "La chapelle est au fond. Marche avec moi, et ne cours pas : ici, ce qui court est suivi.",
+      "offre": "Quarante familles attendent à la chapelle. Accompagne-moi, et marche doucement : les spectres entendent ceux qui courent.",
       "consigne": "Accompagne Isaure jusqu'à la chapelle",
       "cible": { "nom": "Isaure", "corps": "duelliste", "teinte": "c8d2ff", "allure": 2.5, "vue": 0.0 },
       "etapes": [
-        { "pos": [-2.4, 0.1, -14.0], "arret": 0.5, "dit": "Ils étaient quarante au début. Maintenant je compte par familles, c'est plus court." },
-        { "pos": [-4.0, 0.1, -20.6], "arret": 3.0, "dit": "Le puits. On y a descendu les enfants, la nuit de la Brèche. Écoute : il est à sec, et pourtant." },
-        { "pos": [-2.6, 0.1, -27.6], "arret": 1.0, "dit": "Tu ne demandes pas comment je connais cette nuit-là.", "question": {
-          "invite": "Isaure ralentit. Elle attend une réponse.",
+        { "pos": [-2.4, 0.1, -14.0], "arret": 0.5, "dit": "Ces familles ont tout perdu. Il leur reste leurs enfants." },
+        { "pos": [-4.0, 0.1, -20.6], "arret": 3.0, "dit": "Ce puits. J'y ai caché douze enfants, la nuit de l'attaque." },
+        { "pos": [-2.6, 0.1, -27.6], "arret": 1.0, "dit": "Je n'ai pas pu cacher Élia. Je voulais te le dire.", "question": {
+          "invite": "Isaure attend ta réponse.",
           "options": [
-            { "id": "comprendre", "texte": "« Tu y étais. Tu n'as pas à le raconter. »", "camps": { "passeurs": 1 }, "suite": "« Merci. Un jour je le raconterai. Pas ici. »" },
-            { "id": "exiger", "texte": "« Alors dis-le. »", "camps": { "seuil": 1 }, "suite": "« J'ai poussé la porte. De l'autre côté, il y avait quelqu'un. Il tenait une lanterne. »" }
+            { "id": "comprendre", "texte": "« Tu en as sauvé douze. Merci. »", "camps": { "passeurs": 1 }, "suite": "« Et nous sauverons les autres. Je te le jure. »" },
+            { "id": "exiger", "texte": "« Que s'est-il passé ? »", "camps": { "seuil": 1 }, "suite": "« Elle a lâché ma main pour aider un plus petit. C'est là qu'ils l'ont prise. »" }
           ] } },
-        { "pos": [1.6, 0.1, -31.4], "arret": 1.0, "dit": "Stop. Le vent vient de s'arrêter.", "embuscade": [["banshee", [-3.0, 0.1, -35.4]], ["revenant", [6.4, 0.1, -33.4]]] },
-        { "pos": [7.0, 0.1, -36.0], "arret": 1.5, "dit": "Odran dit qu'il faut couper ce qui nourrit la Brèche. Il a raison sur la Brèche." },
-        { "pos": [8.5, 0.1, -40.4], "arret": 0.5, "dit": "On y est. Ne parle pas trop fort, ils dorment." }
+        { "pos": [1.6, 0.1, -31.4], "arret": 1.0, "dit": "Stop. Des spectres.", "embuscade": [["banshee", [-3.0, 0.1, -35.4]], ["revenant", [6.4, 0.1, -33.4]]] },
+        { "pos": [7.0, 0.1, -36.0], "arret": 1.5, "dit": "Le sergent Odran nous cherche. Il a peur du monstre, comme tous les soldats." },
+        { "pos": [8.5, 0.1, -40.4], "arret": 0.5, "dit": "On y est. Doucement, les petits dorment." }
       ],
       "foule": [ { "pos": [6.2, 0.1, -40.6], "gens": ["tisserande", "porteur", "scribe"] } ],
       "indices": [
-        { "id": "berceaux", "pos": [-7.8, 0.1, -20.4], "titre": "Des cordes de berceau", "texte": "Nouées au treuil du puits. On n'a pas jeté les enfants, on les a descendus. Quelqu'un tenait la corde." },
-        { "id": "gant", "pos": [4.0, 0.1, -34.8], "titre": "Un gant brûlé de l'intérieur", "texte": "La paume porte l'empreinte d'un loquet. Le même que celui de la Porte. La main était petite." }
+        { "id": "berceaux", "pos": [-7.8, 0.1, -20.4], "titre": "Des cordes de berceau", "texte": "Attachées au puits. Isaure a descendu les enfants un par un." },
+        { "id": "gant", "pos": [4.0, 0.1, -34.8], "titre": "Un petit gant", "texte": "Un nom est cousu dedans : Élia." }
       ],
       "decision": {
-        "ecoute": "La chapelle est pleine. Ils te regardent tous, et aucun ne demande si tu es vivant.",
+        "ecoute": "Les familles sont en sécurité. Où doivent-elles aller ?",
         "options": [
-          { "id": "route_mines", "texte": "Ouvrir aux familles la route des mines", "camps": { "passeurs": 2 }, "suite": "Isaure compte les têtes à voix basse. Elle recommence, pour être sûre." },
-          { "id": "rester", "texte": "Les garder ici, sous la protection des gardes", "camps": { "garnison": 2, "passeurs": -1 }, "suite": "« Derrière des murs, donc. On verra qui tient la porte. »" },
-          { "id": "verite", "texte": "« C'est toi qui as fermé la porte sur moi. »", "camps": { "passeurs": 1, "seuil": 1 }, "indice": "gant", "suite": "Elle retire son gant. La brûlure a la forme d'un loquet. « Dix fois par nuit, je la rouvre. »" }
+          { "id": "route_mines", "texte": "Les faire fuir par les mines", "camps": { "passeurs": 2 }, "suite": "« Personne ne les trouvera, là-bas. Merci. »" },
+          { "id": "rester", "texte": "Demander aux soldats de les protéger", "camps": { "garnison": 2, "passeurs": -1 }, "suite": "« Des soldats ? J'espère que tu as raison. »" },
+          { "id": "verite", "texte": "« Venez avec moi. Battons-nous ensemble. »", "camps": { "passeurs": 1, "seuil": 1 }, "indice": "gant", "suite": "« Alors je viendrai à la Citadelle. Tu ne seras pas seul. »" }
         ]
       }
     },
     "m3_sergent": {
-      "titre": "Ce que porte le sergent", "lieu": "cite_lave", "acte": 4, "apres": "m2_marche", "genre": "filature", "repli": "combat",
+      "titre": "Le sergent", "lieu": "cite_lave", "acte": 4, "apres": "m2_marche", "genre": "filature", "repli": "combat",
       "donneur": { "nom": "Isaure", "corps": "duelliste", "teinte": "c8d2ff", "pos": [6.2, 0.1, 3.4], "regard": [0, -4] },
-      "offre": "Odran vient d'entrer. Seul, avec de l'huile. Un sergent ne porte jamais son huile lui-même.",
+      "offre": "Voilà le sergent Odran. Il est seul, et il porte de l'huile. Il va brûler le Hameau. Suis-le.",
       "consigne": "Suis Odran à travers la cité",
       "cible": { "nom": "Le sergent Odran", "corps": "avantgarde", "teinte": "a8a49c", "allure": 1.9, "vue": 14.0 },
       "etapes": [
-        { "pos": [0.0, 0.1, -5.0], "arret": 1.5, "dit": "Douze outres. Une par toit." },
-        { "pos": [0.2, 0.1, -18.0], "arret": 4.0, "retourne": true, "dit": "Halte. ... Non. Des pas dans ma tête, comme d'habitude." },
-        { "pos": [-3.0, 0.1, -30.6], "arret": 3.0, "dit": "Mon frère dort au troisième toit. Je commencerai par celui-là. Après, je pourrai faire les autres." },
-        { "pos": [1.6, 0.1, -36.6], "arret": 4.0, "retourne": true, "dit": "Je sais ce que je fais. Je sais ce que je fais." }
+        { "pos": [0.0, 0.1, -5.0], "arret": 1.5, "dit": "Assez d'huile pour tout le Hameau." },
+        { "pos": [0.2, 0.1, -18.0], "arret": 4.0, "retourne": true, "dit": "Halte ! ... Non. Il n'y a personne." },
+        { "pos": [-3.0, 0.1, -30.6], "arret": 3.0, "dit": "Mon frère Teos habite là-bas. Je ne peux pas faire ça." },
+        { "pos": [1.6, 0.1, -36.6], "arret": 4.0, "retourne": true, "dit": "Si je refuse, le monstre nous tuera tous." }
       ],
       "rencontre": {
         "pos": [0.8, 0.1, -41.0], "consigne": "Écoute Odran et Corvin",
         "autre": { "nom": "Corvin", "corps": "alchimiste", "teinte": "b8b8c8", "pos": [-1.2, 0.1, -40.4] },
         "paroles": [
-          ["Odran", "Ce soir. Le Hameau brûle, la Brèche se referme, on n'en parle plus."],
-          ["Corvin", "Elle ne se nourrit pas des vivants. Elle se nourrit de ceux qu'on laisse derrière."],
-          ["Odran", "Alors trouve-moi une autre idée. J'en cherche une depuis dix ans."],
-          ["Corvin", "Le veilleur. Il tient seul. Personne ne tient seul, sergent, vous le savez."],
-          ["Odran", "Si quelqu'un venait me relever, je crois que je poserais cette huile."]
+          ["Odran", "Le monstre veut que je brûle le Hameau. Ce soir."],
+          ["Corvin", "Il y a des enfants là-bas, sergent."],
+          ["Odran", "Je sais. Mon frère y habite. Mais si je dis non, il nous tuera."],
+          ["Corvin", "Le chevalier Vaelen se bat contre lui. Aidez-le."],
+          ["Odran", "S'il venait me parler, je poserais cette huile."]
         ]
       },
       "gardes": [[-4.6, 0.1, -43.6], [4.4, 0.1, -43.6]],
@@ -117,17 +117,17 @@
       ],
       "hauts": { "texte": "Les passerelles des forgerons courent à l'est de la rue.", "marches": [[[6.7, 0, -21.0], [6.7, 4.4, -26.8]]], "planches": [[[6.7, 4.4, -26.8], [6.7, 4.4, -41.6]]] },
       "indices": [
-        { "id": "outre", "pos": [2.6, 0.1, -21.4], "titre": "Une outre percée", "texte": "L'huile a coulé goutte à goutte jusqu'ici. Le bouchon a été ouvert exprès, puis refermé. Il hésite." },
-        { "id": "medaille", "pos": [-5.0, 0.1, -31.6], "titre": "Deux médailles de garde", "texte": "Même nom, deux prénoms. Odran et Teos. L'une est polie par les doigts." }
+        { "id": "outre", "pos": [2.6, 0.1, -21.4], "titre": "Une outre percée", "texte": "Il a vidé une partie de l'huile exprès. Il hésite." },
+        { "id": "medaille", "pos": [-5.0, 0.1, -31.6], "titre": "Deux médailles de garde", "texte": "Odran et Teos. Deux frères." }
       ],
       "decision": {
-        "ecoute": "L'huile est posée entre eux. Odran attend quelque chose qui n'arrive pas.",
-        "attrape": "Odran lâche son arme. « Vas-y. Au moins ce sera quelqu'un d'autre qui décidera. »",
-        "mort": "Odran est tombé sur ses outres. Rien ne brûlera ce soir. Teos l'apprendra demain.",
+        "ecoute": "Odran ne veut pas brûler le Hameau. Il a peur du monstre.",
+        "attrape": "Odran lâche son arme. « Je ne voulais pas le faire. »",
+        "mort": "Odran est mort. Le Hameau ne brûlera pas.",
         "options": [
-          { "id": "releve", "texte": "« Je viens te relever, sergent. »", "camps": { "garnison": 2, "passeurs": 1 }, "sauf": ["mort"], "paroles": 4, "suite": "Il pose l'huile. Il lui faut un long moment pour ouvrir la main." },
-          { "id": "denoncer", "texte": "Livrer Odran aux passeurs", "camps": { "passeurs": 2, "garnison": -2 }, "suite": "Isaure prend les outres. « Le Hameau dormira. Lui, je ne sais pas. »" },
-          { "id": "seuil", "texte": "Laisser Corvin parler jusqu'au bout", "camps": { "seuil": 2 }, "suite": "Corvin parle longtemps. À la fin, la faille a une couleur de plus." }
+          { "id": "releve", "texte": "« Bats-toi avec moi, sergent. »", "camps": { "garnison": 2, "passeurs": 1 }, "sauf": ["mort"], "paroles": 4, "suite": "Il pose l'huile. « Mes hommes te suivront. »" },
+          { "id": "denoncer", "texte": "Livrer Odran à Isaure", "camps": { "passeurs": 2, "garnison": -2 }, "suite": "« Le Hameau est sauvé. Nous le jugerons plus tard. »" },
+          { "id": "seuil", "texte": "Laisser Corvin le convaincre", "camps": { "seuil": 2 }, "suite": "Odran s'en va. Les spectres du Hameau s'apaisent." }
         ]
       }
     }

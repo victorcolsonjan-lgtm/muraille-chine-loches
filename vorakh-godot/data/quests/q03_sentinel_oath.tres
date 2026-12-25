@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cut4x")
 id = &"q03_sentinel_oath"
-title = "Le serment des sentinelles"
+title = "Le traître"
 monument_id = &"porte_statues"
 giver = "Capitaine Alaric"
 giver_kind = "horloge"
@@ -14,63 +14,62 @@ act = 2
 required_level = 3
 required_quests = Array[StringName]([&"q01_cathedral_choir", &"q02_beacon_oil"])
 xp_reward = 200
-memory = "la parole"
-synopsis = "« L'ordre était signé. J'ai obéi. Regarde mes statues, trouve leur blason, et dis-moi si j'ai eu tort. »"
-campaign_link = "Alaric a fermé la porte sur Vaelen. Il protège l'auteur de l'ordre, et Vaelen croit que c'est un lâche."
+synopsis = "« Oui, c'est moi. Le monstre allait tuer toute la ville. Il voulait les enfants, alors j'ai ouvert la porte. Trouve mon blason, et juge-moi. »"
+campaign_link = "Alaric, l'ami de Vaelen, a livré les enfants pour sauver la ville."
 trigger_anchor = &"alaric"
 steps = Array[Dictionary]([{
-"hint": "Une statue de chaque côté de l'entrée.",
+"hint": "Une de chaque côté de l'entrée.",
 "id": "statues",
 "notes": {
-&"statue_est": "Le visage a été martelé. Dessous, on lit encore : « le Loup baisse les yeux ».",
-&"statue_ouest": "Sur l'écu : trois crocs, et un creux de la taille d'une main. « Celui qui est resté dehors. »"
+&"statue_est": "Le visage d'Alaric. Quelqu'un l'a frappé au marteau.",
+&"statue_ouest": "Un loup est gravé sur le bouclier."
 },
 "targets": [&"statue_ouest", &"statue_est"],
 "text": "Examine les deux statues",
 "type": "collect"
 }, {
-"hint": "La tour de gauche. Les statues ont décrit l'animal.",
+"hint": "Il est dans la tour de gauche.",
 "id": "blason",
 "notes": {
-&"blason_loup": "Le Loup, les yeux baissés. Au dos, un prénom gratté : le tien."
+&"blason_loup": "Le loup. C'est le blason d'Alaric."
 },
 "targets": [&"blason_loup"],
-"text": "Trouve le blason",
+"text": "Trouve le blason du loup",
 "type": "collect",
 "wrong": {
-&"blason_corbeau": "Un corbeau, bec ouvert. Il a crié, puis il est entré.",
-&"blason_ours": "Un ours, tête haute. Celui-là est entré le premier."
+&"blason_corbeau": "Un corbeau. Ce n'est pas le bon.",
+&"blason_ours": "Un ours. Ce n'est pas le bon."
 }
 }, {
 "hint": "Le registre est ouvert devant la grande niche.",
 "id": "serment",
 "options": [{
 "id": "sceller",
-"label": "Sceller le serment",
-"result": "La sentinelle abaisse son épée. La porte du nord s'ouvre, et te compte."
+"label": "Ne pas lui pardonner",
+"result": "Alaric baisse la tête et t'ouvre la porte."
 }, {
 "id": "briser",
-"label": "Briser le serment",
-"result": "Le registre se fend. La porte du nord s'ouvre, et ne se refermera plus."
+"label": "Lui pardonner",
+"result": "Alaric pleure, et t'ouvre la porte."
 }],
 "targets": [&"registre_serment"],
-"text": "Décide du serment",
+"text": "Juge Alaric",
 "type": "choice"
 }])
 states = {
-"abandoned": "Le balancier ralentit. Il a l'habitude d'attendre.",
-"active": "« Tic. Je t'écoute. Tac. »",
-"before": "Trois lanternes brûlent là où devrait être un visage.",
-"resolved": "« L'ordre portait une signature. Je l'ai découpée. Ne me demande pas pourquoi. »"
+"abandoned": "« Tu reviendras. Tu veux savoir pourquoi. »",
+"active": "« Mon blason est celui du loup. »",
+"before": "« Je savais que tu viendrais, Vaelen. »",
+"resolved": "« La porte du nord est ouverte. Va voir Grum, dans les mines. Les enfants sont passés par là. »"
 }
 rewards = Array[Dictionary]([{
 "id": "sceau_guet",
 "label": "Objet clé : Sceau du Guet",
-"text": "La porte nord s'ouvre sur la Cité des Neiges.",
+"text": "La Cité des Neiges est ouverte.",
 "type": "shortcut"
 }, {
 "id": "lore_portes",
-"label": "Édit des Portes Fermées",
-"text": "« À minuit, on ferme. Quel que soit le nom de celui qui frappe. » Le bas de la page a été découpé.",
+"label": "Marché d'Alaric",
+"text": "« Les enfants contre la ville. J'ai signé. Que Vaelen me pardonne un jour. »",
 "type": "lore"
 }])

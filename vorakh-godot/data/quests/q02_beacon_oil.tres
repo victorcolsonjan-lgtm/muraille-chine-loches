@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_raud8")
 id = &"q02_beacon_oil"
-title = "La dernière huile du guetteur"
+title = "La tour de guet"
 monument_id = &"tour_balise"
 giver = "Eldrin l'Éclaireur"
 giver_kind = "porteur"
@@ -14,64 +14,63 @@ act = 1
 required_level = 2
 required_quests = Array[StringName]([&"q01_cathedral_choir"])
 xp_reward = 150
-memory = "la lumière"
-synopsis = "« On a scié l'escalier derrière toi. Regarde le bois. Puis trouve la dernière résine. »"
-campaign_link = "Vaelen n'a pas été oublié dehors par hasard : quelqu'un a scié l'escalier de la balise."
+synopsis = "« J'étais de garde, cette nuit-là. Quelqu'un a scié mon échafaudage pour m'empêcher de donner l'alerte. Regarde le bois, puis monte à la balise. »"
+campaign_link = "Quelqu'un a ouvert la porte au monstre. Eldrin l'a vu : c'est le capitaine Alaric."
 trigger_anchor = &"eldrin"
 steps = Array[Dictionary]([{
 "hint": "Le pied, le garde-corps et le bout du plancher, à droite de la tour.",
 "id": "echafaudage",
 "notes": {
-&"poteau_bout": "Des ongles dans le garde-corps. Et ton blason, gravé à l'envers.",
-&"poteau_corde": "La corde est neuve. Le nœud est le tien.",
-&"poteau_pied": "Le bois est scié à moitié, de l'intérieur. Quelqu'un ne voulait pas qu'on descende."
+&"poteau_bout": "Un bouton d'uniforme. Celui d'un capitaine.",
+&"poteau_corde": "La corde a été coupée au couteau.",
+&"poteau_pied": "Le bois a été scié."
 },
 "targets": [&"poteau_pied", &"poteau_corde", &"poteau_bout"],
 "text": "Examine l'échafaudage",
 "type": "collect"
 }, {
-"hint": "Trois fioles dans les étages. La bonne résine coule encore.",
+"hint": "Trois fioles dans les étages. Prends celle qui coule encore.",
 "id": "fiole",
 "notes": {
-&"fiole_claire": "La résine glisse lentement contre le verre. Elle est vivante."
+&"fiole_claire": "Bonne résine. Elle brûlera."
 },
 "targets": [&"fiole_claire"],
 "text": "Trouve la résine",
 "type": "collect",
 "wrong": {
-&"fiole_fendue": "La fiole est fendue. Il ne reste qu'une croûte au fond.",
-&"fiole_trouble": "La résine a gelé en étoile. Elle ne brûlera plus."
+&"fiole_fendue": "Fiole fendue. Elle est vide.",
+&"fiole_trouble": "Résine gelée. Elle ne brûlera pas."
 }
 }, {
-"hint": "La vasque de la balise est sur la terrasse.",
+"hint": "La vasque est sur la terrasse, tout en haut.",
 "id": "balise",
 "options": [{
 "id": "allumer",
 "label": "Rallumer la balise",
-"result": "Le feu prend. Tout en bas, un à un, des volets s'ouvrent."
+"result": "Toute la vallée voit la lumière. Les gens reprennent espoir."
 }, {
 "id": "garder",
-"label": "Garder l'huile pour les fuyards",
-"result": "La tour reste noire. Vingt lanternes vivront une nuit de plus."
+"label": "Donner l'huile aux familles",
+"result": "La tour reste noire, mais vingt familles auront chaud."
 }],
 "targets": [&"vasque"],
-"text": "Décide au sommet",
+"text": "Monte à la balise",
 "type": "choice"
 }])
 states = {
-"abandoned": "Une lanterne s'éteint sur ses branches.",
-"active": "« Ne monte pas par devoir. Monte pour voir. »",
-"before": "Des lanternes se balancent sans vent.",
-"resolved": "« Tu es monté rallumer le feu. Moi, j'ai regardé. »"
+"abandoned": "« Je reste ici, si tu changes d'avis. »",
+"active": "« Regarde l'échafaudage. Puis monte. »",
+"before": "« J'étais là, la nuit où ils ont pris les enfants. »",
+"resolved": "« J'ai vu qui a ouvert la porte au monstre. C'est un homme de chez nous : le capitaine Alaric. »"
 }
 rewards = Array[Dictionary]([{
 "id": "lanternes_economes",
-"label": "Objet clé : Lanternes Économes",
-"text": "Ta lumière devient bleue, et le monte-charge de la tour se débloque.",
+"label": "Objet clé : Lanterne bleue",
+"text": "Ta lumière devient bleue. Le monte-charge de la tour marche.",
 "type": "cosmetic"
 }, {
 "id": "lore_garde",
-"label": "Journal de Garde Nord",
-"text": "« Il est monté seul. La flamme a tenu jusqu'à l'aube. Pas lui. »",
+"label": "Journal d'Eldrin",
+"text": "« Minuit. Le ciel s'est ouvert. Alaric descend vers la porte. Pourquoi l'ouvre-t-il ? »",
 "type": "lore"
 }])

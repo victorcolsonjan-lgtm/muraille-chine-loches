@@ -95,8 +95,8 @@ def ouverture():
     A = [p["a"] for p in P]; E = [p["a"] + p["duree"] for p in P]
     for k, s in enumerate((1.0, 2.1, 3.2)): poser(piste, salle(coup(), 2.8, .5), s, .55 - .06 * k)            # trois coups dans le noir
     poser(piste, salle(cloche()), 4.4, .10)                                                                       # minuit
-    for k in range(4): poser(piste, salle(coup(.8), 2.2, .7), E[3] + .15 + k * .52, .30 - .05 * k)              # au poing, de loin
-    for k in range(3): poser(piste, salle(hache(), 2.6, .5), E[4] + .15 + k * .85, .42 - .04 * k)               # à la hache
+    for k in range(4): poser(piste, salle(coup(.8), 2.2, .7), E[3] + .15 + k * .52, .30 - .05 * k)              # le monstre frappe
+    poser(piste, salle(coup(1.2), 3.2, .8), E[4] + .25, .55)                                                       # la porte se referme sur les enfants
     poser(piste, salle(cloche(73, 11)), E[5] + .3, .10)
     for s in (E[6] - .4,): poser(piste, bruit(5, 200, 1800) * np.clip(np.arange(5 * RATE) / RATE / 1.2, 0, 1) * np.exp(-np.arange(5 * RATE) / RATE * .7), s, .10)  # le brasier prend
     for k in range(8): poser(piste, salle(bruit(.35, 250, 2400) * np.exp(-np.arange(int(.35 * RATE)) / RATE * 16), 1.0, .2), A[7] + .3 + k * .78, .10)            # pas dans la neige

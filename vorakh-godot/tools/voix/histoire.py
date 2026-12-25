@@ -2,64 +2,133 @@
 python3 tools/voix/histoire.py ; puis tools/make_quests.gd, tools/voix/faire_voix.py, tools/make_bible.py"""
 import json, re
 
-# ---- quêtes : ouverture et fin dites à voix haute ; consignes de quelques mots
+# ---- quêtes. L'histoire tient en une phrase : un monstre a pris Élia, la fille de Vaelen ; neuf sceaux ferment la route de la Citadelle.
+# d = dit au début, f = dit à la fin, lien = résumé du carnet, e = (consigne, où chercher), n = ce qu'on trouve, w = fausse piste, o = choix (étiquette, suite), g = gains
 T = {
- "q01_cathedral_choir": ("J'ai avalé leurs visages pour qu'ils ne gèlent pas. J'ai gardé ta voix, aussi. Sonne les trois cloches, du grave au clair.",
-    "Cette voix qui te suit depuis la neige, c'est la tienne. Je te la rends.",
-    ["Sonne les cloches, du grave au clair", "Aligne le prisme", "Rends la partition"], ["Chanter avec les morts", "Brûler la partition"],
-    "Béatrice a gardé la voix de Vaelen : le récit de l'ouverture, c'était lui. Son Église prie le Onzième, à condition qu'il reste mort."),
- "q02_beacon_oil": ("On a scié l'escalier derrière toi. Regarde le bois. Puis trouve la dernière résine.",
-    "Tu es monté rallumer le feu. Moi, j'ai regardé.",
-    ["Examine l'échafaudage", "Trouve la résine", "Décide au sommet"], ["Rallumer la balise", "Garder l'huile pour les fuyards"],
-    "Vaelen n'a pas été oublié dehors par hasard : quelqu'un a scié l'escalier de la balise."),
- "q03_sentinel_oath": ("L'ordre était signé. J'ai obéi. Regarde mes statues, trouve leur blason, et dis-moi si j'ai eu tort.",
-    "L'ordre portait une signature. Je l'ai découpée. Ne me demande pas pourquoi.",
-    ["Examine les deux statues", "Trouve le blason", "Décide du serment"], ["Sceller le serment", "Briser le serment"],
-    "Alaric a fermé la porte sur Vaelen. Il protège l'auteur de l'ordre, et Vaelen croit que c'est un lâche."),
- "q04_mine_echoes": ("En bas, ils creusent encore vers toi. Suis le rail, rapporte trois éclats. Et garde ta hache près de la main.",
-    "Ta page est blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse.",
-    ["Descends au puits", "Prends les trois éclats", "Décide de la galerie"], ["Leur dire que tu es sorti", "Sceller la galerie"],
-    "Les mineurs creusaient pour sauver Vaelen. C'est leur galerie qui a ouvert la Brèche : la bonté a fait plus de dégâts que la peur."),
- "q05_crypt_roots": ("Il y a six piliers. Combien portent un nom ? Compte. Puis rends-leur du feu, loin de la glace.",
-    "Tu te souviens, maintenant. La hache, la porte, le froid. Pardon.",
-    ["Compte les piliers gravés", "Allume deux braseros", "Regarde la fresque"], ["Tout regarder", "Cacher la cinquième silhouette"],
-    "Retournement : celui qui frappait à la porte avec une hache, c'était Vaelen. Il est mort là, et le Sceau tient sur lui."),
- "q06_ruins_surveyor": ("Quarante jambes, et pas une n'ose le vide. Rapporte mon astrolabe. Nous saurons ce que tu pèses.",
-    "Le pont est solide, maintenant. C'est toi qui l'es moins.",
-    ["Passe les hautes arches", "Prends l'astrolabe", "Décide des relevés"], ["Transmettre les relevés", "Effacer les relevés"],
-    "La faille grandit à chaque pas de Vaelen, et à chaque fort libéré : les feux de la Garnison la tenaient vraiment."),
- "q07_cooled_heart": ("J'ai forgé ton remplaçant avant de te pleurer. Ferme la vanne, dans ma cité. Puis prends le cœur qui bat.",
-    "Je l'avais fait à ta taille. Sans les remords.",
-    ["Ferme la vanne", "Prends le cœur qui bat", "Décide du prototype"], ["Détruire le prototype", "Achever le prototype"],
-    "La Garnison a voulu un veilleur qui obéisse sans se souvenir."),
- "q08_sky_anchors": ("Trois visages. Un part, un reste, un ment. Vérifie mes runes, tends l'ancre, et tiens mon journal.",
-    "J'ai vu la faille s'ouvrir. Je n'ai prévenu personne. On ne prévient jamais, ici.",
-    ["Vérifie les trois runes", "Tends l'ancre vers le sud", "Remplis le journal"], ["Écrire la vérité", "Écrire que tout va bien"],
-    "Les Passeurs promettent aux familles un retour qu'ils savent impossible. Aria tenait leurs comptes."),
- "q09_bridge_toll": ("Un coup par mort. Il m'en manque un. Trouve la cloche fêlée. Puis paie, ou passe.",
-    "Le registre dit : fermez, même si c'est moi. C'est ton écriture.",
-    ["Traverse le pont", "Trouve la cloche fêlée", "Paie, ou passe"], ["Donner ton nom", "Passer sans rien dire"],
-    "Second retournement : l'ordre de fermer la porte, c'est Vaelen qui l'a signé avant de monter à la balise."),
- "q10_inverted_lantern": ("Tu nous as tenus debout. Trouve l'ombre qui n'est plus à toi. Retourne la lanterne. Et regarde-nous.",
-    "Voilà. Nous avons fini de regarder.",
-    ["Trouve l'ombre libre", "Retourne la lanterne", "Réponds au regard"], ["Tenir la faille, pour toujours", "Souffler la lanterne", None],
-    "L'Observateur est tout ce que la vallée a refusé de voir, la nuit où l'on a frappé."),
- "s01_weeping_automaton": ("Je gardais les enfants de la taverne. Ils sont partis. Rapporte ce qu'ils ont laissé.",
-    None, ["Reprends trois souvenirs", "Rejoue la berceuse", "Réponds-lui"], ["« Ils ne reviendront pas. »", "« Ils dorment. »"], None),
+ "q01_cathedral_choir": dict(t="Les trois cloches",
+  d="Ta fille est vivante, Vaelen. Je l'ai vue passer. Le monstre l'emmène à la Citadelle. Sonne mes trois cloches : elles briseront un sceau.",
+  f="Le sceau est brisé. Ta fille pleurait, mais elle t'appelait. Elle sait que tu viendras.",
+  avant="« Vaelen ? Approche. J'ai vu ta fille. »", actif="« Les cloches. De la plus grave à la plus claire. »", laisse="« Reviens vite. Élia t'attend. »",
+  lien="Sœur Béatrice a vu Élia vivante. Le monstre l'emmène à la Citadelle.",
+  e=[("Sonne les cloches, du grave au clair", "Deux cloches sont près du chœur. La plus claire est à la tribune : prends l'escalier de la tour gauche."), ("Tourne le prisme vers la rosace", "Le prisme est au chœur. La rosace est au bout de la nef."), ("Rapporte la partition à Béatrice", "Béatrice t'attend au chœur.")],
+  rate="Mauvais ordre. Recommence par la plus grave.",
+  o=[("Chanter pour les disparus", "Toute la cathédrale chante avec toi."), ("Brûler la partition", "Le silence revient.")],
+  g=[("Carillon de Givre", "Tu te déplaces plus vite. La sacristie est ouverte."), ("Lettre de Béatrice", "« J'ai caché douze enfants dans la crypte. Je n'ai pas pu cacher Élia. »")]),
+ "q02_beacon_oil": dict(t="La tour de guet",
+  d="J'étais de garde, cette nuit-là. Quelqu'un a scié mon échafaudage pour m'empêcher de donner l'alerte. Regarde le bois, puis monte à la balise.",
+  f="J'ai vu qui a ouvert la porte au monstre. C'est un homme de chez nous : le capitaine Alaric.",
+  avant="« J'étais là, la nuit où ils ont pris les enfants. »", actif="« Regarde l'échafaudage. Puis monte. »", laisse="« Je reste ici, si tu changes d'avis. »",
+  lien="Quelqu'un a ouvert la porte au monstre. Eldrin l'a vu : c'est le capitaine Alaric.",
+  e=[("Examine l'échafaudage", "Le pied, le garde-corps et le bout du plancher, à droite de la tour."), ("Trouve la résine", "Trois fioles dans les étages. Prends celle qui coule encore."), ("Monte à la balise", "La vasque est sur la terrasse, tout en haut.")],
+  n={"poteau_pied": "Le bois a été scié.", "poteau_corde": "La corde a été coupée au couteau.", "poteau_bout": "Un bouton d'uniforme. Celui d'un capitaine.", "fiole_claire": "Bonne résine. Elle brûlera."},
+  w={"fiole_fendue": "Fiole fendue. Elle est vide.", "fiole_trouble": "Résine gelée. Elle ne brûlera pas."},
+  o=[("Rallumer la balise", "Toute la vallée voit la lumière. Les gens reprennent espoir."), ("Donner l'huile aux familles", "La tour reste noire, mais vingt familles auront chaud.")],
+  g=[("Lanterne bleue", "Ta lumière devient bleue. Le monte-charge de la tour marche."), ("Journal d'Eldrin", "« Minuit. Le ciel s'est ouvert. Alaric descend vers la porte. Pourquoi l'ouvre-t-il ? »")]),
+ "q03_sentinel_oath": dict(t="Le traître",
+  d="Oui, c'est moi. Le monstre allait tuer toute la ville. Il voulait les enfants, alors j'ai ouvert la porte. Trouve mon blason, et juge-moi.",
+  f="La porte du nord est ouverte. Va voir Grum, dans les mines. Les enfants sont passés par là.",
+  avant="« Je savais que tu viendrais, Vaelen. »", actif="« Mon blason est celui du loup. »", laisse="« Tu reviendras. Tu veux savoir pourquoi. »",
+  lien="Alaric, l'ami de Vaelen, a livré les enfants pour sauver la ville.",
+  e=[("Examine les deux statues", "Une de chaque côté de l'entrée."), ("Trouve le blason du loup", "Il est dans la tour de gauche."), ("Juge Alaric", "Le registre est ouvert devant la grande niche.")],
+  n={"statue_ouest": "Un loup est gravé sur le bouclier.", "statue_est": "Le visage d'Alaric. Quelqu'un l'a frappé au marteau.", "blason_loup": "Le loup. C'est le blason d'Alaric."},
+  w={"blason_ours": "Un ours. Ce n'est pas le bon.", "blason_corbeau": "Un corbeau. Ce n'est pas le bon."},
+  o=[("Ne pas lui pardonner", "Alaric baisse la tête et t'ouvre la porte."), ("Lui pardonner", "Alaric pleure, et t'ouvre la porte.")],
+  g=[("Sceau du Guet", "La Cité des Neiges est ouverte."), ("Marché d'Alaric", "« Les enfants contre la ville. J'ai signé. Que Vaelen me pardonne un jour. »")]),
+ "q04_mine_echoes": dict(t="La trace des enfants",
+  d="Les soldats ont fait passer les enfants par mes galeries. Mes mineurs les ont suivis, et la roche est tombée. Rapporte trois cristaux : ils gardent leurs voix.",
+  f="Tu as entendu ? Le monstre ne tue pas les enfants. Il a besoin d'eux. Demande au Voyant pourquoi.",
+  avant="« Tu cherches les enfants ? Moi aussi, je les ai cherchés. »", actif="« Trois cristaux, dans les wagonnets. »", laisse="« Mes mineurs attendront. Ils ont l'habitude. »",
+  lien="Les enfants sont vivants. Le monstre a besoin d'eux.",
+  e=[("Descends au puits", "Suis le rail du bas, sous la passerelle."), ("Prends les trois cristaux", "Un dans chaque wagonnet. Attention aux spectres."), ("Va à la galerie effondrée", "Elle est derrière le puits.")],
+  n={"puits": "Des petites traces de pas. Les enfants sont passés ici.", "eclat_a": "« Les enfants sont vivants… »", "eclat_b": "« Il les emmène à la Citadelle… »", "eclat_c": "« N'aie pas peur, Élia… »"},
+  o=[("Libérer l'âme des mineurs", "Les pioches se taisent. Ils sont en paix."), ("Fermer la galerie", "Plus personne ne se perdra ici.")],
+  g=[("Pioche de Grum", "Tu frappes plus fort. La Crypte, les Ruines et le Hameau sont ouverts."), ("Carnet d'un mineur", "« La petite Élia chante pour calmer les autres. Elle dit que son père arrive. »")]),
+ "q05_crypt_roots": dict(t="Le secret de la faille",
+  d="La faille s'est déjà ouverte, autrefois. Des gardiens l'ont fermée. Compte les piliers qui portent un nom, et je te dirai comment.",
+  f="Le monstre se sert de la lumière des enfants pour garder la faille ouverte. Pour la fermer, un gardien doit prendre leur place.",
+  avant="« Je sais pourquoi il a pris ta fille. »", actif="« Compte les piliers gravés. »", laisse="« La vérité ne bougera pas. Reviens. »",
+  lien="La lumière des enfants garde la faille ouverte. Pour les libérer, quelqu'un doit prendre leur place.",
+  e=[("Compte les piliers gravés", "Fais le tour des piliers, puis réponds à la stèle."), ("Allume deux braseros", "Choisis ceux qui sont loin de la glace."), ("Regarde la fresque", "Le mur du fond s'est ouvert.")],
+  n={"brasero_sud": "Le feu prend.", "brasero_nord": "Le mur du fond s'ouvre."},
+  w={"brasero_glace_o": "Trop près de la glace.", "brasero_glace_e": "Trop près de la glace."},
+  rep={"trois": "Non. Il en manque un.", "quatre": "Quatre gardiens. Et une place vide.", "six": "Non. Deux piliers n'ont pas de nom."},
+  o=[("Regarder jusqu'au bout", "Le dernier gardien était un père, lui aussi."), ("Détourner les yeux", "Tu as déjà compris.")],
+  g=[("Éclat Cristallin", "Tu résistes mieux aux spectres."), ("Prière des gardiens", "« Un seul peut fermer la faille, s'il reste. Plusieurs peuvent la fermer, et rentrer. »")]),
+ "q06_ruins_surveyor": dict(t="La route coupée",
+  d="La route de la Citadelle s'est effondrée. Passe par les hautes arches et rapporte mon astrolabe. Je te trouverai un autre chemin.",
+  f="Il reste un chemin : le Grand Pont, après le port. Mais il te faut une arme contre le monstre. Va voir Ignis.",
+  avant="« Tu vas à la Citadelle ? La route n'existe plus. »", actif="« L'astrolabe est en haut du donjon. »", laisse="« Sans moi, tu tourneras en rond. »",
+  lien="Il reste un seul chemin vers la Citadelle : le Grand Pont.",
+  e=[("Passe les hautes arches", "Un repère sur la deuxième pile, un autre sur le chemin de ronde. Ne t'arrête pas sur les planches."), ("Prends l'astrolabe", "Au dernier étage du donjon."), ("Retourne voir l'Érudit", "Il attend sur l'esplanade.")],
+  n={"repere_pile": "Premier repère trouvé.", "repere_ronde": "Second repère trouvé.", "astrolabe": "Tu as l'astrolabe."},
+  o=[("Donner la carte à tous", "Les familles pourront fuir par ce chemin."), ("Garder la carte secrète", "Les soldats ne la trouveront pas.")],
+  g=[("Compas d'Altitude", "Un pont solide rejoint les arches. La route des laves est ouverte."), ("Carte de l'Érudit", "« Du port au Grand Pont, du Grand Pont à la Citadelle. Il n'y a pas d'autre route. »")]),
+ "q07_cooled_heart": dict(t="Une arme contre lui",
+  d="Aucune lame ne blesse ce monstre. Mais je peux changer la tienne. Ferme la vanne de lave, puis prends le cœur qui bat encore.",
+  f="Voilà. Ta lame brûle, maintenant. Même lui, il la sentira.",
+  avant="« Avec cette lame, tu ne lui feras rien. »", actif="« La vanne est dans la Cité des Laves. »", laisse="« Mon feu reste allumé. »",
+  lien="Ignis a forgé une lame de feu. Elle peut blesser le monstre.",
+  e=[("Ferme la vanne", "Dans la Cité des Laves, sur la porte du pont. Aiguille en bas."), ("Prends le cœur qui bat", "Trois noyaux au fond de la halle. Un seul bat."), ("Décide du soldat de métal", "Il est au centre du foyer.")],
+  n={"noyau_tiede": "Celui-ci bat encore."}, w={"vanne_ouest": "Ce n'est pas la bonne vanne.", "vanne_est": "Ce n'est pas la bonne vanne.", "noyau_froid": "Celui-ci est mort.", "noyau_brulant": "Celui-ci est trop chaud."},
+  o=[("Détruire le soldat du monstre", "Il ne servira jamais le monstre."), ("Le finir, pour nous", "Un soldat de métal se lève. Il est de ton côté.")],
+  g=[("Gantelet de Cendre", "Ta lame brûle les spectres. La route du port est ouverte."), ("Commande du monstre", "« Forge-moi des soldats qui n'ont pas peur. » Ignis a répondu non, et a perdu un œil.")]),
+ "q08_sky_anchors": dict(t="Le bateau des enfants",
+  d="Je connais la route du Grand Pont. Mais les chaînes de l'île vont lâcher. Vérifie mes trois runes, et tends l'ancre vers le sud.",
+  f="La route du pont est libre. C'est mon bateau qui a emmené les enfants. J'avais peur. Ramène-les, je t'en prie.",
+  avant="« Je sais où mène ce pont. »", actif="« Trois runes bleues. Puis l'ancre, vers le sud. »", laisse="« Je comprends que tu m'en veuilles. »",
+  lien="Aria a transporté les enfants, de force. Elle ouvre la route du pont.",
+  e=[("Vérifie les trois runes", "Au bord nord, près de l'église et au-dessus des quais."), ("Tends l'ancre vers le sud", "Aiguille en bas."), ("Remplis le journal d'Aria", "Il est ouvert sur le quai.")],
+  n={"rune_nord": "La rune tient.", "rune_eglise": "La rune tient encore.", "rune_quai": "La rune est réparée."},
+  o=[("Écrire toute la vérité", "Aria signe sous tes mots."), ("Cacher sa faute", "Aria te remercie à voix basse.")],
+  g=[("Boussole d'Éther", "Le Grand Pont est ouvert."), ("Liste des passagers", "« Trente enfants. Lise, Tom, Anna, Élia. Que quelqu'un vienne les chercher. »")]),
+ "q09_bridge_toll": dict(t="Le Grand Pont",
+  d="La Citadelle est au bout de ce pont. Les spectres le gardent. Traverse, trouve la cloche fêlée, et la porte s'ouvrira.",
+  f="C'était le dernier sceau. Le soir, j'entends chanter ta fille. Elle est tout en haut. Va.",
+  avant="« Tu es le père de la petite qui chante ? »", actif="« Traverse. Trouve la cloche fêlée. »", laisse="« Elle chante encore. Ne tarde pas. »",
+  lien="Le dernier sceau est brisé. Élia est en haut de la Citadelle.",
+  e=[("Traverse le pont", "Les spectres tiennent le milieu. Cours, ou frappe."), ("Trouve la cloche fêlée", "Sonne les trois cloches. La fêlée sonne faux."), ("Ouvre la porte de la Citadelle", "Le péage est devant la porte sud.")],
+  n={"borne_centrale": "Tu as passé le milieu du pont.", "cloche_felee": "Elle sonne faux. C'est elle."}, w={"cloche_juste_a": "Elle sonne juste. Ce n'est pas elle.", "cloche_juste_b": "Elle sonne juste. Ce n'est pas elle."},
+  o=[("Payer pour les suivants", "Après toi, tout le monde passera."), ("Passer sans payer", "La porte s'ouvre quand même.")],
+  g=[("Jeton de passage", "La Citadelle Céleste est ouverte."), ("Chanson d'Élia", "« Papa a des cornes sur son casque. Papa n'a peur de personne. Papa vient me chercher. »")]),
+ "q10_inverted_lantern": dict(t="Sauver Élia",
+  d="Tu veux ta fille, chevalier ? Elle est dans ma lanterne. Trouve son ombre, retourne la lanterne, et viens me parler du prix.",
+  f="Alors c'est ton choix. Reprends ton enfant.",
+  avant="« Je t'attendais, père. »", actif="« Trouve son ombre. »", laisse="« Tu abandonnes déjà ta fille ? »",
+  lien="Élia est libre.",
+  e=[("Trouve l'ombre d'Élia", "Trois ombres au sol. Celle d'Élia marche vers la lumière."), ("Retourne la lanterne", "La flamme doit brûler vers le bas."), ("Affronte le monstre", "Il attend sous la rosace.")],
+  n={"ombre_libre": "C'est elle. C'est Élia."}, w={"ombre_sage_a": "Ce n'est pas elle.", "ombre_sage_b": "Ce n'est pas elle."},
+  o=[("Prendre la place d'Élia", "« Papa ? » Élia sort de la lumière. Tu y entres."), ("Briser la lanterne et fuir avec elle", "La lanterne éclate. Tu serres ta fille contre toi."), ("Fermer la faille tous ensemble", "Isaure, Corvin, Odran : ils sont tous venus.")],
+  g=[("Œil du monstre", "Il ne regardera plus personne."), ("Mot d'Élia", "« Je savais que tu viendrais. »")]),
+ "s01_weeping_automaton": dict(t="Les jouets perdus",
+  d="Je gardais les enfants du village. Le monstre les a pris. Rapporte leurs trois jouets, et joue leur berceuse.",
+  f="Merci. Ramène-les, chevalier. Je laisse la lumière allumée.",
+  avant="Il pleure. Ses mains tiennent une petite chaussure.", actif="« Trois jouets. Et leur berceuse. »", laisse="Il se remet à pleurer.",
+  lien="L'automate attend le retour des enfants du village.",
+  e=[("Rapporte trois jouets", "Un dans la grande salle, un à la cave, un à l'étage."), ("Joue la berceuse", "Petit gong, moyen, puis grand."), ("Réponds à l'automate", "Il attend près du puits.")],
+  rate="Fausse note. Recommence par le plus petit.",
+  n={"jouet_salle": "Un cheval de bois.", "jouet_cave": "Une poupée.", "jouet_etage": "Un dessin : une petite fille, et un chevalier à cornes."},
+  o=[("« Je vais les ramener. »", "Il cesse de pleurer."), ("« Ils dorment. »", "« Alors je ne ferai pas de bruit. »")],
+  g=[("Ressort de l'automate", "Tu guéris plus vite."), ("Dessin d'Élia", "« Mon papa et moi. »")]),
 }
 P = "tools/make_quests.gd"; src = open(P).read(); cut = src.index("	return [") + 8
 Q = json.loads(re.sub(r",(\s*[\]}])", r"\1", src[cut:].strip()))
-for q in Q:
-    a, z, steps, labels, link = T[q["id"]]
-    q["synopsis"] = "« %s »" % a
-    if z: q["states"]["resolved"] = "« %s »" % z
-    if link: q["link"] = link
-    for s, t in zip(q["steps"], steps): s["text"] = t
-    for o, l in zip(q["steps"][-1]["options"], labels):
-        if l: o["label"] = l
 by = {q["id"]: q for q in Q}
-by["q03_sentinel_oath"]["rewards"][1]["text"] = "« À minuit, on ferme. Quel que soit le nom de celui qui frappe. » Le bas de la page a été découpé."
-by["q09_bridge_toll"]["rewards"][1]["text"] = "« Fermez. Même si c'est moi. » Signé : Vaelen, onzième veilleur."
+fin = by["q10_inverted_lantern"]["steps"][-1]["options"]
+if len(fin) == 2: fin.append({"id": "partager", "label": "", "needs": "partage", "result": ""}) # la fin des alliés
+for q in Q:
+    t = T[q["id"]]
+    q.update(title=t["t"], synopsis="« %s »" % t["d"], link=t["lien"], memory="")
+    q["states"] = {"before": t["avant"], "active": t["actif"], "resolved": "« %s »" % t["f"], "abandoned": t["laisse"]}
+    for s, (texte, ou) in zip(q["steps"], t["e"]):
+        s["text"], s["hint"] = texte, ou
+        for k in s.get("notes", {}): s["notes"][k] = t["n"][k]
+        for k in s.get("wrong", {}): s["wrong"][k] = t["w"][k]
+        if s.get("fail"): s["fail"] = t["rate"]
+        if s["type"] == "answer":
+            for o in s["options"]: o["result"] = t["rep"][o["id"]]
+    assert len(q["steps"][-1]["options"]) == len(t["o"]) and len(q["rewards"]) == 2, q["id"]
+    for o, (l, r) in zip(q["steps"][-1]["options"], t["o"]): o["label"], o["result"] = l, r
+    for r, (l, x), av in zip(q["rewards"], t["g"], ("Objet clé : ", "")): r["label"], r["text"] = av + l, x
 def dump(o, d=2):
     t = "\t" * d
     if isinstance(o, dict) and d < 6 and len(json.dumps(o, ensure_ascii=False)) > 260:
@@ -77,48 +146,45 @@ for q in Q:
     add(q["id"] + "/debut", q["giver"], V[q["id"]], q["synopsis"].strip("« »"))
     add(q["id"] + "/fin", q["giver"], V[q["id"]], q["states"]["resolved"].strip("« »"))
 R = "recit"
-for i, t in {"chapitre/2": "On m'a rendu ma voix. Elle ne me dit que des choses que je savais.",
-             "chapitre/3": "Ils creusaient pour me rejoindre. C'est par là que le froid est entré.",
-             "chapitre/4": "C'est moi qui frappais. Je suis mort à la porte. Et je marche encore.",
-             "chapitre/5": "Chaque fort que j'ouvre libère des vivants. Et la faille avance d'un pas.",
-             "revelation": "Onze ans que je cherche un nom. C'était le mien.",
-             "fin/accepter": "Vaelen soutient le regard. La faille se ferme, et lui avec. La vallée vit. Elle ne saura jamais ce qui la garde.",
-             "fin/partager": "Vaelen tend la lanterne. Une main la prend. Puis une autre. Ce n'est plus un serment. C'est un tour de garde.",
-             "fin/refuser": "Vaelen souffle la lanterne, et s'assied enfin dans la neige. Au matin, la porte est ouverte. Personne ne sait ce qui entrera."}.items(): add(i, "", R, t)
+for i, t in {"chapitre/2": "Alaric. Mon meilleur ami. C'est lui qui a ouvert la porte au monstre.",
+             "chapitre/3": "Élia est vivante. Mais pourquoi ce monstre a-t-il besoin d'elle ?",
+             "chapitre/4": "Si quelqu'un doit prendre la place d'Élia, ce sera moi.",
+             "chapitre/5": "Il ne reste qu'un pont entre ma fille et moi.",
+             "revelation": "Tous les sceaux sont brisés. J'arrive, Élia.",
+             "fin/accepter": "Élia et les enfants sont libres. La faille se ferme, et Vaelen reste de l'autre côté. Chaque soir, sa fille allume une lanterne pour lui.",
+             "fin/partager": "Tous ceux que Vaelen a aidés sont venus. Ensemble, ils ferment la faille. Il prend sa fille par la main, et ils rentrent à la maison.",
+             "fin/refuser": "Vaelen brise la lanterne et emporte sa fille. Les enfants sont libres, mais la faille reste ouverte. Demain, il faudra encore se battre."}.items(): add(i, "", R, t)
 for f, (entree, cap, voix, mot) in {
-    "tour_balise": ("Une lampe éteinte, et quelqu'un qui la garde encore.", "Maelis", "femme_grave", "J'ai gardé l'escalier. Par le mauvais bout."),
-    "cathedrale": ("Ici, on prie le Onzième. À condition qu'il soit mort.", "Osric", "homme_use", "Quarante pas. Je n'ai jamais osé le suivant."),
-    "porte_statues": ("On a martelé les visages. Pas les serments.", "Haldor", "homme_dur", "J'avais juré. À qui, déjà ?"),
-    "cite_neige": ("Chaque soir, on raye un nom. Et la neige recule d'un pas.", "Sigrun", "femme_dure", "Le vent s'est tu. Enfin."),
-    "mines": ("Trois coups sur la roche. Quelqu'un répond encore.", "Vorn", "colosse", "Tape trois coups. Qu'ils sachent."),
-    "crypte": ("Toutes les tombes ont un nom. Sauf une.", "Aldric", "homme_use", "La tombe sans nom. Je la gardais pour toi."),
-    "hameau": ("On cache des vivants, ici. C'est tout ce qu'on leur reproche.", "Kaspar", "colosse", "Je signais. Je n'ai jamais lu."),
-    "ruines": ("Le vide est plus large à l'intérieur.", "L'Arpenteur Noir", "creux", "Ici finit la carte."),
-    "forteresse": ("On forge toute la nuit. Pour ne pas entendre frapper.", "Brannoc", "colosse", "Je t'ai pris pour une ombre. Je n'avais pas tort."),
-    "cite_lave": ("La cendre tombe. On fait payer ceux qui la respirent.", "Ysolde", "femme_dure", "Qui va compter les braises ?"),
-    "port": ("Il ne vient plus aucun navire. Ils montent la garde devant la brume.", "Rourke", "homme_dur", "Un navire. Je vois un navire."),
-    "grand_pont": ("On paie pour passer. Personne ne dit pour aller où.", "Le Péager", "homme_use", "Le compte est bon. C'est ce qui me fait peur."),
-    "citadelle_celeste": ("Un trône vide, et toute une cour à genoux.", "Le Chambellan", "creux", "Majesté. Il n'y a personne.")}.items():
+    "tour_balise": ("La tour de guet. Les soldats l'ont prise la même nuit.", "Maelis", "femme_grave", "J'ai vu le monstre arriver. Je n'ai rien dit."),
+    "cathedrale": ("Des soldats dans la cathédrale. Et Sœur Béatrice est à l'intérieur.", "Osric", "homme_use", "Pardon. J'avais trop peur de lui."),
+    "porte_statues": ("C'est par cette porte que le monstre est entré.", "Haldor", "homme_dur", "On m'a donné un ordre. Et je l'ai suivi."),
+    "cite_neige": ("Les soldats tiennent la ville. Personne ne peut sortir.", "Sigrun", "femme_dure", "La ville est à toi. Protège-la mieux que moi."),
+    "mines": ("Ils ont enchaîné les mineurs. Je peux les libérer.", "Vorn", "colosse", "Les clés. Prends les clés."),
+    "crypte": ("Les morts se relèvent, ici. Avançons sans bruit.", "Aldric", "homme_use", "Enfin. Je vais pouvoir dormir."),
+    "hameau": ("Des familles se cachent ici. Les soldats les cherchent.", "Kaspar", "colosse", "Merci de m'avoir arrêté."),
+    "ruines": ("La vieille route passait par ici. Il ne reste que des ruines.", "L'Arpenteur Noir", "creux", "Le chemin est à toi."),
+    "forteresse": ("Jour et nuit, ils forgent des armes pour le monstre.", "Brannoc", "colosse", "Éteins ma forge."),
+    "cite_lave": ("Ils font travailler les habitants de force, au bord de la lave.", "Ysolde", "femme_dure", "Il m'avait promis le pouvoir."),
+    "port": ("C'est d'ici que le bateau des enfants est parti.", "Rourke", "homme_dur", "Le bateau est parti vers la Citadelle."),
+    "grand_pont": ("Le dernier pont avant la Citadelle.", "Le Péager", "homme_use", "Passe. Cette fois, c'est gratuit."),
+    "citadelle_celeste": ("Voilà la Citadelle. Ma fille est à l'intérieur.", "Le Chambellan", "creux", "Il est tout en haut. Sous la grande rosace.")}.items():
     add(f"fort/{f}/entree", "", R, entree); add(f"fort/{f}/capitaine", cap, voix, mot)
-for i, t in {"alarme/brasier": "Les feux montent. Ce soir, ils vont rayer un nom.", "alarme/cloche": "La cloche. Toute la vallée compte les coups.",
-             "alerte/1": "Trop tard pour les ombres.", "alerte/2": "Ils ferment les portes. C'est tout ce qu'ils savent faire.",
-             "libre/1": "Un feu de moins. Un clou de moins dans la faille.", "libre/2": "Les prisonniers sont dehors. Il fait plus froid.", "libre/3": "Personne ne rayera de nom, ce soir."}.items(): add(i, "", R, t)
+for i, t in {"alarme/brasier": "Le brasier ! Des renforts arrivent.", "alarme/cloche": "La cloche ! Des renforts arrivent.",
+             "libre/1": "Ce fort n'obéit plus au monstre.", "libre/2": "Les prisonniers sont libres.", "libre/3": "Un fort de moins entre Élia et moi."}.items(): add(i, "", R, t)
 # déclencheurs : quand / cible (* = toutes) -> une ligne au choix ; une_fois par partie ; silence mini depuis la dernière voix ; priorité haute coupe basse
 D = [dict(quand="quete_debut", lignes=["{cible}/debut"], priorite=3), dict(quand="quete_fin", lignes=["{cible}/fin"], priorite=3),
      dict(quand="quete_fin", cible="q09_bridge_toll", lignes=["revelation"], une_fois=True, priorite=3),
      dict(quand="chapitre", lignes=["chapitre/{cible}"], une_fois=True, priorite=3), dict(quand="fin", lignes=["fin/{cible}"], priorite=4),
      dict(quand="fort_entree", lignes=["fort/{cible}/entree"], une_fois=True, priorite=1),
-     dict(quand="fort_alerte", lignes=["alerte/1", "alerte/2"], silence_s=90, priorite=1),
      dict(quand="fort_alarme", lignes=["alarme/{alarme}"], silence_s=45, priorite=2),
      dict(quand="capitaine_tombe", lignes=["fort/{cible}/capitaine"], une_fois=True, priorite=2),
      dict(quand="fort_libre", lignes=["libre/1", "libre/2", "libre/3"], silence_s=1, priorite=1)]
 # ouverture : a = seconde du début de la phrase, posée par faire_voix.py ; apres = silence qui suit
-O = [("À minuit, on ferme la porte.", 1.6, "grave"), ("C'est la loi de Vorakh. Elle n'a jamais souffert d'exception.", 2.0, "sans émotion"),
-     ("La nuit de la Brèche, onze veilleurs sont sortis. Dix sont rentrés.", 1.9, "lent"), ("Dehors, quelqu'un a frappé. Longtemps.", 2.2, "plus bas"),
-     ("D'abord avec le poing. Ensuite, avec une hache.", 2.6, "retenu"), ("Au matin, on a compté les vivants. Personne n'a compté les coups.", 2.2, "amer"),
-     ("Depuis, la Garnison tient les forts. Chaque soir, elle allume ses feux, et raye un nom.", 1.6, "froid"),
-     ("Et lui, il marche. Onze ans qu'il marche. L'épée, c'est son serment. La hache, il ne sait plus.", 2.0, "presque tendre"),
-     ("On lui doit une chose. Le nom de celui qui a donné l'ordre.", 2.0, "dur"), ("Cette nuit, il est devant la porte.", 2.4, "murmuré"), ("Frappe.", 2.5, "murmuré")]
+O = [("Je m'appelle Vaelen. Je suis chevalier de Vorakh. Et j'ai une fille : Élia.", 1.6, "calme"), ("Une nuit, le ciel s'est déchiré au-dessus de la ville.", 1.4, "grave"),
+     ("Un monstre en est sorti. On l'appelle l'Observateur.", 1.4, "plus bas"), ("Il a frappé à notre porte. Et quelqu'un lui a ouvert.", 2.6, "retenu"),
+     ("Il a pris les enfants. Il a pris Élia.", 2.2, "brisé"), ("Depuis, la faille est toujours ouverte, et les morts marchent dans nos rues.", 1.4, "lent"),
+     ("Les soldats ont peur de lui. Ils tiennent les forts à sa place.", 1.4, "froid"), ("Moi, j'ai repris mon épée. Et ma hache.", 1.8, "dur"),
+     ("Ma fille est vivante, dans la Citadelle, au bout du monde. Neuf sceaux ferment la route.", 1.4, "ferme"), ("Je les briserai tous.", 1.6, "ferme"), ("Tiens bon, Élia. J'arrive.", 2.0, "murmuré")]
 try: old = json.load(open("data/narration.json"))
 except Exception: old = {}
 json.dump({"version": 1, "ouverture": {"audio": "ouverture", "phrases": [dict(texte=t, apres=a, jeu=j) for t, a, j in O], "plans": old.get("ouverture", {}).get("plans", [])}, "declencheurs": D, "lignes": L},

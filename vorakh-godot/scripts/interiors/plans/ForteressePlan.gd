@@ -146,7 +146,7 @@ func anchors() -> Array[Dictionary]:
 		{ "id": "noyau_froid", "pos": Vector3(-10.8, HIGH, -37), "label": "Extraire le noyau terne", "look": "part", "accent": Color(0.45, 0.5, 0.58) },
 		{ "id": "noyau_tiede", "pos": Vector3(10.8, HIGH, -37), "label": "Extraire le noyau qui bat", "look": "part", "accent": Color(1.0, 0.45, 0.2) },
 		{ "id": "noyau_brulant", "pos": Vector3(-6.4, HIGH, -44.2), "label": "Extraire le noyau blanc", "look": "part", "accent": Color(1.0, 0.95, 0.8) },
-		{ "id": "prototype", "pos": Vector3(0, HIGH, -38.4), "label": "Décider du sort du prototype", "look": "lectern", "accent": Color(0.45, 0.8, 1.0) },
+		{ "id": "prototype", "pos": Vector3(0, HIGH, -38.4), "label": "Approcher du soldat de métal", "look": "lectern", "accent": Color(0.45, 0.8, 1.0) },
 	]
 
 

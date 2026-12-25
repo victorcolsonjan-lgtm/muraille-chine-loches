@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_mx1p3")
 id = &"q09_bridge_toll"
-title = "Le péage du Grand Pont"
+title = "Le Grand Pont"
 monument_id = &"grand_pont"
 giver = "Le Pénitent au Clocher"
 giver_kind = "penitent"
@@ -14,62 +14,61 @@ act = 5
 required_level = 9
 required_quests = Array[StringName]([&"q08_sky_anchors"])
 xp_reward = 500
-memory = "le prix"
-synopsis = "« Un coup par mort. Il m'en manque un. Trouve la cloche fêlée. Puis paie, ou passe. »"
-campaign_link = "Second retournement : l'ordre de fermer la porte, c'est Vaelen qui l'a signé avant de monter à la balise."
+synopsis = "« La Citadelle est au bout de ce pont. Les spectres le gardent. Traverse, trouve la cloche fêlée, et la porte s'ouvrira. »"
+campaign_link = "Le dernier sceau est brisé. Élia est en haut de la Citadelle."
 trigger_anchor = &"penitent"
 steps = Array[Dictionary]([{
-"hint": "Les Spectres du Ciel tiennent le milieu du pont. Cours, ou frappe.",
+"hint": "Les spectres tiennent le milieu. Cours, ou frappe.",
 "id": "traversee",
 "notes": {
-&"borne_centrale": "Sur la borne, dix noms. Le onzième emplacement est poli par le doute."
+&"borne_centrale": "Tu as passé le milieu du pont."
 },
 "targets": [&"borne_centrale"],
 "text": "Traverse le pont",
 "type": "collect"
 }, {
-"hint": "Trois cloches. Fais-les parler : la fêlée sonne court et faux.",
+"hint": "Sonne les trois cloches. La fêlée sonne faux.",
 "id": "cloche",
 "notes": {
-&"cloche_felee": "Un son sec, comme un nom qu'on ravale."
+&"cloche_felee": "Elle sonne faux. C'est elle."
 },
 "targets": [&"cloche_felee"],
 "text": "Trouve la cloche fêlée",
 "type": "collect",
 "wrong": {
-&"cloche_juste_a": "La note est longue et pleine. Ce n'est pas elle.",
-&"cloche_juste_b": "La note est pure. Ce n'est pas elle."
+&"cloche_juste_a": "Elle sonne juste. Ce n'est pas elle.",
+&"cloche_juste_b": "Elle sonne juste. Ce n'est pas elle."
 }
 }, {
-"hint": "Le tronc du péage est devant la barbacane sud.",
+"hint": "Le péage est devant la porte sud.",
 "id": "tribut",
 "options": [{
 "id": "payer",
-"label": "Donner ton nom",
-"result": "Loin derrière toi, une cloche sonne juste pour la première fois."
+"label": "Payer pour les suivants",
+"result": "Après toi, tout le monde passera."
 }, {
 "id": "passer",
-"label": "Passer sans rien dire",
-"result": "La barbacane s'ouvre quand même. Derrière toi, le compte recommence."
+"label": "Passer sans payer",
+"result": "La porte s'ouvre quand même."
 }],
 "targets": [&"tronc_peage"],
-"text": "Paie, ou passe",
+"text": "Ouvre la porte de la Citadelle",
 "type": "choice"
 }])
 states = {
-"abandoned": "La cloche se tait, et c'est pire.",
-"active": "« ...ong. »",
-"before": "Un glas, au loin, bute toujours sur le même coup.",
-"resolved": "« Le registre dit : fermez, même si c'est moi. C'est ton écriture. »"
+"abandoned": "« Elle chante encore. Ne tarde pas. »",
+"active": "« Traverse. Trouve la cloche fêlée. »",
+"before": "« Tu es le père de la petite qui chante ? »",
+"resolved": "« C'était le dernier sceau. Le soir, j'entends chanter ta fille. Elle est tout en haut. Va. »"
 }
 rewards = Array[Dictionary]([{
 "id": "jeton_traversee",
-"label": "Objet clé : Jeton de Traversée",
+"label": "Objet clé : Jeton de passage",
 "text": "La Citadelle Céleste est ouverte.",
 "type": "shortcut"
 }, {
 "id": "lore_passeurs",
-"label": "Charte des Passeurs",
-"text": "« Fermez. Même si c'est moi. » Signé : Vaelen, onzième veilleur.",
+"label": "Chanson d'Élia",
+"text": "« Papa a des cornes sur son casque. Papa n'a peur de personne. Papa vient me chercher. »",
 "type": "lore"
 }])

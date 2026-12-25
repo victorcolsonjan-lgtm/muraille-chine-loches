@@ -4,13 +4,13 @@ s = open("tools/make_quests.gd").read(); s = s[s.index("	return [") + 8:]
 Q = json.loads(re.sub(r",(\s*[\]}])", r"\1", s.strip()))
 c = open("scripts/campaign/Campaign.gd").read()
 A = [dict(id=int(m[0]), titre=m[1], q=re.findall(r'"(\w+)"', m[2]), niv=int(m[3]), mal=m[4]) for m in re.findall(r'\{ "id": (\d), "title": "([^"]+)", "quests": \[([^\]]*)\], "level": (\d+).*?"curse": "([^"]+)"', c, re.S)]
-fins = re.findall(r'&"(accepter|refuser)": \{ "title": "([^"]+)", "text": "([^"]+)"', c)
+fins = re.findall(r'&"(accepter|partager|refuser)": \{ "title": "([^"]+)", "text": "([^"]+)"', c)
 clem = re.findall(r'&"(\w+)"', c[c.index("const MERCY"):c.index("const EPILOGUE")])
 epi = dict(re.findall(r'&"(\w+)": "([^"]+)"', c[c.index("const EPILOGUE"):c.index("const ENDINGS")]))
 q = {x["id"]: x for x in Q}; acte = {i: a for a in A for i in a["q"]}
 o = ["# Vorakh : bible narrative et progression", "", "*Fichier écrit par `tools/make_bible.py` à partir des textes du jeu.*", "",
-     "Vaelen cherche qui a donné l'ordre de fermer la porte sur lui. Il l'a signé lui-même. Prémisse, camps, actes et voix : `HISTOIRE.md`.", "",
-     "## Les cinq actes", "", "| Acte | Titre | Niveau d'entrée | Ce que la malédiction fait |", "|---|---|---|---|"]
+     "Un monstre a pris Élia, la fille de Vaelen. Neuf sceaux ferment la route de la Citadelle. Histoire et voix : `HISTOIRE.md`.", "",
+     "## Les cinq actes", "", "| Acte | Titre | Niveau d'entrée | Ce qu'on y apprend |", "|---|---|---|---|"]
 o += [f"| {a['id']} | {a['titre']} | {a['niv']} | {a['mal']} |" for a in A]
 o += ["", "## Progression bloquante", "", "Un palier s'ouvre si **le niveau est atteint ET les quêtes requises sont résolues**. Sinon l'entité dit ce qui manque, qui voir et où. L'XP des quêtes obligatoires suffit toujours à passer le verrou suivant : combats et contrats ne font qu'aider.", "",
       "| Acte / Palier | Quête requise | Niveau requis | XP / Gain | Verrou levé |", "|---|---|---|---|---|"]

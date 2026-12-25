@@ -339,7 +339,7 @@ func _quest(id: StringName, pick: int) -> void:
 			check(_ended != &"", "le jeu se termine : " + String(_ended))
 			await wait(600)
 			check(world.player.hud.campaign.is_blocking(), "écran de fin affiché")
-			(world.player.hud.campaign._page.find_children("*", "Button", true, false)[0] as Button).pressed.emit()
+			(world.player.hud.campaign._page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Continuer à explorer")[0] as Button).pressed.emit()
 			await wait(3)
 			check(not world.player.hud.is_choosing(), "« Continuer à explorer » rend la main")
 
@@ -1658,7 +1658,7 @@ func _story() -> void:
 	check(Narrator.on("fort_entree", "mines") == ["fort/mines/entree"] and Narrator.on("fort_entree", "mines").is_empty(), "un lieu ne parle qu'à la première entrée")
 	Narrator.say("q01_cathedral_choir/debut", 3)
 	check(Narrator.now == "q01_cathedral_choir/debut" and p.hud.caption.text.begins_with("Sœur Béatrice"), "une voix importante coupe une voix de passage, et s'affiche")
-	Narrator.on("fort_alerte", "mines")
+	Narrator.on("fort_libre", "mines")
 	check(Narrator.now == "q01_cathedral_choir/debut" and Narrator._queue.is_empty(), "une voix de passage n'interrompt rien")
 	Narrator.hush()
 	# toute l'histoire : à chaque étape un repère, une consigne courte
@@ -1700,5 +1700,5 @@ func _story() -> void:
 	var said_all: bool = Campaign.main_quests().all(func(id: StringName) -> bool: return Narrator.lines[id + "/debut"]["texte"] in spoken and Narrator.lines[id + "/fin"]["texte"] in spoken)
 	check(said_all and Narrator.lines["revelation"]["texte"] in spoken and Narrator.lines["chapitre/5"]["texte"] in spoken, "chaque personnage parle au début et à la fin ; les révélations aussi (%d voix)" % spoken.size())
 	var notes := Campaign.journal()
-	check("CE QU'IL A LU" in notes and "Même si c'est moi" in notes and "CE QU'IL A COMPRIS" in notes, "le carnet garde le reste (%d mots)" % notes.split(" ").size())
+	check("Sceaux brisés : 9 sur 9" in notes and "L'HISTOIRE JUSQU'ICI" in notes and "Alaric" in notes and "CE QUE TU AS LU" in notes, "le carnet garde le reste (%d mots)" % notes.split(" ").size())
 	check(Campaign.fort_echo() in Campaign.epilogue(), "l'épilogue parle des forts")

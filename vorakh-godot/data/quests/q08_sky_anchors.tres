@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_8bo3a")
 id = &"q08_sky_anchors"
-title = "Les chaînes d'Aeryn"
+title = "Le bateau des enfants"
 monument_id = &"port"
 giver = "Aria la Navigatrice"
 giver_kind = "tisserande"
@@ -14,23 +14,22 @@ act = 4
 required_level = 8
 required_quests = Array[StringName]([&"q07_cooled_heart"])
 xp_reward = 450
-memory = "la direction"
-synopsis = "« Trois visages. Un part, un reste, un ment. Vérifie mes runes, tends l'ancre, et tiens mon journal. »"
-campaign_link = "Les Passeurs promettent aux familles un retour qu'ils savent impossible. Aria tenait leurs comptes."
+synopsis = "« Je connais la route du Grand Pont. Mais les chaînes de l'île vont lâcher. Vérifie mes trois runes, et tends l'ancre vers le sud. »"
+campaign_link = "Aria a transporté les enfants, de force. Elle ouvre la route du pont."
 trigger_anchor = &"aria"
 steps = Array[Dictionary]([{
-"hint": "Trois runes bleues : au bord nord, près de l'église, au-dessus des quais.",
+"hint": "Au bord nord, près de l'église et au-dessus des quais.",
 "id": "runes",
 "notes": {
-&"rune_eglise": "La rune faiblit chaque fois que tu respires.",
-&"rune_nord": "La rune tient. Elle porte une île et le poids de ceux qui dorment dessus.",
-&"rune_quai": "La rune est réparée au fil de soie. Trois sortes de nœuds."
+&"rune_eglise": "La rune tient encore.",
+&"rune_nord": "La rune tient.",
+&"rune_quai": "La rune est réparée."
 },
 "targets": [&"rune_nord", &"rune_eglise", &"rune_quai"],
 "text": "Vérifie les trois runes",
 "type": "collect"
 }, {
-"hint": "La chaîne doit tirer vers la citadelle, au sud : aiguille en bas.",
+"hint": "Aiguille en bas.",
 "id": "ancre",
 "labels": ["La chaîne tire au nord", "La chaîne tire à l'est", "La chaîne tire au sud, vers la citadelle", "La chaîne tire à l'ouest"],
 "solution": {
@@ -40,35 +39,35 @@ steps = Array[Dictionary]([{
 "text": "Tends l'ancre vers le sud",
 "type": "align"
 }, {
-"hint": "Le journal est ouvert sur le quai.",
+"hint": "Il est ouvert sur le quai.",
 "id": "journal",
 "options": [{
 "id": "noter",
-"label": "Écrire la vérité",
-"result": "« Onze brasses vers la faille. Que chacun le sache. » Deux des trois visages pleurent."
+"label": "Écrire toute la vérité",
+"result": "Aria signe sous tes mots."
 }, {
 "id": "omettre",
-"label": "Écrire que tout va bien",
-"result": "« Rien à signaler. » Le troisième visage sourit."
+"label": "Cacher sa faute",
+"result": "Aria te remercie à voix basse."
 }],
 "targets": [&"journal"],
-"text": "Remplis le journal",
+"text": "Remplis le journal d'Aria",
 "type": "choice"
 }])
 states = {
-"abandoned": "Les trois visages regardent trois directions.",
-"active": "« Bleu : ça tient. Violet : cours. »",
-"before": "Des pattes de laiton tricotent dans la brume.",
-"resolved": "« J'ai vu la faille s'ouvrir. Je n'ai prévenu personne. On ne prévient jamais, ici. »"
+"abandoned": "« Je comprends que tu m'en veuilles. »",
+"active": "« Trois runes bleues. Puis l'ancre, vers le sud. »",
+"before": "« Je sais où mène ce pont. »",
+"resolved": "« La route du pont est libre. C'est mon bateau qui a emmené les enfants. J'avais peur. Ramène-les, je t'en prie. »"
 }
 rewards = Array[Dictionary]([{
 "id": "boussole_ether",
 "label": "Objet clé : Boussole d'Éther",
-"text": "La barbacane nord du Grand Pont s'ouvre.",
+"text": "Le Grand Pont est ouvert.",
 "type": "shortcut"
 }, {
 "id": "lore_iles",
-"label": "Traité des Îles Liées",
-"text": "« Une île ne tombe pas. Elle est tirée. »",
+"label": "Liste des passagers",
+"text": "« Trente enfants. Lise, Tom, Anna, Élia. Que quelqu'un vienne les chercher. »",
 "type": "lore"
 }])

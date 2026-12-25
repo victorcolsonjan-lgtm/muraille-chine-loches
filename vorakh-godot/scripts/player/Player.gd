@@ -247,13 +247,13 @@ func switch_stance() -> void:
 	elif combat.state in [ACCombatController.State.STRIKE, ACCombatController.State.DODGE, ACCombatController.State.VAULT]:
 		combat.keep(&"swap")
 	elif combat.switch_stance():
-		QuestManager.message.emit(("Hache : lourde, elle brise les gardes" if _knight.sheath.axe else "Espadon à deux mains : large et lourd") if combat.two_hands else "Épée longue à une main : vive, l'autre main libre")
+		QuestManager.message.emit(("Hache" if _knight.sheath.axe else "Espadon") if combat.two_hands else "Épée")
 
 
 ## Hache ou espadon au dos.
 func switch_back() -> void:
 	if horse == null and stash == null and not locked and combat.switch_back():
-		QuestManager.message.emit("Au dos : la hache" if _knight.sheath.axe else "Au dos : l'espadon")
+		QuestManager.message.emit("Hache au dos" if _knight.sheath.axe else "Espadon au dos")
 		touch.back_axe = _knight.sheath.axe
 		touch.save()
 

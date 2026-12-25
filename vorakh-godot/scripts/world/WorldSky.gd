@@ -90,6 +90,8 @@ var _sky := ShaderMaterial.new()
 var _sea := ShaderMaterial.new()
 var _now: Dictionary = (LOOKS[&"place"] as Dictionary).duplicate()
 var _rift := 0.0
+## Le film d'ouverture décide de la faille ; négatif : l'histoire décide.
+static var film := -1.0
 var _weather: Dictionary[StringName, CPUParticles3D] = {}
 
 
@@ -166,7 +168,9 @@ func blend(look: StringName, at: Vector3, sheltered: bool, delta: float) -> void
 	var t := 1.0 - exp(-delta * 1.4)
 	for key: String in ["top", "low", "cloud", "cover", "stars", "aurora", "ember", "sun", "power"]:
 		_now[key] = lerp(_now[key], goal[key], t)
-	_rift = lerpf(_rift, 0.0 if Campaign.ending() != &"" else 0.08 + 0.92 * Campaign.convergence() / 100.0, 1.0 - exp(-delta * 0.6))
+	_rift = lerpf(_rift, 0.0 if Campaign.ending() in [&"accepter", &"partager"] else 0.08 + 0.92 * Campaign.convergence() / 100.0, 1.0 - exp(-delta * 0.6))
+	if film >= 0.0:
+		_rift = film
 	sun_color = _now["sun"]
 	sun_power = _now["power"]
 	for id in _weather:

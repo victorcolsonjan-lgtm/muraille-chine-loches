@@ -113,5 +113,5 @@ func anchors() -> Array[Dictionary]:
 		{ "id": "cloche_juste_a", "pos": Vector3(6.6, 0, -44.6), "yaw": 0.0, "label": "Faire parler la cloche", "look": "bell", "accent": bell, "note": 392.0 },
 		{ "id": "cloche_juste_b", "pos": Vector3(9.4, 0, -47), "yaw": -PI / 2, "label": "Faire parler la cloche", "look": "bell", "accent": bell, "note": 329.6 },
 		{ "id": "cloche_felee", "pos": Vector3(6.6, 0, -49.4), "yaw": PI, "label": "Faire parler la cloche", "look": "bell", "accent": bell, "note": -311.0 },
-		{ "id": "tronc_peage", "pos": Vector3(1.8, 0, -55.4), "yaw": 0.0, "label": "S'arrêter devant le tronc du péage", "look": "lectern", "accent": bell },
+		{ "id": "tronc_peage", "pos": Vector3(1.8, 0, -55.4), "yaw": 0.0, "label": "Ouvrir le péage", "look": "lectern", "accent": bell },
 	]

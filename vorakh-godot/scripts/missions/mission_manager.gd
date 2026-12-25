@@ -101,22 +101,22 @@ func record(key: String, option: Dictionary) -> void:
 func epilogue() -> PackedStringArray:
 	var out := PackedStringArray()
 	match choices.get("m1_messager", ""):
-		"prevenir": out.append("Au Hameau, quarante personnes se sont réveillées ailleurs que prévu.")
-		"marchander": out.append("La liste existe toujours. Odran ne l'a jamais dépliée.")
-		"laisser_filer": out.append("Corvin a franchi le Seuil. Certains soirs, on entend deux voix.")
-		"ruban": out.append("Corvin porte un ruban au poignet. Il ne cherche plus la porte.")
+		"prevenir": out.append("Les familles du Hameau sont saines et sauves.")
+		"marchander": out.append("Les soldats ont eu la liste. Certaines familles ne sont pas revenues.")
+		"laisser_filer": out.append("Corvin a retrouvé Lise.")
+		"ruban": out.append("Corvin a retrouvé Lise. Elle porte de nouveau son ruban.")
 	match choices.get("m2_marche", ""):
-		"route_mines": out.append("La route des mines porte maintenant un nom : celui d'Isaure. Elle déteste ça.")
-		"rester": out.append("Les familles vivent derrière des murs, et comptent les rondes.")
-		"verite": out.append("Isaure dort la nuit. Elle laisse la porte entrouverte.")
+		"route_mines": out.append("Les familles ont fui par les mines, avec Isaure.")
+		"rester": out.append("Les familles vivent sous la garde des soldats.")
+		"verite": out.append("Isaure s'est battue à la Citadelle.")
 	match choices.get("m3_sergent", ""):
-		"releve": out.append("Odran prend la garde une nuit sur dix. Les neuf autres, il dort.")
-		"denoncer": out.append("Le troisième toit du Hameau tient bon. Teos attend toujours son frère.")
-		"seuil": out.append("Ceux du Seuil parlent bas. La faille aussi, désormais.")
+		"releve": out.append("Odran et ses hommes n'obéissent plus au monstre.")
+		"denoncer": out.append("Odran a été jugé. Son frère Teos lui rend visite.")
+		"seuil": out.append("Odran a quitté l'armée. Le Hameau n'a pas brûlé.")
 	match closest():
-		"passeurs": out.append("Les Passeurs ont gardé une place près du feu. Personne ne s'y assied.")
-		"garnison": out.append("La Garnison présente les armes, chaque matin, à une chaise vide.")
-		"seuil": out.append("Ceux du Seuil disent que Vaelen n'est pas parti. Ils ont peut-être raison.")
+		"passeurs": out.append("Les Passeurs sont restés tes amis.")
+		"garnison": out.append("Les soldats te saluent quand tu passes.")
+		"seuil": out.append("Les spectres ont trouvé la paix.")
 	return out
 
 

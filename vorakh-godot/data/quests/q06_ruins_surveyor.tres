@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_7uwhk")
 id = &"q06_ruins_surveyor"
-title = "L'arpenteur du précipice"
+title = "La route coupée"
 monument_id = &"ruines"
 giver = "L'Érudit Mille-Pattes"
 giver_kind = "erudit"
@@ -14,16 +14,15 @@ act = 3
 required_level = 6
 required_quests = Array[StringName]([&"q05_crypt_roots"])
 xp_reward = 350
-memory = "la mesure"
-synopsis = "« Quarante jambes, et pas une n'ose le vide. Rapporte mon astrolabe. Nous saurons ce que tu pèses. »"
-campaign_link = "La faille grandit à chaque pas de Vaelen, et à chaque fort libéré : les feux de la Garnison la tenaient vraiment."
+synopsis = "« La route de la Citadelle s'est effondrée. Passe par les hautes arches et rapporte mon astrolabe. Je te trouverai un autre chemin. »"
+campaign_link = "Il reste un seul chemin vers la Citadelle : le Grand Pont."
 trigger_anchor = &"erudit"
 steps = Array[Dictionary]([{
-"hint": "Le premier repère est sur la deuxième pile, le second sur le chemin de ronde. Ne t'arrête pas sur les planches.",
+"hint": "Un repère sur la deuxième pile, un autre sur le chemin de ronde. Ne t'arrête pas sur les planches.",
 "id": "arches",
 "notes": {
-&"repere_pile": "« Ne regarde pas en bas. Il n'y a pas de bas. »",
-&"repere_ronde": "Le repère est usé par une seule main, posée mille fois."
+&"repere_pile": "Premier repère trouvé.",
+&"repere_ronde": "Second repère trouvé."
 },
 "targets": [&"repere_pile", &"repere_ronde"],
 "text": "Passe les hautes arches",
@@ -32,41 +31,41 @@ steps = Array[Dictionary]([{
 "hint": "Au dernier étage du donjon.",
 "id": "astrolabe",
 "notes": {
-&"astrolabe": "L'aiguille ne montre pas le nord. Elle te montre, toi."
+&"astrolabe": "Tu as l'astrolabe."
 },
 "targets": [&"astrolabe"],
 "text": "Prends l'astrolabe",
 "type": "collect"
 }, {
-"hint": "L'Érudit attend sur l'esplanade.",
+"hint": "Il attend sur l'esplanade.",
 "id": "releves",
 "options": [{
 "id": "transmettre",
-"label": "Transmettre les relevés",
-"result": "« La faille s'ouvre d'un pas à chacun de tes pas. J'aurais préféré me tromper. »"
+"label": "Donner la carte à tous",
+"result": "Les familles pourront fuir par ce chemin."
 }, {
 "id": "effacer",
-"label": "Effacer les relevés",
-"result": "La craie part sous ta paume. L'Érudit n'a rien vu. Il a tout noté."
+"label": "Garder la carte secrète",
+"result": "Les soldats ne la trouveront pas."
 }],
 "targets": [&"erudit"],
-"text": "Décide des relevés",
+"text": "Retourne voir l'Érudit",
 "type": "choice"
 }])
 states = {
-"abandoned": "Quarante jambes se replient en silence.",
-"active": "« Marche. C'est l'immobilité qui tombe. »",
-"before": "Des pages tournent, quelque part au bord du vide.",
-"resolved": "« Le pont est solide, maintenant. C'est toi qui l'es moins. »"
+"abandoned": "« Sans moi, tu tourneras en rond. »",
+"active": "« L'astrolabe est en haut du donjon. »",
+"before": "« Tu vas à la Citadelle ? La route n'existe plus. »",
+"resolved": "« Il reste un chemin : le Grand Pont, après le port. Mais il te faut une arme contre le monstre. Va voir Ignis. »"
 }
 rewards = Array[Dictionary]([{
 "id": "compas_altitude",
 "label": "Objet clé : Compas d'Altitude",
-"text": "Un pont solide rejoint la première pile. La route des laves est ouverte.",
+"text": "Un pont solide rejoint les arches. La route des laves est ouverte.",
 "type": "shortcut"
 }, {
 "id": "lore_arches",
-"label": "Plans des Arches Hautes",
-"text": "Dans la marge : « Le onzième pèse moins lourd qu'un homme. »",
+"label": "Carte de l'Érudit",
+"text": "« Du port au Grand Pont, du Grand Pont à la Citadelle. Il n'y a pas d'autre route. »",
 "type": "lore"
 }])

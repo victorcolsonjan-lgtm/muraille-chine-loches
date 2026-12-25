@@ -130,7 +130,7 @@ func anchors() -> Array[Dictionary]:
 		{ "id": "brasero_nord", "pos": Vector3(12.6, 0, -19.4), "label": "Allumer le brasero", "look": "brazier", "accent": warm },
 		{ "id": "brasero_glace_o", "pos": Vector3(-12.2, 0, -19.8), "label": "Allumer le brasero", "look": "brazier", "accent": ICE },
 		{ "id": "brasero_glace_e", "pos": Vector3(12.8, 0, -11.4), "label": "Allumer le brasero", "look": "brazier", "accent": ICE },
-		{ "id": "fresque", "pos": Vector3(0, HIGH, -43.4), "label": "Recevoir la mémoire", "look": "lectern", "accent": Color(0.72, 0.5, 1.0) },
+		{ "id": "fresque", "pos": Vector3(0, HIGH, -43.4), "label": "Regarder la fresque", "look": "lectern", "accent": Color(0.72, 0.5, 1.0) },
 	]
 
 

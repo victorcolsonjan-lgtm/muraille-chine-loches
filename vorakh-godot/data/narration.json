@@ -4,81 +4,81 @@
   "audio": "ouverture",
   "phrases": [
    {
-    "texte": "À minuit, on ferme la porte.",
+    "texte": "Je m'appelle Vaelen. Je suis chevalier de Vorakh. Et j'ai une fille : Élia.",
     "apres": 1.6,
-    "jeu": "grave",
+    "jeu": "calme",
     "a": 6.4,
-    "duree": 1.62
+    "duree": 5.6
    },
    {
-    "texte": "C'est la loi de Vorakh. Elle n'a jamais souffert d'exception.",
-    "apres": 2.0,
-    "jeu": "sans émotion",
-    "a": 9.62,
-    "duree": 3.68
+    "texte": "Une nuit, le ciel s'est déchiré au-dessus de la ville.",
+    "apres": 1.4,
+    "jeu": "grave",
+    "a": 13.6,
+    "duree": 3.17
    },
    {
-    "texte": "La nuit de la Brèche, onze veilleurs sont sortis. Dix sont rentrés.",
-    "apres": 1.9,
-    "jeu": "lent",
-    "a": 15.31,
-    "duree": 4.8
-   },
-   {
-    "texte": "Dehors, quelqu'un a frappé. Longtemps.",
-    "apres": 2.2,
+    "texte": "Un monstre en est sorti. On l'appelle l'Observateur.",
+    "apres": 1.4,
     "jeu": "plus bas",
-    "a": 22.01,
-    "duree": 2.29
+    "a": 18.17,
+    "duree": 3.52
    },
    {
-    "texte": "D'abord avec le poing. Ensuite, avec une hache.",
+    "texte": "Il a frappé à notre porte. Et quelqu'un lui a ouvert.",
     "apres": 2.6,
     "jeu": "retenu",
-    "a": 26.5,
+    "a": 23.09,
     "duree": 3.41
    },
    {
-    "texte": "Au matin, on a compté les vivants. Personne n'a compté les coups.",
+    "texte": "Il a pris les enfants. Il a pris Élia.",
     "apres": 2.2,
-    "jeu": "amer",
-    "a": 32.51,
-    "duree": 4.7
+    "jeu": "brisé",
+    "a": 29.1,
+    "duree": 2.93
    },
    {
-    "texte": "Depuis, la Garnison tient les forts. Chaque soir, elle allume ses feux, et raye un nom.",
-    "apres": 1.6,
+    "texte": "Depuis, la faille est toujours ouverte, et les morts marchent dans nos rues.",
+    "apres": 1.4,
+    "jeu": "lent",
+    "a": 34.23,
+    "duree": 5.06
+   },
+   {
+    "texte": "Les soldats ont peur de lui. Ils tiennent les forts à sa place.",
+    "apres": 1.4,
     "jeu": "froid",
-    "a": 39.41,
-    "duree": 6.86
+    "a": 40.69,
+    "duree": 4.09
    },
    {
-    "texte": "Et lui, il marche. Onze ans qu'il marche. L'épée, c'est son serment. La hache, il ne sait plus.",
-    "apres": 2.0,
-    "jeu": "presque tendre",
-    "a": 47.88,
-    "duree": 6.44
-   },
-   {
-    "texte": "On lui doit une chose. Le nom de celui qui a donné l'ordre.",
-    "apres": 2.0,
+    "texte": "Moi, j'ai repris mon épée. Et ma hache.",
+    "apres": 1.8,
     "jeu": "dur",
-    "a": 56.31,
-    "duree": 3.7
+    "a": 46.19,
+    "duree": 2.42
    },
    {
-    "texte": "Cette nuit, il est devant la porte.",
-    "apres": 2.4,
-    "jeu": "murmuré",
-    "a": 62.01,
-    "duree": 1.94
+    "texte": "Ma fille est vivante, dans la Citadelle, au bout du monde. Neuf sceaux ferment la route.",
+    "apres": 1.4,
+    "jeu": "ferme",
+    "a": 50.4,
+    "duree": 6.72
    },
    {
-    "texte": "Frappe.",
-    "apres": 2.5,
+    "texte": "Je les briserai tous.",
+    "apres": 1.6,
+    "jeu": "ferme",
+    "a": 58.53,
+    "duree": 1.13
+   },
+   {
+    "texte": "Tiens bon, Élia. J'arrive.",
+    "apres": 2.0,
     "jeu": "murmuré",
-    "a": 66.35,
-    "duree": 0.59
+    "a": 61.25,
+    "duree": 1.8
    }
   ],
   "plans": [
@@ -86,27 +86,161 @@
     "noir": true
    },
    {
+    "phrase": 0,
+    "avance": 0.5,
     "fondu": 1.6,
+    "faille": 0,
+    "repere": "joueur",
     "de": [
-     0,
-     1.1,
-     -6.5
+     -0.3,
+     1.35,
+     -3.9
     ],
     "vers": [
-     0,
+     -0.05,
+     1.35,
+     -3.3
+    ],
+    "vise": [
+     0.35,
+     1.22,
+     0
+    ],
+    "champ": 46,
+    "scene": {
+     "elia": [
+      0.78,
+      0.1,
+      12.75,
+      190,
+      1
+     ]
+    }
+   },
+   {
+    "phrase": 1,
+    "avance": 0.6,
+    "faille": 0.0,
+    "faille_fin": 1,
+    "de": [
+     -7,
      1.4,
-     -10
+     -6
+    ],
+    "vers": [
+     -6.4,
+     1.2,
+     -5
+    ],
+    "vise": [
+     8,
+     14,
+     16
+    ],
+    "vise_fin": [
+     10,
+     19,
+     22
+    ],
+    "champ": 64
+   },
+   {
+    "phrase": 2,
+    "avance": 0.5,
+    "de": [
+     2.2,
+     0.7,
+     -3.5
+    ],
+    "vers": [
+     1.4,
+     0.9,
+     -5.2
     ],
     "vise": [
      0,
-     4.5,
-     -21
+     2.6,
+     -13
     ],
-    "champ": 44,
-    "avance": 0.6,
-    "phrase": 1
+    "champ": 50,
+    "scene": {
+     "monstre": [
+      0,
+      0,
+      -13,
+      0,
+      1.7
+     ]
+    }
    },
    {
+    "phrase": 3,
+    "avance": 0.4,
+    "de": [
+     1.2,
+     1.5,
+     -7.5
+    ],
+    "vers": [
+     0.5,
+     1.7,
+     -9.5
+    ],
+    "vise": [
+     0,
+     2.6,
+     -21
+    ],
+    "champ": 48,
+    "scene": {
+     "monstre": [
+      0,
+      0,
+      -17.5,
+      180,
+      1.7
+     ]
+    }
+   },
+   {
+    "phrase": 4,
+    "avance": 0.4,
+    "de": [
+     0,
+     1.0,
+     -5.0
+    ],
+    "vers": [
+     -0.1,
+     1.05,
+     -5.9
+    ],
+    "vise": [
+     -0.05,
+     1.25,
+     -9.6
+    ],
+    "champ": 50,
+    "scene": {
+     "elia": [
+      0.35,
+      0,
+      -9,
+      0,
+      1
+     ],
+     "monstre": [
+      -0.5,
+      0,
+      -11.6,
+      0,
+      1.7
+     ]
+    }
+   },
+   {
+    "phrase": 5,
+    "avance": 0.6,
     "de": [
      6.4,
      1.3,
@@ -123,61 +257,26 @@
      0
     ],
     "champ": 46,
-    "avance": 0.7,
-    "phrase": 2
+    "scene": {
+     "mort_a": [
+      2.6,
+      0.1,
+      2.4,
+      60,
+      1
+     ],
+     "mort_b": [
+      -2.4,
+      0.1,
+      -3,
+      80,
+      1
+     ]
+    }
    },
    {
-    "de": [
-     0.4,
-     1.5,
-     -13.2
-    ],
-    "vers": [
-     0.1,
-     1.5,
-     -15.6
-    ],
-    "vise": [
-     0,
-     1.9,
-     -21
-    ],
-    "champ": 40,
+    "phrase": 6,
     "avance": 0.6,
-    "phrase": 3
-   },
-   {
-    "noir": true,
-    "avance": 0.4,
-    "phrase": 4
-   },
-   {
-    "fondu": 1.4,
-    "de": [
-     -2.5,
-     1.2,
-     5
-    ],
-    "vers": [
-     -1.5,
-     1.0,
-     2.5
-    ],
-    "vise": [
-     0,
-     3.0,
-     -12
-    ],
-    "vise_fin": [
-     0,
-     26,
-     -34
-    ],
-    "champ": 56,
-    "avance": 0.8,
-    "phrase": 5
-   },
-   {
     "de": [
      -16,
      12,
@@ -193,11 +292,11 @@
      5,
      -20
     ],
-    "champ": 50,
-    "avance": 0.7,
-    "phrase": 6
+    "champ": 50
    },
    {
+    "phrase": 7,
+    "avance": 0.6,
     "repere": "joueur",
     "de": [
      0.75,
@@ -219,11 +318,11 @@
      1.65,
      0
     ],
-    "champ": 42,
-    "avance": 0.7,
-    "phrase": 7
+    "champ": 42
    },
    {
+    "phrase": 8,
+    "avance": 0.6,
     "repere": "joueur",
     "de": [
      -0.75,
@@ -240,11 +339,11 @@
      1.72,
      0
     ],
-    "champ": 38,
-    "avance": 0.6,
-    "phrase": 8
+    "champ": 38
    },
    {
+    "phrase": 10,
+    "avance": 0.7,
     "repere": "joueur",
     "de": [
      0,
@@ -262,12 +361,10 @@
      -6
     ],
     "champ": 48,
-    "rejoint": true,
-    "avance": 0.7,
-    "phrase": 9
+    "rejoint": true
    }
   ],
-  "duree": 71.64
+  "duree": 67.25
  },
  "declencheurs": [
   {
@@ -317,15 +414,6 @@
    "priorite": 1
   },
   {
-   "quand": "fort_alerte",
-   "lignes": [
-    "alerte/1",
-    "alerte/2"
-   ],
-   "silence_s": 90,
-   "priorite": 1
-  },
-  {
    "quand": "fort_alarme",
    "lignes": [
     "alarme/{alarme}"
@@ -356,317 +444,307 @@
   "q01_cathedral_choir/debut": {
    "qui": "Sœur Béatrice",
    "voix": "beatrice",
-   "texte": "J'ai avalé leurs visages pour qu'ils ne gèlent pas. J'ai gardé ta voix, aussi. Sonne les trois cloches, du grave au clair."
+   "texte": "Ta fille est vivante, Vaelen. Je l'ai vue passer. Le monstre l'emmène à la Citadelle. Sonne mes trois cloches : elles briseront un sceau."
   },
   "q01_cathedral_choir/fin": {
    "qui": "Sœur Béatrice",
    "voix": "beatrice",
-   "texte": "Cette voix qui te suit depuis la neige, c'est la tienne. Je te la rends."
+   "texte": "Le sceau est brisé. Ta fille pleurait, mais elle t'appelait. Elle sait que tu viendras."
   },
   "q02_beacon_oil/debut": {
    "qui": "Eldrin l'Éclaireur",
    "voix": "eldrin",
-   "texte": "On a scié l'escalier derrière toi. Regarde le bois. Puis trouve la dernière résine."
+   "texte": "J'étais de garde, cette nuit-là. Quelqu'un a scié mon échafaudage pour m'empêcher de donner l'alerte. Regarde le bois, puis monte à la balise."
   },
   "q02_beacon_oil/fin": {
    "qui": "Eldrin l'Éclaireur",
    "voix": "eldrin",
-   "texte": "Tu es monté rallumer le feu. Moi, j'ai regardé."
+   "texte": "J'ai vu qui a ouvert la porte au monstre. C'est un homme de chez nous : le capitaine Alaric."
   },
   "q03_sentinel_oath/debut": {
    "qui": "Capitaine Alaric",
    "voix": "alaric",
-   "texte": "L'ordre était signé. J'ai obéi. Regarde mes statues, trouve leur blason, et dis-moi si j'ai eu tort."
+   "texte": "Oui, c'est moi. Le monstre allait tuer toute la ville. Il voulait les enfants, alors j'ai ouvert la porte. Trouve mon blason, et juge-moi."
   },
   "q03_sentinel_oath/fin": {
    "qui": "Capitaine Alaric",
    "voix": "alaric",
-   "texte": "L'ordre portait une signature. Je l'ai découpée. Ne me demande pas pourquoi."
+   "texte": "La porte du nord est ouverte. Va voir Grum, dans les mines. Les enfants sont passés par là."
   },
   "q04_mine_echoes/debut": {
    "qui": "Grum des Profondeurs",
    "voix": "grum",
-   "texte": "En bas, ils creusent encore vers toi. Suis le rail, rapporte trois éclats. Et garde ta hache près de la main."
+   "texte": "Les soldats ont fait passer les enfants par mes galeries. Mes mineurs les ont suivis, et la roche est tombée. Rapporte trois cristaux : ils gardent leurs voix."
   },
   "q04_mine_echoes/fin": {
    "qui": "Grum des Profondeurs",
    "voix": "grum",
-   "texte": "Ta page est blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse."
+   "texte": "Tu as entendu ? Le monstre ne tue pas les enfants. Il a besoin d'eux. Demande au Voyant pourquoi."
   },
   "q05_crypt_roots/debut": {
    "qui": "Le Voyant aux Racines",
    "voix": "voyant",
-   "texte": "Il y a six piliers. Combien portent un nom ? Compte. Puis rends-leur du feu, loin de la glace."
+   "texte": "La faille s'est déjà ouverte, autrefois. Des gardiens l'ont fermée. Compte les piliers qui portent un nom, et je te dirai comment."
   },
   "q05_crypt_roots/fin": {
    "qui": "Le Voyant aux Racines",
    "voix": "voyant",
-   "texte": "Tu te souviens, maintenant. La hache, la porte, le froid. Pardon."
+   "texte": "Le monstre se sert de la lumière des enfants pour garder la faille ouverte. Pour la fermer, un gardien doit prendre leur place."
   },
   "q06_ruins_surveyor/debut": {
    "qui": "L'Érudit Mille-Pattes",
    "voix": "erudit",
-   "texte": "Quarante jambes, et pas une n'ose le vide. Rapporte mon astrolabe. Nous saurons ce que tu pèses."
+   "texte": "La route de la Citadelle s'est effondrée. Passe par les hautes arches et rapporte mon astrolabe. Je te trouverai un autre chemin."
   },
   "q06_ruins_surveyor/fin": {
    "qui": "L'Érudit Mille-Pattes",
    "voix": "erudit",
-   "texte": "Le pont est solide, maintenant. C'est toi qui l'es moins."
+   "texte": "Il reste un chemin : le Grand Pont, après le port. Mais il te faut une arme contre le monstre. Va voir Ignis."
   },
   "q07_cooled_heart/debut": {
    "qui": "Ignis, Maître de la Forge",
    "voix": "ignis",
-   "texte": "J'ai forgé ton remplaçant avant de te pleurer. Ferme la vanne, dans ma cité. Puis prends le cœur qui bat."
+   "texte": "Aucune lame ne blesse ce monstre. Mais je peux changer la tienne. Ferme la vanne de lave, puis prends le cœur qui bat encore."
   },
   "q07_cooled_heart/fin": {
    "qui": "Ignis, Maître de la Forge",
    "voix": "ignis",
-   "texte": "Je l'avais fait à ta taille. Sans les remords."
+   "texte": "Voilà. Ta lame brûle, maintenant. Même lui, il la sentira."
   },
   "q08_sky_anchors/debut": {
    "qui": "Aria la Navigatrice",
    "voix": "aria",
-   "texte": "Trois visages. Un part, un reste, un ment. Vérifie mes runes, tends l'ancre, et tiens mon journal."
+   "texte": "Je connais la route du Grand Pont. Mais les chaînes de l'île vont lâcher. Vérifie mes trois runes, et tends l'ancre vers le sud."
   },
   "q08_sky_anchors/fin": {
    "qui": "Aria la Navigatrice",
    "voix": "aria",
-   "texte": "J'ai vu la faille s'ouvrir. Je n'ai prévenu personne. On ne prévient jamais, ici."
+   "texte": "La route du pont est libre. C'est mon bateau qui a emmené les enfants. J'avais peur. Ramène-les, je t'en prie."
   },
   "q09_bridge_toll/debut": {
    "qui": "Le Pénitent au Clocher",
    "voix": "penitent",
-   "texte": "Un coup par mort. Il m'en manque un. Trouve la cloche fêlée. Puis paie, ou passe."
+   "texte": "La Citadelle est au bout de ce pont. Les spectres le gardent. Traverse, trouve la cloche fêlée, et la porte s'ouvrira."
   },
   "q09_bridge_toll/fin": {
    "qui": "Le Pénitent au Clocher",
    "voix": "penitent",
-   "texte": "Le registre dit : fermez, même si c'est moi. C'est ton écriture."
+   "texte": "C'était le dernier sceau. Le soir, j'entends chanter ta fille. Elle est tout en haut. Va."
   },
   "q10_inverted_lantern/debut": {
    "qui": "L'Observateur aux Yeux Multiples",
    "voix": "observateur",
-   "texte": "Tu nous as tenus debout. Trouve l'ombre qui n'est plus à toi. Retourne la lanterne. Et regarde-nous."
+   "texte": "Tu veux ta fille, chevalier ? Elle est dans ma lanterne. Trouve son ombre, retourne la lanterne, et viens me parler du prix."
   },
   "q10_inverted_lantern/fin": {
    "qui": "L'Observateur aux Yeux Multiples",
    "voix": "observateur",
-   "texte": "Voilà. Nous avons fini de regarder."
+   "texte": "Alors c'est ton choix. Reprends ton enfant."
   },
   "s01_weeping_automaton/debut": {
    "qui": "L'Automate Pleureur",
    "voix": "automate",
-   "texte": "Je gardais les enfants de la taverne. Ils sont partis. Rapporte ce qu'ils ont laissé."
+   "texte": "Je gardais les enfants du village. Le monstre les a pris. Rapporte leurs trois jouets, et joue leur berceuse."
   },
   "s01_weeping_automaton/fin": {
    "qui": "L'Automate Pleureur",
    "voix": "automate",
-   "texte": "Merci. J'ai remonté mon ressort pour la première fois depuis longtemps."
+   "texte": "Merci. Ramène-les, chevalier. Je laisse la lumière allumée."
   },
   "chapitre/2": {
    "qui": "",
    "voix": "recit",
-   "texte": "On m'a rendu ma voix. Elle ne me dit que des choses que je savais."
+   "texte": "Alaric. Mon meilleur ami. C'est lui qui a ouvert la porte au monstre."
   },
   "chapitre/3": {
    "qui": "",
    "voix": "recit",
-   "texte": "Ils creusaient pour me rejoindre. C'est par là que le froid est entré."
+   "texte": "Élia est vivante. Mais pourquoi ce monstre a-t-il besoin d'elle ?"
   },
   "chapitre/4": {
    "qui": "",
    "voix": "recit",
-   "texte": "C'est moi qui frappais. Je suis mort à la porte. Et je marche encore."
+   "texte": "Si quelqu'un doit prendre la place d'Élia, ce sera moi."
   },
   "chapitre/5": {
    "qui": "",
    "voix": "recit",
-   "texte": "Chaque fort que j'ouvre libère des vivants. Et la faille avance d'un pas."
+   "texte": "Il ne reste qu'un pont entre ma fille et moi."
   },
   "revelation": {
    "qui": "",
    "voix": "recit",
-   "texte": "Onze ans que je cherche un nom. C'était le mien."
+   "texte": "Tous les sceaux sont brisés. J'arrive, Élia."
   },
   "fin/accepter": {
    "qui": "",
    "voix": "recit",
-   "texte": "Vaelen soutient le regard. La faille se ferme, et lui avec. La vallée vit. Elle ne saura jamais ce qui la garde."
+   "texte": "Élia et les enfants sont libres. La faille se ferme, et Vaelen reste de l'autre côté. Chaque soir, sa fille allume une lanterne pour lui."
   },
   "fin/partager": {
    "qui": "",
    "voix": "recit",
-   "texte": "Vaelen tend la lanterne. Une main la prend. Puis une autre. Ce n'est plus un serment. C'est un tour de garde."
+   "texte": "Tous ceux que Vaelen a aidés sont venus. Ensemble, ils ferment la faille. Il prend sa fille par la main, et ils rentrent à la maison."
   },
   "fin/refuser": {
    "qui": "",
    "voix": "recit",
-   "texte": "Vaelen souffle la lanterne, et s'assied enfin dans la neige. Au matin, la porte est ouverte. Personne ne sait ce qui entrera."
+   "texte": "Vaelen brise la lanterne et emporte sa fille. Les enfants sont libres, mais la faille reste ouverte. Demain, il faudra encore se battre."
   },
   "fort/tour_balise/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Une lampe éteinte, et quelqu'un qui la garde encore."
+   "texte": "La tour de guet. Les soldats l'ont prise la même nuit."
   },
   "fort/tour_balise/capitaine": {
    "qui": "Maelis",
    "voix": "femme_grave",
-   "texte": "J'ai gardé l'escalier. Par le mauvais bout."
+   "texte": "J'ai vu le monstre arriver. Je n'ai rien dit."
   },
   "fort/cathedrale/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Ici, on prie le Onzième. À condition qu'il soit mort."
+   "texte": "Des soldats dans la cathédrale. Et Sœur Béatrice est à l'intérieur."
   },
   "fort/cathedrale/capitaine": {
    "qui": "Osric",
    "voix": "homme_use",
-   "texte": "Quarante pas. Je n'ai jamais osé le suivant."
+   "texte": "Pardon. J'avais trop peur de lui."
   },
   "fort/porte_statues/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "On a martelé les visages. Pas les serments."
+   "texte": "C'est par cette porte que le monstre est entré."
   },
   "fort/porte_statues/capitaine": {
    "qui": "Haldor",
    "voix": "homme_dur",
-   "texte": "J'avais juré. À qui, déjà ?"
+   "texte": "On m'a donné un ordre. Et je l'ai suivi."
   },
   "fort/cite_neige/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Chaque soir, on raye un nom. Et la neige recule d'un pas."
+   "texte": "Les soldats tiennent la ville. Personne ne peut sortir."
   },
   "fort/cite_neige/capitaine": {
    "qui": "Sigrun",
    "voix": "femme_dure",
-   "texte": "Le vent s'est tu. Enfin."
+   "texte": "La ville est à toi. Protège-la mieux que moi."
   },
   "fort/mines/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Trois coups sur la roche. Quelqu'un répond encore."
+   "texte": "Ils ont enchaîné les mineurs. Je peux les libérer."
   },
   "fort/mines/capitaine": {
    "qui": "Vorn",
    "voix": "colosse",
-   "texte": "Tape trois coups. Qu'ils sachent."
+   "texte": "Les clés. Prends les clés."
   },
   "fort/crypte/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Toutes les tombes ont un nom. Sauf une."
+   "texte": "Les morts se relèvent, ici. Avançons sans bruit."
   },
   "fort/crypte/capitaine": {
    "qui": "Aldric",
    "voix": "homme_use",
-   "texte": "La tombe sans nom. Je la gardais pour toi."
+   "texte": "Enfin. Je vais pouvoir dormir."
   },
   "fort/hameau/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "On cache des vivants, ici. C'est tout ce qu'on leur reproche."
+   "texte": "Des familles se cachent ici. Les soldats les cherchent."
   },
   "fort/hameau/capitaine": {
    "qui": "Kaspar",
    "voix": "colosse",
-   "texte": "Je signais. Je n'ai jamais lu."
+   "texte": "Merci de m'avoir arrêté."
   },
   "fort/ruines/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Le vide est plus large à l'intérieur."
+   "texte": "La vieille route passait par ici. Il ne reste que des ruines."
   },
   "fort/ruines/capitaine": {
    "qui": "L'Arpenteur Noir",
    "voix": "creux",
-   "texte": "Ici finit la carte."
+   "texte": "Le chemin est à toi."
   },
   "fort/forteresse/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "On forge toute la nuit. Pour ne pas entendre frapper."
+   "texte": "Jour et nuit, ils forgent des armes pour le monstre."
   },
   "fort/forteresse/capitaine": {
    "qui": "Brannoc",
    "voix": "colosse",
-   "texte": "Je t'ai pris pour une ombre. Je n'avais pas tort."
+   "texte": "Éteins ma forge."
   },
   "fort/cite_lave/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "La cendre tombe. On fait payer ceux qui la respirent."
+   "texte": "Ils font travailler les habitants de force, au bord de la lave."
   },
   "fort/cite_lave/capitaine": {
    "qui": "Ysolde",
    "voix": "femme_dure",
-   "texte": "Qui va compter les braises ?"
+   "texte": "Il m'avait promis le pouvoir."
   },
   "fort/port/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Il ne vient plus aucun navire. Ils montent la garde devant la brume."
+   "texte": "C'est d'ici que le bateau des enfants est parti."
   },
   "fort/port/capitaine": {
    "qui": "Rourke",
    "voix": "homme_dur",
-   "texte": "Un navire. Je vois un navire."
+   "texte": "Le bateau est parti vers la Citadelle."
   },
   "fort/grand_pont/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "On paie pour passer. Personne ne dit pour aller où."
+   "texte": "Le dernier pont avant la Citadelle."
   },
   "fort/grand_pont/capitaine": {
    "qui": "Le Péager",
    "voix": "homme_use",
-   "texte": "Le compte est bon. C'est ce qui me fait peur."
+   "texte": "Passe. Cette fois, c'est gratuit."
   },
   "fort/citadelle_celeste/entree": {
    "qui": "",
    "voix": "recit",
-   "texte": "Un trône vide, et toute une cour à genoux."
+   "texte": "Voilà la Citadelle. Ma fille est à l'intérieur."
   },
   "fort/citadelle_celeste/capitaine": {
    "qui": "Le Chambellan",
    "voix": "creux",
-   "texte": "Majesté. Il n'y a personne."
+   "texte": "Il est tout en haut. Sous la grande rosace."
   },
   "alarme/brasier": {
    "qui": "",
    "voix": "recit",
-   "texte": "Les feux montent. Ce soir, ils vont rayer un nom."
+   "texte": "Le brasier ! Des renforts arrivent."
   },
   "alarme/cloche": {
    "qui": "",
    "voix": "recit",
-   "texte": "La cloche. Toute la vallée compte les coups."
-  },
-  "alerte/1": {
-   "qui": "",
-   "voix": "recit",
-   "texte": "Trop tard pour les ombres."
-  },
-  "alerte/2": {
-   "qui": "",
-   "voix": "recit",
-   "texte": "Ils ferment les portes. C'est tout ce qu'ils savent faire."
+   "texte": "La cloche ! Des renforts arrivent."
   },
   "libre/1": {
    "qui": "",
    "voix": "recit",
-   "texte": "Un feu de moins. Un clou de moins dans la faille."
+   "texte": "Ce fort n'obéit plus au monstre."
   },
   "libre/2": {
    "qui": "",
    "voix": "recit",
-   "texte": "Les prisonniers sont dehors. Il fait plus froid."
+   "texte": "Les prisonniers sont libres."
   },
   "libre/3": {
    "qui": "",
    "voix": "recit",
-   "texte": "Personne ne rayera de nom, ce soir."
+   "texte": "Un fort de moins entre Élia et moi."
   }
  }
 }
