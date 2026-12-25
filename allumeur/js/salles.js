@@ -12,10 +12,17 @@ export const SALLES = {
   batterie: { nom: 'Batterie', coul: 0xff9a34, blanc: 0xffe2b0, mur: 0xe0d2b4, sol: 0x9a6a40, meuble: 0x9a7c58, lampe: 0xffe0b0, haut: 0xe8d8b8, bas: 0x3a2412, brume: 0x140c06 },
   chantier: { nom: 'Cale de montage', coul: 0xffc020, blanc: 0xe8f0ff, mur: 0x9c988e, sol: 0x6c6a66, meuble: 0x9c9078, lampe: 0xeef0ea, haut: 0xb8c4cc, bas: 0x2a2620, brume: 0x0c0e10, ami: 1 },
   reacteur: { nom: 'Cœur du réacteur', coul: 0x2cf0e4, blanc: 0x9cfff0, mur: 0x7ca0a8, sol: 0x5a7c84, meuble: 0x7a949a, lampe: 0x8cf0ec, haut: 0x5cc8c8, bas: 0x0c2226, brume: 0x03141a },
+  // les lieux des planches : choisis par le vaisseau, pas au hasard
+  lave: { nom: 'Croiseur lourd', coul: 0x38b4ff, blanc: 0xffd8b8, mur: 0x8a7a74, sol: 0x6c5c58, meuble: 0x86807e, lampe: 0xffa070, haut: 0xff9a68, bas: 0x2a1410, brume: 0x160a06, lieu: 1 },
+  debarquement: { nom: 'Navire de débarquement', coul: 0x8ab84a, blanc: 0xeaf4ff, mur: 0x8c9090, sol: 0x6e706c, meuble: 0x80847a, lampe: 0xe0ecf4, haut: 0xb4c4d0, bas: 0x24281e, brume: 0x0a0e10, lieu: 1 },
+  envol: { nom: 'Porte-chasseurs', coul: 0xc8e030, blanc: 0xf4f6e8, mur: 0x90907c, sol: 0x74726a, meuble: 0x8c8c80, lampe: 0xf0f0d0, haut: 0xc8cc90, bas: 0x28281a, brume: 0x0e1006, lieu: 1 },
+  amiral: { nom: 'Vaisseau amiral', coul: 0x30d0ff, blanc: 0xe4ecff, mur: 0x7c84a0, sol: 0x565e78, meuble: 0x7c8498, lampe: 0xb8c8ff, haut: 0x9a98e8, bas: 0x181a30, brume: 0x080a18, lieu: 1 },
+  saut: { nom: 'Coursier du vide', coul: 0x5ac8ff, blanc: 0xd8f0ff, mur: 0x788ca4, sol: 0x586878, meuble: 0x78889c, lampe: 0x94ccff, haut: 0x78b0e8, bas: 0x121e2c, brume: 0x06101a, lieu: 1 },
+  roche: { nom: 'Base d\'astéroïde', coul: 0x3ad0f4, blanc: 0xffdca8, mur: 0x807870, sol: 0x666260, meuble: 0x86847e, lampe: 0xffd8a8, haut: 0x9cb4bc, bas: 0x2c221a, brume: 0x0a0c0e, lieu: 1 },
 };
 let suite = []; try { suite = JSON.parse(localStorage.getItem('soleil-nuit-salles') || '[]').filter(k => SALLES[k]); } catch (e) { /* stockage fermé */ }
 export const essaiS = {};
-export function choisirSalle(ami) { const l = Object.keys(SALLES).filter(k => (!ami || SALLES[k].ami) && !suite.slice(-2).includes(k)), vu = k => suite.filter(q => q === k).length, n = Math.min(...l.map(vu)), m = l.filter(k => vu(k) === n), k = essaiS.id || m[Math.floor(Math.random() * m.length)]; suite.push(k); if (suite.length > 8) suite.shift(); try { localStorage.setItem('soleil-nuit-salles', JSON.stringify(suite)); } catch (e) { /* stockage fermé */ } return { id: k, ...SALLES[k] }; }
+export function choisirSalle(ami) { const l = Object.keys(SALLES).filter(k => !SALLES[k].lieu && (!ami || SALLES[k].ami) && !suite.slice(-2).includes(k)), vu = k => suite.filter(q => q === k).length, n = Math.min(...l.map(vu)), m = l.filter(k => vu(k) === n), k = essaiS.id || m[Math.floor(Math.random() * m.length)]; suite.push(k); if (suite.length > 8) suite.shift(); try { localStorage.setItem('soleil-nuit-salles', JSON.stringify(suite)); } catch (e) { /* stockage fermé */ } return { id: k, ...SALLES[k] }; }
 export function teindre(m, c, plus = {}) { const q = m.clone(); q.color.multiply(new THREE.Color(c).multiplyScalar(1.75)); q.onBeforeCompile = m.onBeforeCompile; q.userData = { un: {} }; return Object.assign(q, plus); }
 
 // ---- écrans dessinés
@@ -64,9 +71,9 @@ const P = {
     const q = pose(z, new THREE.Mesh(new THREE.CylinderGeometry(.96, 1.0, H - 1.6, 32).translate(0, H / 2, 2.2), braise(I.coul, 1.6)), m); (I.pulse ??= []).push(q); this.pupitres(I, z, m); },
   pupitres(I, z, m) { const t = ecranPetit(0x3cff7a, '#03140a'), l = m ? [[-2.9, 1.2, .5], [2.9, 1.2, -.5]] : []; for (const [x, w, a] of l) for (const s of [-.42, .42]) { en([z.deco], m, () => { z.deco.geo(new THREE.CylinderGeometry(.24, .4, .7, 12), x + s, .35, w, .7); z.deco.geo(new THREE.BoxGeometry(.8, .56, .07), x + s, 1, w - .04, .8, { rx: -.45, ry: a * .4 }); }); pose(z, new THREE.Mesh(new THREE.PlaneGeometry(.72, .47), lueur(t, 1.7, { side: THREE.FrontSide })).rotateY(a * .4).rotateX(-.45).translateX(0), null).position.set(0, 0, 0); const e = z.g.children[z.g.children.length - 1]; e.updateMatrix(); const M = new THREE.Matrix4().makeTranslation(x + s, 1.02, w + .01).multiply(e.matrix); e.geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m, M)); e.position.set(0, 0, 0); e.rotation.set(0, 0, 0); } },
 };
-const PIECES = { passerelle: ['lustre', 'commandement'], neon: ['commandement', 'lustre', 'cadres'], ambre: ['holos', 'commandement'], parade: ['cadres'], batterie: ['canons'], chantier: ['engins'], reacteur: ['coeur'] };
+const PIECES = { passerelle: ['lustre', 'commandement'], neon: ['commandement', 'lustre', 'cadres'], ambre: ['holos', 'commandement'], parade: ['cadres'], batterie: ['canons'], chantier: ['engins'], reacteur: ['coeur'], lave: ['commandement'], debarquement: ['holos'], envol: ['engins'], amiral: ['holos', 'cadres'], saut: ['cadres'], roche: ['engins'] };
 export function meubler(I, z) { // une salle : les pièces maîtresses de son ambiance
-  if (z.t === 'couloir') return; const s = I.style, M = I.matS, B = { bois: new Coque(1.6), noir: new Coque(2), or: new Coque(2), corde: new Coque(1) }; for (const p of PIECES[s.id]) P[p](I, z, B); P.holo = undefined;
+  if (z.t === 'couloir' || z.lieu) return; const s = I.style, M = I.matS, B = { bois: new Coque(1.6), noir: new Coque(2), or: new Coque(2), corde: new Coque(1) }; for (const p of PIECES[s.id]) P[p](I, z, B); P.holo = undefined;
   for (const [k, m] of Object.entries(M)) if (B[k] && B[k].p.length) { const q = B[k].finir(m); q.castShadow = q.receiveShadow = true; z.g.add(q); }
 }
 export const matieresSalle = M => ({ bois: teindre(M.meuble, 0xb8762e, { metalness: 0, roughness: .8 }), noir: teindre(M.meuble, 0x24262c, { roughness: .45 }), or: teindre(M.meuble, 0xf0a818, { metalness: .25, roughness: .7 }), corde: teindre(M.meuble, 0xd0b890, { metalness: 0 }) });

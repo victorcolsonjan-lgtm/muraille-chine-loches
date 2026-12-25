@@ -105,7 +105,7 @@ export const MISSIONS = [
     { t: 'capital', ou: 'nid', camp: 2, taille: 1.7, noyaux: 6, abord: true, txt: 'Immobiliser le nid', nom: 'Le Nid', front: { 0: 5, 2: 7 } },
     { t: 'aborder', txt: 'Entrer dans le nid', voix: v('rm8c'), ponts: [
       { carte: 'quai', camps: [2], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 6], n: 5, txt: 'Avancer dans le nid' }, { t: 'prendre', z: 4, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter' }] },
-      { carte: 'passerelle', camps: [2], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 7, txt: 'Vaincre sa garde' }, { t: 'chef', z: 7, n: 3, camp: 2, nom: 'La Reine', txt: 'Vaincre la Reine' }] },
+      { carte: 'passerelle', camps: [2], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 7, txt: 'Vaincre sa garde' }, { t: 'chef', z: 7, n: 3, camp: 2, tenue: 'reine', nom: 'La Reine', txt: 'Vaincre la Reine' }] },
       { carte: 'quai', depart: 8, calme: true, camps: [1], taches: [{ t: 'chef', z: 2, n: 5, camp: 1, nom: 'Le chasseur du Régent', txt: 'Repousser la Flotte Noire', voix: v('rm8d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'sortie', camps: { 0: 5, 1: 9 }, n: 16, txt: 'Vaincre avec les Vipères' }] },
   { id: 'm9', nom: 'L\'assaut final', camps: [1], allies: { ailiers: 4, capital: 2 }, intro: [['im9a', 'allie'], ['im9b', 'lieu:forteresse']], fin: [['zm9a', 'planete']], par: 22, obj: [

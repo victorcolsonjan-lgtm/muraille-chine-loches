@@ -1,7 +1,8 @@
 // La guerre dans l'espace. Trois camps se battent en permanence, que le joueur regarde ou non.
 // 0 : les Allumeurs (bleu), 1 : la Flotte Noire (rouge), 2 : les Vipères (vert)
 import * as THREE from '../../lib/three.module.min.js';
-import { Coque, matieres, semer, al, croiseur } from '../forge.js';
+import { Coque, matieres, semer, al, croiseur, noyau } from '../forge.js';
+import { coque } from './coques.js';
 import { fondre, matiereCamp } from './decors.js';
 import { navette } from '../kit.js';
 import { DETAILS } from './escadres.js';
@@ -55,7 +56,7 @@ export class Guerre {
   escadron(o) { const d = (o.dir || V(0, 0, -1)).clone().normalize(), dr = V().crossVectors(d, V(0, 1, 0)).normalize(), e = { camp: o.camp, u: [], n0: 0, ordre: o.ordre || { t: 'garder', p: o.p.clone(), r: 400 }, forme: ['fleche', 'ligne', 'mur'][this.esc.length % 3], repli: false, mission: o.mission, front: o.front }, l = Array.isArray(o.type) ? o.type : Array(o.n || 4).fill(o.type || 'chasseur'); l.forEach((type, i) => { const f = this.place(e, i), p = o.p.clone().addScaledVector(dr, f[0]).addScaledVector(d, -f[2]).add(V(0, f[1], 0)); const u = this.unite(o.camp, type, p, d, e); u.f = f; if (o.saut) { u.saut = 1.3 + i * .07; u.p.addScaledVector(d, -2600 * u.saut); } e.u.push(u); }); e.n0 = e.u.length; this.esc.push(e); if (o.saut && this.X.J.p.distanceTo(o.p) < 2600) setTimeout(() => this.X.son.jouer('saut', .25), 900); return e; }
   place(e, i) { const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1; return e.forme === 'fleche' ? [s * k * 34, k * 5, k * 34] : e.forme === 'ligne' ? [s * k * 42, 0, 6 * k] : [(i % 3 - 1) * 40, (Math.floor(i / 3) - .5) * 34, 0]; }
   capital(o) { // o : { camp, taille, noyaux, p, cap, nom, pv, fixe, quais }
-    const g = croiseur(o.taille || 1.1, o.camp ? o.noyaux ?? 3 : 0, 900 + ++this.num * 7, o.camp === 0, o.abord), u = g.userData, m = matiereCamp(o.camp); for (const h of u.moities) fondre(h, { sauf: u.noyaux, teinte: o.camp === 2 ? 0x7dff3a : null, matiere: m }); if (o.camp === 2) g.traverse(q => { if (q.material && q.material.isShaderMaterial && q.material.uniforms.c) q.material.uniforms.c.value.set(0x5cff2a); }); if (u.quais) { const reste = g.children.filter(q => !u.moities.includes(q)), G = new THREE.Group(); reste.forEach(q => G.add(q)); g.add(fondre(G, { teinte: o.camp === 2 ? 0x7dff3a : null, matiere: m })); } g.position.copy(o.p); g.rotation.y = o.cap || 0; this.X.scene.add(g);
+    const autre = o.camp && o.forme && o.forme !== 'croiseur', g = autre ? coque(o.forme, o.taille || 1.1, o.noyaux ?? 3, o.camp, o.abord, noyau) : croiseur(o.taille || 1.1, o.camp ? o.noyaux ?? 3 : 0, 900 + ++this.num * 7, o.camp === 0, o.abord), u = g.userData, m = matiereCamp(o.camp); if (!autre) for (const h of u.moities) fondre(h, { sauf: u.noyaux, teinte: o.camp === 2 ? 0x7dff3a : null, matiere: m }); if (o.camp === 2) g.traverse(q => { if (q.material && q.material.isShaderMaterial && q.material.uniforms.c) q.material.uniforms.c.value.set(0x5cff2a); }); if (u.quais && !autre) { const reste = g.children.filter(q => !u.moities.includes(q)), G = new THREE.Group(); reste.forEach(q => G.add(q)); g.add(fondre(G, { teinte: o.camp === 2 ? 0x7dff3a : null, matiere: m })); } g.position.copy(o.p); g.rotation.y = o.cap || 0; this.X.scene.add(g);
     if (o.pvNoyau) u.noyaux.forEach(n => { n.userData.vie = n.userData.max = o.pvNoyau; }); const c = { g, camp: o.camp, nom: o.nom, vie: true, t: 0, tir: 1 + Math.random() * 2, pv: o.pv || 1400 * (o.taille || 1.1), v: V(), vit: o.fixe ? 0 : 9, but: o.but || null, dca: 0, garde: o.garde, mission: o.mission, abord: o.abord }; c.max = c.pv; this.gros.push(c); return c; }
   // ---- outils
   hostiles(camp) { return this.u.filter(u => u.camp !== camp && u.vie > 0 && !u.T.neutre); }
