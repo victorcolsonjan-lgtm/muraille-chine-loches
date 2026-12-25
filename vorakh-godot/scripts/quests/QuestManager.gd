@@ -106,6 +106,11 @@ func is_target(quest_id: StringName, anchor_id: StringName) -> bool:
 	return false
 
 
+## Rang de la prochaine cible d'une suite.
+func sequence_at(quest_id: StringName) -> int:
+	return int(_record(quest_id)["seq"])
+
+
 func progress_text(quest_id: StringName) -> String:
 	var step := current_step(quest_id)
 	if step.is_empty():

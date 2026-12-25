@@ -61,7 +61,7 @@ func _read(delta: float) -> StringName:
 	_alarm -= delta
 	if ACQuestDirector.hunters() > 0:
 		_alarm = HOLD
-	if _player.hud.is_choosing():
+	if _player.hud.is_choosing() or Narrator.speaking():
 		return &"paroles"
 	if _alarm > 0.0:
 		return &"danger"

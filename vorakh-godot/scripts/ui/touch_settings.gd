@@ -3,8 +3,9 @@ extends Control
 ## Réglages des commandes : curseurs, déplacement des boutons, retour aux valeurs d'origine. Bouton « Réglages » ou F10.
 
 const PAGES := {
-	"Commandes": { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "musique": "Musique" },
+	"Commandes": { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "musique": "Musique", "voix": "Voix" },
 	"Caméra": { "regard_x": "Vitesse gauche-droite (°/px)", "regard_y": "Vitesse haut-bas (°/px)", "lissage": "Vivacité (bas : plus doux)", "recul": "Distance", "suivi": "La caméra suit la marche", "aide": "Aide à la visée", "camera": "Secousses et effets" },
+	"Carnet": {},
 }
 ## Trois allures toutes prêtes : vitesse horizontale, verticale, vivacité.
 const FEELS := { "Doux": [0.15, 0.11, 9.0], "Normal": [0.22, 0.16, 12.0], "Vif": [0.32, 0.23, 18.0] }
@@ -31,7 +32,7 @@ func _ready() -> void:
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_panel)
-	_box.add_theme_constant_override(&"separation", 8)
+	_box.add_theme_constant_override(&"separation", 4)
 	_panel.add_child(_box)
 	_done.text = "Terminé"
 	_done.custom_minimum_size = Vector2(220, 60)
@@ -95,6 +96,17 @@ func _fill() -> void:
 		for n: Control in [name_, bar, said]:
 			row.add_child(n)
 		_box.add_child(row)
+	if page == "Carnet": # tout ce que l'écran de jeu n'affiche plus
+		var scroll := ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(700, 300)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var text := Label.new()
+		text.text = Campaign.journal()
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = 680
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(text)
+		_box.add_child(scroll)
 	if page == "Caméra":
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -15,8 +15,8 @@ required_level = 4
 required_quests = Array[StringName]([&"q03_sentinel_oath"])
 xp_reward = 250
 memory = "le souffle"
-synopsis = "« J'écris le nom de ceux qui tapent encore en bas. Ma plume va plus vite que leurs coups, et ça m'inquiète. Suis le rail du bas jusqu'au puits. Rapporte trois éclats. Et garde ton épée sortie. »"
-campaign_link = "Les mineurs creusaient pour rejoindre Vaelen, enfermé dehors. Ils ont ouvert la faille par en dessous."
+synopsis = "« En bas, ils creusent encore vers toi. Suis le rail, rapporte trois éclats. Et garde ta hache près de la main. »"
+campaign_link = "Les mineurs creusaient pour sauver Vaelen. C'est leur galerie qui a ouvert la Brèche : la bonté a fait plus de dégâts que la peur."
 trigger_anchor = &"grum"
 steps = Array[Dictionary]([{
 "hint": "Le rail du bas passe sous la passerelle.",
@@ -25,7 +25,7 @@ steps = Array[Dictionary]([{
 &"puits": "Au fond du puits, quelqu'un compte à voix basse. Il s'arrête quand tu te penches."
 },
 "targets": [&"puits"],
-"text": "Suivre le rail inférieur jusqu'au puits central",
+"text": "Descends au puits",
 "type": "collect"
 }, {
 "hint": "Trois wagonnets, trois éclats. Les Esprits des Mines rôdent.",
@@ -36,29 +36,29 @@ steps = Array[Dictionary]([{
 &"eclat_c": "L'éclat vibre : « …Vaelen, tiens bon, on arrive. »"
 },
 "targets": [&"eclat_a", &"eclat_b", &"eclat_c"],
-"text": "Récupérer les éclats résonnants près des wagonnets",
+"text": "Prends les trois éclats",
 "type": "collect"
 }, {
 "hint": "La galerie effondrée, derrière le puits.",
 "id": "galerie",
 "options": [{
 "id": "liberer",
-"label": "Libérer l'esprit : dire que tu es sorti",
+"label": "Leur dire que tu es sorti",
 "result": "Les coups s'arrêtent. Une pioche tombe, puis dix. Puis le silence, enfin."
 }, {
 "id": "sceller_galerie",
-"label": "Sceller la galerie : la faille passe avant",
+"label": "Sceller la galerie",
 "result": "La pierre retombe. De l'autre côté, on tape une fois, pour dire merci."
 }],
 "targets": [&"galerie"],
-"text": "Libérer l'esprit mineur ou sceller la galerie",
+"text": "Décide de la galerie",
 "type": "choice"
 }])
 states = {
 "abandoned": "La plume reprend, plus vite.",
 "active": "« Trois éclats. Je tiens déjà la page. »",
 "before": "Une plume gratte dans le noir.",
-"resolved": "« Ta page est toujours blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse. »"
+"resolved": "« Ta page est blanche, Vaelen. J'ai essayé de l'écrire. L'encre refuse. »"
 }
 rewards = Array[Dictionary]([{
 "id": "pioche_resonnante",

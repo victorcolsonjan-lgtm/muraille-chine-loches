@@ -24,6 +24,7 @@ func _ready() -> void:
 	MercenaryManager.enabled = args.has("prime")
 	MissionManager.save_path = "user://essai_missions_%s.json" % args[0]
 	MissionManager.enabled = args[0].begins_with("m")
+	Narrator.save_path = "user://essai_voix_%s.json" % args[0]
 	FortManager.save_path = "user://essai_forts_%s.json" % args[0]
 	FortManager.enabled = not args[0] in ["combat", "epees", "mercenaires", "chute", "cheval", "zones", "fourreau"] or args.has("forts")
 	Campaign.new_game()
@@ -55,6 +56,8 @@ func _ready() -> void:
 			await _horse()
 		elif args[0] == "mercenaires":
 			await _mercenaries()
+		elif args[0] == "recit":
+			await _story()
 		elif args[0] == "forts":
 			await _forts_everywhere()
 		elif args[0] == "infiltration":
@@ -1609,3 +1612,93 @@ func _m3b() -> void:
 	check(m.state == Mission.State.DECIDE and m.outcome == "attrape", "désarmé, il se rend")
 	await _choose_in(m, "denoncer")
 	check(MissionManager.trust("garnison") == -2, "la Garnison s'en souviendra")
+
+
+## Ouverture, voix, repères et écran allégé : toute l'histoire est déroulée, étape par étape.
+func _story() -> void:
+	var p := world.player
+	var hud := p.hud.campaign
+	var home := p.get_viewport().get_camera_3d()
+	# ouverture
+	p.locked = true
+	var done := [false]
+	hud.prologue(func() -> void:
+		done[0] = true
+		p.locked = false)
+	var film := hud._page as Prologue
+	film._sound.stop() # sans le son, l'horloge suit les images de l'essai
+	var seen := {}
+	var under := 99.0
+	var jump := 0.0
+	var before := Transform3D()
+	for i in 90 * 60:
+		await get_tree().process_frame
+		if done[0]:
+			break
+		seen[film._line.text] = true
+		under = minf(under, film._cam.global_position.y)
+		before = film._cam.global_transform
+	jump = before.origin.distance_to(home.global_position)
+	check(done[0] and not p.locked and p.get_viewport().get_camera_3d() == home and hud._page == null and p.hud.visible, "l'ouverture va au bout et rend la main au jeu")
+	check(seen.size() == Narrator.sheet["ouverture"]["phrases"].size() + 1, "chaque phrase est sous-titrée (%d)" % (seen.size() - 1))
+	check(under > 0.3 and jump < 0.05, "caméra jamais sous le sol, raccord sans saut (%.0f cm)" % (jump * 100))
+	p.global_position = Vector3(-6, 0.1, 9)
+	hud.prologue(func() -> void: done[0] = false)
+	await get_tree().process_frame
+	var still := get_tree().get_nodes_in_group(&"ghosts").all(func(g: Node3D) -> bool: return not g.visible or not g.can_process())
+	var there := p.global_position.distance_to(World.START)
+	(hud._page as Prologue).end()
+	check(still and there < 0.3 and p.global_position.distance_to(Vector3(-6, 0.1, 9)) < 0.3 and get_tree().get_nodes_in_group(&"ghosts").any(func(g: Node3D) -> bool: return g.visible and g.can_process()), "revue en pleine partie : le monde s'arrête, puis Vaelen reprend sa place")
+	await get_tree().process_frame
+	check(not done[0] and p.get_viewport().get_camera_3d() == home, "on peut passer l'ouverture")
+	# voix
+	var missing := Narrator.lines.keys().filter(func(id: String) -> bool: return not ResourceLoader.exists(Narrator.AUDIO % id.replace("/", "_")))
+	check(missing.is_empty(), "%d répliques, toutes enregistrées %s" % [Narrator.lines.size(), missing])
+	Narrator.hush()
+	check(Narrator.on("fort_entree", "mines") == ["fort/mines/entree"] and Narrator.on("fort_entree", "mines").is_empty(), "un lieu ne parle qu'à la première entrée")
+	Narrator.say("q01_cathedral_choir/debut", 3)
+	check(Narrator.now == "q01_cathedral_choir/debut" and p.hud.caption.text.begins_with("Sœur Béatrice"), "une voix importante coupe une voix de passage, et s'affiche")
+	Narrator.on("fort_alerte", "mines")
+	check(Narrator.now == "q01_cathedral_choir/debut" and Narrator._queue.is_empty(), "une voix de passage n'interrompt rien")
+	Narrator.hush()
+	# toute l'histoire : à chaque étape un repère, une consigne courte
+	var worst := ""
+	var bare := PackedStringArray()
+	var guide := hud._mark
+	var spoken := []
+	Narrator.said.connect(func(_w: String, t: String, _s: float) -> void: spoken.append(t))
+	for id in Campaign.main_quests():
+		var q := QuestManager.quests[id]
+		for turn in 40:
+			if QuestManager.state_of(id) == QuestData.State.RESOLVED:
+				break
+			await get_tree().physics_frame
+			guide.look()
+			var wanted := ObjectiveMark.anchors(id)
+			if ObjectiveMark.quest(p) == id and guide.points.size() != wanted.size() or wanted.is_empty():
+				bare.append("%s/%d" % [id, QuestManager.step_index(id)])
+			if Campaign.objective().length() > worst.length():
+				worst = Campaign.objective()
+			var step := QuestManager.current_step(id)
+			if QuestManager.state_of(id) != QuestData.State.ACTIVE:
+				QuestManager.interact(id, q.trigger_anchor)
+			elif step["type"] == "answer":
+				QuestManager.choose(id, StringName(step["options"].filter(func(o: Dictionary) -> bool: return o.get("ok", false))[0]["id"]))
+			elif step["type"] == "choice":
+				QuestManager.choose(id, StringName(step["options"][0]["id"]))
+			else:
+				QuestManager.interact(id, wanted[0])
+		if QuestManager.state_of(id) != QuestData.State.RESOLVED:
+			bare.append("%s bloquée" % id)
+		for i in 60 * 30:
+			Narrator._left = minf(Narrator._left, 0.05)
+			await get_tree().process_frame
+			if not Narrator.speaking():
+				break
+	check(bare.is_empty(), "un repère sur chaque chose à atteindre, dix quêtes %s" % [bare])
+	check(worst.length() <= 46, "consigne la plus longue : « %s »" % worst)
+	var said_all: bool = Campaign.main_quests().all(func(id: StringName) -> bool: return Narrator.lines[id + "/debut"]["texte"] in spoken and Narrator.lines[id + "/fin"]["texte"] in spoken)
+	check(said_all and Narrator.lines["revelation"]["texte"] in spoken and Narrator.lines["chapitre/5"]["texte"] in spoken, "chaque personnage parle au début et à la fin ; les révélations aussi (%d voix)" % spoken.size())
+	var notes := Campaign.journal()
+	check("CE QU'IL A LU" in notes and "Même si c'est moi" in notes and "CE QU'IL A COMPRIS" in notes, "le carnet garde le reste (%d mots)" % notes.split(" ").size())
+	check(Campaign.fort_echo() in Campaign.epilogue(), "l'épilogue parle des forts")

@@ -45,9 +45,32 @@ func _draw() -> void:
 		return
 	_arcs()
 	var font := get_theme_default_font()
-	_stealth(font)
+	if _fort or player.crouched or FortManager.concealed or ACQuestDirector.hunters() > 0:
+		_stealth(font)
 	if not sheet_hidden and _fort and _fort.state != Fort.State.INCONNU and size.x > 900:
-		_sheet(font)
+		if player.camera.sense > 0.0 or (player.hud.touch and player.hud.touch.more > 0.0):
+			_sheet(font)
+		else:
+			_pips(font)
+
+
+## En temps normal : le nom du lieu et un point par objectif. Le détail vient avec le Sens, ou « Plus ».
+func _pips(font: Font) -> void:
+	var hot := _fort.state in [Fort.State.ALERTE, Fort.State.CONFINEMENT]
+	var color := TONES[3] if hot else (Color(0.62, 0.9, 1.0) if _fort.state == Fort.State.LIBERE else Color(1.0, 0.82, 0.5))
+	var goals := _fort.goals() if _fort.state != Fort.State.LIBERE else []
+	var x := size.x - 40.0
+	for i in range(goals.size() - 1, -1, -1):
+		var c := Vector2(x, 120)
+		var r := 5.5 if goals[i]["requis"] else 3.5
+		draw_circle(c, r + 2.0, Color(0, 0, 0, 0.55))
+		if goals[i]["fait"]:
+			draw_circle(c, r, color)
+		else:
+			draw_arc(c, r, 0, TAU, 16, color, 1.6, true)
+		x -= 18.0
+	var name_ := _fort.title()
+	_text(font, Vector2(size.x - 34 - font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, 104), name_, 15, Color(color, 0.85))
 
 
 func _arcs() -> void:
@@ -87,9 +110,9 @@ func _stealth(font: Font) -> void:
 		draw_circle(at, open * 0.55, color)
 	else:
 		draw_line(at + Vector2(-15, 11), at + Vector2(15, -11), color, 2.2, true)
-	_text(font, at + Vector2(32, 6), e[0], 16, color)
 	var keys := player.hud.touch == null
-	_text(font, at + Vector2(150, 6), "%s%d   %s%d" % ["X  Fioles " if keys else "Fioles ", FortManager.vials, "G  Cailloux " if keys else "Cailloux ", FortManager.lures], 15, Color(0.86, 0.82, 0.74, 0.85))
+	if _fort or player.hp < player.max_hp() * 0.6:
+		_text(font, at + Vector2(38, 6), "%s%d   %s%d" % ["X  Fioles " if keys else "Fioles ", FortManager.vials, "G  Cailloux " if keys else "Cailloux ", FortManager.lures], 15, Color(0.86, 0.82, 0.74, 0.85))
 	if FortManager.malus > 0.0:
 		_text(font, at + Vector2(32, -18), "Garnison en éveil  %d s" % ceili(FortManager.malus), 14, TONES[2])
 
@@ -97,7 +120,7 @@ func _stealth(font: Font) -> void:
 func _sheet(font: Font) -> void:
 	var goals := _fort.goals()
 	var w := 318.0
-	var at := Vector2(size.x - w - 26, 26)
+	var at := Vector2(size.x - w - 26, 100)
 	var hot := _fort.state in [Fort.State.ALERTE, Fort.State.CONFINEMENT]
 	var color := TONES[3] if hot else (Color(0.62, 0.9, 1.0) if _fort.state == Fort.State.LIBERE else Color(1.0, 0.82, 0.5))
 	var lines := goals.size() if _fort.state != Fort.State.LIBERE else 0

@@ -1,8 +1,7 @@
 class_name QuestHud
 extends CanvasLayer
-## Suivi de quête, invite d'interaction, messages et choix. Lit le QuestManager, ne décide de rien.
+## Invite d'interaction, messages et choix. Lit le QuestManager, ne décide de rien.
 
-@onready var tracker: Label = $Tracker
 @onready var prompt: Label = $Prompt
 @onready var caption: Label = $Caption
 @onready var panel: PanelContainer = $Choice
@@ -15,7 +14,6 @@ var lock_mark := LockMark.new()
 var settings := TouchSettings.new()
 ## Calque 5 : menus, choix, réglages. Il bloque les commandes ; le reste de l'affichage (calque 4) laisse passer les doigts.
 var menus := CanvasLayer.new()
-var _quest_id: StringName
 var _queue: PackedStringArray = []
 var _hold := 0.0
 
@@ -27,13 +25,21 @@ func _ready() -> void:
 	menus.layer = order["Menus"]
 	add_child(menus)
 	panel.reparent(menus, false)
-	for passive: Control in [tracker, prompt, caption, veil]:
+	for passive: Control in [prompt, caption, veil]:
 		passive.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.hide()
 	veil.modulate.a = 0.0
 	caption.text = ""
-	QuestManager.message.connect(func(text: String) -> void: _queue.append(text))
-	QuestManager.reward_granted.connect(func(_id: StringName, r: Dictionary) -> void: _queue.append("%s\n%s" % [r["label"], r["text"]]))
+	QuestManager.message.connect(func(text: String) -> void:
+		if not Narrator.echo(text):
+			_queue.append(text))
+	Narrator.said.connect(func(who: String, text: String, seconds: float) -> void:
+		caption.text = text if who == "" else "%s\n%s" % [who, text]
+		caption.modulate.a = 1.0
+		_hold = seconds + 0.4)
+	QuestManager.reward_granted.connect(func(_id: StringName, r: Dictionary) -> void:
+		if r["type"] != "lore": # les écrits vont dans le carnet
+			_queue.append("%s\n%s" % [String(r["label"]).trim_prefix("Objet clé : "), r["text"]]))
 	QuestManager.choice_requested.connect(_on_choice_requested)
 	campaign.player = get_parent() as Player
 	add_child(campaign)
@@ -61,18 +67,7 @@ func _process(delta: float) -> void:
 			caption.text = _queue[0]
 			_queue.remove_at(0)
 			caption.modulate.a = 1.0
-			_hold = clampf(caption.text.length() * 0.055, 2.5, 8.0)
-	var near := (get_parent() as Player).nearest_quest()
-	if near != &"":
-		_quest_id = near
-	if _quest_id == &"" or not QuestManager.quests.has(_quest_id):
-		tracker.text = ""
-	elif QuestManager.state_of(_quest_id) == QuestData.State.ACTIVE:
-		tracker.text = "%s\n%s" % [QuestManager.quests[_quest_id].title, QuestManager.progress_text(_quest_id)]
-	elif QuestManager.state_of(_quest_id) == QuestData.State.RESOLVED:
-		tracker.text = "%s\nRésolue" % QuestManager.quests[_quest_id].title
-	else:
-		tracker.text = ""
+			_hold = clampf(caption.text.length() * 0.055, 2.5, 7.0)
 
 
 func set_prompt(text: String) -> void:

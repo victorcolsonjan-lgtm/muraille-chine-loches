@@ -13,15 +13,15 @@ place = "au chœur de la Cathédrale de Givre, à l'est de la place"
 act = 1
 xp_reward = 100
 memory = "la voix"
-synopsis = "« J'ai avalé leurs visages pour qu'ils ne gèlent pas. Quarante choristes, une seule gorge. Sonne les trois cloches, du plus grave au plus clair, et la glace rendra ce qu'elle m'a pris. »"
-campaign_link = "Béatrice a gardé la voix de Vaelen : c'est pour cela qu'il ne parle jamais."
+synopsis = "« J'ai avalé leurs visages pour qu'ils ne gèlent pas. J'ai gardé ta voix, aussi. Sonne les trois cloches, du grave au clair. »"
+campaign_link = "Béatrice a gardé la voix de Vaelen : le récit de l'ouverture, c'était lui. Son Église prie le Onzième, à condition qu'il reste mort."
 trigger_anchor = &"beatrice"
 steps = Array[Dictionary]([{
 "fail": "La glace étouffe la note. Reprends par la cloche la plus grave, près du mur.",
 "hint": "Deux cloches encadrent le chœur. La plus claire est à la tribune, sous la rosace : l'escalier de la tour gauche y mène.",
 "id": "cloches",
 "targets": [&"cloche_grave", &"cloche_moyenne", &"cloche_claire"],
-"text": "Écouter les trois cloches gelées, de la plus grave à la plus claire",
+"text": "Sonne les cloches, du grave au clair",
 "type": "sequence"
 }, {
 "hint": "Le prisme doit boire la lumière de la rosace : tourne-le vers la nef.",
@@ -31,29 +31,29 @@ steps = Array[Dictionary]([{
 &"prisme_givre": 2
 },
 "targets": [&"prisme_givre"],
-"text": "Réaligner le prisme de givre sur l'autel",
+"text": "Aligne le prisme",
 "type": "align"
 }, {
 "hint": "La glace de l'autel s'est fendue sur une partition. Béatrice l'attend.",
 "id": "partition",
 "options": [{
 "id": "chanter",
-"label": "Chanter la partition avec les morts",
+"label": "Chanter avec les morts",
 "result": "Quarante voix sortent d'une seule bouche. L'une d'elles est la tienne."
 }, {
 "id": "bruler_partition",
-"label": "Brûler la partition et les laisser dormir",
+"label": "Brûler la partition",
 "result": "Les visages se ferment un à un. Le dernier te sourit comme à un frère."
 }],
 "targets": [&"beatrice"],
-"text": "Rapporter la partition brisée à Sœur Béatrice",
+"text": "Rends la partition",
 "type": "choice"
 }])
 states = {
 "abandoned": "Les quarante visages se détournent ensemble.",
 "active": "« Écoute. Le grave porte, l'aigu pardonne. »",
 "before": "Sous la glace, quelque chose retient sa respiration.",
-"resolved": "« Ta voix te va bien. Ne t'en sers pas pour mentir. »"
+"resolved": "« Cette voix qui te suit depuis la neige, c'est la tienne. Je te la rends. »"
 }
 rewards = Array[Dictionary]([{
 "id": "carillon_givre",

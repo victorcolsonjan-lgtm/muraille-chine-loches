@@ -15,8 +15,8 @@ required_level = 6
 required_quests = Array[StringName]([&"q05_crypt_roots"])
 xp_reward = 350
 memory = "la mesure"
-synopsis = "« Quarante jambes, et pas une seule qui ose le vide. Passe les hautes arches, prends mon astrolabe au sommet du donjon. Ensuite nous parlerons de ce qu'il mesure. »"
-campaign_link = "L'astrolabe montre que la faille grandit à chaque pas de Vaelen."
+synopsis = "« Quarante jambes, et pas une n'ose le vide. Rapporte mon astrolabe. Nous saurons ce que tu pèses. »"
+campaign_link = "La faille grandit à chaque pas de Vaelen, et à chaque fort libéré : les feux de la Garnison la tenaient vraiment."
 trigger_anchor = &"erudit"
 steps = Array[Dictionary]([{
 "hint": "Le premier repère est sur la deuxième pile, le second sur le chemin de ronde. Ne t'arrête pas sur les planches.",
@@ -26,7 +26,7 @@ steps = Array[Dictionary]([{
 &"repere_ronde": "Le repère est usé par une seule main, posée mille fois."
 },
 "targets": [&"repere_pile", &"repere_ronde"],
-"text": "Traverser les arches supérieures instables",
+"text": "Passe les hautes arches",
 "type": "collect"
 }, {
 "hint": "Au dernier étage du donjon.",
@@ -35,7 +35,7 @@ steps = Array[Dictionary]([{
 &"astrolabe": "L'aiguille ne montre pas le nord. Elle te montre, toi."
 },
 "targets": [&"astrolabe"],
-"text": "Récupérer l'astrolabe fêlé au sommet",
+"text": "Prends l'astrolabe",
 "type": "collect"
 }, {
 "hint": "L'Érudit attend sur l'esplanade.",
@@ -50,7 +50,7 @@ steps = Array[Dictionary]([{
 "result": "La craie part sous ta paume. L'Érudit n'a rien vu. Il a tout noté."
 }],
 "targets": [&"erudit"],
-"text": "Transmettre les relevés ou les effacer",
+"text": "Décide des relevés",
 "type": "choice"
 }])
 states = {

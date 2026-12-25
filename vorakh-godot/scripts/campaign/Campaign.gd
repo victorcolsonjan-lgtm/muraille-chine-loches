@@ -13,17 +13,16 @@ signal game_finished(ending: StringName)
 
 const ACTS: Array[Dictionary] = [
 	{ "id": 1, "title": "La neige qui se souvient", "quests": [&"q01_cathedral_choir", &"q02_beacon_oil"], "level": 1, "requires": [],
-		"curse": "La faille n'est qu'un trait violet au-dessus des toits. Vaelen ne sent plus le froid." },
+		"curse": "On doit un nom à Vaelen : celui qui a fait fermer la porte." },
 	{ "id": 2, "title": "Ceux qui ont fermé la porte", "quests": [&"q03_sentinel_oath", &"q04_mine_echoes"], "level": 3, "requires": [&"q01_cathedral_choir", &"q02_beacon_oil"],
-		"curse": "Les morts de la vallée se relèvent. Ils reconnaissent Vaelen avant qu'il ne les voie." },
+		"curse": "Ceux du dehors se relèvent. Ils le reconnaissent avant qu'il ne les voie." },
 	{ "id": 3, "title": "Ce que la pierre a gardé", "quests": [&"q05_crypt_roots", &"q06_ruins_surveyor"], "level": 5, "requires": [&"q03_sentinel_oath", &"q04_mine_echoes"],
-		"curse": "L'ombre de Vaelen prend du retard. La faille s'ouvre comme un œil." },
+		"curse": "Son ombre prend du retard. La faille s'ouvre comme un œil." },
 	{ "id": 4, "title": "La chaleur empruntée", "quests": [&"q07_cooled_heart", &"q08_sky_anchors"], "level": 7, "requires": [&"q05_crypt_roots", &"q06_ruins_surveyor"],
-		"curse": "La cendre tombe vers le haut. Les vivants commencent à oublier son nom." },
+		"curse": "Il sait qu'il est mort à la porte. Il continue." },
 	{ "id": 5, "title": "Le regard", "quests": [&"q09_bridge_toll", &"q10_inverted_lantern"], "level": 9, "requires": [&"q07_cooled_heart", &"q08_sky_anchors"],
-		"curse": "Il ne reste qu'une lanterne entre la vallée et le Vide, et c'est lui qui la porte." },
+		"curse": "Le nom qu'il cherchait est au bout du pont." },
 ]
-const PROLOGUE := "La nuit de la Brèche, dix veilleurs ont tenu la vallée. Le onzième, Vaelen, a tenu la porte.\nAu matin il marchait encore, une lanterne à la main. Personne n'a osé lui dire pourquoi."
 ## Choix de clémence : ils nuancent l'épilogue, jamais la progression.
 const MERCY: Array[StringName] = [&"chanter", &"allumer", &"briser", &"liberer", &"transmettre", &"dire", &"detruire", &"noter", &"payer", &"refuser", &"partager"]
 const EPILOGUE := {
@@ -47,9 +46,9 @@ const EPILOGUE := {
 	&"passer": "Le Pénitent compte toujours. Il lui manquera toujours un nom.",
 }
 const ENDINGS := {
-	&"accepter": { "title": "Le Veilleur", "text": "Vaelen soutient le regard. Mille yeux se ferment, et la faille avec eux.\nIl reste une lanterne allumée sur le pont, et quelqu'un pour la tenir.\nLa vallée vit. Elle ne saura jamais ce qui la garde." },
-	&"partager": { "title": "La Relève", "text": "Vaelen tend la lanterne. Une main la prend, puis une autre.\nMille yeux cherchent celui qui veille, et trouvent un village.\nOn dit qu'il a dormi, cette nuit-là. Le lendemain, quelqu'un d'autre a pris la garde." },
-	&"refuser": { "title": "L'Aube", "text": "Vaelen baisse la lanterne et la souffle.\nCe qui marchait depuis la nuit de la Brèche s'assied enfin dans la neige.\nAu matin, dix veilleurs creusent une tombe, et le soleil se lève sans violet." },
+	&"accepter": { "title": "Le Veilleur", "text": "Vaelen soutient le regard. La faille se ferme, et lui avec.\nLa vallée vit. Elle ne saura jamais ce qui la garde." },
+	&"partager": { "title": "La Relève", "text": "Vaelen tend la lanterne. Une main la prend. Puis une autre.\nCe n'est plus un serment. C'est un tour de garde." },
+	&"refuser": { "title": "L'Aube", "text": "Vaelen souffle la lanterne, et s'assied enfin dans la neige.\nAu matin, la porte est ouverte. Personne ne sait ce qui entrera." },
 }
 
 const REGION_XP := 30
@@ -203,9 +202,9 @@ func missing(level_needed: int, quests_needed: Array) -> String:
 	for q: StringName in quests_needed:
 		if not is_done(q):
 			var data := QuestManager.quests[q]
-			return "Il manque un souvenir : « %s ».\nTrouve %s, %s." % [data.title, data.giver, data.place]
+			return "Trouve d'abord %s." % data.giver
 	if _level < level_needed:
-		return "Niveau de Convergence %d requis (tu es au niveau %d)." % [level_needed, _level]
+		return "Il te faut le niveau %d (tu es au %d)." % [level_needed, _level]
 	return ""
 
 
@@ -230,7 +229,7 @@ func objective() -> String:
 	var data := QuestManager.quests[q]
 	if QuestManager.state_of(q) == QuestData.State.ACTIVE:
 		return QuestManager.progress_text(q)
-	return "Trouver %s, %s" % [data.giver, data.place]
+	return "Trouve %s" % data.giver
 
 
 # ---- progression
@@ -277,10 +276,54 @@ func epilogue() -> String:
 		if EPILOGUE.has(QuestManager.choice_of(q)):
 			lines.append(EPILOGUE[QuestManager.choice_of(q)])
 	lines.append_array(MissionManager.epilogue())
+	lines.append(fort_echo())
 	var n := mercies()
 	lines.append("")
 	lines.append("Les veilleurs se sont pardonnés." if n >= 7 else ("Les veilleurs ne se parlent plus, mais ils se souviennent." if n >= 4 else "Les veilleurs sont partis, chacun de son côté, sans se retourner."))
 	return "\n".join(lines)
+
+
+## Ce que valent les forts repris : chacun libère des vivants, chacun ôte un clou à la faille.
+func fort_echo() -> String:
+	var n := freed_forts()
+	return "Les forts sont tombés. Tout le monde est libre, et la faille n'a plus un seul clou." if n >= 9 else ("La moitié des feux sont éteints. On dort mieux, et il fait plus froid." if n >= 4 else "Les forts tiennent toujours. Chaque soir, on y raye un nom.")
+
+
+func freed_forts() -> int:
+	return get_tree().get_nodes_in_group(&"forts").filter(func(f: Fort) -> bool: return f.state == Fort.State.LIBERE).size()
+
+
+## Le carnet : tout ce que l'écran de jeu ne montre pas.
+func journal() -> String:
+	var out := PackedStringArray()
+	var q := next_quest()
+	if q != &"":
+		var d := QuestManager.quests[q]
+		out.append("MAINTENANT\n%s\n%s, %s." % [objective(), d.giver, d.place])
+		if QuestManager.state_of(q) == QuestData.State.ACTIVE:
+			out.append(String(QuestManager.current_step(q).get("hint", "")))
+	out.append("\nVAELEN\nChapitre %d : %s. Niveau %d, %d XP. Forts libérés : %d." % [_act, ACTS[_act - 1]["title"], _level, _xp, freed_forts()])
+	var back := PackedStringArray()
+	var read := PackedStringArray()
+	for id in QuestManager.quests:
+		if is_done(id):
+			var d := QuestManager.quests[id]
+			if d.memory != "":
+				back.append("%s, par %s" % [d.memory, d.giver])
+			for r: Dictionary in d.rewards:
+				if r["type"] == "lore":
+					read.append("%s\n%s" % [r["label"], r["text"]])
+	if back.size():
+		out.append("\nCE QU'ON LUI A RENDU\n" + "\n".join(back))
+	if read.size():
+		out.append("\nCE QU'IL A LU\n" + "\n".join(read))
+	var told := PackedStringArray()
+	for id: String in Narrator.lines:
+		if Narrator.heard.has(id) and (id.begins_with("chapitre/") or id == "revelation"):
+			told.append(Narrator.lines[id]["texte"])
+	if told.size():
+		out.append("\nCE QU'IL A COMPRIS\n" + "\n".join(told))
+	return "\n".join(out)
 
 
 func new_game() -> void:
@@ -293,6 +336,7 @@ func new_game() -> void:
 	MercenaryManager.clear_all()
 	FortManager.clear_all()
 	MissionManager.clear_all()
+	Narrator.clear_all()
 	DifficultyScaler.mercy = 0.0
 	_recount(false)
 

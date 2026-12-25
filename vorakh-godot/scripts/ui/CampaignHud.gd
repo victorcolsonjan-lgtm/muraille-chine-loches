@@ -27,6 +27,10 @@ var _page: Control
 var _cards: Array[PackedStringArray] = []
 var _hold := 0.0
 var _shown := 0.0
+var _mark := ObjectiveMark.new()
+## La consigne et le niveau ne restent à l'écran que le temps d'être lus.
+var _goal_left := 0.0
+var _state_left := 0.0
 
 
 static func _label(size_: int, center := false) -> Label:
@@ -52,12 +56,12 @@ func _ready() -> void:
 	_ring.mouse_filter = MOUSE_FILTER_IGNORE
 	_ring.draw.connect(_draw_ring)
 	add_child(_ring)
-	_state.position = Vector2(124, 24)
+	_state.position = Vector2(124, 62)
 	add_child(_state)
-	_goal.position = Vector2(124, 72)
+	_goal.position = Vector2(124, 32)
 	_goal.modulate = GOLD
 	add_child(_goal)
-	_contract.position = Vector2(124, 100)
+	_contract.position = Vector2(124, 88)
 	add_child(_contract)
 	_eye.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_eye.color = Color(0, 0, 0, 0)
@@ -75,6 +79,8 @@ func _ready() -> void:
 	_ash.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_ash)
 	move_child(_ash, 0)
+	_mark.player = player
+	add_child(_mark)
 	add_child(_compass)
 	_fort.player = player
 	add_child(_fort)
@@ -98,20 +104,18 @@ func _ready() -> void:
 	_under.offset_left = -430
 	_under.offset_right = 430
 	_under.offset_top = 236
-	Campaign.level_up.connect(func(n: int) -> void: show_card("Niveau de Convergence %d" % n, "Un souvenir de plus tient debout."))
-	Campaign.act_unlocked.connect(func(n: int) -> void: show_card("Acte %s — %s" % [_roman(n), Campaign.ACTS[n - 1]["title"]], Campaign.ACTS[n - 1]["curse"]))
+	Campaign.xp_gained.connect(func(n: int, _t: int) -> void:
+		_state.text = "Niveau %d   +%d XP" % [Campaign.level(), n]
+		_state_left = 4.0)
+	Campaign.act_unlocked.connect(func(n: int) -> void: show_card("Chapitre %s" % _roman(n), Campaign.ACTS[n - 1]["title"]))
 	Campaign.game_finished.connect(func(_e: StringName) -> void: _finish())
-	QuestManager.quest_resolved.connect(func(id: StringName, _c: StringName) -> void:
-		var memory := QuestManager.quests[id].memory
-		if memory != "":
-			QuestManager.message.emit("%s te rend %s." % [QuestManager.quests[id].giver, memory]))
 
 
 func _wire_combat() -> void:
-	ACQuestDirector.contract_activated.connect(func(c: ACQuestContract) -> void: show_card(c.code_name, "Contrat facultatif. " + c.order_text() + "."))
+	ACQuestDirector.contract_activated.connect(func(c: ACQuestContract) -> void: show_card(c.code_name, c.order_text()))
 	ACQuestDirector.contract_completed.connect(func(c: ACQuestContract, gained: int, _gate: String) -> void: show_card("Contrat rempli", "%s   +%d XP" % [c.code_name, gained]))
 	ACQuestDirector.contract_blocked.connect(func(why: String) -> void: QuestManager.message.emit(why))
-	Campaign.region_calmed.connect(func(_r: StringName, gained: int) -> void: show_card("Région apaisée", "Plus rien ne rôde ici, pour un temps.   +%d XP" % gained))
+	Campaign.region_calmed.connect(func(_r: StringName, gained: int) -> void: show_card("Région apaisée", "+%d XP" % gained))
 	ACQuestDirector.chain_kill_window_opened.connect(func(n: int, _d: float) -> void: _say("Enchaîne   ×%d" % n, 3.6))
 	ACQuestDirector.eagle_pulse_triggered.connect(func(_o: Vector3, color: Color, _r: float) -> void: _eye.color = Color(color, 0.32))
 
@@ -120,11 +124,11 @@ func _wire_forts() -> void:
 	FortManager.fort_changed.connect(func(f: Fort) -> void:
 		if f.state == Fort.State.DECOUVERT and not f.has_meta(&"annonce"):
 			f.set_meta(&"annonce", true)
-			show_card(f.title(), "%s découvert. Observe avant d'entrer." % f.data["genre"])
+			show_card(f.title(), f.data["genre"])
 		elif f.state == Fort.State.ALERTE:
 			_say("On t'a vu", 2.0))
 	FortManager.alarm_raised.connect(func(f: Fort) -> void: _say("L'alarme est donnée : %s" % ("fais taire la cloche" if f.data["alarme"] == "cloche" else "étouffe le brasier"), 4.0))
-	FortManager.fort_freed.connect(func(f: Fort, xp: int) -> void: show_card("%s : libéré" % f.title(), "Les lieux respirent. Voyage ouvert depuis son poste de guet.   +%d XP" % xp))
+	FortManager.fort_freed.connect(func(f: Fort, xp: int) -> void: show_card("%s : libéré" % f.title(), "+%d XP" % xp))
 
 
 func _wire_missions() -> void:
@@ -174,7 +178,7 @@ func hurt() -> void:
 
 func fallen() -> void:
 	_red.color.a = 0.9
-	_cards.push_front(PackedStringArray(["Vaelen vacille", "La lanterne refuse de s'éteindre. Rien de ce que tu as fait n'est perdu."]))
+	_cards.push_front(PackedStringArray(["Vaelen vacille", "Rien n'est perdu."]))
 	_hold = 0.0
 
 
@@ -188,6 +192,7 @@ func _process(delta: float) -> void:
 	_ash.color.a = move_toward(_ash.color.a, ash * 0.72, delta * 1.2)
 	_compass.player = player
 	_compass.visible = _page == null and size.x > 760
+	_mark.visible = _page == null
 	_fort.sheet_hidden = MissionManager.active != null
 	_fort.visible = _page == null
 	_mission.visible = _page == null
@@ -195,7 +200,7 @@ func _process(delta: float) -> void:
 	_call_left -= delta
 	var over_level: bool = player != null and player.combat.engaged() and DifficultyScaler.threat(player.combat.target.level, Campaign.level())["skull"]
 	if over_level and _call_left <= 0.0:
-		_say("Trop puissant pour l'instant (Lv. %d) : fuis, ou brise sa garde." % player.combat.target.level, 0.3)
+		_say("Trop fort : fuis, ou brise sa garde", 0.3)
 	_call.modulate.a = clampf(_call_left * 3.0, 0.0, 1.0)
 	var c := ACQuestDirector.active_contract
 	_contract.text = "%s : %s" % [c.code_name, c.order_text()] if c else ""
@@ -211,10 +216,14 @@ func _process(delta: float) -> void:
 	_under.modulate.a = alpha
 	_shown = move_toward(_shown, Campaign.convergence(), delta * 9.0)
 	_ring.queue_redraw()
-	var here := Campaign.xp_for_level(Campaign.level())
-	var next := Campaign.xp_for_level(Campaign.level() + 1)
-	_state.text = "Acte %s   ·   Niveau %d   ·   XP %d / %d\nConvergence %d %%" % [_roman(Campaign.act()), Campaign.level(), Campaign.xp() - here, next - here, roundi(_shown)]
-	_goal.text = MissionManager.active.order() if MissionManager.active else Campaign.objective()
+	_state_left -= delta
+	_state.modulate.a = clampf(_state_left, 0.0, 1.0)
+	var order := MissionManager.active.order() if MissionManager.active else Campaign.objective()
+	if order != _goal.text or player.camera.sense > 0.0 or (player.hud.touch and player.hud.touch.more > 0.0):
+		_goal.text = order
+		_goal_left = 6.0
+	_goal_left -= delta
+	_goal.modulate = Color(GOLD, clampf(_goal_left, 0.0, 1.0))
 	_goal.size.x = 0
 	var small := size.x < 900
 	_goal.add_theme_font_size_override(&"font_size", 15 if small else 18)
@@ -247,16 +256,35 @@ func title(on_play: Callable) -> void:
 			return
 		_close_page()
 		on_play.call()
-	var buttons: Array = [["Commencer", play.bind(false)]] if fresh else [["Continuer", play.bind(false)], ["Nouvelle partie", play.bind(true)]]
-	_open_page("VORAKH", "La Convergence", Campaign.PROLOGUE, buttons)
+	var open_ := func() -> void:
+		_close_page()
+		prologue(on_play)
+	var buttons: Array = [["Commencer", open_]] if fresh else [["Continuer", play.bind(false)], ["Revoir l'ouverture", open_], ["Nouvelle partie", play.bind(true)]]
+	_open_page("VORAKH", "La Convergence", "", buttons)
+
+
+## L'ouverture filmée, puis le jeu.
+func prologue(on_play: Callable) -> void:
+	var film := Prologue.new()
+	film.player = player
+	film.finished.connect(func() -> void:
+		_page = null
+		_goal_left = 6.0
+		if DisplayServer.get_name() != "headless" and not DisplayServer.is_touchscreen_available():
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		on_play.call())
+	(get_parent() as QuestHud).menus.add_child(film)
+	_page = film
 
 
 func _finish() -> void:
 	await get_tree().create_timer(9.0).timeout
 	var e: Dictionary = Campaign.ENDINGS[Campaign.ending()]
-	_open_page(e["title"], "Fin", Campaign.epilogue(), [["Continuer à explorer", _close_page], ["Nouvelle partie", func() -> void:
+	Narrator.on("fin", Campaign.ending())
+	var again := ["Nouvelle partie", func() -> void:
 		Campaign.new_game()
-		get_tree().reload_current_scene.call_deferred()]])
+		get_tree().reload_current_scene.call_deferred()]
+	_open_page(e["title"], "Fin", e["text"], [["Ce qu'ils sont devenus", func() -> void: _open_page(e["title"], "Après", Campaign.epilogue(), [["Continuer à explorer", _close_page], again])], ["Continuer à explorer", _close_page], again])
 
 
 func _open_page(title_: String, sub: String, text: String, buttons: Array) -> void:
@@ -288,6 +316,7 @@ func _open_page(title_: String, sub: String, text: String, buttons: Array) -> vo
 	t.modulate = GOLD
 	var p := _label(19, true)
 	p.text = text
+	p.visible = text != ""
 	p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for l: Label in [t, a, p]:
 		box.add_child(l)

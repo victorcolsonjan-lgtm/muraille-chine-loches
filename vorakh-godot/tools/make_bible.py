@@ -9,7 +9,7 @@ clem = re.findall(r'&"(\w+)"', c[c.index("const MERCY"):c.index("const EPILOGUE"
 epi = dict(re.findall(r'&"(\w+)": "([^"]+)"', c[c.index("const EPILOGUE"):c.index("const ENDINGS")]))
 q = {x["id"]: x for x in Q}; acte = {i: a for a in A for i in a["q"]}
 o = ["# Vorakh : bible narrative et progression", "", "*Fichier écrit par `tools/make_bible.py` à partir des textes du jeu.*", "",
-     "Dix veilleurs ont tenu la vallée la nuit de la Brèche. Le onzième, Vaelen, a tenu la porte, et il en est mort. Personne n'ose le lui dire. Chaque entité lui rend un souvenir ; chaque souvenir ouvre un peu plus la faille. La dernière quête finit le jeu.", "",
+     "Vaelen cherche qui a donné l'ordre de fermer la porte sur lui. Il l'a signé lui-même. Prémisse, camps, actes et voix : `HISTOIRE.md`.", "",
      "## Les cinq actes", "", "| Acte | Titre | Niveau d'entrée | Ce que la malédiction fait |", "|---|---|---|---|"]
 o += [f"| {a['id']} | {a['titre']} | {a['niv']} | {a['mal']} |" for a in A]
 o += ["", "## Progression bloquante", "", "Un palier s'ouvre si **le niveau est atteint ET les quêtes requises sont résolues**. Sinon l'entité dit ce qui manque, qui voir et où. L'XP des quêtes obligatoires suffit toujours à passer le verrou suivant : combats et contrats ne font qu'aider.", "",

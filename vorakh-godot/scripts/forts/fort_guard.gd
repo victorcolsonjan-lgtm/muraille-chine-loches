@@ -109,7 +109,7 @@ func die(executed: bool) -> void:
 	super(executed)
 	if role == &"capitaine":
 		Campaign.grant("fort_%s_capitaine" % fort.id, int(FortManager.sheet["recompenses"]["capitaine_xp"]))
-		QuestManager.message.emit("%s est tombé." % title_text)
+		Narrator.on("capitaine_tombe", fort.id)
 		fort.mark("capitaine")
 	elif role == &"lieutenant":
 		fort.mark("lieutenants", index)

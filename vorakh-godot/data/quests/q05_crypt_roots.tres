@@ -15,8 +15,8 @@ required_level = 5
 required_quests = Array[StringName]([&"q04_mine_echoes"])
 xp_reward = 300
 memory = "la mémoire"
-synopsis = "« J'ai fermé mes yeux pour ne garder que celui du milieu. Il voit six piliers. Combien portent encore un nom ? Compte, puis rends-leur du feu sans réveiller la glace. »"
-campaign_link = "Les quatre piliers gravés sont ceux du Sceau. Le Voyant sait qu'il en fallait un cinquième, vivant."
+synopsis = "« Il y a six piliers. Combien portent un nom ? Compte. Puis rends-leur du feu, loin de la glace. »"
+campaign_link = "Retournement : celui qui frappait à la porte avec une hache, c'était Vaelen. Il est mort là, et le Sceau tient sur lui."
 trigger_anchor = &"voyant"
 steps = Array[Dictionary]([{
 "hint": "Les gravures luisent faiblement, à hauteur d'homme. Fais le tour avant de répondre à la stèle.",
@@ -36,7 +36,7 @@ steps = Array[Dictionary]([{
 "result": "La stèle reste sombre. Deux d'entre eux n'ont jamais eu de nom."
 }],
 "targets": [&"stele"],
-"text": "Compter les piliers gravés de la crypte",
+"text": "Compte les piliers gravés",
 "type": "answer"
 }, {
 "hint": "Deux braseros sont assez loin de la glace. Les autres la feraient éclater.",
@@ -46,7 +46,7 @@ steps = Array[Dictionary]([{
 &"brasero_sud": "La flamme monte, droite. La glace ne bronche pas."
 },
 "targets": [&"brasero_sud", &"brasero_nord"],
-"text": "Allumer deux braseros froids sans briser les cristaux",
+"text": "Allume deux braseros",
 "type": "collect",
 "wrong": {
 &"brasero_glace_e": "Une fissure court dans la glace. Trop près : tu retiens ta flamme.",
@@ -57,22 +57,22 @@ steps = Array[Dictionary]([{
 "id": "fresque",
 "options": [{
 "id": "dire",
-"label": "Demander que tout soit dit",
+"label": "Tout regarder",
 "result": "Cinq silhouettes sur la fresque. La cinquième porte ta lanterne."
 }, {
 "id": "taire",
-"label": "Garder la fresque dans l'ombre",
+"label": "Cacher la cinquième silhouette",
 "result": "Tu couvres la cinquième silhouette de ta main. Elle est froide, et à ta taille."
 }],
 "targets": [&"fresque"],
-"text": "Recevoir la mémoire de l'architecte",
+"text": "Regarde la fresque",
 "type": "choice"
 }])
 states = {
 "abandoned": "Le grand œil se ferme à demi.",
 "active": "« Ne compte pas avec tes yeux. Les tiens sont neufs. »",
 "before": "Des racines respirent sous les dalles.",
-"resolved": "« Maintenant tu te souviens. Pardon. »"
+"resolved": "« Tu te souviens, maintenant. La hache, la porte, le froid. Pardon. »"
 }
 rewards = Array[Dictionary]([{
 "id": "eclat_cristallin",

@@ -62,6 +62,11 @@ func _process(delta: float) -> void:
 	_light.light_energy = 1.3 + sin(_time * 3.0) * 0.4
 
 
+## Hauteur de son repère.
+func top() -> float:
+	return _top
+
+
 ## Appelé par le joueur.
 func interact() -> bool:
 	if _voice:

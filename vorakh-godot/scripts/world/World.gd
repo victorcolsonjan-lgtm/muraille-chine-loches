@@ -68,6 +68,8 @@ var _mood := OUTSIDE.duplicate()
 @onready var _sun: DirectionalLight3D = $Sun
 
 
+## Devant la Porte : là où tout commence.
+const START := Vector3(0, 0.1, 13)
 ## Navigation de la place et des chemins calculée.
 var place_ready := false
 
@@ -93,7 +95,7 @@ func _ready() -> void:
 	_setup_environment()
 	player = preload("res://scenes/Player.tscn").instantiate()
 	add_child(player)
-	player.global_position = Campaign.load_checkpoint(Vector3(0, 0.1, 13))
+	player.global_position = Campaign.load_checkpoint(START)
 	player.checkpoint = player.global_position
 	QuestManager.quest_advanced.connect(func(_i: StringName, _s: int) -> void: _checkpoint())
 	QuestManager.quest_started.connect(func(_i: StringName) -> void: _checkpoint())

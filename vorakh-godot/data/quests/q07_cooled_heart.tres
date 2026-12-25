@@ -15,8 +15,8 @@ required_level = 7
 required_quests = Array[StringName]([&"q06_ruins_surveyor"])
 xp_reward = 400
 memory = "la chaleur"
-synopsis = "« J'étais roi. Ma couronne a coulé dans mes yeux, et j'ai vu plus clair. Au-dessus du pont de lave, dans ma cité, une vanne secondaire. Ferme-la. Puis passe le canal et prends le noyau qui bat encore. »"
-campaign_link = "Le prototype devait remplacer Vaelen dans le Sceau. Il bat au rythme de son cœur disparu."
+synopsis = "« J'ai forgé ton remplaçant avant de te pleurer. Ferme la vanne, dans ma cité. Puis prends le cœur qui bat. »"
+campaign_link = "La Garnison a voulu un veilleur qui obéisse sans se souvenir."
 trigger_anchor = &"ignis"
 steps = Array[Dictionary]([{
 "hint": "Elle est dans la Cité des Laves, sur la porte du pont. Aiguille en bas : fermée.",
@@ -26,7 +26,7 @@ steps = Array[Dictionary]([{
 &"vanne_secondaire": 2
 },
 "targets": [&"vanne_secondaire"],
-"text": "Fermer la vanne secondaire au-dessus du pont de lave",
+"text": "Ferme la vanne",
 "type": "align",
 "wrong": {
 &"vanne_est": "La vanne de décharge. La pression la tient ouverte.",
@@ -39,7 +39,7 @@ steps = Array[Dictionary]([{
 &"noyau_tiede": "Il bat. Lentement. Tu cherches ton pouls pour comparer, et tu ne le trouves pas."
 },
 "targets": [&"noyau_tiede"],
-"text": "Extraire le noyau de scorie encore tiède",
+"text": "Prends le cœur qui bat",
 "type": "collect",
 "wrong": {
 &"noyau_brulant": "Trop chaud : la scorie se fend quand tu approches.",
@@ -50,22 +50,22 @@ steps = Array[Dictionary]([{
 "id": "prototype",
 "options": [{
 "id": "detruire",
-"label": "Détruire le prototype : pas de second Vaelen",
+"label": "Détruire le prototype",
 "result": "Le noyau se tait dans ta main. La forge reprend son souffle, et toi le tien."
 }, {
 "id": "achever",
-"label": "Achever le prototype : la vallée d'abord",
+"label": "Achever le prototype",
 "result": "Un cœur de métal se met à battre. Quelqu'un prendra ta place, si tu la quittes."
 }],
 "targets": [&"prototype"],
-"text": "Décider du sort du prototype",
+"text": "Décide du prototype",
 "type": "choice"
 }])
 states = {
 "abandoned": "La couronne coule un peu plus bas.",
 "active": "« La cité est à l'ouest de la porte des Sentinelles. Suis la cendre. »",
 "before": "De l'or tiède goutte sur les dalles.",
-"resolved": "« Ne me remercie pas. J'ai fabriqué ton remplaçant avant de te pleurer. »"
+"resolved": "« Je l'avais fait à ta taille. Sans les remords. »"
 }
 rewards = Array[Dictionary]([{
 "id": "gantelet_cendre",

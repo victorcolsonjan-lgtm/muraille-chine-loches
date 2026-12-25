@@ -53,15 +53,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03, 0.03, 0.04, 1)
 
-[node name="Tracker" type="Label" parent="HUD"]
-offset_left = 28.0
-offset_top = 118.0
-offset_right = 470.0
-offset_bottom = 220.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 2
 
 [node name="Prompt" type="Label" parent="HUD"]
 anchors_preset = 7

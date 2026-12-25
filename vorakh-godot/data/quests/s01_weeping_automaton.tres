@@ -15,7 +15,7 @@ required_level = 5
 required_quests = Array[StringName]([&"q04_mine_echoes"])
 xp_reward = 120
 mandatory = false
-synopsis = "« Je gardais les enfants de la taverne. Trois visages, pour qu'aucun ne pleure seul. Ils sont partis. Ce qui bouge encore là-dedans n'est pas eux. Rapporte ce qu'ils ont laissé. »"
+synopsis = "« Je gardais les enfants de la taverne. Ils sont partis. Rapporte ce qu'ils ont laissé. »"
 campaign_link = "Facultative. La taverne hantée n'est jamais nécessaire pour avancer."
 trigger_anchor = &"pleureur"
 steps = Array[Dictionary]([{
@@ -27,29 +27,29 @@ steps = Array[Dictionary]([{
 &"jouet_salle": "Un cheval de bois, la crinière usée par une petite main."
 },
 "targets": [&"jouet_salle", &"jouet_cave", &"jouet_etage"],
-"text": "Reprendre trois souvenirs dans la taverne hantée",
+"text": "Reprends trois souvenirs",
 "type": "collect"
 }, {
 "fail": "Fausse note. Recommence par le plus petit.",
 "hint": "Petit, moyen, grand : la berceuse descend.",
 "id": "boite",
 "targets": [&"gong_petit", &"gong_moyen", &"gong_grand"],
-"text": "Rejouer la berceuse sur les trois gongs",
+"text": "Rejoue la berceuse",
 "type": "sequence"
 }, {
 "hint": "Il attend près du puits.",
 "id": "adieu",
 "options": [{
 "id": "verite",
-"label": "Lui dire qu'ils ne reviendront pas",
+"label": "« Ils ne reviendront pas. »",
 "result": "Les trois visages cessent de pleurer, l'un après l'autre."
 }, {
 "id": "mensonge",
-"label": "Lui dire qu'ils dorment",
+"label": "« Ils dorment. »",
 "result": "« Alors je vais marcher sans bruit. »"
 }],
 "targets": [&"pleureur"],
-"text": "Répondre à l'automate",
+"text": "Réponds-lui",
 "type": "choice"
 }])
 states = {

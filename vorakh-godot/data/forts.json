@@ -728,7 +728,7 @@
     },
     {
      "titre": "Rôle des portes",
-     "texte": "Relève au brasier. Si la flamme monte, on baisse la herse et on ne discute pas."
+     "texte": "Un nom rayé par soir, et la Brèche recule d'un pas. C'est cher. C'est moins cher qu'une ville."
     }
    ],
    "prisonnier": {
@@ -2824,8 +2824,8 @@
      "texte": "Le Chambellan salue le trône toutes les heures. Personne n'ose lui dire qu'il est vide."
     },
     {
-     "titre": "Édit inversé",
-     "texte": "Il est interdit de tomber sans autorisation."
+     "titre": "Ordre de minuit",
+     "texte": "« Fermez. Même si c'est moi. » La signature a été découpée au couteau."
     }
    ],
    "prisonnier": {

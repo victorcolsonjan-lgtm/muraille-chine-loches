@@ -15,8 +15,8 @@ required_level = 8
 required_quests = Array[StringName]([&"q07_cooled_heart"])
 xp_reward = 450
 memory = "la direction"
-synopsis = "« Trois visages : celui qui part, celui qui reste, celui qui ment. Je tisse les chaînes de l'île avec les trois. Vérifie mes runes, tends l'ancre du quai, et tiens mon journal. Ma main tremble. »"
-campaign_link = "L'île dérive vers la faille. Aria savait, et n'a prévenu personne."
+synopsis = "« Trois visages. Un part, un reste, un ment. Vérifie mes runes, tends l'ancre, et tiens mon journal. »"
+campaign_link = "Les Passeurs promettent aux familles un retour qu'ils savent impossible. Aria tenait leurs comptes."
 trigger_anchor = &"aria"
 steps = Array[Dictionary]([{
 "hint": "Trois runes bleues : au bord nord, près de l'église, au-dessus des quais.",
@@ -27,7 +27,7 @@ steps = Array[Dictionary]([{
 &"rune_quai": "La rune est réparée au fil de soie. Trois sortes de nœuds."
 },
 "targets": [&"rune_nord", &"rune_eglise", &"rune_quai"],
-"text": "Vérifier les runes anti-gravité sur les terrasses",
+"text": "Vérifie les trois runes",
 "type": "collect"
 }, {
 "hint": "La chaîne doit tirer vers la citadelle, au sud : aiguille en bas.",
@@ -37,29 +37,29 @@ steps = Array[Dictionary]([{
 &"ancre": 2
 },
 "targets": [&"ancre"],
-"text": "Stabiliser l'ancre du quai des dirigeables",
+"text": "Tends l'ancre vers le sud",
 "type": "align"
 }, {
 "hint": "Le journal est ouvert sur le quai.",
 "id": "journal",
 "options": [{
 "id": "noter",
-"label": "Noter la vraie dérive",
+"label": "Écrire la vérité",
 "result": "« Onze brasses vers la faille. Que chacun le sache. » Deux des trois visages pleurent."
 }, {
 "id": "omettre",
-"label": "Écrire que l'île tient bon",
+"label": "Écrire que tout va bien",
 "result": "« Rien à signaler. » Le troisième visage sourit."
 }],
 "targets": [&"journal"],
-"text": "Noter la dérive céleste dans le journal de bord",
+"text": "Remplis le journal",
 "type": "choice"
 }])
 states = {
 "abandoned": "Les trois visages regardent trois directions.",
 "active": "« Bleu : ça tient. Violet : cours. »",
 "before": "Des pattes de laiton tricotent dans la brume.",
-"resolved": "« Le pont part du quai sud. On ne le prend qu'une fois. »"
+"resolved": "« J'ai vu la faille s'ouvrir. Je n'ai prévenu personne. On ne prévient jamais, ici. »"
 }
 rewards = Array[Dictionary]([{
 "id": "boussole_ether",

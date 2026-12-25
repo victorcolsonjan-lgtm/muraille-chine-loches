@@ -23,14 +23,15 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Ancre utile la plus proche de la quête obligatoire suivante.
+## La cible la plus proche de la quête suivie.
 func _objective() -> Vector3:
-	var quest := Campaign.next_quest()
+	if player == null:
+		return Vector3.INF
+	var id := ObjectiveMark.quest(player)
+	var wanted := ObjectiveMark.anchors(id)
 	var best := Vector3.INF
-	if quest == &"" or player == null:
-		return best
 	for a: InteractableAnchor in get_tree().get_nodes_in_group(&"interactables"):
-		if a.quest_id == quest and QuestManager.is_target(quest, a.anchor_id):
+		if a.quest_id == id and a.anchor_id in wanted:
 			if best == Vector3.INF or a.global_position.distance_to(player.global_position) < best.distance_to(player.global_position):
 				best = a.global_position
 	return best
@@ -63,9 +64,6 @@ func _draw() -> void:
 	if _target != Vector3.INF:
 		var x := clampf(_x(_target), -WIDE, WIDE)
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 38), Vector2(x + 7, 46), Vector2(x, 54), Vector2(x - 7, 46)]), Color(1.0, 0.82, 0.5))
-		var away := "%d m" % roundi(_target.distance_to(player.global_position))
-		draw_string_outline(font, Vector2(x - 30, 70), away, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(x - 30, 70), away, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1.0, 0.9, 0.7))
 	var f := FortManager.fort_at(player.global_position, 3.0) # objectifs repérés du fort, une fois observé
 	if f and f.save["observe"] and f.state != Fort.State.LIBERE:
 		var marks: Array = []
