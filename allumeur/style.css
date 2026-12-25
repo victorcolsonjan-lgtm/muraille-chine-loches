@@ -1,0 +1,49 @@
+:root{--glace:#a9d8ff;--rouge:#ff3b30;--fond:rgba(8,14,24,.55);--trait:rgba(150,205,255,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eef6ff;font:400 15px Saira,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#scene{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud,#voile,#bandes,#titre,#mot{pointer-events:none}
+#voile{position:absolute;inset:0;background:#fff;opacity:0}
+#bandes i{position:absolute;left:0;right:0;height:11%;background:#000;transition:transform .6s;top:0;transform:translateY(-101%)}
+#bandes i+i{top:auto;bottom:0;transform:translateY(101%)}#bandes.vif i{transform:none}
+#titre{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .9s}
+#titre.vif,#mot.vif{opacity:1}
+#titre b{display:block;font:300 clamp(44px,11vh,92px)/1 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.16em;padding-left:.16em}
+#titre.bas{top:66%}
+#titre span{display:block;margin-top:10px;font-weight:300;font-size:clamp(14px,3.4vh,20px);text-shadow:0 1px 8px #000}
+#mot{position:absolute;left:20%;right:20%;top:17%;text-align:center;opacity:0;transition:opacity .5s;font-size:clamp(14px,3.6vh,19px);text-shadow:0 1px 3px #000,0 0 14px #000}
+button{font:inherit;color:inherit;background:var(--fond);border:1px solid var(--trait);cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#manche{position:absolute;left:0;top:18%;bottom:0;width:46%;touch-action:none}
+#socle{position:absolute;left:112px;top:calc(100% - 96px);width:124px;height:124px;margin:-62px;border:1px solid var(--trait);border-radius:50%;opacity:.55;pointer-events:none}
+#socle.vif{opacity:1;position:fixed}
+#pouce{position:absolute;inset:35px;border-radius:50%;background:rgba(169,216,255,.32);border:1px solid var(--glace)}
+.rond{position:absolute;border-radius:50%;display:grid;place-items:center;padding:0}.rond.vif{background:rgba(169,216,255,.34)}
+#bTir{right:max(26px,env(safe-area-inset-right));bottom:26px;width:88px;height:88px;border-color:rgba(255,90,70,.8)}
+#bTir.vif{background:rgba(255,59,48,.4)}
+#bMissile{right:max(130px,calc(env(safe-area-inset-right) + 104px));bottom:22px;width:62px;height:62px}
+#bTurbo{right:max(34px,calc(env(safe-area-inset-right) + 8px));bottom:128px;width:62px;height:62px}
+#bMissile em{position:absolute;right:-3px;top:-5px;min-width:22px;font:600 13px/20px Saira,sans-serif;text-align:center;background:#0b1420;border:1px solid var(--trait);border-radius:11px}
+#bVoyage{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 26px;min-height:46px;font-weight:600;border-color:var(--glace);white-space:nowrap}
+#bPause{position:absolute;left:max(14px,env(safe-area-inset-left));top:84px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-color:transparent;background:none}
+section{position:absolute;inset:0;display:flex;flex-direction:column;z-index:5}
+h1{margin:0;font:300 clamp(50px,15vh,124px)/.95 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.05em}
+#menu{justify-content:space-between;padding:6vh max(6vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.1) 55%,transparent)}
+#accroche{margin:0 0 auto;font-weight:300;font-size:clamp(15px,3.8vh,22px)}
+#hangar{display:flex;align-items:center;gap:14px;width:min(430px,60%);margin-bottom:3vh}
+#hangar>div{flex:1}#hangar strong{display:block;font-size:clamp(18px,5vh,26px);font-weight:600}#hangar span{font-weight:300}
+#hangar button{width:46px;height:46px;font-size:26px;line-height:1;flex:none}
+#lancer,#pause div{display:flex;gap:12px}
+#jouer,#reprendre{background:#eef6ff;color:#07101b;font-weight:600;border-color:#fff}
+#lancer button,#pause div button{min-height:50px;padding:0 34px;font-size:17px}
+#pause{align-items:center;justify-content:center;gap:12px;background:rgba(2,6,12,.82)}
+h2{margin:0;font:300 40px/1 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.1em}
+#pause label{display:flex;justify-content:space-between;align-items:center;gap:20px;width:min(360px,70%);min-height:32px}
+input[type=range]{width:190px;accent-color:var(--glace)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--glace)}
+#touches{margin:4px 20px;font-size:13px;color:#b9cadb;text-align:center}
+#charge{background:#000;align-items:center;justify-content:center;gap:26px;z-index:9}
+#charge div{width:min(320px,50%);height:2px;background:#1c2733}#barre{display:block;height:100%;width:0;background:var(--glace);transition:width .2s}
+@media(prefers-reduced-motion:reduce){#bandes i,#titre,#mot{transition:none}}

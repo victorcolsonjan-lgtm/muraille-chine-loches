@@ -1,0 +1,78 @@
+// Cuisson : les ciels et les planètes sont calculés une fois par la carte graphique, dans des textures en cube.
+import * as THREE from '../lib/three.module.min.js';
+export const BRUIT = /* glsl */`
+vec3 h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx)*2.-1.; }
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float gn(vec3 p){ vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+             mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z); }
+const mat3 M=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+float fbm(vec3 p,int n){ float s=0.,a=.5; for(int i=0;i<9;i++){ if(i>=n)break; s+=a*gn(p); p=M*p*2.03+7.1; a*=.5; } return s; }
+float crete(vec3 p,int n){ float s=0.,a=.5,q=1.; for(int i=0;i<9;i++){ if(i>=n)break; float r=1.-abs(gn(p))*1.9; r*=r; s+=a*r*q; q=clamp(r*1.4,0.,1.); p=M*p*2.07+3.3; a*=.5; } return s; }
+vec3 cellule(vec3 p){ vec3 i=floor(p),f=p-i; float a=9.,b=9.,id=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z),o=h3(i+g)*.42+.5; float d=length(g+o-f); if(d<a){b=a;a=d;id=h1(i+g+3.);}else if(d<b)b=d; } return vec3(a,b,id); }
+`;
+const FACES = `vec3 versFace(int f,vec2 s){ if(f==0)return vec3(1.,-s.y,-s.x); if(f==1)return vec3(-1.,-s.y,s.x); if(f==2)return vec3(s.x,1.,s.y); if(f==3)return vec3(s.x,-1.,-s.y); if(f==4)return vec3(s.x,-s.y,1.); return vec3(-s.x,-s.y,-1.); }`;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+quad.frustumCulled = false; scene.add(quad);
+
+export async function cuire(rendu, corps, uniformes, taille, souffle = null) {
+  const rt = new THREE.WebGLCubeRenderTarget(taille, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+  const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, uniforms: { face: { value: 0 }, ...uniformes },
+    vertexShader: 'varying vec2 s; void main(){ s=position.xy; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: `precision highp float; varying vec2 s; uniform int face; ${BRUIT}${FACES}${corps}\nvoid main(){ gl_FragColor=peindre(normalize(versFace(face,s))); }` });
+  for (let f = 0; f < 6; f++) {
+    quad.material = mat; mat.uniforms.face.value = f;
+    rendu.setRenderTarget(rt, f); rendu.render(scene, cam);
+    rendu.setRenderTarget(null);
+    if (souffle) await souffle();
+  }
+  mat.dispose();
+  return rt;
+}
+export const CIEL = /* glsl */`
+uniform vec3 ca,cb,cc; uniform float graine;
+vec4 peindre(vec3 d){
+  vec3 axe=normalize(vec3(sin(graine),1.2,cos(graine*1.7))); float bande=dot(d,axe); 
+  vec3 p=d*1.7+graine; vec3 w=vec3(fbm(p,5),fbm(p+4.7,5),fbm(p+9.1,5)); vec3 q=p+w*1.9;
+  float n=fbm(q,8)+.5, fil=crete(q*.9+w,6), n2=fbm(q*1.6+11.,7)+.5;
+  float voie=exp(-pow(bande+.35*fbm(d*2.+graine,4),2.)*9.);
+  float dens=smoothstep(.42,.95,n+voie*.28), poussiere=smoothstep(.35,.8,fbm(q*2.3-5.,6)+.5)*voie;
+  vec3 c=ca*.02+ca*.34*pow(smoothstep(.3,.95,n),1.5)*(.4+fil)+cb*pow(dens,2.4)*(.12+fil*1.15)*.85+cc*pow(smoothstep(.55,1.05,n2),2.6)*(.1+dens)*.8;
+  c+=mix(cb,vec3(1.,.9,.8),.6)*voie*.07*(.5+n2); c*=1.-.85*poussiere;
+  float coeur=pow(max(0.,dot(d,normalize(vec3(cos(graine*2.),.25,sin(graine*2.))))),18.); c+=mix(cc,vec3(1.),.35)*coeur*(.3+fil*.7);
+  for(int k=0;k<3;k++){ float e=k==0?70.:k==1?130.:240.; vec3 g=d*e,i=floor(g); float h=h1(i+float(k)*17.+graine); 
+    float seuil=(k==0?.988:k==1?.965:.93)-voie*.03; if(h>seuil){ vec3 o=h3(i+5.)*.3+.5; float r=length(g-i-o); float f=(h-seuil)/(1.-seuil); vec3 t=mix(vec3(1.,.72,.5),vec3(.65,.8,1.),h1(i+9.)); c+=t*smoothstep(k==0?.17:.24,0.,r)*(.25+f*f*(k==0?3.:1.2)); } }
+  return vec4(sqrt(clamp(c,0.,1.)),1.);
+}`;
+
+const MONDE = /* glsl */`
+uniform int type; uniform vec3 c0,c1,c2,c3; uniform float graine,relief;
+float crateres(vec3 p){ float s=0.; for(int k=0;k<3;k++){ float e=k==0?2.6:k==1?6.:13.; vec3 c=cellule(p*e+float(k)*9.); float r=c.x/(.22+.3*c.z); s+=(smoothstep(1.,.55,r)*-1.+smoothstep(.7,1.,r)*smoothstep(1.5,1.,r)*.7)/(1.+float(k)*1.5); } return s; }
+float haut(vec3 d){
+  vec3 p=d*2.+graine; vec3 w=vec3(fbm(p*1.3,4),fbm(p*1.3+5.,4),fbm(p*1.3+9.,4));
+  if(type==0){ float c=fbm(p*.9+w*.9,7)*1.25+.42; float m=crete(p*2.4+w,7); return clamp(max(.4,c+smoothstep(.45,.75,c)*(m-.25)*.75),0.,1.); }
+  if(type==1){ float m=crete(p*1.6+w*.8,8); return clamp(.12+m*.75-.25*smoothstep(.1,0.,abs(fbm(p*2.+w,5)))*1.,0.,1.); }
+  if(type==2) return 0.;
+  if(type==3){ vec3 c=cellule(p*1.5+w*.5); float f=smoothstep(.0,.11,c.y-c.x); return clamp(.22+.3*f*(.5+c.z)+crete(p*3.5+w,6)*.4*c.z,0.,1.); }
+  if(type==4){ float m=fbm(p*1.4+w*1.2,7)+.5; return clamp(pow(m,1.4)*.8+crete(p*5.,5)*.14,0.,1.); }
+  if(type==5){ float t=fbm(p*1.1+w*.7,6)+.5; float dune=1.-abs(sin(dot(p,vec3(7.,3.,5.))*3.2+w.x*9.)); float mesa=smoothstep(.56,.62,t)*.35; return clamp(.25+t*.25+dune*dune*.06*(1.-mesa*2.)+mesa+crateres(p*.6)*.13+fbm(p*9.,4)*.06,0.,1.); }
+  vec3 c=cellule(p*1.1+w*.6); return clamp(.15+smoothstep(0.,.16,c.y-c.x)*(.25+c.z*.4)+crete(p*3.,6)*.2+crateres(p)*.1,0.,1.);
+}
+vec3 rampe(float t){ return t<.33?mix(c0,c1,t*3.):t<.66?mix(c1,c2,(t-.33)*3.):mix(c2,c3,clamp((t-.66)*3.,0.,1.)); }`;
+export const COULEUR = MONDE + /* glsl */`
+vec4 peindre(vec3 d){ float h=haut(d); vec3 p=d*2.+graine; vec3 c; float g=fbm(p*11.,5);
+  if(type==0){ float cote=smoothstep(.4,.43,h); float fond=fbm(p*.9,6)+.5; c=mix(mix(c0,c1,pow(smoothstep(.25,.75,fond),2.)*.6),vec3(0.),0.); float lat=abs(d.y); vec3 terre=mix(vec3(.78,.68,.46),c2,smoothstep(.42,.48,h)); terre=mix(terre,c2*.45,smoothstep(-.1,.35,g)); terre=mix(terre,vec3(.36,.31,.28),smoothstep(.62,.75,h+g*.1)); terre=mix(terre,c3,smoothstep(.76,.84,h+g*.12+lat*.12)); c=mix(c,terre,cote); c=mix(c,c3,smoothstep(.83,.9,lat+g*.12)); }
+  else if(type==2){ vec3 w=vec3(fbm(d*vec3(2.,5.,2.)+graine,6),fbm(d*vec3(3.,9.,3.)+graine+4.,6),0.); float y=d.y+w.x*.10; float b=sin(y*17.+graine)+.6*sin(y*41.+w.y*3.)+w.y*1.4; c=rampe(.5+b*.26); c*=.88+.3*fbm(d*vec3(6.,34.,6.)+w*5.,6);
+    vec3 o=normalize(vec3(cos(graine),-.32,sin(graine))); vec3 q=d-o; float r=length(q*vec3(1.,1.9,1.)); c=mix(c,mix(c3,c0,.5+.5*sin(r*70.+atan(q.y*1.9,q.x)*2.)),smoothstep(.24,.12,r)*.75); }
+  else { c=rampe(clamp((h-.12)*1.25+g*.22,0.,1.)); if(type==5)c*=.86+.28*fbm(p*vec3(3.,22.,3.),5); if(type==3)c=mix(c0,c,smoothstep(.2,.34,h)); }
+  return vec4(sqrt(clamp(c,0.,1.)),h); }`;
+export const NORMALE = MONDE + /* glsl */`
+vec4 peindre(vec3 d){ vec3 t=normalize(cross(abs(d.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.),d)),b=cross(d,t); float e=.0032; float h=haut(d),x=haut(normalize(d+t*e))-h,y=haut(normalize(d+b*e))-h; vec3 n=normalize(d-(t*x+b*y)/e*relief); vec3 p=d*2.+graine; float l=0.;
+  if(type==1) l=smoothstep(.3,.13,h)*(.55+.9*crete(p*7.,5));
+  if(type==3) l=smoothstep(.27,.2,h)*.8;
+  if(type==4){ vec3 c=cellule(p*17.); l=smoothstep(.34,.05,c.x)*step(.45,c.z)*smoothstep(.2,.45,h)+pow(crete(p*3.2,6),5.)*1.3; }
+  if(type==6) l=smoothstep(.3,.17,h)*.95;
+  if(type==0){ vec3 c=cellule(p*26.); l=smoothstep(.3,.04,c.x)*step(.55,c.z)*smoothstep(.44,.47,h)*smoothstep(.66,.55,h)*smoothstep(.0,.25,fbm(p*3.+2.,4)); }
+  return vec4(n*.5+.5,clamp(l,0.,1.)); }`;
+export const NUAGES = /* glsl */`
+uniform float graine; vec4 peindre(vec3 d){ vec3 p=d*2.6+graine; vec3 w=vec3(fbm(p,5),fbm(p+3.,5),fbm(p+7.,5)); float n=fbm(p*vec3(1.,1.7,1.)+w*2.2,8)+.5; return vec4(vec3(n),n); }`;
