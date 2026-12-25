@@ -39,3 +39,10 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/campagne/escadres.js` : chasseurs détaillés, utilisés de près ; de loin `guerre.js` garde ses modèles légers.
 - `presenter()` (`js/jeu.js`) : écran « VS » des duels et bandeau des chefs. Les quêtes montrent un portrait 3D.
 - La sauvegarde garde l'ancienne clé `dernier-soleil` pour ne rien effacer.
+
+## Décors changeants et guerre au large
+
+- `js/ambiances.js` : 4 palettes (braise, cyan, émeraude, sombre) × 6 matières (nébuleuse annulaire, nuage, ceinture, anneaux, épaves, vide). `choisir()` interdit de reprendre la palette précédente ou l'une des deux dernières matières. Le prochain ciel se prépare en vol, par petits carreaux ; `basculer()` change ciel, lumières, reflets et matière. Déclencheurs dans `js/jeu.js` : `passer2()` (saut, retour d'un intérieur) et `zone()` (orbite, champ, large).
+- `js/campagne/ligne.js` : deux flottes de cuirassés (Lance et Enclume alliées, Cathédrale et Léviathan ennemis) qui se battent seules : lances d'énergie, salves, essaims, explosions, renforts. On peut couler les ennemis ; leurs tirs ne blessent pas le joueur.
+- `js/salles.js` : 7 ambiances d'intérieur (passerelle, néon, ambre, parade, batterie, chantier, réacteur) et leurs pièces maîtresses, aucune des deux dernières ne revient.
+- Commandes tactiles (`js/commandes.js`) : les doigts sont suivis par la fenêtre entière, le manche se relâche toujours ; bouton Frein à la place de la barre des moteurs.

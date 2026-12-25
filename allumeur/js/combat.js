@@ -46,7 +46,7 @@ export class Main {
 
 // le sol mouillé : flaques lisses où se reflètent les néons des murs et les dalles du plafond
 export function solMouille(base, z, coul) {
-  const m = base.clone(), b = new THREE.Color(coul); m.userData = { un: { boite: { value: new THREE.Vector4(z.x0, z.x1, z.z0, z.z1) }, haut: { value: z.h }, neon: { value: b.clone().multiplyScalar(1.5) } } }; m.envMapIntensity = 1.2;
+  const m = base.clone(), b = new THREE.Color(coul); m.onBeforeCompile = null; m.userData = { un: { boite: { value: new THREE.Vector4(z.x0, z.x1, z.z0, z.z1) }, haut: { value: z.h }, neon: { value: b.clone().multiplyScalar(1.5) } } }; m.envMapIntensity = 1.2;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, m.userData.un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vMonde; uniform vec4 boite; uniform float haut; uniform vec3 neon;

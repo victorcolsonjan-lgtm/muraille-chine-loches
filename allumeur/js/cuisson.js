@@ -15,7 +15,7 @@ float fbm(vec3 p,int n){ float s=0.,a=.5; for(int i=0;i<9;i++){ if(i>=n)break; s
 float crete(vec3 p,int n){ float s=0.,a=.5,q=1.; for(int i=0;i<9;i++){ if(i>=n)break; float r=1.-abs(gn(p))*1.9; r*=r; s+=a*r*q; q=clamp(r*1.4,0.,1.); p=M*p*2.07+3.3; a*=.5; } return s; }
 vec3 cellule(vec3 p){ vec3 i=floor(p),f=p-i; float a=9.,b=9.,id=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z),o=h3(i+g)*.42+.5; float d=length(g+o-f); if(d<a){b=a;a=d;id=h1(i+g+3.);}else if(d<b)b=d; } return vec3(a,b,id); }
 `;
-const FACES = `vec3 versFace(int f,vec2 s){ if(f==0)return vec3(1.,-s.y,-s.x); if(f==1)return vec3(-1.,-s.y,s.x); if(f==2)return vec3(s.x,1.,s.y); if(f==3)return vec3(s.x,-1.,-s.y); if(f==4)return vec3(s.x,-s.y,1.); return vec3(-s.x,-s.y,-1.); }`;
+export const FACES = `vec3 versFace(int f,vec2 s){ if(f==0)return vec3(1.,-s.y,-s.x); if(f==1)return vec3(-1.,-s.y,s.x); if(f==2)return vec3(s.x,1.,s.y); if(f==3)return vec3(s.x,-1.,-s.y); if(f==4)return vec3(s.x,-s.y,1.); return vec3(-s.x,-s.y,-1.); }`;
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
 quad.frustumCulled = false; scene.add(quad);
 

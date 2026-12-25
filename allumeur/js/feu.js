@@ -44,9 +44,9 @@ export class Feux { // genre 0 : étincelle, 1 : boule de feu qui devient fumée
 }
 export function poussiere(scene, n = 420) { // des grains qui s'étirent quand on va vite
   const g = new THREE.BufferGeometry(), p = new Float32Array(n * 6), b = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const q = [Math.random(), Math.random(), Math.random()]; p.set(q, i * 6); p.set(q, i * 6 + 3); b[i * 2 + 1] = 1; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('b', new THREE.BufferAttribute(b, 1));
-  const un = { o: { value: new THREE.Vector3() }, v: { value: new THREE.Vector3() }, f: { value: 1 } }, m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: un,
+  const un = { o: { value: new THREE.Vector3() }, v: { value: new THREE.Vector3() }, f: { value: 1 }, c: { value: new THREE.Color(.75, .88, 1) } }, m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: un,
     vertexShader: LISSE + 'attribute float b; uniform vec3 o,v; varying float a; void main(){ float L=320.; vec3 q=(fract(position-o/L)-.5)*L; a=lisse(.5,.25,length(q)/L)*lisse(8.,30.,length(q)); q+=o-v*b; a*=1.-b*.9; gl_Position=projectionMatrix*viewMatrix*vec4(q,1.); }',
-    fragmentShader: 'varying float a; uniform float f; void main(){ gl_FragColor=vec4(vec3(.75,.88,1.)*a*f,1.); }' })); m.frustumCulled = false; scene.add(m); return un;
+    fragmentShader: 'varying float a; uniform float f; uniform vec3 c; void main(){ gl_FragColor=vec4(c*a*f,1.); }' })); m.frustumCulled = false; scene.add(m); return un;
 }
 export function portail(ciel) {
   const g = new THREE.Group(), t = { value: 0 }, C = h => ({ value: new THREE.Color(h) });
