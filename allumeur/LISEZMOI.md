@@ -6,6 +6,7 @@ Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fab
 - `js/cuisson.js`, `js/astres.js` : ciels, planètes, soleils, trou noir
 - `js/forge.js` : vaisseaux, croiseurs, station, rochers
 - `js/feu.js`, `js/tunnel.js` : lasers, explosions, passage à quatre dimensions
+- `js/hyper.js` : le saut en hyperespace, automatique quand l'objectif est à plus de 2,5 km
 - `js/commandes.js`, `js/bord.js`, `js/son.js` : tactile et clavier, tableau de bord, sons
 - `js/histoire.js` : les répliques et les quatre chapitres
 - `js/interieur.js`, `js/personnage.js` : l'intérieur des vaisseaux à pied, les personnages
