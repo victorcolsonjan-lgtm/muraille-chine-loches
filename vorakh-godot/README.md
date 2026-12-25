@@ -38,6 +38,13 @@ Vaelen se joue à la troisième personne et monte un cheval à taille réelle (1
 - `scripts/player/` : joueur, Vaelen, cheval.
 - `tools/make_horse.py`, `tools/make_vaelen.py` : fabriquent `models/*.glb` (inutile pour jouer).
 
+## Les fiches
+
+- `BIBLE.md` : histoire, actes, quêtes, fins.
+- `COMBAT_MOBILE.md` : déplacement, esquive, coups, rangement des épées, commandes tactiles.
+- `FORTERESSES.md` : garnisons, discrétion, alarmes, ajout d'un fort.
+- `TECHNIQUE.md` : matières, difficulté, mercenaires, atelier Blender.
+
 ## Vérifier
 ```
 godot --headless --fixed-fps 60 --path . res://tests/play.tscn -- logique

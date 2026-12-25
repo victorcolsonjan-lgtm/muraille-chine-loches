@@ -50,6 +50,7 @@ var locked := false
 var slowed := 0.0
 var _calm := 0.0
 var _shake := 0.0
+var _pinned := 0.0
 var _wish := Vector3.ZERO
 var _drop := 0.0
 var _air := 0.0
@@ -557,7 +558,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 14.0 * delta
 	_step_up(wish, delta)
 	_drop = maxf(_drop, -velocity.y)
+	var before := global_position
 	move_and_slide()
+	_unstick(before, delta)
 	_touch_down(delta)
 	_remember_safe_ground(delta)
 	if global_position.y < -40.0:
@@ -606,6 +609,23 @@ func _hop_over(wish: Vector3, delta: float) -> void:
 	if _hop_rest > 0.07:
 		_hop_rest = 0.0
 		combat.hop(wish.normalized())
+
+
+## Au contact exact d'une arête, le moteur peut figer le corps alors que la voie est libre à quelques centimètres :
+## s'il pousse sans avancer, il se soulève à peine et reprend sa marche.
+func _unstick(before: Vector3, delta: float) -> void:
+	var push := velocity.slide(Vector3.UP)
+	if not is_on_floor() or push.length() < 1.0 or global_position.distance_to(before) > 0.004:
+		_pinned = 0.0
+		return
+	_pinned += delta
+	if _pinned > 0.06:
+		_pinned = 0.0
+		var lift := Vector3(0, 0.06, 0)
+		if not test_move(global_transform, lift):
+			global_position += lift
+			move_and_collide(push * delta)
+
 
 
 ## Enjambe un rebord de moins de 35 cm au lieu de buter dessus.

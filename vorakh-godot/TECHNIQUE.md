@@ -31,6 +31,22 @@
 - [ ] Textures sous 200 Mo : `MobileGraphicsManager.report()`.
 - [ ] 60 images/s sur PC, 30 sur téléphone, dans la place centrale (le lieu le plus lourd).
 
+## Atelier Blender
+
+Les matières des maisons et des personnages sont de vraies surfaces modélisées dans Blender 5.3.1, puis cuites par Cycles en images de jeu.
+
+```
+python3.13 -m venv atelier && atelier/bin/pip install bpy==5.3.1 numpy pillow
+atelier/bin/python tools/blender_matieres.py DOSSIER crepi ardoise
+atelier/bin/python tools/blender_usure.py models/mercs/*.glb
+```
+
+- Maisons : crépi, ardoise, tuile, chaume, planche, poutre, pierre de taille, toile.
+- Personnages : laine tissée, cuir, maille, acier, os, peau.
+- `blender_usure.py` cuit l'ombre des creux, la crasse et l'usure des arêtes dans la couleur des sommets. Il refuse un modèle déjà traité.
+- Ordre pour refaire un modèle : `make_*`, puis `make_fourreaux.py` pour Vaelen, puis `blender_usure.py`.
+- `laying` (shader) oriente la matière : 0 libre, 1 rangs vers le faîte, 2 fil du bois dans la longueur.
+
 ## Combat et difficulté
 `DifficultyScaler` règle santé, dégâts, agressivité et fenêtre de parade selon l'acte et le niveau. `ac_combat_controller.gd` gère cible, garde, parade, brise-garde et enchaînements ; `finisher_director.gd` est le **seul** à toucher au ralenti (`Engine.time_scale`).
 
