@@ -25,7 +25,7 @@ export const LIGNES2 = {
   rm7a: ['sol', 'Les cristaux cachent leurs émetteurs. Détruis-les.'], rm7b: ['nour', 'Je n\'aime pas ce silence. Restez groupés.'], rm7c: ['sol', 'Il me faut les deux circuits, puis le cœur du réacteur.'], rm7d: ['sol', 'C\'est instable. Tout va exploser, partez !'],
   zm7a: ['regent', 'Tu éteins mes lumières, Allumeur. Nous faisons donc le même métier.'],
   im8a: ['nour', 'Des vaisseaux morts se sont remis à voler dans la Ceinture.'], im8b: ['sol', 'Quelqu\'un les réveille. Et je crois savoir qui.'],
-  rm8a: ['reine', 'Bienvenue dans mon nid. Tu vas y rester.'], rm8b: ['sol', 'Elle les pilote à distance. Trouve ses antennes !'], rm8c: ['reine', 'Viens me chercher, petit oiseau.'], rm8d: ['reine', 'Assez. Je déteste le Régent plus que toi. Prends mes vaisseaux.'],
+  rm8a: ['reine', 'Bienvenue dans mon nid. Tu vas y rester.'], rm8b: ['sol', 'Elle les pilote à distance. Trouve ses antennes !'], rm8c: ['reine', 'Approche. Je t\'attends depuis longtemps.'], rm8d: ['reine', 'Assez. Je déteste le Régent plus que toi. Prends mes vaisseaux.'],
   zm8a: ['nour', 'Les Vipères se battront à nos côtés. Je n\'aurais jamais cru dire ça.'],
   im9a: ['nour', 'Karn. À tous les vaisseaux, ici Nour. Nous n\'avons plus d\'autre endroit où aller.'], im9b: ['nour', 'Gagnons.'],
   rm9a: ['nour', 'Première ligne, avec moi !'], rm9b: ['sol', 'Les canons de Karn se réveillent. Fais-les taire.'], rm9c: ['reine', 'On m\'a dit qu\'il y avait une fête.'], rm9d: ['sol', 'Le bouclier tombe ! La forteresse est ouverte.'], rm9e: ['nour', 'Prends la salle du trône. C\'est là qu\'il se cache.'],
