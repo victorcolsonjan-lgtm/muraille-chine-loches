@@ -298,7 +298,7 @@ func _open_page(title_: String, sub: String, text: String, buttons: Array) -> vo
 		button.size_flags_horizontal = SIZE_SHRINK_CENTER
 		button.pressed.connect(q[1])
 		box.add_child(button)
-	add_child(_page)
+	(get_parent() as QuestHud).menus.add_child(_page)
 	(box.get_child(3) as Button).grab_focus.call_deferred()
 
 

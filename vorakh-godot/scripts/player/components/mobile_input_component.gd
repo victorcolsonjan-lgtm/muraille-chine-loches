@@ -9,12 +9,12 @@ signal changed
 const BASE := { "Lame": Vector2(-100, -100), "Esquive": Vector2(-250, -66), "Lourd": Vector2(-222, -190), "Garde": Vector2(-358, -60), "Agir": Vector2(-334, -174), "Saut": Vector2(-62, -250), "Cible": Vector2(-158, -290), "Épée": Vector2(-262, -298),
 	"Plus": Vector2(-60, 54), "Fiole": Vector2(-156, 54), "Bas": Vector2(-252, 54), "Place": Vector2(-348, 54), "Réglages": Vector2(-444, 54), "Aigle": Vector2(-540, 54), "Appât": Vector2(-636, 54), "Dos": Vector2(-732, 54) }
 const SIZES := { "Lame": 70.0, "Esquive": 54.0, "Lourd": 50.0, "Garde": 48.0, "Agir": 50.0, "Saut": 46.0, "Cible": 43.0, "Épée": 43.0 }
-const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.6, "vibrations": 0.6, "camera": 1.0, "musique": 0.8 }
-const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0) }
+static var DEFAULTS := _with_profile(0, { "zone_morte": 0.12, "sensibilite": 1.0, "taille": 1.0, "opacite": 0.6, "vibrations": 0.6, "camera": 1.0, "musique": 0.8 })
+static var LIMITS := _with_profile(1, { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0) })
 const SMALL_RADIUS := 42.0
 
 ## Les places enregistrées avant cette disposition ne valent plus rien : on les oublie.
-const LAYOUT := 2
+const LAYOUT := 3
 
 static var save_path := "user://commandes.cfg"
 var values := DEFAULTS.duplicate()
@@ -24,6 +24,14 @@ var moved := {}
 var back_axe := true
 ## Dernière vibration demandée, en millisecondes (pour les essais : rien ne vibre sur un ordinateur).
 var last_buzz := 0
+
+
+## Ajoute les réglages de caméra de data/camera_mobile.json. what : 0 valeurs d'origine, 1 bornes.
+static func _with_profile(what: int, own: Dictionary) -> Dictionary:
+	var q := CameraProfile.of("reglages")
+	for id: String in q:
+		own[id] = float(q[id]["defaut"]) if what == 0 else Vector2(q[id]["min"], q[id]["max"])
+	return own
 
 
 func _ready() -> void:
@@ -41,8 +49,11 @@ func load_settings() -> void:
 		var v: Variant = f.get_value("reglages", id, DEFAULTS[id])
 		if v is float or v is int:
 			values[id] = clampf(float(v), LIMITS[id].x, LIMITS[id].y)
-	if int(f.get_value("version", "touches", 1)) < LAYOUT:
-		values["regard"] = DEFAULTS["regard"]
+	var age := int(f.get_value("version", "touches", 1))
+	if age == 2: # l'ancien curseur unique devient deux vitesses
+		for id: String in ["regard_x", "regard_y"]:
+			values[id] = clampf(DEFAULTS[id] * float(f.get_value("reglages", "regard", 1.0)), LIMITS[id].x, LIMITS[id].y)
+	if age < 2:
 		values["opacite"] = DEFAULTS["opacite"]
 		return
 	for id: String in BASE:

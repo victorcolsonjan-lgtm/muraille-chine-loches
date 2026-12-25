@@ -52,6 +52,19 @@ func _ready() -> void:
 	for i in 40:
 		_block(Vector3(rng.randf_range(-24, -14), rng.randf_range(-0.05, 0.02), rng.randf_range(6, 16)), Vector3(rng.randf_range(0.5, 1.3), rng.randf_range(0.14, 0.3), rng.randf_range(0.5, 1.3)), warm, 0.0, rng.randf() * TAU)
 	_sign("gravats", Vector3(-19, 1.6, 5.4))
+	# paroi à grimper, 5 m, dos aux pentes ; couloir de 2,4 m
+	_block(Vector3(-32, 2.5, -8), Vector3(6, 5, 4), stone)
+	_sign("escalade", Vector3(-32, 5.6, -6))
+	var relief := InteriorBuilder.new()
+	relief.biome = &"ruines"
+	var route := ClimbRoute.new()
+	route.furnish(relief, Vector3(-32, 0, -5.55), PI, 5.0)
+	add_child(relief)
+	relief.finish()
+	add_child(route)
+	for x: float in [-36.7, -33.3]:
+		_block(Vector3(x, 2, 12), Vector3(1, 4, 14), stone)
+	_sign("couloir", Vector3(-35, 4.4, 5))
 	# piliers : la caméra ne passe pas au travers
 	for i in 6:
 		_block(Vector3(16 + (i % 3) * 4.0, 2.5, 6 + (i / 3) * 4.0), Vector3(1.1, 5, 1.1), stone)
@@ -64,7 +77,7 @@ func _ready() -> void:
 	player.global_position = Vector3(0, 0.1, 4)
 	player.checkpoint = Vector3(0, 0, 4)
 	var layer := CanvasLayer.new()
-	layer.layer = 3
+	layer.layer = 5
 	add_child(layer)
 	_panel.position = Vector2(28, 250)
 	_panel.add_theme_font_size_override(&"font_size", 15)

@@ -1,16 +1,14 @@
 class_name TouchPad
 extends Control
-## Commandes tactiles : manche à gauche, regard à droite, boutons du pouce. Tailles, places et zone morte viennent de
-## MobileInputComponent (player.touch). Chaque appui agit dans l'événement même, sans attendre l'image suivante.
+## Commandes tactiles. Chaque doigt appartient à une seule zone, de l'appui au lever : bouton (calque 3), manche (calque 2)
+## ou caméra (calque 1), dans cet ordre. Un menu ouvert (calque 5) lâche tout. Tailles et places : MobileInputComponent
+## (player.touch) ; seuils : data/camera_mobile.json. Chaque appui agit dans l'événement même.
 
 const STICK := 90.0
 ## Boutons où la durée de pression compte.
 const HELD: Array[String] = ["Garde", "Esquive", "Lourd"]
 ## Touches de combat : elles partent à l'appui. Les autres attendent que le doigt se lève sans avoir glissé.
 const INSTANT: Array[String] = ["Lame", "Garde", "Esquive", "Lourd"]
-const SLIDE := 16.0
-## Regard : radians par unité d'écran. Un demi-écran fait à peu près un quart de tour.
-const LOOK := Vector2(0.0021, 0.0015)
 ## Pousser le pouce franchement hors de l'anneau fait courir ; dedans, Vaelen marche.
 const RUN_OUT := 1.35
 const RUN_KEEP := 0.8
@@ -26,7 +24,10 @@ var _glow := {} # bouton -> éclat restant
 var _drag := ""
 var _from := {} # doigt -> point d'appui
 var _slid := {} # doigt -> il a glissé : c'est un regard, plus une touche
-var _look_left := Vector2.ZERO
+var look := TouchLook.new()
+var _cfg := CameraProfile.of("tactile")
+var _stick_view := Control.new()
+var _button_view := Control.new()
 var _run := false
 var _dropping := false
 var _art := {}
@@ -35,9 +36,21 @@ var more := 0.0
 
 
 func _ready() -> void:
+	look.touch = player.touch
+	var order := CameraProfile.of("calques")
+	for q: Array in [["TouchPad_Move", _stick_view, _draw_stick], ["TouchPad_Boutons", _button_view, _draw_buttons]]:
+		var layer := CanvasLayer.new()
+		layer.name = q[0]
+		layer.layer = order[q[0]]
+		add_child(layer)
+		var view: Control = q[1]
+		view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		view.mouse_filter = MOUSE_FILTER_IGNORE
+		view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		view.draw.connect(q[2])
+		layer.add_child(view)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	for id: String in MobileInputComponent.BASE.keys() + ["socle", "pommeau", "braise"]:
 		_art[id] = load(ART % id.to_lower().replace("é", "e").replace("â", "a"))
 
@@ -53,6 +66,11 @@ func area() -> Rect2:
 	return all.intersection(Rect2(safe.position * k, safe.size * k)) if safe.has_area() else all
 
 
+## Points d'écran par unité : le petit côté en compte 390, quel que soit le téléphone.
+func px() -> float:
+	return 390.0 / maxf(1.0, minf(size.x, size.y))
+
+
 func _spot(id: String) -> Vector2:
 	return player.touch.spot(id, area())
 
@@ -62,6 +80,8 @@ func shown(id: String) -> bool:
 	if more > 0.0 or player.hud.settings.arranging or id == "Plus" or id in _on.values():
 		return true
 	if player.horse:
+		return id == "Agir" or id == "Saut"
+	if player.combat.climb.on():
 		return id == "Agir" or id == "Saut"
 	var fight := player._knight.sheath.state != SwordSheath.State.HOLSTERED or player.combat.lock_on.on()
 	match id:
@@ -79,7 +99,7 @@ func _at(p: Vector2) -> String:
 	for id: String in MobileInputComponent.BASE:
 		if not shown(id):
 			continue
-		var k := p.distance_to(_spot(id)) / (player.touch.radius(id) * (1.1 if id in INSTANT else 1.0)) # un peu de marge pour le pouce
+		var k := p.distance_to(_spot(id)) / (player.touch.radius(id) + float(_cfg["marge_boutons_px"]) / px())
 		if k < near:
 			near = k
 			best = id
@@ -95,7 +115,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed:
+		if t.canceled: # le téléphone a repris le doigt : rien ne se déclenche
+			_dropping = true
+			_lift(t.index)
+			_dropping = false
+		elif t.pressed:
+			_lift(t.index) # un lever perdu ne bloque pas la zone
 			_press_at(t.index, t.position)
 		else:
 			_lift(t.index)
@@ -109,15 +134,21 @@ func _input(event: InputEvent) -> void:
 			elif _raw.length() < RUN_KEEP:
 				_run = false
 			_raw = _raw.limit_length(1.0)
-		elif d.index == _look_id:
-			_look_left += d.relative * LOOK
-		elif _on.has(d.index): # glisser depuis une touche tourne la caméra
-			if not _slid.has(d.index) and d.position.distance_to(_from[d.index]) > SLIDE:
-				_slid[d.index] = true
-			if _slid.has(d.index):
-				_look_left += d.relative * LOOK
+		elif _on.has(d.index): # glisser depuis une touche tourne la caméra, si aucun autre doigt ne la tient
+			if not _slid.has(d.index) and not _keeps(_on[d.index]) and d.position.distance_to(_from[d.index]) * px() > float(_cfg["glisse_px"]):
+				_slid[d.index] = true # dans tous les cas, la touche ne partira plus au lever
+				if _look_id < 0:
+					_look_id = d.index
+					look.press(d.position * px())
+		if d.index == _look_id:
+			look.drag(d.position * px())
 	player.touch_move = _stick()
-	queue_redraw()
+	_redraw()
+
+
+## Accroché à une paroi, le doigt posé sur Saut y reste, où qu'il glisse : il ne devient jamais un regard.
+func _keeps(id: String) -> bool:
+	return id == "Saut" and player.combat.climb.on()
 
 
 func _press_at(finger: int, p: Vector2) -> void:
@@ -126,15 +157,18 @@ func _press_at(finger: int, p: Vector2) -> void:
 		_on[finger] = id
 		_glow[id] = 1.0
 		_from[finger] = p
-		if id in INSTANT:
+		if id in INSTANT or _keeps(id):
 			_press(id)
+			if _keeps(id):
+				_slid[finger] = true # déjà parti : rien de plus au lever
 		get_viewport().set_input_as_handled()
-	elif p.x < size.x * 0.42:
+	elif p.x < size.x * float(_cfg["part_manche"]):
 		if _move_id < 0:
 			_move_id = finger
 			_origin = p
 	elif _look_id < 0:
 		_look_id = finger
+		look.press(p * px())
 
 
 func _lift(finger: int) -> void:
@@ -144,6 +178,7 @@ func _lift(finger: int) -> void:
 		_run = false
 	if finger == _look_id:
 		_look_id = -1
+		look.release()
 	if _on.has(finger):
 		var id: String = _on[finger]
 		_on.erase(finger)
@@ -166,7 +201,7 @@ func _release_all() -> void:
 	for finger: int in _on.keys():
 		_lift(finger)
 	_dropping = false
-	_look_left = Vector2.ZERO
+	look.drop()
 	_run = false
 	_move_id = -1
 	_look_id = -1
@@ -215,24 +250,32 @@ func _arrange(event: InputEvent) -> void:
 		_drag = _at(event.position) if event.pressed else ""
 	elif event is InputEventScreenDrag and _drag != "":
 		player.touch.move_to(_drag, event.position, area())
-	queue_redraw()
+	_redraw()
 
 
 func _process(delta: float) -> void:
-	if _look_left.length() > 0.00005: # le regard glisse au lieu de sauter
-		var part := _look_left * (1.0 - exp(-delta * 26.0))
-		_look_left -= part
-		player._look(part)
+	if player.hud.is_choosing():
+		if _move_id >= 0 or _look_id >= 0 or not _on.is_empty():
+			_release_all()
+	else:
+		var part := look.step(delta)
+		if part != Vector2.ZERO:
+			player.turn(part)
 	if _on.is_empty():
 		more -= delta
 	for id: String in _glow.keys():
 		_glow[id] -= 0.0 if id in _on.values() else delta * 5.0
 		if _glow[id] <= 0.0:
 			_glow.erase(id)
-	queue_redraw()
+	_redraw()
 
 
-func _draw() -> void:
+func _redraw() -> void:
+	_stick_view.queue_redraw()
+	_button_view.queue_redraw()
+
+
+func _draw_buttons() -> void:
 	if player.hud.is_choosing() and not player.hud.settings.arranging:
 		return
 	var font := get_theme_default_font()
@@ -247,21 +290,27 @@ func _draw() -> void:
 			lit = maxf(lit, 0.5)
 		var at := _spot(id)
 		var r := player.touch.radius(id) * (1.0 - 0.07 * lit)
-		_stamp(id, at, r, Color(1, 1, 1, a).lerp(Color(1.35, 1.2, 1.05, 1.0), lit))
+		_stamp(_button_view, id, at, r, Color(1, 1, 1, a).lerp(Color(1.35, 1.2, 1.05, 1.0), lit))
 		if lit > 0.0:
-			_stamp("braise", at, r * 1.16, Color(1, 1, 1, lit))
+			_stamp(_button_view, "braise", at, r * 1.16, Color(1, 1, 1, lit))
 		if more > 0.0 or player.hud.settings.arranging: # les noms, quand on cherche une touche
-			var px := int(13 * float(player.touch.values["taille"]))
-			var under := at + Vector2(-70, r + px * 0.75)
-			draw_string_outline(font, under, id, HORIZONTAL_ALIGNMENT_CENTER, 140, px, 5, Color(0.04, 0.02, 0.02, 0.9))
-			draw_string(font, under, id, HORIZONTAL_ALIGNMENT_CENTER, 140, px, Color(1.0, 0.88, 0.66))
+			var tall := int(13 * float(player.touch.values["taille"]))
+			var under := at + Vector2(-70, r + tall * 0.75)
+			_button_view.draw_string_outline(font, under, id, HORIZONTAL_ALIGNMENT_CENTER, 140, tall, 5, Color(0.04, 0.02, 0.02, 0.9))
+			_button_view.draw_string(font, under, id, HORIZONTAL_ALIGNMENT_CENTER, 140, tall, Color(1.0, 0.88, 0.66))
+
+
+func _draw_stick() -> void:
+	if player.hud.is_choosing() and not player.hud.settings.arranging:
+		return
+	var a := minf(1.0, float(player.touch.values["opacite"]) + 0.3)
 	var held := _move_id >= 0
 	var base := _origin if held else Vector2(area().position.x + 140, area().end.y - 172)
-	_stamp("socle", base, STICK * 1.12, Color(1, 1, 1, a * (0.9 if held else 0.55)))
+	_stamp(_stick_view, "socle", base, STICK * 1.12, Color(1, 1, 1, a * (0.9 if held else 0.55)))
 	if _run:
-		_stamp("braise", base, STICK * 1.3, Color(1, 1, 1, 0.8))
-	_stamp("pommeau", base + _raw * STICK * (1.0 if _run else 0.72), 40, Color(1, 1, 1, a * (1.0 if held else 0.7)))
+		_stamp(_stick_view, "braise", base, STICK * 1.3, Color(1, 1, 1, 0.8))
+	_stamp(_stick_view, "pommeau", base + _raw * STICK * (1.0 if _run else 0.72), 40, Color(1, 1, 1, a * (1.0 if held else 0.7)))
 
 
-func _stamp(id: String, at: Vector2, r: float, tint: Color) -> void:
-	draw_texture_rect(_art[id], Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, tint)
+func _stamp(on: Control, id: String, at: Vector2, r: float, tint: Color) -> void:
+	on.draw_texture_rect(_art[id], Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, tint)

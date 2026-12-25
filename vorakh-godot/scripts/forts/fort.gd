@@ -56,6 +56,10 @@ func furnish(b: InteriorBuilder) -> void:
 		_prop(b, &"coffre", spots["coffres"][i], i)
 	for i in spots["documents"].size():
 		_prop(b, &"document", spots["documents"][i], i)
+	for q: Array in spots.get("voies", []):
+		var route := ClimbRoute.new()
+		route.furnish(b, at(q), q[3], q[4], q[5], q[6])
+		add_child(route)
 	var soft := b.biome in [&"neige", &"ruines", &"fantome", &"celeste"]
 	for i in spots["cachettes"].size():
 		_prop(b, &"buisson" if soft == (i % 3 != 2) else &"malle", spots["cachettes"][i], i)

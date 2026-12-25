@@ -115,6 +115,6 @@ func aim(delta: float) -> void:
 	var flat := to.slide(Vector3.UP).length()
 	if flat < 0.4:
 		return
-	var k := 1.0 - exp(-delta * 7.5)
+	var k := 1.0 - exp(-delta * float(CameraProfile.of("verrou")["amortissement"]))
 	player.rotation.y = lerp_angle(player.rotation.y, atan2(-to.x, -to.z), k)
 	player.head.rotation.x = lerpf(player.head.rotation.x, clampf(atan2(to.y, flat) - 0.10, -0.6, 0.62), k)

@@ -13,12 +13,22 @@ var campaign := CampaignHud.new()
 var touch: TouchPad
 var lock_mark := LockMark.new()
 var settings := TouchSettings.new()
+## Calque 5 : menus, choix, réglages. Il bloque les commandes ; le reste de l'affichage (calque 4) laisse passer les doigts.
+var menus := CanvasLayer.new()
 var _quest_id: StringName
 var _queue: PackedStringArray = []
 var _hold := 0.0
 
 
 func _ready() -> void:
+	var order := CameraProfile.of("calques")
+	layer = order["HUD"]
+	menus.name = "Menus"
+	menus.layer = order["Menus"]
+	add_child(menus)
+	panel.reparent(menus, false)
+	for passive: Control in [tracker, prompt, caption, veil]:
+		passive.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.hide()
 	veil.modulate.a = 0.0
 	caption.text = ""
@@ -30,13 +40,16 @@ func _ready() -> void:
 	lock_mark.player = campaign.player
 	add_child(lock_mark)
 	settings.player = campaign.player
-	add_child(settings)
+	menus.add_child(settings)
 	if DisplayServer.is_touchscreen_available():
 		get_window().content_scale_factor = 1.2 # textes et boutons lisibles sur un téléphone
 		touch = TouchPad.new()
 		touch.player = campaign.player
-		add_child(touch)
-		move_child(touch, 0)
+		var floor_ := CanvasLayer.new()
+		floor_.name = "TouchPad_Camera"
+		floor_.layer = order["TouchPad_Camera"]
+		add_child(floor_)
+		floor_.add_child(touch)
 
 
 func _process(delta: float) -> void:

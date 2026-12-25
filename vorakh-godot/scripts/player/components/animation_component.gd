@@ -9,6 +9,7 @@ const SLOTS := {
 	"garde une main": &"garde1", "garde deux mains": &"garde2", "pas à gauche": &"esq_g", "pas à droite": &"esq_d", "recul": &"esq_ar", "avancée": &"esq_av",
 	"roulade": &"roulade", "esquive parfaite": &"parfaite", "impact reçu": &"vacille", "réception": &"atterrit", "chute": &"chute",
 	"chargé": &"charge2", "frappe chargée": &"brise2", "élan": &"elan2", "après esquive": &"suite2", "contre": &"contre2", "circulaire": &"cyclone2", "aérien": &"aerien2", "aplomb": &"aplomb2",
+	"escalade": &"grimpe", "rétablissement": &"hisse",
 }
 
 var player: Player
@@ -47,7 +48,7 @@ func update(twist: float, delta: float) -> void:
 	var free := player.combat.state in [ACCombatController.State.FREE, ACCombatController.State.GUARD] and player.is_on_floor()
 	var lean := Vector2(clampf(local.z * 0.007, -0.12, 0.15), clampf(local.x * 0.008, -0.13, 0.13)) if free else Vector2.ZERO
 	warp.lean = warp.lean.lerp(lean, 1.0 - exp(-delta * 8.0))
-	var planted := player.is_on_floor() and player.horse == null and player.combat.dodger.kind != DodgeComponent.Kind.ROLL and not player.combat.state in [ACCombatController.State.VAULT, ACCombatController.State.PLUNGE]
+	var planted := player.is_on_floor() and player.horse == null and player.combat.dodger.kind != DodgeComponent.Kind.ROLL and not player.combat.state in [ACCombatController.State.VAULT, ACCombatController.State.PLUNGE, ACCombatController.State.CLIMB]
 	feet.weight = move_toward(feet.weight, 1.0 if planted else 0.0, delta * 8.0)
 
 

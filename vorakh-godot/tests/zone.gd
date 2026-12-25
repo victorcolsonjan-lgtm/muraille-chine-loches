@@ -1,6 +1,6 @@
 extends Node
 ## Essais du déplacement et du combat dans la zone d'essai, par les vraies commandes (événements tactiles et clavier).
-## godot --headless --fixed-fps 60 --path . res://tests/zone.tscn -- mouvement|relief|esquive|combos|verrou|tactile|rafale
+## godot --headless --fixed-fps 60 --path . res://tests/zone.tscn -- mouvement|relief|esquive|combos|verrou|tactile|rafale|camera|escalade
 
 var zone: TestZone
 var p: Player
@@ -560,6 +560,231 @@ func _pad() -> TouchPad:
 	return t
 
 
+## Un glissé du pouce droit de n px en t secondes, à fps images par seconde. Rend les degrés tournés.
+func _swipe(t: TouchPad, n: float, secs: float, fps: int) -> float:
+	var l := TouchLook.new()
+	l.touch = p.touch
+	l.press(Vector2(500, 200))
+	var frames := roundi(secs * fps)
+	var sum := 0.0
+	for i in frames:
+		l.drag(Vector2(500 + (n + 4.0) * (i + 1) / frames, 200))
+		sum += l.step(1.0 / fps).x
+	l.release()
+	for i in fps * 2:
+		sum += l.step(1.0 / fps).x
+	return rad_to_deg(sum)
+
+
+func _camera() -> void:
+	var t := _pad()
+	var rig := p.camera
+	await wait(3)
+	# calques
+	var order := CameraProfile.of("calques")
+	var layers := [(t._stick_view.get_parent() as CanvasLayer).layer, (t._button_view.get_parent() as CanvasLayer).layer, p.hud.layer, p.hud.menus.layer]
+	check(layers == [2, 3, 4, 5] and int(order["TouchPad_Camera"]) == 1 and p.hud.panel.get_parent() == p.hud.menus and p.hud.settings.get_parent() == p.hud.menus, "calques : caméra 1, manche, boutons, affichage, menus %s" % [layers])
+	var stops := p.hud.find_children("*", "Control", true, false).filter(func(c_: Control) -> bool: return c_.get_canvas_layer_node() == p.hud and c_.is_visible_in_tree() and c_.mouse_filter == Control.MOUSE_FILTER_STOP)
+	check(stops.is_empty(), "affichage passif : rien n'arrête le doigt %s" % [stops])
+	# sensibilité, accélération, indépendance aux images par seconde
+	var slow := [30, 60, 120].map(func(f: int) -> float: return _swipe(t, 200, 1.0, f))
+	check(slow.all(func(a: float) -> bool: return absf(a - 44.0) < 0.5), "200 px lents : %.1f / %.1f / %.1f° à 30, 60, 120 images/s (attendu 44)" % slow)
+	var fast := [30, 60, 120].map(func(f: int) -> float: return _swipe(t, 400, 0.12, f))
+	check(fast.min() > 105.0 and fast.max() < 200.0 and fast.max() / fast.min() < 1.12, "400 px d'un coup : %.0f / %.0f / %.0f° au lieu de 88" % fast)
+	check(absf(TouchLook.gain(2400.0) - pow(2.0, 0.4)) < 0.001 and TouchLook.gain(1200.0) == 1.0, "courbe x^1,4 au-dessus de 1200 px/s")
+	# tremblement du pouce posé
+	var l := TouchLook.new()
+	l.touch = p.touch
+	l.press(Vector2(500, 200))
+	l.drag(Vector2(540, 200))
+	for i in 60:
+		l.step(1.0 / 60)
+	var jitter := 0.0
+	for i in 120:
+		l.drag(Vector2(540, 200) + Vector2(sin(i * 1.7), cos(i * 2.3)) * 1.4)
+		jitter += l.step(1.0 / 60).length()
+	check(rad_to_deg(jitter) < 0.5, "pouce posé qui tremble : %.2f° en 2 s" % rad_to_deg(jitter))
+	p.touch.put("inverser_y", 1.0)
+	l.drop()
+	l.press(Vector2.ZERO)
+	l.drag(Vector2(0, 50))
+	check(l.step(0.1).y < 0.0, "inversion verticale")
+	p.touch.reset_all()
+	var a := CameraProfile.spring(0, 0, 1, 0.4, 0.1)
+	var b := [0.0, 0.0]
+	for i in 12:
+		b = CameraProfile.spring(b[0], b[1], 1, 0.4, 0.1 / 12)
+	check(absf(a[0] - b[0]) < 0.0001, "ressort : même valeur en 1 pas ou en 12")
+	# un doigt, une zone
+	await home()
+	var view := t.size
+	_touch(0, Vector2(200, view.y - 200), true)
+	_drag(0, Vector2(200, view.y - 280))
+	_touch(1, Vector2(view.x * 0.6, 300), true)
+	_touch(2, t._spot("Garde"), true)
+	_drag(2, t._spot("Garde") + Vector2(-90, 0))
+	check(t._move_id == 0 and t._look_id == 1 and not t._slid.has(2), "trois doigts : manche, caméra et bouton gardent chacun le leur")
+	_drag(0, Vector2(view.x * 0.7, 300)) # le pouce gauche déborde à droite
+	check(t._move_id == 0 and t._look_id == 1, "pouce qui sort de sa zone : il reste au manche")
+	_touch(1, Vector2(view.x * 0.6, 300), false)
+	p.hud.open_settings()
+	await wait(2)
+	check(t._move_id < 0 and t._on.is_empty() and p.touch_move == Vector2.ZERO, "menu ouvert : tous les doigts sont lâchés")
+	p.hud.settings.page = "Caméra"
+	p.hud.settings._fill()
+	await wait(2)
+	check(p.hud.settings._panel.size.y < 600.0, "page Caméra : %.0f de haut, tient sur un téléphone" % p.hud.settings._panel.size.y)
+	p.hud.settings.close()
+	_touch(0, Vector2.ZERO, false)
+	_touch(2, Vector2.ZERO, false)
+	# états et cadrage
+	await home(Vector3(0, 0.02, 25))
+	await wait(60)
+	check(rig.state == CameraRig.State.EXPLORATION and absf(rig.length - 4.12) < 0.1 and absf(p._camera.fov - 60.0) < 0.5, "exploration : %.2f m, %.0f°" % [rig.length, p._camera.fov])
+	await home(Vector3(-35, 0.02, 14))
+	await wait(70)
+	check(rig.state == CameraRig.State.COULOIR and rig.length < 2.7 and absf(p._camera.fov - 58.0) < 0.6, "couloir : %.2f m, %.0f°" % [rig.length, p._camera.fov])
+	# mur derrière lui : on recule la caméra dedans en tournant d'un coup
+	await home(Vector3(0, 0.02, 43.3))
+	p.rotation.y = PI / 2.0 # le long du mur
+	await wait(60)
+	var free := rig.length
+	var jump := 0.0
+	var inside := 0
+	var last := rig.length
+	for i in 60: # quart de tour en une seconde : le mur passe dans son dos
+		p.rotation.y -= PI / 2.0 / 60.0
+		await wait(1)
+		jump = maxf(jump, absf(rig.length - last))
+		last = rig.length
+		inside += int(p._camera.global_position.z > 44.5)
+	check(rig.length < 1.4 and jump < 0.3 and inside == 0, "mur dans le dos : de %.1f à %.1f m, %.0f cm par image au plus, %d image dans le mur" % [free, rig.length, jump * 100, inside])
+	check(p._camera.global_position.distance_to(p.head.global_position) > 0.6, "jamais sur le visage : %.2f m" % p._camera.global_position.distance_to(p.head.global_position))
+	p.rotation.y = PI / 2.0
+	await wait(1)
+	jump = absf(rig.length - last)
+	await wait(110)
+	check(jump < 0.05 and rig.length > 3.5, "mur quitté : elle repart en douceur, %.1f m" % rig.length)
+	p.head.rotation.x = 0.0
+	p._look(Vector2(0, -9))
+	check(absf(rad_to_deg(p.head.rotation.x) - 60.0) < 0.1, "inclinaison bornée : %.0f°" % rad_to_deg(p.head.rotation.x))
+	# trois ennemis contre un mur, cible verrouillée
+	await home(Vector3(0, 0.02, 41.5), 0.0)
+	p.head.rotation.x = 0.0
+	var pack: Array[Ghost] = []
+	for x: float in [-2.5, 0.0, 2.5]:
+		var g := zone.place("neige", Vector3(x, 0.05, 37.5), 1.0, false)
+		g._player = p
+		g._spot()
+		pack.append(g)
+	await wait(12)
+	for g in pack:
+		g.set_physics_process(true)
+	p.lock_target()
+	var seen := 0
+	var close := 9.0
+	for i in 150:
+		p.hp = p.max_hp()
+		await wait(1)
+		if i < 30 or not c.lock_on.on():
+			continue
+		var at := c.lock_on.point()
+		seen += int(not p._camera.is_position_behind(at) and get_viewport().get_visible_rect().has_point(p._camera.unproject_position(at)))
+		close = minf(close, p._camera.global_position.distance_to(p.head.global_position))
+	check(rig.state == CameraRig.State.VERROU and rig.crowd == 3 and seen >= 118, "trois ennemis, dos au mur : cible à l'image %d fois sur 120, caméra à %.2f m au moins" % [seen, close])
+	p.lock_target()
+	for g in pack:
+		zone.remove_child(g)
+		g.queue_free()
+	# la caméra suit la marche, et l'aide se coupe
+	await home(Vector3(0, 0.02, 25))
+	t.look.still = 5.0
+	var yaw := p.rotation.y
+	_touch(0, Vector2(200, view.y - 200), true)
+	_drag(0, Vector2(280, view.y - 200))
+	await wait(60)
+	check(p.rotation.y < yaw - 0.25, "marche de côté : la caméra suit de %.0f° en 1 s" % rad_to_deg(yaw - p.rotation.y))
+	p.touch.put("suivi", 0.0)
+	yaw = p.rotation.y
+	await wait(30)
+	check(is_equal_approx(p.rotation.y, yaw), "suivi à zéro : elle ne bouge plus seule")
+	_touch(0, Vector2.ZERO, false)
+
+
+func _escalade() -> void:
+	var t := _pad()
+	await home(Vector3(-32, 0.02, -4.9))
+	var view := t.size
+	await wait(5)
+	check(p.hud.prompt.text == "Grimper" and t.shown("Agir"), "devant la paroi : « Grimper » s'affiche")
+	var r := ClimbComponent.survey(zone.get_world_3d().direct_space_state, Vector3(-32, 0.02, -4.9), Vector3(0, 0, -1), [p.get_rid()])
+	check(not r.is_empty() and absf(r["haut"] - 5.0) < 0.05, "mesure de la paroi : %s" % r)
+	_touch(3, t._spot("Saut"), true)
+	_touch(3, t._spot("Saut"), false)
+	await wait(6)
+	check(c.climb.on(), "Saut : il s'accroche")
+	await wait(20)
+	check(absf(p.global_position.y - 0.12) < 0.1 and p._knight._anim.current_animation == &"grimpe" and is_zero_approx(p._knight._anim.speed_scale), "accroché, immobile")
+	check(p._knight.sheath.state == SwordSheath.State.HOLSTERED, "mains libres")
+	_touch(0, Vector2(200, view.y - 200), true)
+	_drag(0, Vector2(200, view.y - 280))
+	await wait(60)
+	var y := p.global_position.y
+	check(y > 0.9 and y < 1.5, "manche vers le haut : %.2f m en 1 s" % y)
+	check(p.camera.state == CameraRig.State.ESCALADE and absf(p.camera.length - 4.72) < 0.15 and p.camera.pitch_limits().y > 1.2, "caméra : %.2f m, regard jusqu'à %.0f°" % [p.camera.length, rad_to_deg(p.camera.pitch_limits().y)])
+	# le doigt sur Saut reste à Saut
+	var yaw := p.rotation.y
+	_touch(3, t._spot("Saut"), true)
+	await wait(2)
+	_drag(3, t._spot("Saut") + Vector2(-200, 0))
+	await wait(16)
+	check(p.global_position.y > y + 0.6 and t._look_id < 0 and absf(angle_difference(yaw, p.rotation.y)) < 0.02, "bond : +%.2f m, le doigt glisse sans voler la caméra" % (p.global_position.y - y))
+	_touch(3, Vector2.ZERO, false)
+	# le pouce droit tient la caméra : pas d'alignement forcé
+	_drag(0, Vector2(200, view.y - 200))
+	p.rotation.y = 0.6
+	t.look.still = 0.0
+	await wait(10)
+	check(absf(p.rotation.y - 0.6) < 0.02, "pouce sur la caméra : elle ne se réaligne pas")
+	await wait(120)
+	check(absf(p.rotation.y) < 0.1, "pouce levé : elle se remet doucement face au mur")
+	_drag(0, Vector2(200, view.y - 280))
+	var step := [0.0, p._camera.global_position]
+	var watch := func() -> void:
+		step[0] = maxf(step[0], p._camera.global_position.distance_to(step[1]))
+		step[1] = p._camera.global_position
+	var took := await until(func() -> bool:
+		watch.call()
+		return p.global_position.y > 4.95 and c.state == ACCombatController.State.FREE, 400)
+	for i in 40:
+		await wait(1)
+		watch.call()
+	check(p.is_on_floor() and p.global_position.y > 4.9 and p.global_position.z < -6.2, "au sommet après %.1f s : %s" % [took / 60.0, p.global_position.snappedf(0.01)])
+	check(step[0] < 0.32, "rebord franchi : la caméra ne saute pas (%.0f cm par image au plus)" % (step[0] * 100))
+	_touch(0, Vector2.ZERO, false)
+	# lâcher, puis se rattraper en l'air
+	await home(Vector3(-32, 0.02, -4.9))
+	p.use()
+	check(c.climb.on(), "Agir accroche aussi")
+	p.touch_move = Vector2(0, -0.9)
+	await wait(100)
+	p.touch_move = Vector2.ZERO
+	p.crouch()
+	await wait(2)
+	check(not c.climb.on() and p.velocity.y < 0.0, "Bas : il lâche")
+	await wait(30)
+	await home(Vector3(-32, 0.02, -4.6))
+	p.velocity = Vector3(0, 6, -3)
+	p.touch_move = Vector2(0, -0.8)
+	check(await until(func() -> bool: return c.climb.on(), 60) < 40, "saut vers la paroi : il se rattrape")
+	c.reel()
+	await wait(3)
+	check(not c.climb.on(), "un coup le décroche")
+	p.touch_move = Vector2.ZERO
+	await wait(60)
+	check(p.is_on_floor() and c.state == ACCombatController.State.FREE, "retombé, maître de ses gestes")
+
+
 func _tactile() -> void:
 	var t := _pad()
 	await wait(3)
@@ -606,13 +831,21 @@ func _tactile() -> void:
 	_touch(0, Vector2(200, view.y - 200), true)
 	_drag(0, Vector2(200, view.y - 260))
 	_touch(2, Vector2(view.x * 0.6, 260), true)
-	_drag(2, Vector2(view.x * 0.6 + 80, 260), Vector2(80, 0))
+	_drag(2, Vector2(view.x * 0.6 + 44.0 / t.px(), 260))
 	await wait(14)
-	check(absf(p.rotation.y - yaw) > 0.13 and absf(p.rotation.y - yaw) < 0.2 and p.touch_move.length() > 0.3, "marcher et regarder en même temps : 80 unités de pouce font %.0f°" % rad_to_deg(absf(p.rotation.y - yaw)))
+	check(absf(p.rotation.y - yaw) > 0.12 and absf(p.rotation.y - yaw) < 0.2 and p.touch_move.length() > 0.3, "marcher et regarder en même temps : 44 px de pouce font %.0f°" % rad_to_deg(absf(p.rotation.y - yaw)))
+	_touch(5, t._spot("Saut"), true)
+	_drag(5, t._spot("Saut") - Vector2(50.0 / t.px(), 0))
+	_touch(5, t._spot("Saut"), false)
+	await wait(3)
+	check(p.is_on_floor() and t._look_id == 2, "même geste quand un autre doigt tient la caméra : ni saut, ni vol de caméra")
+	_touch(2, Vector2(view.x * 0.6, 260), false)
+	await wait(20)
 	# glisser depuis Saut tourne la caméra et ne saute pas
 	yaw = p.rotation.y
 	_touch(5, t._spot("Saut"), true)
-	_drag(5, t._spot("Saut") - Vector2(60, 0), Vector2(-60, 0))
+	_drag(5, t._spot("Saut") - Vector2(12.0 / t.px(), 0))
+	_drag(5, t._spot("Saut") - Vector2(50.0 / t.px(), 0))
 	_touch(5, t._spot("Saut") - Vector2(60, 0), false)
 	await wait(12)
 	check(p.is_on_floor() and not Input.is_action_pressed(&"vk_jump") and absf(p.rotation.y - yaw) > 0.08, "pouce qui glisse depuis Saut : la caméra tourne, il ne saute pas")

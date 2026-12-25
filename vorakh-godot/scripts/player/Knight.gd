@@ -49,6 +49,7 @@ void fragment() {
 
 ## Gestes d'arme captés : instant de l'impact, durée utile et vitesse de jeu.
 const STRIKES := {
+	&"hisse": { "hit": 0.3, "length": 0.6, "speed": 1.33 },
 	&"leger1": { "hit": 0.3, "length": 0.85, "speed": 1.25 }, &"leger2": { "hit": 0.58, "length": 1.05, "speed": 1.6 },
 	&"leger3": { "hit": 0.42, "length": 1.0, "speed": 1.3 }, &"lourd": { "hit": 0.62, "length": 1.45, "speed": 1.15 },
 	# une main : épée longue
@@ -106,6 +107,8 @@ var _arms := {}
 ## Fourreaux : état, sockets et gestes pour sortir ou ranger la lame.
 var sheath := SwordSheath.new()
 var cape_calm := 0.0
+## La caméra est tout près : la cape cesse de battre devant elle.
+var cape_near := 0.0
 ## Démarche tranquille (voir StrideWarp).
 var swagger := 0.0
 var _calm := 0.0
@@ -251,13 +254,32 @@ func walk(v: float) -> void:
 
 ## Joue un geste d'arme capté.
 func strike(clip: StringName, speed: float) -> void:
-	if not clip in [&"demitour", &"vacille"] and not (clip in SwordHold.BODY_ONLY or clip == &"roulade"):
+	if not clip in [&"demitour", &"vacille", &"hisse"] and not (clip in SwordHold.BODY_ONLY or clip == &"roulade"):
 		_drawn = maxf(_drawn, 4.0)
 		sheath.force()
 	_busy = STRIKES[clip]["length"] / speed
 	_anim.speed_scale = 1.0
 	_anim.stop(true)
 	_anim.play(clip, 0.1, speed)
+
+
+## Les deux mains libres, tout de suite : les lames retournent à leur place.
+func stow() -> void:
+	_drawn = 0.0
+	_on_guard = false
+	if sheath._in_hand:
+		sheath._store(sheath._blade())
+	sheath._go(SwordSheath.State.HOLSTERED)
+
+
+## Escalade : v en m/s, négatif en descente, nul accroché.
+func climb(v: float) -> void:
+	_drawn = 0.0
+	if _busy > 0.0:
+		return
+	if _anim.current_animation != &"grimpe":
+		_anim.play(&"grimpe", 0.16)
+	_anim.speed_scale = v / ClimbComponent.CLIP_SPEED
 
 
 func stop() -> void:
@@ -350,7 +372,7 @@ func armed(on: bool) -> void:
 func _process(delta: float) -> void:
 	_busy -= delta
 	_drawn -= delta
-	_calm = move_toward(_calm, cape_calm, delta * 6.0)
+	_calm = move_toward(_calm, maxf(cape_calm, cape_near), delta * 6.0)
 	_cape.set_shader_parameter("calm", _calm)
 	_hold_sword(delta)
 	legs.crouch = move_toward(legs.crouch, 1.0 if low and _busy <= 0.0 and not _on_guard else 0.0, delta * 5.0)

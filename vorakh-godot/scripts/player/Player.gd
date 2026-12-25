@@ -62,6 +62,7 @@ var recovering := 0.0
 var crouched := false
 var stash: FortProp
 var _pace := 0.0
+var camera := CameraRig.new()
 var _sway := Vector2.ZERO
 var _hop_rest := 0.0
 
@@ -79,19 +80,23 @@ func _ready() -> void:
 	_knight = Knight.new()
 	_knight.top_level = true
 	add_child(_knight)
-	arm.add_excluded_object(get_rid())
 	add_child(mover)
 	add_child(touch)
 	combat.player = self
 	add_child(combat)
+	_knight.rotation.y = rotation.y + PI
 	_knight.sheath.carry(touch.back_axe)
 	add_child(animator)
 	animator.setup(self, _knight)
+	add_child(camera)
+	camera.setup(self)
 	mover.pivoted.connect(func() -> void:
 		if combat.state == ACCombatController.State.FREE:
 			_knight.strike(&"demitour", 1.15))
 	combat.dodger.perfect.connect(func(_g: Ghost) -> void: touch.buzz(60))
-	combat.dodger.started.connect(func(_k: DodgeComponent.Kind) -> void: touch.buzz(12, 0.4))
+	combat.dodger.started.connect(func(_k: DodgeComponent.Kind) -> void: 
+		touch.buzz(12, 0.4)
+		camera.nudge())
 	hp = max_hp()
 	Campaign.level_up.connect(func(_n: int) -> void: hp = max_hp())
 	QuestManager.reward_granted.connect(func(_q: StringName, _r: Dictionary) -> void: _apply_rewards())
@@ -133,6 +138,7 @@ func _apply_rewards() -> void:
 
 func set_yaw(yaw: float) -> void:
 	rotation = Vector3(0, yaw, 0)
+	_knight.rotation.y = yaw + PI # il tourne le dos à la caméra
 	_safe = global_position
 
 
@@ -205,6 +211,10 @@ func use() -> void:
 		_focus.interact()
 	elif _near_horse:
 		mount(_near_horse)
+	elif combat.climb.on():
+		combat.climb.let_go(0.4)
+	else:
+		combat.climb.grab(combat.climb.near())
 
 
 ## Retour à la place centrale : aucune situation ne peut bloquer la partie.
@@ -222,6 +232,9 @@ func go_home() -> void:
 # ---- discrétion
 
 func crouch() -> void:
+	if combat.climb.on():
+		combat.climb.let_go(0.4)
+		return
 	if horse == null and stash == null and not locked:
 		crouched = not crouched
 
@@ -478,13 +491,11 @@ func mount(target: Horse) -> void:
 	horse = target
 	horse.mount(self)
 	($Shape as CollisionShape3D).set_deferred(&"disabled", true)
-	arm.add_excluded_object(horse.get_rid())
 	velocity = Vector3.ZERO
 
 
 func dismount() -> void:
 	var spot := horse.dismount_spot()
-	arm.remove_excluded_object(horse.get_rid())
 	horse.visible = true
 	horse.dismount()
 	horse = null
@@ -503,13 +514,20 @@ func nearest_quest() -> StringName:
 	return &""
 
 
+## Souris et manche droit : la vitesse suit le même curseur que le pouce.
 func _look(delta: Vector2) -> void:
-	delta *= float(touch.values["regard"]) * (0.4 if combat.axe.camera_locked else 1.0)
+	turn(delta * float(touch.values["regard_x"]) / float(MobileInputComponent.DEFAULTS["regard_x"]))
+
+
+## Tourne la caméra, en radians. x : droite, y : bas.
+func turn(delta: Vector2) -> void:
+	delta *= 0.4 if combat.axe.camera_locked else 1.0
 	if combat.lock_on.on():
 		combat.lock_on.look(delta)
 		return
+	var limits := camera.pitch_limits()
 	rotate_y(-delta.x)
-	head.rotation.x = clampf(head.rotation.x - delta.y, -1.4, 1.4)
+	head.rotation.x = clampf(head.rotation.x - delta.y, limits.x, limits.y)
 
 
 func running() -> bool:
@@ -566,6 +584,9 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, pace.z, grip * delta)
 		mover.felt = mover.felt.lerp(Vector3.ZERO, 1.0 - exp(-delta * 9.0))
 	if Input.is_action_just_pressed(&"vk_jump") and not hud.is_choosing() and not locked and combat.jump():
+		return
+	combat.climb.catch(wish, delta)
+	if combat.state == ACCombatController.State.CLIMB:
 		return
 	if is_on_floor():
 		if Input.is_action_just_pressed(&"vk_jump") and not hud.is_choosing() and combat.state == ACCombatController.State.FREE:
@@ -667,15 +688,11 @@ func _step_up(wish: Vector3, delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var inside_view := first_person and horse == null
-	arm.spring_length = move_toward(arm.spring_length, 0.0 if inside_view else (5.6 if horse else 3.3 + combat.lock_on.pull()), delta * (12.0 if inside_view or horse else 6.0))
-	head.position.y = lerpf(head.position.y, 2.35 if horse else (1.12 if crouched or stash else 1.65), 1.0 - exp(-delta * 8.0))
-	arm.position.x = lerpf(arm.position.x, 0.0 if inside_view or horse else 0.45, 1.0 - exp(-delta * 8.0))
-	_knight.visible = horse == null and stash == null and arm.get_hit_length() > 0.8
+	_knight.visible = horse == null and stash == null and camera.length > 0.8
 	_knight.low = crouched
 	lantern.light_energy = lerpf(lantern.light_energy, _lantern_power * (0.18 if crouched or stash else 1.0), 1.0 - exp(-delta * 6.0))
 	if horse: # caméra coincée contre un mur : on ne montre pas l'intérieur du cavalier
-		horse.visible = arm.get_hit_length() > 1.9
+		horse.visible = camera.length > 1.9
 	_knight.global_position = _knight.global_position.lerp(global_position, 1.0 - exp(-delta * 30.0)) if _knight.global_position.distance_to(global_position) < 2.0 else global_position
 	var flat := Vector3(velocity.x, 0, velocity.z)
 	combat.lock_on.aim(delta)
@@ -695,12 +712,15 @@ func _process(delta: float) -> void:
 	elif flat.length() > 0.4 and combat.state == ACCombatController.State.FREE:
 		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-delta * 10.0))
 	_knight.armed(combat.danger(delta))
-	if _air < 0.22:
+	if combat.state == ACCombatController.State.CLIMB:
+		_knight.climb(combat.climb.speed)
+	elif _air < 0.22:
 		_knight.walk(-flat.length() if back else flat.length())
 	animator.update(hips, delta)
 	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-delta * 7.0))
 	_camera.rotation.z = _sway.x
-	_camera.fov = lerpf(_camera.fov, 72.0 + _sway.y + (5.0 * float(touch.values["camera"]) if mover.sprinting() else 0.0), 1.0 - exp(-delta * 9.0))
+	camera.step(delta)
+	_camera.fov = camera.fov + _sway.y
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	_camera.h_offset = randf_range(-1, 1) * _shake * _shake * 0.35
 	_camera.v_offset = randf_range(-1, 1) * _shake * _shake * 0.35
@@ -745,4 +765,4 @@ func _find_focus() -> void:
 	for node in get_tree().get_nodes_in_group(&"horses"):
 		if (node as Horse).global_position.distance_to(global_position) < Horse.MOUNT_REACH:
 			_near_horse = node
-	hud.set_prompt(_focus.label if _focus else ("Monter à cheval" if _near_horse else ""))
+	hud.set_prompt(_focus.label if _focus else ("Monter à cheval" if _near_horse else "Lâcher" if combat.climb.on() else "Grimper" if combat.climb.near() else ""))

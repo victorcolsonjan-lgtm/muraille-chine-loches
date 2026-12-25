@@ -6,7 +6,7 @@ extends Node
 signal parry_succeeded(ghost: Ghost)
 
 ## CHARGE : coup lourd armé et tenu. PLUNGE : attaque en l'air, jusqu'au sol.
-enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER, CHARGE, PLUNGE }
+enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER, CHARGE, PLUNGE, CLIMB }
 
 ## Enchaînements de chaque posture ; le troisième coup conclut. À deux mains : plus lent, plus large, plus lourd.
 ## Distances de danger : poursuivi, repéré, simple approche.
@@ -32,6 +32,7 @@ var player: Player
 var director := FinisherDirector.new()
 var dodger := DodgeComponent.new()
 var lock_on := TargetLockComponent.new()
+var climb := ClimbComponent.new()
 ## Coups de la hache (data/hache.json).
 var axe := AxeMoveset.new()
 var state: State = State.FREE
@@ -72,6 +73,8 @@ func _ready() -> void:
 	add_child(dodger)
 	lock_on.player = player
 	add_child(lock_on)
+	climb.player = player
+	add_child(climb)
 	axe.player = player
 	axe.c = self
 	add_child(axe)
@@ -269,7 +272,7 @@ func leave_dodge() -> void:
 func jump() -> bool:
 	if state in [State.FINISHER, State.VAULT, State.REEL]:
 		return true
-	return engaged() and _vault_target() or _climb()
+	return engaged() and _vault_target() or climb.grab(climb.near(player.wish_direction())) or _climb()
 
 
 func _enter(s: State) -> void:
@@ -279,6 +282,7 @@ func _enter(s: State) -> void:
 
 
 func _start_strike(what: StringName) -> void:
+	player.camera.nudge()
 	_heavy = what == &"heavy"
 	_buffer = &""
 	dodger.cancel()
@@ -563,7 +567,7 @@ func drive(wish: Vector3, speed: float, delta: float) -> Vector3:
 				player._knight.stop()
 				_enter(State.FREE)
 			return Vector3.ZERO
-		State.FINISHER, State.VAULT:
+		State.FINISHER, State.VAULT, State.CLIMB:
 			return Vector3.ZERO
 	# cercle de garde : pas mesurés autour de la cible, sauf en course
 	if squared_up() and to_target().length() < 6.0:
@@ -744,6 +748,9 @@ func _begin_path() -> void:
 
 ## Suit la courbe du saut. Vrai tant qu'elle dure.
 func follow_path() -> bool:
+	if state == State.CLIMB:
+		climb.step(get_physics_process_delta_time())
+		return true
 	if state != State.VAULT:
 		return false
 	var k := clampf(_t / 0.5, 0.0, 1.0)
@@ -762,6 +769,7 @@ func follow_path() -> bool:
 func facing() -> Vector3:
 	match state:
 		State.STRIKE, State.CHARGE, State.PLUNGE: return _dir
+		State.CLIMB: return climb.dir
 		State.FINISHER, State.VAULT: return Vector3.ZERO
 		State.DODGE: return dodger.dir if dodger.kind == DodgeComponent.Kind.ROLL else (to_target() if engaged() else Vector3.ZERO)
 	if state == State.GUARD:
