@@ -10,6 +10,9 @@ Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fab
 - `js/commandes.js`, `js/bord.js`, `js/son.js` : tactile et clavier, tableau de bord, sons
 - `js/histoire.js` : les répliques et les quatre chapitres
 - `js/interieur.js`, `js/personnage.js` : l'intérieur des vaisseaux à pied, les personnages
+- `js/agilite.js` : les gestes des soldats, aux règles du joueur : roulade (0,55 s, intouchable), accroupi, couverture derrière les blocs bas, tir chargé, coup de crosse, grenade annoncée par un cercle, bouclier du chef. `adresse()` règle leur niveau selon la quête ou le chapitre
+- `js/histoire.js` : l'histoire (Sacha, Alma, Nour, Vesk, Sol), l'ouverture en six plans (`OUVERTURE`) et les quatre chapitres
+- Aide à viser : `guider()` dans `js/interieur.js` (à pied) et « aide à la visée » dans `js/jeu.js` (en vol) ; n'agit que si l'on touche l'écran, se coupe dans Pause
 - `outils/voix.py` : fabrique les voix de synthèse (Supertonic 3, relues par Whisper) ; ne sert pas au jeu
 - `js/jeu.js` : la partie
 

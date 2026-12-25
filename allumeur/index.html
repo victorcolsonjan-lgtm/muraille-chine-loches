@@ -13,7 +13,7 @@
 <div id="scene">
   <canvas id="toile"></canvas><canvas id="hud"></canvas><div id="voile"></div><div id="bandes"><i></i><i></i></div>
   <div id="face" hidden><i></i><i></i><b id="faceN"></b><u>VS</u></div>
-  <div id="titre"><b></b><span></span></div><div id="mot"></div><div id="dit"><b></b><span></span></div>
+  <div id="titre"><b></b><span></span></div><div id="mot"></div><div id="dit"><b></b><i></i><span></span></div>
   <div id="tactile" hidden>
     <div id="regard" hidden></div>
     <div id="manche"><div id="socle"><div id="pouce"></div></div></div>
@@ -40,8 +40,9 @@
     <label>Sensibilité<input id="oSens" type="range" min=".4" max="1.6" step=".05"></label>
     <label>Inverser haut et bas<input id="oAvion" type="checkbox"></label>
     <label>Inverser gauche et droite<input id="oMiroir" type="checkbox"></label>
+    <label>Aide à viser<input id="oAide" type="checkbox"></label>
     <div><button id="reprendre">Reprendre</button><button id="quitter">Menu</button></div>
-    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer, garder appuyé pour charger. Molette : moteurs. X : couper les moteurs. E : missile. Maj : turbo. R : esquive. F : rejoindre, se poser, agir. À pied : clic droit pour viser, molette, Tab ou 1 et 2 pour changer d'arme, E et G pour les capacités. Pendant la recharge, tire dans la zone dorée ou bleue pour finir plus vite.</p>
+    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer, garder appuyé pour charger. Molette : moteurs. X : couper les moteurs. E : missile. Maj : turbo. R : esquive, garder appuyé pour se baisser. F : rejoindre, se poser, agir. À pied : clic droit pour viser, molette, Tab ou 1 et 2 pour changer d'arme, E et G pour les capacités. Pendant la recharge, tire dans la zone dorée ou bleue pour finir plus vite.</p>
   </section>
   <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="quetes">Quêtes</button><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="vaisseau">Vaisseau</button><button data-p="armes">Armes</button><button data-p="coffres">Coffres</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
   <section id="bilan" hidden></section>

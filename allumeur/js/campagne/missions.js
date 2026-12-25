@@ -1,17 +1,17 @@
 // Les dix missions. Chaque mission : une ouverture, une suite d'objectifs (dans l'espace, puis à pied), une conclusion.
 // Répliques : voix/<clé>.mp3, fabriquées par outils/voix.py
-export const GENS2 = { regent: { nom: 'Le Régent', c: '#ffb04a' }, reine: { nom: 'La Reine', c: '#9dff6a' } };
+export const GENS2 = { regent: { nom: 'Le Régent', role: 'premier chef de la Flotte Noire', c: '#ffb04a' }, reine: { nom: 'La Reine', role: 'chef des Vipères', c: '#9dff6a' } };
 export const LIGNES2 = {
-  im1a: ['nour', 'Au-delà des quatre soleils, il y a dix secteurs que personne n\'a cartographiés.'],
+  im1a: ['nour', 'Sacha, au-delà de nos quatre soleils, il y a dix secteurs que personne n\'a explorés.'],
   im1b: ['nour', 'Une balise vient de s\'y réveiller. Elle appelle un Allumeur.'],
   rm1a: ['nour', 'Escadron Aurore, formation. On avance ensemble.'], rm1b: ['sol', 'C\'est un message militaire. Quelqu\'un nous a tendu un piège !'], rm1c: ['nour', 'Contacts verts. Ce sont les Vipères, des pirates. Elles tirent sur tout le monde.'], rm1d: ['sol', 'Leur croiseur protège les données. Fais-le tomber.'],
   zm1a: ['sol', 'J\'ai lu les données. La Flotte Noire construit un vaisseau grand comme une lune.'],
   im2a: ['sol', 'Voilà les Forges. Cent mille ouvriers, et un seul chantier.'], im2b: ['nour', 'On entre, on casse, on ressort. Personne ne doit nous suivre.'],
   rm2a: ['nour', 'D\'abord les tourelles. Sans elles, la porte est ouverte.'], rm2b: ['sol', 'Je t\'ouvre un quai. Trouve la salle de commande et pose les charges.'], rm2c: ['sol', 'Les charges sont armées. Cours !'], rm2d: ['nour', 'Des cargos s\'enfuient avec les plans. Arrête-les !'],
-  zm2a: ['regent', 'Un Allumeur chez moi. Il y avait longtemps.'], zm2b: ['nour', 'Cette voix. C\'est le Régent. Je le croyais mort.'],
+  zm2a: ['regent', 'Un Allumeur chez moi. Il y avait longtemps.'], zm2b: ['nour', 'Cette voix. C\'est le Régent, le premier chef de la Flotte Noire. Je le croyais mort.'],
   im3a: ['nour', 'L\'Ossuaire. La première flotte de l\'Aurore s\'est battue ici. J\'y ai perdu tous mes amis.'], im3b: ['sol', 'Leurs boîtes noires savent où se cache le Régent.'],
   rm3a: ['sol', 'Approche-toi des épaves, je lis leur mémoire.'], rm3b: ['reine', 'Ces morts m\'appartiennent, petit oiseau. Tout ce qui brille m\'appartient.'], rm3c: ['nour', 'Un survivant ! Son vaisseau appelle à l\'aide.'], rm3d: ['sol', 'La dernière boîte est dans le grand croiseur. Il faut monter à bord.'],
-  zm3a: ['nour', 'La forteresse s\'appelle Karn. Il nous manque les codes pour y entrer.'],
+  zm3a: ['nour', 'Le Régent se cache dans une forteresse, Karn. Il nous manque les codes pour y entrer.'],
   im4a: ['sol', 'Le Voile. Nos écrans ne voient plus rien là-dedans.'], im4b: ['nour', 'Le messager du Régent le traverse en ce moment. Il porte les codes.'],
   rm4a: ['sol', 'La foudre suit le métal. Bouge, ne reste jamais immobile !'], rm4b: ['sol', 'Allume les relais, je te rends la vue.'], rm4c: ['nour', 'C\'est lui ! Ne le laisse pas sauter.'],
   zm4a: ['sol', 'On a la moitié des codes. L\'autre moitié parle d\'une attaque. Sur Thalassa.'],
@@ -20,7 +20,7 @@ export const LIGNES2 = {
   zm5a: ['nour', 'Écoute la radio. Toute la planète chante ton nom.'],
   im6a: ['nour', 'La Couronne. Le croiseur qui commande tout le front.'], im6b: ['sol', 'Les codes manquants sont sur sa passerelle. Trois ponts à traverser.'],
   rm6a: ['nour', 'Vise les noyaux. Je veux ce croiseur entier.'], rm6b: ['nour', 'Mes soldats sont avec toi. Prenez le hangar !'], rm6c: ['sol', 'Coupe les deux générateurs, l\'ascenseur s\'ouvrira.'], rm6d: ['nour', 'La passerelle est droit devant. Finis-en.'], rm6e: ['sol', 'Ils ont lancé l\'autodestruction. Sors de là !'],
-  zm6a: ['sol', 'Codes complets. Et une carte. Leur grand vaisseau s\'appelle le Dévoreur.'],
+  zm6a: ['sol', 'On a tous les codes. Et le nom de leur grand vaisseau : le Dévoreur. Il mange les soleils.'],
   im7a: ['sol', 'Banquise. Une station vide depuis vingt ans. Et son réacteur tourne encore.'], im7b: ['nour', 'Il envoie sa puissance au Dévoreur. On le coupe.'],
   rm7a: ['sol', 'Les cristaux cachent leurs émetteurs. Détruis-les.'], rm7b: ['nour', 'Je n\'aime pas ce silence. Restez groupés.'], rm7c: ['sol', 'Il me faut les deux circuits, puis le cœur du réacteur.'], rm7d: ['sol', 'C\'est instable. Tout va exploser, partez !'],
   zm7a: ['regent', 'Tu éteins mes lumières, Allumeur. Nous faisons donc le même métier.'],
@@ -30,7 +30,7 @@ export const LIGNES2 = {
   im9a: ['nour', 'Karn. À tous les vaisseaux, ici Nour. Nous n\'avons plus d\'autre endroit où aller.'], im9b: ['nour', 'Gagnons.'],
   rm9a: ['nour', 'Première ligne, avec moi !'], rm9b: ['sol', 'Les canons de Karn se réveillent. Fais-les taire.'], rm9c: ['reine', 'On m\'a dit qu\'il y avait une fête.'], rm9d: ['sol', 'Le bouclier tombe ! La forteresse est ouverte.'], rm9e: ['nour', 'Prends la salle du trône. C\'est là qu\'il se cache.'],
   zm9a: ['regent', 'Trop tard. Le Dévoreur a déjà choisi son étoile.'],
-  im10a: ['regent', 'J\'ai vu naître des soleils. Ils brûlent tout ce qui les aime.'], im10b: ['regent', 'Quand le dernier s\'éteindra, plus personne n\'aura mal.'], im10c: ['nour', 'Allumeur. C\'est le dernier soleil. Il n\'y a que nous.'],
+  im10a: ['regent', 'J\'ai vu naître des soleils. Ils brûlent tout ce qui les aime.'], im10b: ['regent', 'Quand le dernier s\'éteindra, plus personne n\'aura mal.'], im10c: ['nour', 'Sacha. C\'est le dernier soleil. Il n\'y a plus que nous.'],
   rm10a: ['sol', 'Quatre générateurs protègent le Dévoreur. Commence par eux.'], rm10b: ['nour', 'Bouclier à terre ! Tous les vaisseaux, feu sur les noyaux !'], rm10c: ['sol', 'Il est immobile. À toi d\'entrer.'], rm10d: ['regent', 'Regarde-moi. J\'étais comme toi. J\'ai allumé trop de soleils.'], rm10e: ['nour', 'Il s\'effondre ! Reviens-nous !'],
   zm10a: ['nour', 'Le soleil brille. Le ciel est vide. C\'est fini.'], zm10b: ['sol', 'Non. Regarde bien. Là-bas, une balise vient de s\'allumer.'],
 };
