@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>L'Allumeur</title>
-<meta name="claude:search" content="L'Allumeur est un jeu vidéo spatial en 3D. On pilote un vaisseau entre les planètes de quatre systèmes, on combat la Flotte Noire, on se pose sur les grands vaisseaux pour les explorer à pied, on rallume les soleils éteints et on traverse des passages à quatre dimensions. Jouable au téléphone et au clavier.">
+<title>Dernier Soleil</title>
+<meta name="claude:search" content="Dernier Soleil est un jeu vidéo spatial en 3D : une histoire, une campagne de dix missions et des batailles à trente soldats. On pilote un vaisseau entre les planètes de quatre systèmes, on combat la Flotte Noire, on se pose sur les grands vaisseaux pour les explorer à pied, on rallume les soleils éteints et on traverse des passages à quatre dimensions. Jouable au téléphone et au clavier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600&family=Saira+Extra+Condensed:wght@300;600&display=swap" rel="stylesheet">
@@ -24,9 +24,9 @@
   <button id="bVoyage" hidden><span></span></button>
   <button id="bPause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <section id="menu" hidden>
-    <h1>L'Allumeur</h1><p id="accroche">Les soleils s'éteignent. Rallume-les.</p>
+    <h1>Dernier Soleil</h1><p id="accroche">Les étoiles s'éteignent. Bats-toi pour la dernière.</p>
     <div id="hangar"><button id="avant" aria-label="Vaisseau précédent">‹</button><div><strong id="vNom"></strong><span id="vDit"></span></div><button id="apres" aria-label="Vaisseau suivant">›</button></div>
-    <div id="lancer"><button id="jouer">Jouer</button><button id="neuf" hidden>Nouvelle partie</button></div>
+    <div id="lancer"><button id="campagne">Campagne</button><button id="jouer">Histoire</button><button id="neuf" hidden>Nouvelle partie</button></div>
   </section>
   <section id="choix" hidden><h2 id="choixT"></h2><div id="cartes"></div></section>
   <section id="pause" hidden>
@@ -38,9 +38,11 @@
     <label>Inverser haut et bas<input id="oAvion" type="checkbox"></label>
     <label>Inverser gauche et droite<input id="oMiroir" type="checkbox"></label>
     <div><button id="reprendre">Reprendre</button><button id="quitter">Menu</button></div>
-    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer. E : missile. Maj : turbo. R : esquive. F : voyager, se poser, parler.</p>
+    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer. E : missile. Maj : turbo. R : esquive. F : rejoindre, se poser, agir. À pied : clic droit pour viser, E et G pour les capacités, V pour changer d'épaule. En surchauffe, retire dans la zone dorée ou bleue.</p>
   </section>
-  <section id="charge"><h1>L'Allumeur</h1><div><i id="barre"></i></div></section>
+  <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="hangar">Hangar</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
+  <section id="bilan" hidden></section>
+  <section id="charge"><h1>Dernier Soleil</h1><div><i id="barre"></i></div></section>
 </div>
 <script type="module" src="js/jeu.js"></script>
 </body>

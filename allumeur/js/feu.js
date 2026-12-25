@@ -6,6 +6,7 @@ const hasard = () => new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 
 export class Lasers {
   constructor(scene, n = 160) { this.t = []; this.n = n; this.m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), n); this.m.frustumCulled = false; this.c = new THREE.Color(); for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c); this.m.count = 0; scene.add(this.m); }
   tirer(p, v, couleur, ami, degats, vie = 1.5, gros = 1) { if (this.t.length >= this.n) this.t.shift(); this.t.push({ p: p.clone(), o: p.clone(), v: v.clone(), c: couleur, ami, degats, vie, gros }); }
+  agrandir(n) { if (n <= this.n) return; const m = this.m, s = m.parent; this.m = new THREE.InstancedMesh(m.geometry, m.material, n); this.m.frustumCulled = false; for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c); this.m.count = 0; this.n = n; s.add(this.m); m.removeFromParent(); m.dispose(); }
   avancer(dt, toucher, oeil) {
     for (const l of this.t) { l.o.copy(l.p); l.p.addScaledVector(l.v, dt); l.vie -= dt; if (toucher(l)) l.vie = 0; }
     this.t = this.t.filter(l => l.vie > 0); let i = 0;

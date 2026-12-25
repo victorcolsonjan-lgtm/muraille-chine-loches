@@ -32,4 +32,6 @@ export const VAISSEAUX = [
   { id: 'corbeau', nom: 'Le Corbeau', dit: 'Trois réacteurs, bon partout.', vitesse: 95, turbo: 300, vire: 1.25, coque: 100, missiles: 8, cadence: .13, force: 1, teinte: 0xff0c10 },
   { id: 'faucon', nom: 'Le Faucon', dit: 'Le plus rapide. Il tourne sur une pièce.', vitesse: 125, turbo: 410, vire: 1.65, coque: 85, missiles: 6, cadence: .1, force: .9, teinte: 0x1290ff },
   { id: 'titan', nom: 'Le Titan', dit: 'Lourd, blindé, seize missiles.', vitesse: 85, turbo: 270, vire: 1.0, coque: 200, missiles: 16, cadence: .16, force: 2, teinte: 0xff7a08 },
+  { id: 'spectre', nom: 'Le Spectre', dit: 'Discret, précis, mortel de face.', vitesse: 112, turbo: 370, vire: 1.45, coque: 110, missiles: 10, cadence: .12, force: 1.3, teinte: 0x9a3cff, apres: 'm4' },
+  { id: 'souverain', nom: 'Le Souverain', dit: 'Le vaisseau des commandants.', vitesse: 108, turbo: 350, vire: 1.35, coque: 170, missiles: 14, cadence: .12, force: 1.8, teinte: 0xffc040, apres: 'm8' },
 ];

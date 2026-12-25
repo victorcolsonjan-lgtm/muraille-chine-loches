@@ -1,4 +1,4 @@
-# L'Allumeur
+# Dernier Soleil (ex « L'Allumeur »)
 
 Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fabriqué par le code : ciels, planètes, vaisseaux, sons. Seules les voix sont des fichiers (`voix/`).
 
@@ -14,3 +14,13 @@ Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fab
 
 Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisit le système, `?intro` rejoue l'ouverture, `?essai` ouvre l'objet `jeu` pour les tests.
 - `outils/orgue.py` : compose `musique/orgue.mp3` (morceau original pour orgue) ; `musique/nuit_rouge.mp3` vient de Vorakh et joue pendant les combats
+
+## Campagne et batailles
+- `js/campagne/secteurs.js`, `decors.js` : les dix secteurs, leurs planètes et leurs lieux
+- `js/campagne/guerre.js` : les escadrons (chasseurs, éclaireurs, lourds, soutien, transports, commandants) et leur pilotage
+- `js/campagne/directeur.js` : le déroulé des missions, objectifs, événements, scènes d'introduction et de fin
+- `js/campagne/front.js`, `plans.js` : les combats à pied, les escouades, les postes à capturer, les cartes
+- `js/campagne/qg.js` : le quartier général, les crédits, les améliorations, les classes, le journal
+- `js/kit.js` : le soldat, le fusil et la navette de la fiche OrbitalGroundKit ; la navette n'appartient qu'aux ennemis
+- `kit/*.glb` : les trois modèles exportés en glTF 2.0 (le jeu ne les charge pas)
+- `outils/bataille.py` : compose `musique/bataille.mp3`

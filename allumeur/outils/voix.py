@@ -4,7 +4,7 @@ import sys, json, subprocess, os
 ici = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(ici, "../../vorakh-godot/tools/voix"))
 import faire_voix as f
 RADIO = "highpass=f=320,lowpass=f=3600,acrusher=bits=10:mix=0.18,aecho=0.9:0.4:12:0.15"; SALLE = "aecho=0.9:0.5:34|57:0.15|0.09"; HOLO = "aecho=0.85:0.7:9|19:0.4|0.25,highpass=f=170,lowpass=f=5200"
-f.VOIX.update(nour=(4, .98, 0), sol=(2, 1.04, 1), vesk=(7, .88, -2))
+f.VOIX.update(nour=(4, .98, 0), sol=(2, 1.04, 1), vesk=(7, .88, -2), regent=(8, .84, -4), reine=(0, .92, -1))
 L = json.load(open(sys.argv[2])); a, n = map(int, sys.argv[3].split("/"))
 for i, (qui, texte) in list(L.items())[a::n]:
     note, x, lu = f.phrase(texte, qui); d = f.VOIX[qui][2]; effet = RADIO if i[0] in "irez" else HOLO if i[0] in "vp" and qui == "vesk" else SALLE

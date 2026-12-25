@@ -1,12 +1,17 @@
 // Personnages en combinaison blindée : squelette articulé, armure bâtie comme les vaisseaux, mouvements calculés.
 import * as THREE from '../lib/three.module.min.js';
 import { Coque, matieres, braise, semer, al } from './forge.js';
+import { soldat, fusil } from './kit.js';
 const TENUES = {
   heros: { mat: 'chasse', ton: 1.5, tissu: 0x1a1c22, lueur: 0xff2a18, visiere: 0xff5a2a, taille: 1.8, arme: true },
   garde: { mat: 'noir', ton: 1.0, tissu: 0x0e0d10, lueur: 0xff2010, visiere: 0xff2010, taille: 1.86, arme: true },
   chef: { mat: 'noir', ton: 1.25, tissu: 0x140c0c, lueur: 0xff7a10, visiere: 0xff7a10, taille: 2.35, arme: true, cape: 0x3a0d0d, large: 1.12 },
   vesk: { mat: 'noir', ton: 1.1, tissu: 0x0d0d12, lueur: 0xffc24a, visiere: 0xffd98a, taille: 2.15, arme: true, cape: 0x1b1b24, large: 1.06 },
   nour: { mat: 'clair', ton: 1.15, tissu: 0x24344c, lueur: 0x3fa8ff, visiere: 0x8fd0ff, taille: 1.76, cape: 0x24508a },
+  marine: { kit: true, lueur: 0x29b6f6, visiere: 0x1b2631, taille: 1.88, arme: true },
+  vipere: { mat: 'chasse', ton: .82, tissu: 0x18240e, lueur: 0x6dff2a, visiere: 0x8dff4a, taille: 1.86, arme: true, large: .94 },
+  reine: { mat: 'chasse', ton: .95, tissu: 0x101a0c, lueur: 0x8dff3a, visiere: 0xb8ff6a, taille: 2.2, arme: true, cape: 0x1c3a14, large: 1 },
+  regent: { mat: 'noir', ton: 1.35, tissu: 0x100a0a, lueur: 0xffa030, visiere: 0xffd070, taille: 2.5, arme: true, cape: 0x5a1408, large: 1.16 },
   sol: { mat: 'clair', ton: .92, tissu: 0x7a4312, lueur: 0xffd060, visiere: 0xffe2a0, taille: 1.7 },
 };
 // manchon : plaques en couronne autour d'un os. Couches : [y, demi-largeur, demi-profondeur, décalage z]
@@ -14,7 +19,7 @@ const couronne = ([y, a, b, z = 0], n) => Array.from({ length: n }, (_, i) => { 
 const manchon = (co, C, t = 1, n = 14, x = 0) => { for (let i = 0; i < C.length - 1; i++) { const f = q => couronne(q, n).map(p => [p[0] + x, p[1], p[2]]); co.loft(f(C[i]), f(C[i + 1]), t * (i % 2 ? .93 : 1.05), i === 0 || i === C.length - 2); } };
 const modeles = {};
 function os(tenue) {
-  const T = TENUES[tenue], M = matieres(), t = T.ton; semer(tenue.length * 97 + 11); const pieces = {}, tissu = new THREE.MeshStandardMaterial({ color: T.tissu, roughness: .85, metalness: .1, vertexColors: true });
+  const T = TENUES[tenue]; if (T.kit) return { pieces: soldat(manchon), T }; const M = matieres(), t = T.ton; semer(tenue.length * 97 + 11); const pieces = {}, tissu = new THREE.MeshStandardMaterial({ color: T.tissu, roughness: .85, metalness: .1, vertexColors: true });
   const faire = (nom, armure, dessous, lum) => { const g = []; if (armure) { const c = new Coque(.9); armure(c); g.push(c.finir(M[T.mat])); } if (dessous) { const c = new Coque(.5); dessous(c); g.push(c.finir(tissu)); } if (lum) { const c = new Coque(1); lum(c); g.push(c.finir(M['lum' + T.lueur] ??= braise(T.lueur, 1.8))); } g.forEach(m => { m.castShadow = !m.material.isMeshBasicMaterial; m.receiveShadow = m.castShadow; m.userData.garde = true; }); pieces[nom] = g; };
   faire('bassin', c => { manchon(c, [[-.07, .15, .11], [.06, .17, .125], [.12, .165, .12]], t * .8); for (const s of [-1, 1]) { c.boite(s * .19, -.04, .0, .06, .17, .16, t * 1.2, { fin: .8 }); c.boite(s * .08, -.09, -.125, .1, .16, .03, t); } c.boite(0, .03, -.135, .1, .07, .04, t * 1.5); c.boite(0, .0, .14, .16, .1, .06, t * .8); }, c => manchon(c, [[-.12, .12, .1], [.14, .14, .11]]));
   faire('torse', c => { // plastron, dos, col, sac de survie
@@ -27,7 +32,7 @@ function os(tenue) {
   faire('cuisse', c => { manchon(c, [[-.03, .085, .095], [-.08, .098, .108], [-.3, .078, .086], [-.33, .083, .09]], t, 12); c.boite(0, -.2, -.1, .09, .2, .03, t * 1.35, { fin: .8 }); }, c => manchon(c, [[.05, .085, .09], [-.42, .058, .062]]));
   faire('tibia', c => { c.boite(0, .0, -.075, .1, .12, .06, t * 1.4, { fin: .7 }); manchon(c, [[-.05, .066, .072], [-.12, .078, .088, .01], [-.32, .058, .064], [-.35, .066, .074]], t * 1.05, 12); c.boite(0, -.2, -.075, .06, .22, .03, t * 1.3); }, c => manchon(c, [[.04, .058, .06], [-.4, .045, .05]]), c => c.boite(0, .0, -.107, .04, .02, .008));
   faire('pied', c => { c.boite(0, .02, -.05, .105, .1, .27, t * .85, { fin: .8, finh: .6, biais: -.018 }); c.boite(0, -.035, -.05, .115, .035, .29, t * .45, { fin: .85 }); c.boite(0, .06, .02, .11, .07, .13, t * 1.2); });
-  if (T.arme) faire('arme', c => { c.boite(0, 0, 0, .055, .1, .42, .75); c.boite(0, .02, -.36, .045, .06, .34, 1.1); c.tube(0, .02, -.58, .02, .024, .14, 10, .5); c.boite(0, .075, -.04, .03, .035, .22, 1.3); c.boite(0, -.1, .06, .035, .14, .06, .6); c.boite(0, -.1, -.12, .035, .13, .07, .9); c.boite(0, -.01, .28, .045, .1, .16, .7); }, null, c => { c.boite(0, .02, -.3, .05, .012, .22); });
+  if (tenue === 'heros') pieces.arme = fusil().map(m => { m.geometry.scale(1.05, 1.05, 1.05); return m; }); else if (T.arme) faire('arme', c => { c.boite(0, 0, 0, .055, .1, .42, .75); c.boite(0, .02, -.36, .045, .06, .34, 1.1); c.tube(0, .02, -.58, .02, .024, .14, 10, .5); c.boite(0, .075, -.04, .03, .035, .22, 1.3); c.boite(0, -.1, .06, .035, .14, .06, .6); c.boite(0, -.1, -.12, .035, .13, .07, .9); c.boite(0, -.01, .28, .045, .1, .16, .7); }, null, c => { c.boite(0, .02, -.3, .05, .012, .22); });
   return { pieces, T };
 }
 const pose = (nom, o, m) => { for (const p of m.pieces[nom]) o.add(p.clone()); return o; };
