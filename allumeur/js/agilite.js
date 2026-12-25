@@ -5,7 +5,7 @@ import * as son from './son.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x)), al = (a, b) => a + Math.random() * (b - a);
 export const ROULADE = .55, VROULE = 8.6;
 // hauteur que l'on peut toucher : debout, accroupi
-export const taille = e => (e.boss ? 2.4 : 1.95) - (e.bas > 0 ? (e.boss ? .75 : .62) : 0);
+export const taille = e => ((e.g && e.g.userData.haute) || (e.boss ? 2.4 : 1.95)) - (e.bas > 0 ? (e.boss ? .75 : .62) : 0);
 export const torse = e => e.roul > 0 ? .7 : e.bas > 0 ? .85 : e.boss ? 1.5 : 1.25;
 // 0 : maladroit, 1 : aussi vif que le joueur
 export function adresse(I, e) { if (e.boss) return 1; const b = I.gens ? .3 + (I.dur || 0) * .075 : .38 + (I.chapitre || 0) * .16; return borne((e.camp === 0 ? .5 : b) + (e.grade ? .2 : 0), .2, .95); }

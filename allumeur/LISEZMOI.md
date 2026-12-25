@@ -47,3 +47,10 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/salles.js` : 7 ambiances d'intérieur (passerelle, néon, ambre, parade, batterie, chantier, réacteur) et leurs pièces maîtresses, aucune des deux dernières ne revient.
 - Commandes tactiles (`js/commandes.js`) : les doigts sont suivis par la fenêtre entière, le manche se relâche toujours ; bouton Frein à la place de la barre des moteurs.
 - Cadrage (`js/commandes.js`, `mesurer()`, `surveiller()`) : l'interface se dessine toujours sur au moins 760 × 390 points puis rétrécit d'un bloc ; elle suit la partie vraiment visible de la fenêtre. Dans `style.css`, utiliser `var(--h)` et `var(--w)` (1 % du jeu) au lieu de `vh` et `vw`, et `--g`, `--d`, `--b` pour les encoches.
+
+## Personnages, équipages et intérieurs
+
+- `js/armures.js` : les corps d'après la planche des dix-sept personnages. `OS` donne les squelettes (lourd, moyen, robot, mini, os, humain, costaud) : carrure, hanches, longueur des membres. `Forme` fabrique plaques, blocs, tubes et pointes ; une seule matière pour tout, la sorte (peint, tissu, acier nu, peau) voyage avec chaque sommet.
+- `js/tetes.js` : casques (trilampe, cyclope, cornu, acier, scaphandre, insecte, sombre…) et visages humains (`coiffure` : coupes, barbe, cache-œil, masque, implant).
+- `js/equipages.js` : onze équipages ennemis et neuf équipiers ; jamais les mêmes deux fois de suite.
+- `js/campagne/lieux.js`, `plans.js`, `coques.js`, `js/salles.js` : salles, plans variés, coques abordables, styles d'intérieur.
