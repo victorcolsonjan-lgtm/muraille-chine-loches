@@ -32,6 +32,7 @@ func _ready() -> void:
 	settings.player = campaign.player
 	add_child(settings)
 	if DisplayServer.is_touchscreen_available():
+		get_window().content_scale_factor = 1.2 # textes et boutons lisibles sur un téléphone
 		touch = TouchPad.new()
 		touch.player = campaign.player
 		add_child(touch)

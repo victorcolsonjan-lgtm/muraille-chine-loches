@@ -564,6 +564,19 @@ func _tactile() -> void:
 	var t := _pad()
 	await wait(3)
 	await home()
+	await wait(300)
+	var seen := MobileInputComponent.BASE.keys().filter(func(id: String) -> bool: return t.shown(id))
+	check(seen.size() == 4 and "Plus" in seen, "au calme, quatre boutons : %s" % [seen])
+	var foe := _dummy(Vector3(0, 0.05, 1.2))
+	await wait(60)
+	seen = MobileInputComponent.BASE.keys().filter(func(id: String) -> bool: return t.shown(id))
+	check("Lourd" in seen and "Garde" in seen and "Cible" in seen and "Épée" in seen and not "Place" in seen, "en danger : %s" % [seen])
+	zone.remove_child(foe)
+	foe.queue_free()
+	_touch(9, t._spot("Plus"), true)
+	_touch(9, t._spot("Plus"), false)
+	check(MobileInputComponent.BASE.keys().all(func(id: String) -> bool: return t.shown(id)), "« Plus » : tous les boutons")
+	t.more = 999.0
 	var view := get_viewport().get_visible_rect().size
 	# deux pouces à la fois, latence
 	_touch(0, Vector2(200, view.y - 200), true)

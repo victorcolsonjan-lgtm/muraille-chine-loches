@@ -15,6 +15,8 @@ var _raw := Vector2.ZERO
 var _on := {} # doigt -> bouton
 var _glow := {} # bouton -> éclat restant
 var _drag := ""
+## « Plus » ouvert : secondes restantes avant qu'il se referme.
+var more := 0.0
 
 
 func _ready() -> void:
@@ -37,10 +39,28 @@ func _spot(id: String) -> Vector2:
 	return player.touch.spot(id, area())
 
 
+## Seuls les boutons utiles sur le moment sont à l'écran ; « Plus » montre les autres.
+func shown(id: String) -> bool:
+	if more > 0.0 or player.hud.settings.arranging or id == "Plus" or id in _on.values():
+		return true
+	if player.horse:
+		return id == "Agir" or id == "Saut"
+	var fight := player._knight.sheath.state != SwordSheath.State.HOLSTERED or player.combat.lock_on.on()
+	match id:
+		"Lame", "Esquive", "Saut": return true
+		"Agir": return player.hud.prompt.text != ""
+		"Lourd", "Garde", "Cible", "Épée": return fight
+		"Bas": return player.crouched or FortManager.fort_at(player.global_position) != null
+		"Fiole": return FortManager.vials > 0 and player.hp < player.max_hp() * 0.6
+	return false
+
+
 func _at(p: Vector2) -> String:
 	var best := ""
 	var near := 1.0
 	for id: String in MobileInputComponent.BASE:
+		if not shown(id):
+			continue
 		var k := p.distance_to(_spot(id)) / (player.touch.radius(id) * 1.12) # un peu de marge pour le pouce
 		if k < near:
 			near = k
@@ -120,6 +140,7 @@ func _notification(what: int) -> void:
 func _press(id: String) -> void:
 	player.touch.buzz(8, 0.35)
 	match id:
+		"Plus": more = 0.0 if more > 0.0 else 6.0
 		"Agir": player.use()
 		"Lame": player.attack()
 		"Lourd": player.press_heavy()
@@ -155,6 +176,8 @@ func _arrange(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _on.is_empty():
+		more -= delta
 	for id: String in _glow.keys():
 		_glow[id] -= 0.0 if id in _on.values() else delta * 5.0
 		if _glow[id] <= 0.0:
@@ -168,6 +191,8 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var a: float = player.touch.values["opacite"]
 	for id: String in MobileInputComponent.BASE:
+		if not shown(id):
+			continue
 		var lit: float = _glow.get(id, 0.0)
 		if id == "Cible" and player.combat.lock_on.on():
 			lit = maxf(lit, 0.6)
