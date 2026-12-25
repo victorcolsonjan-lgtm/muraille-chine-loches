@@ -8,14 +8,17 @@ uniform sampler2D tint : source_color, filter_linear_mipmap;
 uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // laine tissée, cuite dans Blender
 uniform sampler2D weave_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float lift = 0.0;
+uniform float calm = 0.0; // CapeDampen : pendant un coup de hache, la cape colle au corps
 uniform vec4 zone_a[2]; // fourreaux : la cape passe dessous (dos) ou en dedans (hanche)
 uniform vec4 zone_b[2];
 uniform float floor_y = -10000.0; // la cape s'étale au sol, elle ne le traverse pas
 void vertex() {
 	float t = UV.y; // 0 aux épaules, 1 aux lambeaux
 	float w = sin(TIME * 2.6 + t * 5.0 + UV.x * 4.0) * 0.05 + sin(TIME * 4.1 + UV.x * 9.0) * 0.02;
-	VERTEX.z -= t * t * lift * 1.1 + w * t * (1.0 + lift);
-	VERTEX.y += t * t * lift * 0.62;
+	float up = lift * (1.0 - 0.8 * calm);
+	w *= 1.0 - 0.75 * calm;
+	VERTEX.z -= t * t * up * 1.1 + w * t * (1.0 + up);
+	VERTEX.y += t * t * up * 0.62;
 	VERTEX.x *= 1.0 + t * 0.25;
 	for (int i = 0; i < 2; i++) {
 		vec3 a = zone_a[i].xyz;
@@ -98,9 +101,12 @@ var _skid := 0.0
 var hold := SwordHold.new()
 var two_hands := false
 var _long: Node3D
+var _axe := WarAxe.new()
 var _arms := {}
 ## Fourreaux : état, sockets et gestes pour sortir ou ranger la lame.
 var sheath := SwordSheath.new()
+var cape_calm := 0.0
+var _calm := 0.0
 
 
 func _init() -> void:
@@ -196,7 +202,7 @@ func has_clip(clip: StringName) -> bool:
 
 
 func blade() -> Node3D:
-	return _sword if two_hands else _long
+	return sheath._blade()
 
 
 func _stance_clip() -> StringName:
@@ -254,6 +260,12 @@ func strike(clip: StringName, speed: float) -> void:
 
 func stop() -> void:
 	_busy = 0.0
+
+
+## Le fer a heurté la pierre : le geste repart en arrière.
+func recoil() -> void:
+	_busy = 0.3
+	_anim.speed_scale = -0.55
 
 
 func _friction_material() -> StandardMaterial3D:
@@ -336,6 +348,8 @@ func armed(on: bool) -> void:
 func _process(delta: float) -> void:
 	_busy -= delta
 	_drawn -= delta
+	_calm = move_toward(_calm, cape_calm, delta * 6.0)
+	_cape.set_shader_parameter("calm", _calm)
 	_hold_sword(delta)
 	legs.crouch = move_toward(legs.crouch, 1.0 if low and _busy <= 0.0 and not _on_guard else 0.0, delta * 5.0)
 	_legs_fx(delta)

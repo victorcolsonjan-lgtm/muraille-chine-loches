@@ -132,6 +132,7 @@ func _press(id: String) -> void:
 		"Appât": player.throw_lure()
 		"Fiole": player.drink()
 		"Épée": player.switch_stance()
+		"Dos": player.switch_back()
 		"Réglages": player.hud.open_settings()
 		"Saut":
 			Input.action_press(&"vk_jump")

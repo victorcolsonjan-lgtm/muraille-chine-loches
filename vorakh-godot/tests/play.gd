@@ -1164,6 +1164,7 @@ func _swords() -> void:
 			other.process_mode = Node.PROCESS_MODE_DISABLED
 	for two: bool in [false, true]:
 		await _settle()
+		p._knight.sheath.carry(false) # l'espadon ; la hache a son essai
 		if c.two_hands != two:
 			check(c.switch_stance(), "changement de posture")
 		g.reset()
@@ -1236,6 +1237,7 @@ func _sheathing() -> void:
 	var spot := g.global_position
 	for two: bool in [false, true]:
 		var name_ := "espadon (dos)" if two else "épée longue (hanche)"
+		p._knight.sheath.carry(false) # l'espadon ; la hache a son essai
 		if c.two_hands != two:
 			check(c.switch_stance(), "changement de posture")
 		check(k.sheath.state == SwordSheath.State.HOLSTERED, "%s : changer de posture au calme ne dégaine pas" % name_)

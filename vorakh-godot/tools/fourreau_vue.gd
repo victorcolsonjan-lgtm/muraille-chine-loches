@@ -1,6 +1,6 @@
 extends Node3D
 ## Sortir et ranger, image par image. -- dossier nom cap largeur "geste:arme:avancement[:clip:instant]" …
-## geste : range, sort, rentre ; arme : 1 (hanche) ou 2 (dos). Affiche écart de la main et hauteur des pointes.
+## geste : range, sort, rentre, passe (change d'arme vers celle-ci) ; arme : 1 (hanche), 2 (espadon) ou 3 (hache). Affiche écart de la main et hauteur des pointes.
 
 
 func _ready() -> void:
@@ -32,7 +32,8 @@ func _ready() -> void:
 		add_child(k)
 		k.set_process(false)
 		k.rotation.y = deg_to_rad(float(a[2]))
-		k.two_hands = w[1] == "2"
+		k.two_hands = w[1] != "1"
+		k.sheath.carry(w[1] == "3" or w[0] == "passe")
 		var arm := "2" if k.two_hands else "1"
 		k._anim.play(w[3] if w.size() > 3 else "garde" + arm if w[0] != "range" else "repos", 0.0)
 		k._anim.seek(float(w[4]) if w.size() > 4 else 0.3, true)
@@ -44,10 +45,19 @@ func _ready() -> void:
 				k._hold_sword(0.1)
 			k._drawn = 0.0
 			k._hold_sword(0.0)
+		elif w[0] == "passe":
+			k.two_hands = not k.two_hands
+			k._drawn = 9.0
+			k.sheath.force()
+			for i in 12:
+				k._hold_sword(0.1)
+			k.stance(not k.two_hands)
 		elif w[0] == "sort":
 			k._drawn = 1.0
 			k._hold_sword(0.0)
 		var whole := float((SwordSheath.DRAW_TIME if w[0] == "sort" else SwordSheath.SHEATHE_TIME)[int(k.two_hands)]) * float(w[2])
+		if w[0] == "passe":
+			whole = 0.55 * float(w[2])
 		while whole > 0.0:
 			k._hold_sword(minf(0.02, whole))
 			whole -= 0.02

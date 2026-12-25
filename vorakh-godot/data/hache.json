@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "wpn_axe_war_darkfantasy_01",
+  "images_par_seconde": 60,
+  "garde": { "portee": 2.6, "blocage": 0.75, "parade": -0.02 },
+  "enchainement": ["balayage", "revers", "remontee", "couperet"],
+  "etroit": { "largeur": 1.15, "coup": "couperet_court" },
+  "aide_visee": { "angle": 40, "distance": 1.2 },
+  "tampon": 0.35,
+  "endurance": { "max": 100, "retour_par_s": 30, "delai_s": 0.55, "essouffle_ralenti": 1.25, "seuil": 0 },
+  "changement": { "degainage": 21, "annulation_epee": 21, "fenetre_attaque": 0.8 },
+  "geste_du_poing": {
+    "fauche": [0.44, -0.84], "fauche2": [-1.0, 0.04], "fendoir": [-0.84, -0.54], "brise2": [-0.91, -0.38], "elan2": [-0.03, -0.94],
+    "suite2": [0.75, -0.49], "contre2": [-0.36, -0.85], "cyclone2": [0.48, -0.81], "aplomb2": [-0.81, -0.58]
+  },
+  "coups": {
+    "balayage":       { "role": "leger 1", "geste": "fauche",   "cote": "tranchant", "depart": 26, "actif": 5,  "retour": 26, "degats": 1.15, "posture": 22, "allonge": 0.0, "ouverture": -0.25, "avance": 2.8, "endurance": 11, "arret": 4, "camera": 0.12 },
+    "revers":         { "role": "leger 2", "geste": "fauche2",  "cote": "tranchant", "depart": 24, "actif": 5,  "retour": 26, "degats": 1.15, "posture": 22, "allonge": 0.0, "ouverture": -0.25, "avance": 2.2, "endurance": 11, "arret": 4, "camera": 0.12 },
+    "remontee":       { "role": "leger 3", "geste": "suite2",   "cote": "tranchant", "depart": 19, "actif": 4,  "retour": 27, "degats": 1.3,  "posture": 26, "allonge": 0.0, "ouverture": 0.1,   "avance": 2.2, "endurance": 12, "arret": 5, "camera": 0.16 },
+    "couperet":       { "role": "leger 4", "geste": "fendoir",  "cote": "tranchant", "depart": 34, "actif": 5,  "retour": 36, "degats": 1.9,  "posture": 40, "allonge": 0.1, "ouverture": 0.35,  "avance": 2.6, "endurance": 17, "arret": 7, "camera": 0.26 },
+    "couperet_court": { "role": "couloir", "geste": "fendoir",  "cote": "tranchant", "depart": 29, "actif": 4,  "retour": 28, "degats": 1.35, "posture": 28, "allonge": 0.1, "ouverture": 0.45,  "avance": 1.6, "endurance": 13, "arret": 5, "camera": 0.18 },
+    "perce":          { "role": "lourd", "geste": "fendoir",    "cote": "bec",       "depart": 40, "actif": 4,  "retour": 38, "degats": 1.6,  "posture": 72, "allonge": 0.0, "ouverture": 0.4,   "avance": 2.6, "endurance": 24, "arret": 8, "camera": 0.32, "lourd": true, "brise_garde": true, "armure": [16, 46] },
+    "ecrase":         { "role": "lourd charge", "geste": "brise2", "cote": "bec",    "depart": 14, "actif": 4,  "retour": 44, "degats": 1.6,  "posture": 60, "allonge": 0.1, "ouverture": 0.3,   "avance": 2.2, "endurance": 30, "arret": 10, "camera": 0.42, "lourd": true, "brise_garde": true, "charge": true, "armure": [0, 20] },
+    "moulin":         { "role": "foule", "geste": "cyclone2",   "cote": "tranchant", "depart": 27, "actif": 10, "retour": 40, "degats": 1.35, "posture": 32, "allonge": 0.3, "ouverture": -1.0,  "avance": 2.0, "endurance": 28, "arret": 5, "camera": 0.28, "lourd": true, "armure": [10, 38] },
+    "arrache":        { "role": "degainage offensif", "geste": "brise2", "cote": "tranchant", "attente": 21, "depart": 15, "actif": 5, "retour": 32, "degats": 1.5, "posture": 38, "allonge": 0.1, "ouverture": 0.2, "avance": 3.4, "endurance": 14, "arret": 6, "camera": 0.24 },
+    "elan":           { "role": "sprint", "geste": "elan2",     "cote": "tranchant", "depart": 21, "actif": 5,  "retour": 32, "degats": 1.5,  "posture": 34, "allonge": 0.2, "ouverture": 0.0,   "avance": 4.6, "endurance": 15, "arret": 6, "camera": 0.22 },
+    "suite":          { "role": "apres esquive", "geste": "suite2", "cote": "tranchant", "depart": 16, "actif": 4, "retour": 25, "degats": 1.2, "posture": 24, "allonge": 0.1, "ouverture": 0.0, "avance": 2.8, "endurance": 9, "arret": 4, "camera": 0.14 },
+    "volte":          { "role": "apres saut", "geste": "contre2", "cote": "bec",     "depart": 15, "actif": 4,  "retour": 32, "degats": 1.6,  "posture": 44, "allonge": 0.2, "ouverture": 0.0,   "avance": 3.0, "endurance": 14, "arret": 6, "camera": 0.24, "lourd": true },
+    "aplomb":         { "role": "en l'air", "geste": "aplomb2", "cote": "tranchant", "depart": 6,  "actif": 5,  "retour": 40, "degats": 1.8,  "posture": 50, "allonge": 0.1, "ouverture": -0.3,  "avance": 0.8, "endurance": 16, "arret": 8, "camera": 0.38, "lourd": true, "sol": true },
+    "crochet":        { "role": "riposte", "geste": "contre2",  "cote": "tranchant", "depart": 14, "actif": 4,  "retour": 32, "degats": 1.4,  "posture": 52, "allonge": 0.4, "ouverture": 0.2,   "avance": 3.6, "endurance": 6,  "arret": 7, "camera": 0.26, "lourd": true, "brise_garde": true, "tire": 5.0 }
+  },
+  "executions": {
+    "face": ["fendoir", "tranchant"], "dos": ["contre2", "bec"], "dessus": ["aplomb2", "tranchant"], "colosse": ["brise2", "bec"]
+  },
+  "annulations": { "esquive_avant": 0.45, "esquive_apres": 3, "enchaine_apres": 7, "garde_apres": 8, "arme_apres": 3, "marche_apres": 18 },
+  "corps": {
+    "ecorcheur": "chair", "massacreur": "chair", "arbaletrier": "cuir", "duelliste": "cuir", "alchimiste": "cuir", "traqueur": "maille", "avantgarde": "plaque",
+    "neige": "spectre", "mineur": "spectre", "banshee": "spectre", "revenant": "spectre", "braises": "spectre", "ciel": "spectre", "penitent": "cuir"
+  },
+  "matieres": {
+    "chair":   { "son": "choc_chair",  "arret": 1.0,  "etincelles": 0,  "eclats": [0.22, 0.03, 0.02], "tranchant": 1.15, "bec": 0.95 },
+    "cuir":    { "son": "choc_cuir",   "arret": 1.0,  "etincelles": 0,  "eclats": [0.20, 0.13, 0.08], "tranchant": 1.05, "bec": 1.0 },
+    "maille":  { "son": "choc_maille", "arret": 1.15, "etincelles": 10, "eclats": [0.0, 0.0, 0.0],    "tranchant": 0.95, "bec": 1.15 },
+    "plaque":  { "son": "choc_plaque", "arret": 1.35, "etincelles": 22, "eclats": [0.0, 0.0, 0.0],    "tranchant": 0.8,  "bec": 1.3 },
+    "pierre":  { "son": "choc_pierre", "arret": 1.5,  "etincelles": 26, "eclats": [0.0, 0.0, 0.0],    "tranchant": 0.0,  "bec": 0.0 },
+    "spectre": { "son": "choc_spectre", "arret": 0.9, "etincelles": 0,  "eclats": [0.0, 0.0, 0.0],    "tranchant": 1.0,  "bec": 1.0 }
+  }
+}

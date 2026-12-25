@@ -226,6 +226,8 @@ func _draw_ring() -> void:
 	_ring.draw_arc(c, 34, 0, TAU, 48, Color(1, 1, 1, 0.14), 6.0, true)
 	_ring.draw_arc(c, 34, -PI / 2, -PI / 2 + TAU * _shown / 100.0 + 0.001, 48, VIOLET, 6.0, true)
 	var hp := clampf(player.hp / player.max_hp(), 0.0, 1.0) if player else 1.0
+	if player and player.combat.axe.stamina < 99.0: # souffle, à la hache
+		_ring.draw_arc(c, 14, -PI / 2, -PI / 2 + TAU * player.combat.axe.stamina / 100.0 + 0.001, 28, Color(0.55, 0.78, 0.45) if player.combat.axe.stamina > 20.0 else Color(0.85, 0.35, 0.2), 2.5, true)
 	if player and player.combat.guard < 99.0: # garde de Vaelen
 		_ring.draw_arc(c, 19, -PI / 2, -PI / 2 + TAU * player.combat.guard / 100.0 + 0.001, 32, Color(0.75, 0.85, 1.0), 2.5, true)
 	_ring.draw_arc(c, 25, 0, TAU, 40, Color(0, 0, 0, 0.5), 5.0, true)

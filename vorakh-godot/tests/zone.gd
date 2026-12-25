@@ -28,6 +28,8 @@ func _ready() -> void:
 	p = zone.player
 	c = p.combat
 	await wait(30)
+	if mode != "hache":
+		p._knight.sheath.carry(false)
 	await call("_" + mode)
 	for path: String in [QuestManager.save_path, Campaign.checkpoint_path, Campaign.combat_path, MercenaryManager.save_path, MissionManager.save_path, FortManager.save_path, MobileInputComponent.save_path]:
 		if FileAccess.file_exists(path):
@@ -724,3 +726,239 @@ func _rafale() -> void:
 	c.dodger.release()
 	var out := await until(func() -> bool: return c.state == ACCombatController.State.DODGE, 40)
 	check(out < 40, "touché, esquive demandée trop tôt : elle part dès qu'il se ressaisit")
+
+
+# ---------------- hache
+
+func _calm() -> void:
+	await until(func() -> bool: return c.state == ACCombatController.State.FREE and not c.axe.busy(), 200)
+	await wait(4)
+
+
+func _clear() -> void:
+	for g in zone.foes():
+		g.queue_free()
+	await wait(2)
+
+
+## Lance un coup et renvoie [coup, image de l'impact, image de fin, dégâts, écart fer-corps].
+func _blow(g: Ghost, press: Callable) -> Array:
+	var life := g.hp
+	press.call()
+	await wait(1)
+	var id := c.axe.id
+	var t := 1 + await until(func() -> bool: return g.hp < life, 150)
+	var gap := c.axe.contact().distance_to(g.global_position + Vector3(0, 1.1, 0))
+	var end := t + await until(func() -> bool: return c.state != ACCombatController.State.STRIKE, 150)
+	return [id, t, end, life - g.hp, gap]
+
+
+func _hache() -> void:
+	var sh := p._knight.sheath
+	var seen := []
+	c.axe.notified.connect(func(e: StringName, m: String) -> void: seen.append([String(e), m]))
+	check(sh.axe, "la hache est au dos par défaut")
+	# changement d'arme : épée en main, puis hache
+	await home()
+	var g := _dummy(Vector3(0, 0.05, 1.2))
+	await wait(70)
+	check(sh.state == SwordSheath.State.EQUIPPED and not c.two_hands, "un danger : l'épée est en main (état %d)" % sh.state)
+	p.switch_stance()
+	var worst := 0.0
+	var n := 0
+	while sh.state != SwordSheath.State.EQUIPPED and n < 80:
+		await wait(1)
+		n += 1
+		if n < 80 and sh._blade() == p._knight._axe and p._knight._axe.get_parent() == p._knight.sockets["hand_r"]:
+			worst = maxf(worst, p._knight.sockets["hand_r"].global_position.distance_to(p._knight._axe.global_position))
+	check(n >= 25 and n <= 38, "épée vers hache en %.2f s" % (n / 60.0))
+	check(worst < 0.5, "   la main reste sur le manche (%.0f cm de la prise au plus)" % (worst * 100))
+	p.switch_stance()
+	n = await until(func() -> bool: return sh.state == SwordSheath.State.EQUIPPED and sh._blade() != p._knight._axe, 80)
+	check(n <= 38, "hache vers épée en %.2f s" % (n / 60.0))
+	# dégainage offensif
+	await _clear()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 1.2))
+	await wait(70)
+	p.switch_stance()
+	await wait(3)
+	var r := await _blow(g, func() -> void: p.attack())
+	check(r[0] == "arrache" and r[3] > 0, "arme puis attaque : %s, impact à %.2f s" % [r[0], r[1] / 60.0])
+	# matrice
+	print("     coup            impact  fin   dégâts  fer-corps")
+	var rows := []
+	await _clear()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(30)
+	for i in 4:
+		r = await _blow(g, func() -> void: p.attack())
+		rows.append(r)
+	check(rows.map(func(q: Array) -> String: return q[0]) == ["balayage", "revers", "remontee", "couperet"], "enchaînement léger de quatre coups")
+	await _calm()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(80)
+	r = await _blow(g, func() -> void: p.attack(true))
+	rows.append(r)
+	check(r[0] == "perce", "lourd : %s" % r[0])
+	await _calm()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(8)
+	c.axe.vaulted = 0.5
+	r = await _blow(g, func() -> void: p.attack())
+	rows.append(r)
+	await _calm()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(8)
+	c.axe.riposte = 1.0
+	r = await _blow(g, func() -> void: p.attack())
+	rows.append(r)
+	await _calm()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(8)
+	c.dodger.after = 0.4
+	r = await _blow(g, func() -> void: p.attack())
+	rows.append(r)
+	for q: Array in rows:
+		var d: Dictionary = AxeMoveset.data()["coups"][q[0]]
+		print("     %-15s %3d    %3d   %5.0f   %.2f m" % q)
+		check(q[3] > 0 and absi(q[1] - int(d["depart"])) <= 6 and q[4] < 1.3, "   %s : impact prévu à %d, mesuré à %d" % [q[0], d["depart"], q[1]])
+	# chargé
+	await _calm()
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(8)
+	var life := g.hp
+	p.press_heavy()
+	await wait(85)
+	c.release_heavy()
+	await wait(2)
+	check(c.axe.id == "ecrase", "lourd tenu : %s" % c.axe.id)
+	await until(func() -> bool: return g.hp < life, 90)
+	check(life - g.hp > rows[4][3] * 1.5, "   chargé %.0f contre %.0f" % [life - g.hp, rows[4][3]])
+	await _calm()
+	# garde brisée
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.0))
+	await wait(8)
+	g.guarding = true
+	g._guard_for = 9.0
+	life = g.hp
+	p.attack(true)
+	await until(func() -> bool: return g.hp < life, 90)
+	check(not g.guarding, "le bec ouvre une garde tenue")
+	await _calm()
+	# souffle
+	c.axe.stamina = 100.0
+	var least := 100.0
+	for i in 12:
+		p.attack(i % 2 == 0)
+		await wait(8)
+		await until(func() -> bool: return c._landed or c.state != ACCombatController.State.STRIKE, 90)
+		least = minf(least, c.axe.stamina)
+	check(least < 12.0 and least >= 0.0, "le souffle s'épuise (%.0f) sans jamais bloquer les coups" % least)
+	await _calm()
+	await wait(280)
+	check(c.axe.stamina > 95.0, "   et revient seul (%.0f)" % c.axe.stamina)
+	# armure du geste
+	await home()
+	p.attack(true)
+	await wait(26)
+	c.reel(0.75, false)
+	check(c.state == ACCombatController.State.STRIKE, "un coup léger n'arrête pas le lourd")
+	c.reel(0.75, true)
+	check(c.state != ACCombatController.State.STRIKE, "un coup lourd ennemi, si")
+	await wait(80)
+	await _calm()
+	# annulation
+	await home()
+	p.attack()
+	await wait(4)
+	check(c.can_dodge(), "le début du coup se coupe d'une esquive")
+	await wait(14)
+	check(not c.can_dodge(), "   le milieu non")
+	await _calm()
+	# deux ennemis
+	await _clear()
+	await home()
+	var a := _dummy(Vector3(-0.8, 0.05, 2.2))
+	var b := zone.place("neige", Vector3(0.9, 0.05, 2.2), 1.0, false)
+	b._player = p
+	b.max_hp = 1e6
+	b.hp = 1e6
+	b.max_posture = 1e6
+	await wait(60)
+	var la := a.hp
+	var lb := b.hp
+	p.attack()
+	await wait(50)
+	check(a.hp < la and b.hp < lb, "deux ennemis : un seul balayage touche les deux")
+	await _calm()
+	# mur étroit : colonnes de la zone, à droite et à gauche
+	await _clear()
+	zone._block(Vector3(-1.0, 1.5, 2.0), Vector3(0.4, 3, 9), zone._mat(Color(0.3, 0.3, 0.3)))
+	zone._block(Vector3(1.0, 1.5, 2.0), Vector3(0.4, 3, 9), zone._mat(Color(0.3, 0.3, 0.3)))
+	await home()
+	g = _dummy(Vector3(0, 0.05, 2.2))
+	await wait(60)
+	r = await _blow(g, func() -> void: p.attack())
+	check(r[0] == "couperet_court" and r[3] > 0, "couloir de 1,6 m : %s, touche l'ennemi" % r[0])
+	await _calm()
+	# face au mur
+	await _clear()
+	await home(Vector3(3.6, 0.02, 4), 0.0)
+	zone._block(Vector3(3.6, 1.5, 2.6), Vector3(1.4, 3, 0.4), zone._mat(Color(0.3, 0.3, 0.3)))
+	await wait(4)
+	seen.clear()
+	c.axe.last_impact = []
+	p.attack()
+	await wait(60)
+	check(c.axe.last_impact.size() == 3 and c.axe.last_impact[0] == "pierre" and seen.any(func(q: Array) -> bool: return q[0] == "Rebound"), "contre un mur : étincelles au contact et rebond %s" % [c.axe.last_impact])
+	await _calm()
+	# marches
+	await _clear()
+	await home(Vector3(4, 0.7, -17.9), 0.0)
+	g = _dummy(Vector3(4, 1.25, -20.6))
+	await wait(40)
+	r = await _blow(g, func() -> void: p.attack())
+	check(r[3] > 0 and p.is_on_floor(), "en montant des marches : touche, pieds au sol (hauteur %.2f)" % p.global_position.y)
+	await _calm()
+	# événements toujours refermés
+	seen.clear()
+	await home()
+	g = _dummy()
+	await wait(5)
+	p.attack(true)
+	await wait(12)
+	c.reel()
+	await wait(3)
+	var opened := seen.filter(func(q: Array) -> bool: return String(q[0]).ends_with("On")).size()
+	var closed := seen.filter(func(q: Array) -> bool: return String(q[0]).ends_with("Off")).size()
+	check(opened >= 2 and closed >= opened and not c.axe.camera_locked, "coup interrompu : cape, caméra et tranchant relâchés %s" % [seen])
+	# exécutions
+	await wait(80)
+	var said := {}
+	for where: String in ["face", "dos"]:
+		await _clear()
+		await home()
+		g = _dummy(Vector3(0, 0.05, 2.4))
+		await wait(3)
+		var to := (p.global_position - g.global_position).slide(Vector3.UP).normalized()
+		g.rotation.y = atan2(to.x, to.z) if where == "face" else atan2(-to.x, -to.z)
+		said[where] = c.axe.finisher(g)
+	check(said["face"] == &"fendoir" and said["dos"] == &"contre2", "exécution selon l'angle : %s" % said)
+	# choix de l'arme du dos
+	await _clear()
+	await home()
+	if c.two_hands:
+		c.switch_stance()
+	await wait(300)
+	p.switch_back()
+	check(not sh.axe and c.style() != ACCombatController.AXE, "au calme, l'espadon reprend sa place au dos")
+	p.switch_back()
+	check(sh.axe, "   et la hache revient")

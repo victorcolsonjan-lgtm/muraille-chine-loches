@@ -6,8 +6,8 @@ signal changed
 
 const BASE := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": Vector2(-214, -62), "Esquive": Vector2(-206, -186), "Garde": Vector2(-330, -100), "Saut": Vector2(-322, -226), "Cible": Vector2(-206, -314),
 	"Place": Vector2(-60, 56), "Aigle": Vector2(-154, 56), "Bas": Vector2(-248, 56), "Réglages": Vector2(-342, 56),
-	"Appât": Vector2(-60, 150), "Fiole": Vector2(-154, 150), "Épée": Vector2(-248, 150) }
-const SMALL: Array[String] = ["Place", "Aigle", "Bas", "Appât", "Fiole", "Épée", "Réglages"]
+	"Appât": Vector2(-60, 150), "Fiole": Vector2(-154, 150), "Épée": Vector2(-248, 150), "Dos": Vector2(-342, 150) }
+const SMALL: Array[String] = ["Place", "Aigle", "Bas", "Appât", "Fiole", "Épée", "Dos", "Réglages"]
 const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.45, "vibrations": 0.6, "camera": 1.0 }
 const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0) }
 const RADIUS := 62.0
@@ -17,6 +17,8 @@ static var save_path := "user://commandes.cfg"
 var values := DEFAULTS.duplicate()
 ## Places choisies par le joueur : décalage depuis la place d'origine.
 var moved := {}
+## Arme portée au dos : hache, ou espadon.
+var back_axe := true
 ## Dernière vibration demandée, en millisecondes (pour les essais : rien ne vibre sur un ordinateur).
 var last_buzz := 0
 
@@ -31,6 +33,7 @@ func load_settings() -> void:
 	moved = {}
 	if f.load(save_path) != OK:
 		return
+	back_axe = bool(f.get_value("armes", "hache_au_dos", true))
 	for id: String in DEFAULTS:
 		var v: Variant = f.get_value("reglages", id, DEFAULTS[id])
 		if v is float or v is int:
@@ -47,6 +50,7 @@ func save() -> void:
 		f.set_value("reglages", id, values[id])
 	for id: String in moved:
 		f.set_value("places", id, moved[id])
+	f.set_value("armes", "hache_au_dos", back_axe)
 	f.save(save_path)
 
 

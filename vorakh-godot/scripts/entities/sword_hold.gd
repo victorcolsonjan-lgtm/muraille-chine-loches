@@ -31,6 +31,10 @@ var plant := false
 var stow := 0.0
 var stow_bone := "haut"
 var stow_pose := Transform3D.IDENTITY
+## D'un fourreau à l'autre : consigne de départ, et avancée vers la nouvelle (1 : arrivée).
+var stow_from := "bassin"
+var stow_from_pose := Transform3D.IDENTITY
+var stow_mix := 1.0
 ## Mesure : écart entre la main et le fourreau, en mètres.
 var stow_gap := 0.0
 
@@ -47,6 +51,12 @@ var slide := 0.0
 ## Prise de l'épée dans le repère d'une main.
 static func held() -> Transform3D:
 	return Transform3D(Basis(Vector3.BACK, PI / 2.0), BORE)
+
+
+## Prise de la hache : up, hauteur de la main au-dessus de la prise ; roll, rotation du manche dans le poing.
+## À zéro, le tranchant est du côté des phalanges.
+static func held_axe(up := 0.0, roll := 0.0) -> Transform3D:
+	return Transform3D(Basis(Vector3.BACK, PI + roll), BORE - Vector3(0, 0, up))
 
 
 func _process_modification() -> void:
@@ -72,13 +82,19 @@ func _process_modification() -> void:
 		_reach(s, "G", grip, h.basis.z.normalized(), Vector3.ZERO, _w)
 		grip_gap = (s.get_bone_global_pose(s.find_bone("mainG")) * BORE).distance_to(grip)
 	if stow > 0.001:
-		var hip := stow_bone == "bassin"
+		var hip := (1.0 if stow_bone == "bassin" else 0.0) * stow_mix + (1.0 if stow_from == "bassin" else 0.0) * (1.0 - stow_mix)
 		var chest := s.find_bone("torse")
-		if hip: # l'épaule droite va chercher la hanche gauche
-			s.set_bone_pose_rotation(chest, s.get_bone_pose_rotation(chest) * Quaternion(Vector3.UP, 0.5 * stow) * Quaternion(Vector3.RIGHT, 0.14 * stow))
+		if hip > 0.001: # l'épaule droite va chercher la hanche gauche
+			s.set_bone_pose_rotation(chest, s.get_bone_pose_rotation(chest) * Quaternion(Vector3.UP, 0.5 * stow * hip) * Quaternion(Vector3.RIGHT, 0.14 * stow * hip))
 		var goal := s.get_bone_global_pose(s.find_bone(stow_bone)) * stow_pose
+		if stow_mix < 1.0: # la main passe devant la poitrine puis par-dessus l'épaule, sans traverser le corps
+			var start := s.get_bone_global_pose(s.find_bone(stow_from)) * stow_from_pose
+			var mid := s.get_bone_global_pose(chest) * Vector3(-0.42, 0.30, 0.24)
+			var way := start.interpolate_with(goal, stow_mix)
+			way.origin = start.origin.lerp(mid, stow_mix).lerp(mid.lerp(goal.origin, stow_mix), stow_mix)
+			goal = way
 		var at := goal * BORE
-		_reach(s, "D", at, goal.basis.z.normalized(), Vector3(-0.35, -0.5, 0.35) if hip else Vector3(-0.75, 0.6, 0.35), stow, goal.basis.y)
+		_reach(s, "D", at, goal.basis.z.normalized(), Vector3(-0.75, 0.6, 0.35).lerp(Vector3(-0.35, -0.5, 0.35), hip), stow, goal.basis.y)
 		stow_gap = (s.get_bone_global_pose(hand) * BORE).distance_to(at)
 
 

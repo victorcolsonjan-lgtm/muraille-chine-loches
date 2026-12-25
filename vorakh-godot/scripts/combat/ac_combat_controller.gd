@@ -15,6 +15,8 @@ const DANGER_ALERT := 13.0
 const DANGER_NEAR := 7.5
 const ONE := { "lights": [&"taille", &"revers", &"estoc"], "heavy": &"estoc_long", "damage": 1.0, "posture": 1.0, "reach": 2.5, "arc": 0.1, "guard": 1.0, "parry": 0.0 }
 const TWO := { "lights": [&"fauche", &"fauche2", &"fendoir"], "heavy": &"fendoir", "damage": 1.4, "posture": 1.7, "reach": 3.0, "arc": -0.25, "guard": 0.7, "parry": -0.03 }
+## Hache : ces lignes ne servent qu'à la garde et aux exécutions ; ses coups viennent d'AxeMoveset.
+const AXE := { "lights": [&"fauche", &"fauche2", &"fendoir"], "heavy": &"fendoir", "damage": 1.3, "posture": 1.9, "reach": 2.6, "arc": -0.25, "guard": 0.75, "parry": -0.02 }
 const SIGHT := 9.0
 const ADVANCE := 3.4 # distance maximale rattrapée par un coup
 const CHARGE_FULL := 0.9 # secondes tenues pour la pleine puissance
@@ -30,6 +32,8 @@ var player: Player
 var director := FinisherDirector.new()
 var dodger := DodgeComponent.new()
 var lock_on := TargetLockComponent.new()
+## Coups de la hache (data/hache.json).
+var axe := AxeMoveset.new()
 var state: State = State.FREE
 var target: Ghost
 ## Garde tenue (bouton maintenu). Sa pression ouvre la fenêtre de parade.
@@ -68,6 +72,9 @@ func _ready() -> void:
 	add_child(dodger)
 	lock_on.player = player
 	add_child(lock_on)
+	axe.player = player
+	axe.c = self
+	add_child(axe)
 
 
 # ---- cible
@@ -162,7 +169,7 @@ func squared_up() -> bool:
 
 
 func style() -> Dictionary:
-	return TWO if two_hands else ONE
+	return AXE if axe.on() else TWO if two_hands else ONE
 
 
 ## Passe de l'épée longue à une main à l'espadon à deux mains, et retour.
@@ -172,6 +179,17 @@ func switch_stance() -> bool:
 	two_hands = not two_hands
 	_combo = 0
 	player._knight.stance(two_hands)
+	if two_hands:
+		axe.swap_left = float(AxeMoveset.data()["changement"]["fenetre_attaque"])
+	Sfx.play(player, &"arme")
+	return true
+
+
+## Change l'arme du dos : hache ou espadon. Jamais en plein combat.
+func switch_back() -> bool:
+	if not state in [State.FREE, State.GUARD] or engaged():
+		return false
+	player._knight.sheath.carry(not player._knight.sheath.axe)
 	Sfx.play(player, &"arme")
 	return true
 
@@ -231,6 +249,8 @@ func dodge() -> void:
 
 
 func can_dodge() -> bool:
+	if state == State.STRIKE and axe.busy():
+		return axe.can_cancel(_t)
 	return state in [State.FREE, State.GUARD, State.STRIKE, State.CHARGE]
 
 
@@ -269,6 +289,14 @@ func _start_strike(what: StringName) -> void:
 		return
 	if _combo_left <= 0.0:
 		_combo = 0
+	if axe.on():
+		var pick := axe.choose(_heavy, _combo)
+		_combo = 0 if _heavy else _combo + 1
+		dodger.after = 0.0
+		if pick == "crochet":
+			dodger.counter_left = 0.0
+		_play_axe(pick)
+		return
 	move = _context()
 	if move != "":
 		_clip = StringName(move + ("2" if two_hands else "1"))
@@ -321,6 +349,9 @@ func _plunge() -> void:
 func touch_down() -> void:
 	if state == State.PLUNGE:
 		_heavy = true
+		if axe.on():
+			_play_axe("aplomb")
+			return
 		_play_strike()
 
 
@@ -333,10 +364,26 @@ func _enter_charge() -> void:
 
 func _release_charge() -> void:
 	charge = clampf(_t / CHARGE_FULL, 0.0, 1.0)
+	if axe.on():
+		_play_axe("ecrase")
+		return
 	move = "brise"
 	_clip = StringName("brise" + ("2" if two_hands else "1"))
 	_heavy = true
 	_play_strike()
+
+
+## Coup de hache : mêmes états, temps et effets lus dans data/hache.json.
+func _play_axe(pick: String) -> void:
+	move = "hache"
+	axe.assist()
+	_enter(State.STRIKE)
+	axe.begin(pick)
+	var to := to_target()
+	if to.length() > 0.1:
+		_dir = to.normalized()
+	else:
+		_dir = player.wish_direction().normalized() if player.wish_direction().length() > 0.3 else player.aim_direction()
 
 
 func _play_strike() -> void:
@@ -367,8 +414,10 @@ func try_execute() -> bool:
 		var next := _nearest(SIGHT, func(g: Ghost) -> bool: return g.hunting())
 		if next and director.stand_point(next) != Vector3.INF and ACQuestDirector.consume_chain_charge():
 			_enter(State.FINISHER)
-			return director.execute(next, style()["lights"][randi() % 3], true)
+			return director.execute(next, axe.finisher(next) if axe.on() else style()["lights"][randi() % 3], true)
 	var ready_ := _nearest(3.4, func(g: Ghost) -> bool: return g.executable() and (g.hunting() or (g.global_position - player.global_position).slide(Vector3.UP).normalized().dot(player.aim_direction()) > 0.2))
+	if ready_ and axe.on():
+		clip = axe.finisher(ready_)
 	if ready_ == null or not director.execute(ready_, clip):
 		return false
 	_enter(State.FINISHER)
@@ -387,6 +436,7 @@ func _nearest(reach: float, test: Callable) -> Ghost:
 
 
 func _on_finisher_over(chain_open: bool) -> void:
+	player._knight.sheath.roll = 0.0
 	_safe = 0.45
 	_combo_left = 0.0
 	_enter(State.FREE)
@@ -416,6 +466,7 @@ func receive(ghost: Ghost) -> StringName:
 		_enter(State.FREE)
 		_combo = 2 # la riposte part sur le coup le plus fort
 		_combo_left = 1.2
+		axe.riposte = 1.2
 		director.slow(0.08, 0.09, 0.25, 0.3) # arrêt bref, puis ralenti
 		player.shake(0.35)
 		director.burst(player.global_position + to_target().normalized() * 0.8 + Vector3(0, 1.3, 0), Color(1.0, 0.75, 0.35), 40)
@@ -432,7 +483,9 @@ func receive(ghost: Ghost) -> StringName:
 
 
 ## Déséquilibré : une demi-seconde sans agir.
-func reel(protection := 0.75) -> void:
+func reel(protection := 0.75, brutal := true) -> void:
+	if not brutal and state == State.STRIKE and axe.armoured(_t):
+		return # le poids de la hache l'emporte
 	_safe = protection
 	_buffer = &""
 	dodger.cancel()
@@ -454,6 +507,8 @@ func reset() -> void:
 	Engine.time_scale = 1.0
 	player._knight.stop()
 	_enter(State.FREE)
+	axe._over()
+	axe.stamina = 100.0
 
 
 # ---- mouvement, appelé par le joueur à chaque pas de physique
@@ -461,6 +516,7 @@ func reset() -> void:
 ## Vitesse voulue au sol. Le joueur l'applique avec ses propres collisions.
 func drive(wish: Vector3, speed: float, delta: float) -> Vector3:
 	_t += delta
+	axe.tick(delta)
 	_safe -= delta
 	_combo_left -= delta
 	_guard_age += delta
@@ -520,6 +576,11 @@ func _play_buffer() -> void:
 	_buffer = &""
 	if what == &"dodge":
 		dodger.begin()
+	elif what == &"swap": # changement d'arme offensif : la nouvelle arme frappe en sortant
+		player._knight.stop()
+		_enter(State.FREE)
+		if switch_stance() and two_hands and axe.on():
+			_start_strike(&"light")
 	else:
 		_start_strike(what)
 
@@ -528,12 +589,20 @@ func _strike_step(wish: Vector3) -> Vector3:
 	var to := to_target()
 	if to.length() > 0.1:
 		_dir = to.normalized()
+	if axe.busy():
+		if heavy_held and axe.id == "perce" and _t > 0.2 and _t < _hit_at - 0.05:
+			_enter_charge()
+			return Vector3.ZERO
+		return axe.advance(_t, wish)
 	if heavy_held and _heavy and move == "" and not _landed and _t > 0.2 and _t < _hit_at - 0.05:
 		_enter_charge()
 		return Vector3.ZERO
 	if not _landed and _t >= _hit_at:
 		_landed = true
 		_land()
+	if _landed and _buffer == &"swap" and _t > _hit_at + 0.06:
+		_play_buffer()
+		return Vector3.ZERO
 	# enchaîner, parer ou esquiver dès que la lame est passée
 	if _landed and _t > _hit_at + 0.12:
 		if _buffer != &"":
@@ -684,6 +753,7 @@ func follow_path() -> bool:
 	if k >= 1.0:
 		player._knight.stop()
 		_safe = 0.15
+		axe.vaulted = 0.5
 		_enter(State.FREE)
 	return true
 
