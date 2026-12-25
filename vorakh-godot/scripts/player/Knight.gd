@@ -106,6 +106,8 @@ var _arms := {}
 ## Fourreaux : état, sockets et gestes pour sortir ou ranger la lame.
 var sheath := SwordSheath.new()
 var cape_calm := 0.0
+## Démarche tranquille (voir StrideWarp).
+var swagger := 0.0
 var _calm := 0.0
 
 
@@ -235,7 +237,7 @@ func walk(v: float) -> void:
 			play(&"marche")
 		elif v >= 2.2 and _anim.current_animation != &"course":
 			play(&"course")
-		_anim.speed_scale = v / (1.24 if _anim.current_animation == &"marche" else 3.6)
+		_anim.speed_scale = v / (1.24 * (1.0 + StrideWarp.LONGER * swagger) if _anim.current_animation == &"marche" else 3.6)
 	else:
 		var fast: StringName = &"sprint" if v > 8.2 or v > 7.8 and _anim.current_animation == &"sprint" else &"course"
 		if _anim.current_animation != fast:
@@ -244,7 +246,7 @@ func walk(v: float) -> void:
 			_anim.seek(at) # même foulée, elle s'ouvre
 		_anim.speed_scale = v / (4.9 if fast == &"sprint" else 4.4)
 	_anim.speed_scale *= way
-	_cape.set_shader_parameter("lift", clampf(v * 0.055, 0.0, 0.5))
+	_cape.set_shader_parameter("lift", maxf(clampf(v * 0.055, 0.0, 0.5), 0.2 * swagger))
 
 
 ## Joue un geste d'arme capté.

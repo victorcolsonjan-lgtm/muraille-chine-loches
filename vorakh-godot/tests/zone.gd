@@ -79,10 +79,10 @@ func _mouvement() -> void:
 	check(p.mover.gait == MovementComponent.Gait.SLOW and p._knight._anim.current_animation == &"marche", "manche à peine poussé : marche lente, %.1f m/s" % flat())
 	p.touch_move = Vector2(0, -0.8)
 	await wait(50)
-	check(p.mover.gait == MovementComponent.Gait.WALK, "manche aux trois quarts : marche, %.1f m/s" % flat())
+	check(p._knight._anim.current_animation == &"marche" and flat() > 1.3 and flat() < 2.2 and p._knight.swagger > 0.9, "manche aux trois quarts : il marche tranquille, %.1f m/s" % flat())
 	p.touch_move = Vector2(0, -1)
 	await wait(40)
-	check(p.mover.gait == MovementComponent.Gait.RUN and absf(flat() - 7.6) < 0.2, "manche à fond : course, %.1f m/s" % flat())
+	check(p.mover.gait == MovementComponent.Gait.RUN and absf(flat() - Player.RUN) < 0.2, "manche à fond : course, %.1f m/s" % flat())
 	await wait(70)
 	check(p.mover.sprinting() and p._knight._anim.current_animation == &"sprint", "la course tenue devient sprint, %.1f m/s, foulée propre" % flat())
 	var top := flat()
@@ -581,7 +581,9 @@ func _tactile() -> void:
 	# deux pouces à la fois, latence
 	_touch(0, Vector2(200, view.y - 200), true)
 	_drag(0, Vector2(200, view.y - 290))
-	check(p.touch_move.y < -0.95, "manche poussé à fond : %.2f, dans l'événement" % p.touch_move.y)
+	check(p.touch_move.y < -0.85 and not p.running(), "pouce au bord de l'anneau : il marche (%.2f)" % p.touch_move.y)
+	_drag(0, Vector2(200, view.y - 330))
+	check(p.touch_move.y < -0.95 and p.running(), "pouce au-delà de l'anneau : il court")
 	await wait(1)
 	check(flat() > 0.1, "Vaelen part à l'étape de physique suivante (17 ms)")
 	await wait(30)
@@ -596,7 +598,7 @@ func _tactile() -> void:
 	await wait(14)
 	check(c.dodger.kind == DodgeComponent.Kind.ROLL, "appui de 230 ms : roulade")
 	_touch(1, t._spot("Esquive"), false)
-	_touch(0, Vector2(200, view.y - 290), false)
+	_touch(0, Vector2(200, view.y - 330), false)
 	check(p.touch_move == Vector2.ZERO, "pouce levé : manche au repos")
 	await wait(50)
 	# regard d'un doigt pendant que l'autre marche
@@ -605,7 +607,20 @@ func _tactile() -> void:
 	_drag(0, Vector2(200, view.y - 260))
 	_touch(2, Vector2(view.x * 0.6, 260), true)
 	_drag(2, Vector2(view.x * 0.6 + 80, 260), Vector2(80, 0))
-	check(absf(p.rotation.y - yaw) > 0.2 and p.touch_move.length() > 0.3, "marcher et regarder en même temps")
+	await wait(14)
+	check(absf(p.rotation.y - yaw) > 0.13 and absf(p.rotation.y - yaw) < 0.2 and p.touch_move.length() > 0.3, "marcher et regarder en même temps : 80 unités de pouce font %.0f°" % rad_to_deg(absf(p.rotation.y - yaw)))
+	# glisser depuis Saut tourne la caméra et ne saute pas
+	yaw = p.rotation.y
+	_touch(5, t._spot("Saut"), true)
+	_drag(5, t._spot("Saut") - Vector2(60, 0), Vector2(-60, 0))
+	_touch(5, t._spot("Saut") - Vector2(60, 0), false)
+	await wait(12)
+	check(p.is_on_floor() and not Input.is_action_pressed(&"vk_jump") and absf(p.rotation.y - yaw) > 0.08, "pouce qui glisse depuis Saut : la caméra tourne, il ne saute pas")
+	_touch(5, t._spot("Saut"), true)
+	_touch(5, t._spot("Saut"), false)
+	await wait(5)
+	check(not p.is_on_floor() or p.velocity.y > 1.0, "toucher Saut : il saute")
+	await wait(70)
 	_touch(2, Vector2(view.x * 0.6, 260), false)
 	# lourd tenu
 	_touch(0, Vector2(200, view.y - 260), false)
@@ -630,7 +645,7 @@ func _tactile() -> void:
 	check(p.touch.shape(Vector2(0.66, 0)).length() > 0.99, "sensibilité doublée")
 	# tailles d'écran : téléphone étroit, large, tablette ; boutons entiers, accessibles, sans chevauchement
 	p.touch.reset_all()
-	for s: Vector2 in [Vector2(1280, 720), Vector2(1560, 720), Vector2(1600, 720), Vector2(1280, 960)]:
+	for s: Vector2 in [Vector2(1299, 600), Vector2(1280, 720), Vector2(1560, 720), Vector2(1600, 720), Vector2(1280, 960)]:
 		for size_: float in [0.8, 1.0, 1.25]:
 			p.touch.put("taille", size_)
 			var area := Rect2(Vector2(60, 0), s - Vector2(120, 24))

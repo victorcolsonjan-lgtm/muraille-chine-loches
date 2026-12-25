@@ -3,8 +3,10 @@ extends CharacterBody3D
 ## Joueur : Vaelen à la troisième personne, V pour voir par ses yeux. Marche, course, saut, interaction, cheval,
 ## et combat (voir ACCombatController). Tomber ramène au dernier point de reprise, sans rien perdre.
 
-const WALK := 4.6
-const RUN := 7.6
+## Au calme, il marche sans se presser ; au combat, le pas s'allonge.
+const WALK := 2.05
+const FIGHT_WALK := 4.6
+const RUN := 7.2
 const SNEAK := 2.3
 const JUMP := 5.2
 const REACH := 2.7
@@ -521,7 +523,7 @@ func _physics_process(delta: float) -> void:
 	var wish := auto_direction
 	if wish == Vector3.ZERO and not hud.is_choosing() and not locked:
 		var input := Input.get_vector(&"vk_left", &"vk_right", &"vk_forward", &"vk_back") + touch_move
-		wish = (basis * Vector3(input.x, 0, input.y)).limit_length(0.38 if strolling and not running() else 1.0)
+		wish = (basis * Vector3(input.x, 0, input.y)).limit_length(0.65 if strolling and not running() else 1.0)
 	if horse:
 		horse.ride(wish, running() or auto_direction != Vector3.ZERO, Input.is_action_just_pressed(&"vk_jump"), delta)
 		global_position = horse.global_position
@@ -539,7 +541,7 @@ func _physics_process(delta: float) -> void:
 	if _calm > 5.0 and hp > 0.0:
 		hp = minf(max_hp(), hp + delta * ((22.0 if QuestManager.has_reward(&"ressort_automate") else 12.0) + (8.0 if MercenaryManager.has_trophy(&"alchimiste") else 0.0) + (6.0 if MissionManager.allied("passeurs") else 0.0)))
 	slowed -= delta
-	var speed := SNEAK if crouched else (RUN if running() or auto_direction != Vector3.ZERO else WALK)
+	var speed := SNEAK if crouched else (RUN if running() or auto_direction != Vector3.ZERO else FIGHT_WALK if _knight.sheath.state != SwordSheath.State.HOLSTERED or combat.engaged() else WALK)
 	var free := combat.state == ACCombatController.State.FREE and recovering <= 0.0
 	var flat := Vector3(velocity.x, 0, velocity.z)
 	speed = mover.rush(running() and not crouched, wish, flat, speed, free and not combat.engaged(), delta)

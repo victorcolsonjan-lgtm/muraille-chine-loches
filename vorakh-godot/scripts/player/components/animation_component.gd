@@ -38,6 +38,11 @@ func update(twist: float, delta: float) -> void:
 	var k := 1.0 - exp(-delta * 11.0)
 	_hips = lerpf(_hips, clampf(twist, -1.0, 1.0), k)
 	warp.hips = _hips
+	var calm := knight._anim.current_animation == &"marche" and not player.crouched and player.combat.state == ACCombatController.State.FREE and not player.combat.engaged()
+	knight.swagger = move_toward(knight.swagger, 1.0 if calm else 0.0, delta * 3.0)
+	warp.swagger = knight.swagger
+	if calm:
+		warp.phase = knight._anim.current_animation_position / knight._anim.current_animation_length
 	var local := knight.global_basis.inverse() * player.mover.felt
 	var free := player.combat.state in [ACCombatController.State.FREE, ACCombatController.State.GUARD] and player.is_on_floor()
 	var lean := Vector2(clampf(local.z * 0.007, -0.12, 0.15), clampf(local.x * 0.008, -0.13, 0.13)) if free else Vector2.ZERO

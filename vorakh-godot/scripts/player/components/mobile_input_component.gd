@@ -4,14 +4,17 @@ extends Node
 
 signal changed
 
-const BASE := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": Vector2(-214, -62), "Esquive": Vector2(-206, -186), "Garde": Vector2(-330, -100), "Saut": Vector2(-322, -226), "Cible": Vector2(-206, -314),
-	"Plus": Vector2(-60, 56), "Épée": Vector2(-154, 56), "Fiole": Vector2(-248, 56), "Bas": Vector2(-342, 56),
-	"Réglages": Vector2(-60, 150), "Aigle": Vector2(-154, 150), "Appât": Vector2(-248, 150), "Dos": Vector2(-342, 150), "Place": Vector2(-436, 56) }
-const SMALL: Array[String] = ["Plus", "Place", "Aigle", "Bas", "Appât", "Fiole", "Épée", "Dos", "Réglages"]
-const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.45, "vibrations": 0.6, "camera": 1.0, "musique": 0.8 }
+## Places depuis le coin bas droit (y négatif) ou haut droit (y positif). Les touches forment un arc serré sous le pouce ;
+## Saut est contre le bord, hors du chemin du regard.
+const BASE := { "Lame": Vector2(-100, -100), "Esquive": Vector2(-250, -66), "Lourd": Vector2(-222, -190), "Garde": Vector2(-358, -60), "Agir": Vector2(-334, -174), "Saut": Vector2(-62, -250), "Cible": Vector2(-158, -290), "Épée": Vector2(-262, -298),
+	"Plus": Vector2(-60, 54), "Fiole": Vector2(-156, 54), "Bas": Vector2(-252, 54), "Place": Vector2(-348, 54), "Réglages": Vector2(-444, 54), "Aigle": Vector2(-540, 54), "Appât": Vector2(-636, 54), "Dos": Vector2(-732, 54) }
+const SIZES := { "Lame": 70.0, "Esquive": 54.0, "Lourd": 50.0, "Garde": 48.0, "Agir": 50.0, "Saut": 46.0, "Cible": 43.0, "Épée": 43.0 }
+const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.6, "vibrations": 0.6, "camera": 1.0, "musique": 0.8 }
 const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0) }
-const RADIUS := 62.0
-const SMALL_RADIUS := 44.0
+const SMALL_RADIUS := 42.0
+
+## Les places enregistrées avant cette disposition ne valent plus rien : on les oublie.
+const LAYOUT := 2
 
 static var save_path := "user://commandes.cfg"
 var values := DEFAULTS.duplicate()
@@ -38,6 +41,10 @@ func load_settings() -> void:
 		var v: Variant = f.get_value("reglages", id, DEFAULTS[id])
 		if v is float or v is int:
 			values[id] = clampf(float(v), LIMITS[id].x, LIMITS[id].y)
+	if int(f.get_value("version", "touches", 1)) < LAYOUT:
+		values["regard"] = DEFAULTS["regard"]
+		values["opacite"] = DEFAULTS["opacite"]
+		return
 	for id: String in BASE:
 		var p: Variant = f.get_value("places", id, Vector2.INF)
 		if p is Vector2 and (p as Vector2).is_finite():
@@ -51,6 +58,7 @@ func save() -> void:
 	for id: String in moved:
 		f.set_value("places", id, moved[id])
 	f.set_value("armes", "hache_au_dos", back_axe)
+	f.set_value("version", "touches", LAYOUT)
 	f.save(save_path)
 
 
@@ -77,7 +85,7 @@ func shape(raw: Vector2) -> Vector2:
 
 
 func radius(id: String) -> float:
-	return (SMALL_RADIUS if id in SMALL else RADIUS) * float(values["taille"])
+	return float(SIZES.get(id, SMALL_RADIUS)) * float(values["taille"])
 
 
 ## Place d'un bouton à l'écran, toujours entière dans la zone sûre (encoche, coins arrondis).
