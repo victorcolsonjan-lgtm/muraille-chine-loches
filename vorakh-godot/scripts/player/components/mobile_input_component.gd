@@ -9,8 +9,8 @@ signal changed
 const BASE := { "Lame": Vector2(-100, -100), "Esquive": Vector2(-250, -66), "Lourd": Vector2(-222, -190), "Garde": Vector2(-358, -60), "Agir": Vector2(-334, -174), "Saut": Vector2(-62, -250), "Cible": Vector2(-158, -290), "Épée": Vector2(-262, -298),
 	"Plus": Vector2(-60, 54), "Fiole": Vector2(-156, 54), "Bas": Vector2(-252, 54), "Place": Vector2(-348, 54), "Réglages": Vector2(-444, 54), "Aigle": Vector2(-540, 54), "Appât": Vector2(-636, 54), "Dos": Vector2(-732, 54) }
 const SIZES := { "Lame": 70.0, "Esquive": 54.0, "Lourd": 50.0, "Garde": 48.0, "Agir": 50.0, "Saut": 46.0, "Cible": 43.0, "Épée": 43.0 }
-static var DEFAULTS := _with_profile(0, { "zone_morte": 0.12, "sensibilite": 1.0, "taille": 1.0, "opacite": 0.6, "vibrations": 0.6, "camera": 1.0, "musique": 0.8, "voix": 1.0 })
-static var LIMITS := _with_profile(1, { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0), "voix": Vector2(0.0, 1.0) })
+static var DEFAULTS := _with_profile(0, { "zone_morte": 0.12, "sensibilite": 1.0, "taille": 1.0, "opacite": 0.6, "vibrations": 0.6, "camera": 1.0, "musique": 0.8, "voix": 1.0, "effets": 1.0 })
+static var LIMITS := _with_profile(1, { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0), "voix": Vector2(0.0, 1.0), "effets": Vector2(0.0, 1.0) })
 const SMALL_RADIUS := 42.0
 
 ## Les places enregistrées avant cette disposition ne valent plus rien : on les oublie.

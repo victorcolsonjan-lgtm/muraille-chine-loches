@@ -68,7 +68,7 @@ T = {
   f="Voilà. Ta lame brûle, maintenant. Même lui, il la sentira.",
   avant="« Avec cette lame, tu ne lui feras rien. »", actif="« La vanne est dans la Cité des Laves. »", laisse="« Mon feu reste allumé. »",
   lien="Ignis a forgé une lame de feu. Elle peut blesser le monstre.",
-  e=[("Ferme la vanne", "Dans la Cité des Laves, sur la porte du pont. Aiguille en bas."), ("Prends le cœur qui bat", "Trois noyaux au fond de la halle. Un seul bat."), ("Décide du soldat de métal", "Il est au centre du foyer.")],
+  e=[("Ferme la vanne de la Cité des Laves", "Dans la Cité des Laves, sur la porte du pont. Aiguille en bas."), ("Prends le cœur qui bat", "Trois noyaux au fond de la halle. Un seul bat."), ("Décide du soldat de métal", "Il est au centre du foyer.")],
   n={"noyau_tiede": "Celui-ci bat encore."}, w={"vanne_ouest": "Ce n'est pas la bonne vanne.", "vanne_est": "Ce n'est pas la bonne vanne.", "noyau_froid": "Celui-ci est mort.", "noyau_brulant": "Celui-ci est trop chaud."},
   o=[("Détruire le soldat du monstre", "Il ne servira jamais le monstre."), ("Le finir, pour nous", "Un soldat de métal se lève. Il est de ton côté.")],
   g=[("Gantelet de Cendre", "Ta lame brûle les spectres. La route du port est ouverte."), ("Commande du monstre", "« Forge-moi des soldats qui n'ont pas peur. » Ignis a répondu non, et a perdu un œil.")]),
@@ -146,11 +146,17 @@ for q in Q:
     add(q["id"] + "/debut", q["giver"], V[q["id"]], q["synopsis"].strip("« »"))
     add(q["id"] + "/fin", q["giver"], V[q["id"]], q["states"]["resolved"].strip("« »"))
 R = "recit"
-for i, t in {"chapitre/2": "Alaric. Mon meilleur ami. C'est lui qui a ouvert la porte au monstre.",
-             "chapitre/3": "Élia est vivante. Mais pourquoi ce monstre a-t-il besoin d'elle ?",
-             "chapitre/4": "Si quelqu'un doit prendre la place d'Élia, ce sera moi.",
-             "chapitre/5": "Il ne reste qu'un pont entre ma fille et moi.",
-             "revelation": "Tous les sceaux sont brisés. J'arrive, Élia.",
+# après chaque quête, Vaelen dit où il va et pourquoi : on sait toujours quoi faire ensuite
+for i, t in {"suite/depart": "Sœur Béatrice a vu ma fille. Je vais à la cathédrale.",
+             "suite/q01_cathedral_choir": "Eldrin était de garde, cette nuit-là. Je vais à la tour de guet.",
+             "suite/q02_beacon_oil": "Alaric. Mon meilleur ami. Je vais à la grande porte, lui parler.",
+             "suite/q03_sentinel_oath": "Les enfants sont passés par les mines. Je vais voir Grum.",
+             "suite/q04_mine_echoes": "Pourquoi ce monstre a-t-il besoin d'Élia ? Le Voyant le sait. Je vais à la crypte.",
+             "suite/q05_crypt_roots": "Si quelqu'un doit prendre la place d'Élia, ce sera moi. Je vais aux ruines, chercher la route.",
+             "suite/q06_ruins_surveyor": "Il me faut une arme contre le monstre. Je vais à la forge, voir Ignis.",
+             "suite/q07_cooled_heart": "Ma lame est prête. Je vais au port. Aria connaît la route du pont.",
+             "suite/q08_sky_anchors": "Il ne reste qu'un pont entre ma fille et moi. J'y vais.",
+             "suite/q09_bridge_toll": "Tous les sceaux sont brisés. Je monte à la Citadelle. J'arrive, Élia.",
              "fin/accepter": "Élia et les enfants sont libres. La faille se ferme, et Vaelen reste de l'autre côté. Chaque soir, sa fille allume une lanterne pour lui.",
              "fin/partager": "Tous ceux que Vaelen a aidés sont venus. Ensemble, ils ferment la faille. Il prend sa fille par la main, et ils rentrent à la maison.",
              "fin/refuser": "Vaelen brise la lanterne et emporte sa fille. Les enfants sont libres, mais la faille reste ouverte. Demain, il faudra encore se battre."}.items(): add(i, "", R, t)
@@ -173,8 +179,8 @@ for i, t in {"alarme/brasier": "Le brasier ! Des renforts arrivent.", "alarme/cl
              "libre/1": "Ce fort n'obéit plus au monstre.", "libre/2": "Les prisonniers sont libres.", "libre/3": "Un fort de moins entre Élia et moi."}.items(): add(i, "", R, t)
 # déclencheurs : quand / cible (* = toutes) -> une ligne au choix ; une_fois par partie ; silence mini depuis la dernière voix ; priorité haute coupe basse
 D = [dict(quand="quete_debut", lignes=["{cible}/debut"], priorite=3), dict(quand="quete_fin", lignes=["{cible}/fin"], priorite=3),
-     dict(quand="quete_fin", cible="q09_bridge_toll", lignes=["revelation"], une_fois=True, priorite=3),
-     dict(quand="chapitre", lignes=["chapitre/{cible}"], une_fois=True, priorite=3), dict(quand="fin", lignes=["fin/{cible}"], priorite=4),
+     dict(quand="quete_fin", lignes=["suite/{cible}"], priorite=3), dict(quand="depart", lignes=["suite/{cible}"], priorite=3),
+     dict(quand="fin", lignes=["fin/{cible}"], priorite=4),
      dict(quand="fort_entree", lignes=["fort/{cible}/entree"], une_fois=True, priorite=1),
      dict(quand="fort_alarme", lignes=["alarme/{alarme}"], silence_s=45, priorite=2),
      dict(quand="capitaine_tombe", lignes=["fort/{cible}/capitaine"], une_fois=True, priorite=2),

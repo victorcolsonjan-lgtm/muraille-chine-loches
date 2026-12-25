@@ -56,6 +56,7 @@ const OUTSIDE := { "sky": Color(0.5, 0.6, 0.73), "ambient": Color(0.5, 0.58, 0.7
 var rooms: Dictionary[StringName, InteriorBase] = {}
 var player: Player
 var horse: Horse
+var guide := GuidePath.new()
 var current: InteriorBase
 var sky := WorldSky.new()
 var _shade := Node3D.new()
@@ -101,6 +102,8 @@ func _ready() -> void:
 	QuestManager.quest_started.connect(func(_i: StringName) -> void: _checkpoint())
 	QuestManager.quest_resolved.connect(func(_i: StringName, _c: StringName) -> void: _checkpoint())
 	player.set_yaw(0.0)
+	guide.player = player
+	add_child(guide)
 	horse = Horse.new()
 	horse.position = Vector3(5.4, 0.05, 11.6)
 	horse.rotation.y = 0.9
@@ -108,7 +111,12 @@ func _ready() -> void:
 	_build_shade()
 	if DisplayServer.get_name() != "headless" and not skip_title:
 		player.locked = true
-		player.hud.campaign.title(func() -> void: player.locked = false)
+		player.hud.campaign.title(func() -> void:
+			player.locked = false
+			if guide.length < INF: # on commence face à la lumière qui conduit
+				var to := guide.ahead(7.5) - player.global_position
+				player.set_yaw(atan2(-to.x, -to.z))
+			player.hud.campaign.teach())
 
 
 func _checkpoint() -> void:

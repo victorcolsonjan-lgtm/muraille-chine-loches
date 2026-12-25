@@ -7,6 +7,7 @@ const GOLD := Color(1.0, 0.82, 0.5)
 
 var player: Player
 var points: Array[Vector3] = [] ## du plus proche au plus lointain
+var place_name := "" ## le lieu où se trouve le but
 var _scan := 0.0
 var _alpha := 0.0
 
@@ -40,11 +41,33 @@ func look() -> void:
 	points.clear()
 	var id := quest(player)
 	var wanted := anchors(id)
+	var where := {}
 	for a: InteractableAnchor in get_tree().get_nodes_in_group(&"interactables"):
 		if a.quest_id == id and a.anchor_id in wanted:
 			points.append(a.global_position + Vector3(0, a.top(), 0))
+			var room: Node = a
+			while room and not room is InteriorBase:
+				room = room.get_parent()
+			where[points[-1]] = [World.NAMES.get(room.monument_id, "") if room else "", a.global_position]
 	var here := player.global_position
 	points.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(here) < b.distance_squared_to(here))
+	place_name = where[points[0]][0] if points else ""
+	var trail := guide(player)
+	if trail:
+		trail.goal = where[points[0]][1] if points else Vector3.INF
+
+
+static func guide(p: Player) -> GuidePath:
+	var world := p.get_tree().get_first_node_in_group(&"world") as World if p else null
+	return world.guide if world else null
+
+
+## Mètres à marcher jusqu'au but (à vol d'oiseau si aucun chemin n'est connu).
+func walk() -> float:
+	if points.is_empty():
+		return INF
+	var trail := guide(player)
+	return trail.length if trail and trail.length < INF else points[0].distance_to(player.global_position + Vector3(0, 1.2, 0))
 
 
 func _ready() -> void:
@@ -90,6 +113,11 @@ func _draw() -> void:
 		var spot := place(points[i], cam)
 		if i > 0 and spot[1]:
 			continue # au bord, un seul repère suffit
+		var trail := guide(player)
+		if i == 0 and spot[1] and trail and trail.length < INF: # hors champ : la flèche montre par où passer, pas à travers les murs
+			var turn := place(trail.ahead() + Vector3(0, 1.0, 0), cam)
+			if turn[1]:
+				spot = turn
 		var a := _alpha * clampf((gap - 1.8) / 1.5, 0.0, 1.0) * (1.0 if i == 0 else 0.6)
 		if a < 0.02:
 			continue
@@ -103,7 +131,7 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([p + w * 28, p + w * 18 + w.orthogonal() * 7, p + w * 18 - w.orthogonal() * 7]), Color(GOLD, a))
 		if i == 0:
 			var rise := points[i].y - player.global_position.y - 2.2
-			var said := "%d m%s" % [roundi(gap), "  ▲" if rise > 2.5 else ("  ▼" if rise < -3.0 else "")]
+			var said := "%d m%s" % [roundi(walk()), "  ▲" if rise > 2.5 else ("  ▼" if rise < -3.0 else "")]
 			draw_string_outline(font, p + Vector2(-50, 32), said, HORIZONTAL_ALIGNMENT_CENTER, 100, 16, 5, Color(0, 0, 0, 0.85 * a))
 			draw_string(font, p + Vector2(-50, 32), said, HORIZONTAL_ALIGNMENT_CENTER, 100, 16, Color(1, 0.95, 0.85, a))
 

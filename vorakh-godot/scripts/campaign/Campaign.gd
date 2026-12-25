@@ -222,6 +222,12 @@ func next_quest() -> StringName:
 	return &""
 
 
+const GO := {
+	&"q01_cathedral_choir": "Va voir Sœur Béatrice", &"q02_beacon_oil": "Va voir Eldrin", &"q03_sentinel_oath": "Va voir Alaric", &"q04_mine_echoes": "Va voir Grum", &"q05_crypt_roots": "Va voir le Voyant",
+	&"q06_ruins_surveyor": "Va voir l'Érudit", &"q07_cooled_heart": "Va voir Ignis", &"q08_sky_anchors": "Va voir Aria", &"q09_bridge_toll": "Va voir le Pénitent", &"q10_inverted_lantern": "Trouve le monstre",
+}
+
+
 func objective() -> String:
 	var q := next_quest()
 	if q == &"":
@@ -229,7 +235,7 @@ func objective() -> String:
 	var data := QuestManager.quests[q]
 	if QuestManager.state_of(q) == QuestData.State.ACTIVE:
 		return QuestManager.progress_text(q)
-	return "Trouve %s" % data.giver
+	return GO.get(q, "Va voir %s" % data.giver)
 
 
 # ---- progression

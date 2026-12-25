@@ -190,6 +190,7 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 	var step := current_step(quest_id)
 	var wrong: Dictionary = step.get("wrong", {})
 	if wrong.has(anchor_id):
+		Sfx.ui(get_tree(), &"erreur")
 		message.emit(wrong[anchor_id])
 		return false
 	if not anchor_id in step["targets"]:
@@ -216,6 +217,7 @@ func interact(quest_id: StringName, anchor_id: StringName) -> bool:
 			else:
 				# la première note d'un nouvel essai compte déjà
 				record["seq"] = 1 if step["targets"][0] == anchor_id else 0
+				Sfx.ui(get_tree(), &"erreur")
 				message.emit(step.get("fail", "L'ordre est rompu."))
 		"align":
 			var count: int = (step["labels"] as Array).size()

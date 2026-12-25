@@ -343,7 +343,7 @@ func quests() -> Array[Dictionary]:
 				{
 					"id": "vanne",
 					"type": "align",
-					"text": "Ferme la vanne",
+					"text": "Ferme la vanne de la Cité des Laves",
 					"hint": "Dans la Cité des Laves, sur la porte du pont. Aiguille en bas.",
 					"targets": ["vanne_secondaire"],
 					"labels": ["Aiguille en haut : ouverte", "Aiguille à droite : à demi ouverte", "Aiguille en bas : fermée", "Aiguille à gauche : à demi ouverte"],

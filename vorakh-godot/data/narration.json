@@ -383,19 +383,16 @@
   },
   {
    "quand": "quete_fin",
-   "cible": "q09_bridge_toll",
    "lignes": [
-    "revelation"
+    "suite/{cible}"
    ],
-   "une_fois": true,
    "priorite": 3
   },
   {
-   "quand": "chapitre",
+   "quand": "depart",
    "lignes": [
-    "chapitre/{cible}"
+    "suite/{cible}"
    ],
-   "une_fois": true,
    "priorite": 3
   },
   {
@@ -551,30 +548,55 @@
    "voix": "automate",
    "texte": "Merci. Ramène-les, chevalier. Je laisse la lumière allumée."
   },
-  "chapitre/2": {
+  "suite/depart": {
    "qui": "",
    "voix": "recit",
-   "texte": "Alaric. Mon meilleur ami. C'est lui qui a ouvert la porte au monstre."
+   "texte": "Sœur Béatrice a vu ma fille. Je vais à la cathédrale."
   },
-  "chapitre/3": {
+  "suite/q01_cathedral_choir": {
    "qui": "",
    "voix": "recit",
-   "texte": "Élia est vivante. Mais pourquoi ce monstre a-t-il besoin d'elle ?"
+   "texte": "Eldrin était de garde, cette nuit-là. Je vais à la tour de guet."
   },
-  "chapitre/4": {
+  "suite/q02_beacon_oil": {
    "qui": "",
    "voix": "recit",
-   "texte": "Si quelqu'un doit prendre la place d'Élia, ce sera moi."
+   "texte": "Alaric. Mon meilleur ami. Je vais à la grande porte, lui parler."
   },
-  "chapitre/5": {
+  "suite/q03_sentinel_oath": {
    "qui": "",
    "voix": "recit",
-   "texte": "Il ne reste qu'un pont entre ma fille et moi."
+   "texte": "Les enfants sont passés par les mines. Je vais voir Grum."
   },
-  "revelation": {
+  "suite/q04_mine_echoes": {
    "qui": "",
    "voix": "recit",
-   "texte": "Tous les sceaux sont brisés. J'arrive, Élia."
+   "texte": "Pourquoi ce monstre a-t-il besoin d'Élia ? Le Voyant le sait. Je vais à la crypte."
+  },
+  "suite/q05_crypt_roots": {
+   "qui": "",
+   "voix": "recit",
+   "texte": "Si quelqu'un doit prendre la place d'Élia, ce sera moi. Je vais aux ruines, chercher la route."
+  },
+  "suite/q06_ruins_surveyor": {
+   "qui": "",
+   "voix": "recit",
+   "texte": "Il me faut une arme contre le monstre. Je vais à la forge, voir Ignis."
+  },
+  "suite/q07_cooled_heart": {
+   "qui": "",
+   "voix": "recit",
+   "texte": "Ma lame est prête. Je vais au port. Aria connaît la route du pont."
+  },
+  "suite/q08_sky_anchors": {
+   "qui": "",
+   "voix": "recit",
+   "texte": "Il ne reste qu'un pont entre ma fille et moi. J'y vais."
+  },
+  "suite/q09_bridge_toll": {
+   "qui": "",
+   "voix": "recit",
+   "texte": "Tous les sceaux sont brisés. Je monte à la Citadelle. J'arrive, Élia."
   },
   "fin/accepter": {
    "qui": "",

@@ -25,7 +25,7 @@ steps = Array[Dictionary]([{
 &"vanne_secondaire": 2
 },
 "targets": [&"vanne_secondaire"],
-"text": "Ferme la vanne",
+"text": "Ferme la vanne de la Cité des Laves",
 "type": "align",
 "wrong": {
 &"vanne_est": "Ce n'est pas la bonne vanne.",

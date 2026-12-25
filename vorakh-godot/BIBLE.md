@@ -129,7 +129,7 @@ Un palier s'ouvre si **le niveau est atteint ET les quêtes requises sont résol
 
 > « Aucune lame ne blesse ce monstre. Mais je peux changer la tienne. Ferme la vanne de lave, puis prends le cœur qui bat encore. »
 
-1. Ferme la vanne.
+1. Ferme la vanne de la Cité des Laves.
 2. Prends le cœur qui bat.
 3. Décide du soldat de métal.
 

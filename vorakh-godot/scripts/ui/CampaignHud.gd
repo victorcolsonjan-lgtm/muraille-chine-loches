@@ -12,7 +12,7 @@ var _state := _label(16)
 var _goal := _label(18)
 var _card := _label(40)
 var _under := _label(20)
-var _contract := _label(15)
+var _where := _label(15) ## le lieu du but et la distance à pied
 var _call := _label(26)
 var _call_left := 0.0
 var _eye := ColorRect.new()
@@ -28,8 +28,7 @@ var _cards: Array[PackedStringArray] = []
 var _hold := 0.0
 var _shown := 0.0
 var _mark := ObjectiveMark.new()
-## La consigne et le niveau ne restent à l'écran que le temps d'être lus.
-var _goal_left := 0.0
+var _goal_left := 1.0
 var _state_left := 0.0
 
 
@@ -61,8 +60,8 @@ func _ready() -> void:
 	_goal.position = Vector2(124, 32)
 	_goal.modulate = GOLD
 	add_child(_goal)
-	_contract.position = Vector2(124, 88)
-	add_child(_contract)
+	_where.position = Vector2(124, 60)
+	add_child(_where)
 	_eye.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_eye.color = Color(0, 0, 0, 0)
 	_eye.mouse_filter = MOUSE_FILTER_IGNORE
@@ -198,9 +197,6 @@ func _process(delta: float) -> void:
 	if over_level and _call_left <= 0.0:
 		_say("Trop fort : fuis, ou brise sa garde", 0.3)
 	_call.modulate.a = clampf(_call_left * 3.0, 0.0, 1.0)
-	var c := ACQuestDirector.active_contract
-	_contract.text = c.order_text() if c else ""
-	_contract.modulate = Color(1.0, 0.55, 0.55)
 	_hold -= delta
 	if _hold <= 0.0 and not _cards.is_empty() and _page == null:
 		_card.text = _cards[0][0]
@@ -215,11 +211,14 @@ func _process(delta: float) -> void:
 	_state_left -= delta
 	_state.modulate.a = clampf(_state_left, 0.0, 1.0)
 	var order := MissionManager.active.order() if MissionManager.active else Campaign.objective()
-	if order != _goal.text or player.camera.sense > 0.0 or (player.hud.touch and player.hud.touch.more > 0.0):
-		_goal.text = order
-		_goal_left = 6.0
-	_goal_left -= delta
-	_goal.modulate = Color(GOLD, clampf(_goal_left, 0.0, 1.0))
+	# le but reste toujours à l'écran : quoi faire, puis où
+	_goal.text = order
+	var calm := ACQuestDirector.hunters() == 0
+	_goal_left = move_toward(_goal_left, 1.0 if calm else 0.45, delta)
+	_goal.modulate = Color(GOLD, _goal_left)
+	var away := _mark.walk()
+	_where.text = "" if MissionManager.active or away == INF else "%s, %d m" % [_mark.place_name, roundi(away)]
+	_where.modulate = Color(1, 1, 1, 0.85 * _goal_left * (1.0 - _state.modulate.a))
 	_goal.size.x = 0
 	var small := size.x < 900
 	_goal.add_theme_font_size_override(&"font_size", 15 if small else 18)
@@ -265,12 +264,17 @@ func prologue(on_play: Callable) -> void:
 	film.player = player
 	film.finished.connect(func() -> void:
 		_page = null
-		_goal_left = 6.0
+		Narrator.on("depart", "depart")
 		if DisplayServer.get_name() != "headless" and not DisplayServer.is_touchscreen_available():
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		on_play.call())
 	(get_parent() as QuestHud).menus.add_child(film)
 	_page = film
+
+
+## Au début d'une partie, une seule explication.
+func teach() -> void:
+	_say("Suis la lumière dorée au sol", 9.0)
 
 
 func _finish() -> void:

@@ -3,7 +3,7 @@ extends Control
 ## Réglages des commandes : curseurs, déplacement des boutons, retour aux valeurs d'origine. Bouton « Réglages » ou F10.
 
 const PAGES := {
-	"Commandes": { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "musique": "Musique", "voix": "Voix" },
+	"Commandes": { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "musique": "Musique", "voix": "Voix", "effets": "Bruitages" },
 	"Caméra": { "regard_x": "Vitesse gauche-droite (°/px)", "regard_y": "Vitesse haut-bas (°/px)", "lissage": "Vivacité (bas : plus doux)", "recul": "Distance", "suivi": "La caméra suit la marche", "aide": "Aide à la visée", "camera": "Secousses et effets" },
 	"Carnet": {},
 }

@@ -32,7 +32,6 @@ func _ready() -> void:
 	_load()
 	QuestManager.quest_started.connect(func(id: StringName) -> void: on("quete_debut", id))
 	QuestManager.quest_resolved.connect(func(id: StringName, _c: StringName) -> void: on("quete_fin", id))
-	Campaign.act_unlocked.connect(func(n: int) -> void: on.call_deferred("chapitre", str(n)))
 	FortManager.alarm_raised.connect(func(f: Fort) -> void: on("fort_alarme", f.id, { "alarme": f.data["alarme"] }))
 	FortManager.fort_freed.connect(func(f: Fort, _xp: int) -> void: on("fort_libre", f.id))
 	FortManager.fort_changed.connect(func(f: Fort) -> void:

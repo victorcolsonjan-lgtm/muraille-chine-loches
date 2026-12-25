@@ -1698,7 +1698,7 @@ func _story() -> void:
 	check(bare.is_empty(), "un repère sur chaque chose à atteindre, dix quêtes %s" % [bare])
 	check(worst.length() <= 46, "consigne la plus longue : « %s »" % worst)
 	var said_all: bool = Campaign.main_quests().all(func(id: StringName) -> bool: return Narrator.lines[id + "/debut"]["texte"] in spoken and Narrator.lines[id + "/fin"]["texte"] in spoken)
-	check(said_all and Narrator.lines["revelation"]["texte"] in spoken and Narrator.lines["chapitre/5"]["texte"] in spoken, "chaque personnage parle au début et à la fin ; les révélations aussi (%d voix)" % spoken.size())
+	check(said_all and Narrator.lines["suite/q09_bridge_toll"]["texte"] in spoken and Narrator.lines["suite/q01_cathedral_choir"]["texte"] in spoken, "chaque personnage parle au début et à la fin ; les révélations aussi (%d voix)" % spoken.size())
 	var notes := Campaign.journal()
 	check("Sceaux brisés : 9 sur 9" in notes and "L'HISTOIRE JUSQU'ICI" in notes and "Alaric" in notes and "CE QUE TU AS LU" in notes, "le carnet garde le reste (%d mots)" % notes.split(" ").size())
 	check(Campaign.fort_echo() in Campaign.epilogue(), "l'épilogue parle des forts")

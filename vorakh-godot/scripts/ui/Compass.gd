@@ -34,6 +34,9 @@ func _objective() -> Vector3:
 		if a.quest_id == id and a.anchor_id in wanted:
 			if best == Vector3.INF or a.global_position.distance_to(player.global_position) < best.distance_to(player.global_position):
 				best = a.global_position
+	var trail := ObjectiveMark.guide(player)
+	if best != Vector3.INF and trail and trail.length < INF:
+		return trail.ahead(12.0)
 	return best
 
 
