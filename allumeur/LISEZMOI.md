@@ -21,6 +21,9 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/campagne/directeur.js` : le déroulé des missions, objectifs, événements, scènes d'introduction et de fin
 - `js/campagne/front.js`, `plans.js` : les combats à pied, les escouades, les postes à capturer, les cartes
 - `js/campagne/qg.js` : le quartier général, les crédits, les améliorations, les classes, le journal
+- `js/campagne/quetes.js` : les huit quêtes courtes du premier bouton
+- `js/campagne/armes.js` : armes légères et lourdes, défenses, designs, améliorations ; `js/campagne/arbre.js` : l'arbre du vaisseau
+- `js/combat.js` : tirs de blaster, éclairs, fumée, arme en première personne, sol mouillé
 - `js/kit.js` : le soldat, le fusil et la navette de la fiche OrbitalGroundKit ; la navette n'appartient qu'aux ennemis
 - `kit/*.glb` : les trois modèles exportés en glTF 2.0 (le jeu ne les charge pas)
 - `outils/bataille.py` : compose `musique/bataille.mp3`

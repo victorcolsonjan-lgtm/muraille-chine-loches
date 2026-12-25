@@ -16,7 +16,9 @@
   <div id="tactile" hidden>
     <div id="regard" hidden></div>
     <div id="manche"><div id="socle"><div id="pouce"></div></div></div>
-    <button id="bTir" class="rond" aria-label="Tirer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+    <button id="bTir" class="rond" aria-label="Tirer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><em id="nTir"></em></button>
+    <div id="gaz" role="slider" aria-label="Puissance des moteurs"><i></i><b></b></div>
+    <button id="bArme" class="rond" aria-label="Changer d'arme"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><em id="nArme"></em></button>
     <button id="bMissile" class="rond" aria-label="Missile"><svg viewBox="0 0 24 24"><path d="M12 2c3 3 3 7 3 11l3 4v3l-4-2h-4l-4 2v-3l3-4c0-4 0-8 3-11z"/></svg><em id="nMissile">8</em></button>
     <button id="bEsquive" class="rond" aria-label="Esquive"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 3v5h-5"/></svg></button>
     <button id="bTurbo" class="rond" aria-label="Turbo"><svg viewBox="0 0 24 24"><path d="M5 13l7-8 7 8M5 20l7-8 7 8"/></svg></button>
@@ -25,8 +27,8 @@
   <button id="bPause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <section id="menu" hidden>
     <h1>Dernier Soleil</h1><p id="accroche">Les étoiles s'éteignent. Bats-toi pour la dernière.</p>
-    <div id="hangar"><button id="avant" aria-label="Vaisseau précédent">‹</button><div><strong id="vNom"></strong><span id="vDit"></span></div><button id="apres" aria-label="Vaisseau suivant">›</button></div>
-    <div id="lancer"><button id="campagne">Campagne</button><button id="jouer">Histoire</button><button id="neuf" hidden>Nouvelle partie</button></div>
+    <div id="hangar"><button id="versVaisseau">Vaisseau</button><button id="versArmes">Armes</button></div>
+    <div id="lancer"><button id="quetes">Quêtes</button><button id="jouer">Histoire</button><button id="campagne">Campagne</button><button id="neuf" hidden>Nouvelle partie</button></div>
   </section>
   <section id="choix" hidden><h2 id="choixT"></h2><div id="cartes"></div></section>
   <section id="pause" hidden>
@@ -38,9 +40,9 @@
     <label>Inverser haut et bas<input id="oAvion" type="checkbox"></label>
     <label>Inverser gauche et droite<input id="oMiroir" type="checkbox"></label>
     <div><button id="reprendre">Reprendre</button><button id="quitter">Menu</button></div>
-    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer. E : missile. Maj : turbo. R : esquive. F : rejoindre, se poser, agir. À pied : clic droit pour viser, E et G pour les capacités, V pour changer d'épaule. En surchauffe, retire dans la zone dorée ou bleue.</p>
+    <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer, garder appuyé pour charger. Molette : moteurs. X : couper les moteurs. E : missile. Maj : turbo. R : esquive. F : rejoindre, se poser, agir. À pied : clic droit pour viser, molette, Tab ou 1 et 2 pour changer d'arme, E et G pour les capacités. Pendant la recharge, tire dans la zone dorée ou bleue pour finir plus vite.</p>
   </section>
-  <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="hangar">Hangar</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
+  <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="quetes">Quêtes</button><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="vaisseau">Vaisseau</button><button data-p="armes">Armes</button><button data-p="coffres">Coffres</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
   <section id="bilan" hidden></section>
   <section id="charge"><h1>Dernier Soleil</h1><div><i id="barre"></i></div></section>
 </div>

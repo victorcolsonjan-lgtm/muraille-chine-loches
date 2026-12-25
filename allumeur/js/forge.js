@@ -18,13 +18,38 @@ export class Coque { // rassemble des centaines de pièces en un seul maillage
     if (bouts) { this.face(sens(a), teinte); this.face(sens(b), teinte); }
   }
   boite(x, y, z, l, h, p, teinte = 1, { fin = 1, finh = fin, biais = 0 } = {}) { // fin : rétrécit vers l'avant ; biais : décale l'avant
+    if (this.rond && Math.min(l, h, p) > (this.mince ?? .05)) return this.galet(x, y, z, l, h, p, teinte, this.rond, fin, finh, biais);
     const r = (s, t, q, e) => [[x - l / 2 * s, y - h / 2 * t + e, q], [x + l / 2 * s, y - h / 2 * t + e, q], [x + l / 2 * s, y + h / 2 * t + e, q], [x - l / 2 * s, y + h / 2 * t + e, q]];
     this.loft(r(fin, finh, z - p / 2, biais), r(1, 1, z + p / 2, 0), teinte);
   }
-  tube(x, y, z, r0, r1, p, n = 8, teinte = 1, axe = 'z') {
-    const c = (r, q) => Array.from({ length: n }, (_, i) => { const a = (i + .5) / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axe === 'z' ? [x + u, y + v, z + q] : axe === 'x' ? [x + q, y + u, z + v] : [x + u, y + q, z + v]; });
-    this.loft(c(r0, -p / 2), c(r1, p / 2), teinte);
+  // boîte aux arêtes fondues : 44 triangles, des normales continues d'une face à l'autre
+  galet(x, y, z, l, h, p, teinte = 1, k = .3, fin = 1, finh = fin, biais = 0) {
+    const r = Math.min(l, h, p) * k, H = [l / 2, h / 2, p / 2], P = (f, a, b, u, v) => { const q = [0, 0, 0], n = [0, 0, 0]; q[f[0]] = f[1] * H[f[0]]; n[f[0]] = f[1]; q[a] = u * (H[a] - r); q[b] = v * (H[b] - r); const w = .5 - q[2] / p, e = 1 + (fin - 1) * w, g = 1 + (finh - 1) * w; return [[x + q[0] * e, y + q[1] * g + biais * w, z + q[2]], n]; }, F = {};
+    for (const f of [0, 1, 2]) for (const s of [-1, 1]) { const a = (f + 1) % 3, b = (f + 2) % 3; F[f + ',' + s] = (sa, sb) => P([f, s], a, b, sa, sb); const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => F[f + ',' + s](u, v)); if (s < 0) c.reverse(); this.lisse(c, teinte); }
+    const pt = (f, S) => { const a = (f + 1) % 3, b = (f + 2) % 3; return F[f + ',' + S[f]](S[a], S[b]); };
+    for (let f = 0; f < 3; f++) { const g = (f + 1) % 3, o = (f + 2) % 3; for (const s of [-1, 1]) for (const t of [-1, 1]) { const S = q => { const v = [0, 0, 0]; v[f] = s; v[g] = t; v[o] = q; return v; }; const c = [pt(f, S(-1)), pt(g, S(-1)), pt(g, S(1)), pt(f, S(1))]; if (s * t < 0) c.reverse(); this.lisse(c, teinte); } }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) { const S = [a, b, c], q = [pt(0, S), pt(1, S), pt(2, S)]; if (a * b * c < 0) q.reverse(); this.lisse(q, teinte); }
   }
+  // polygone dont chaque sommet porte sa normale : [[position, normale], ...]
+  lisse(q, teinte) {
+    this.nm ??= new THREE.Matrix3(); this.nm.getNormalMatrix(this.m); const a = q.map(([v]) => new THREE.Vector3(...v).applyMatrix4(this.m)), n = q.map(([, v]) => new THREE.Vector3(...v).applyMatrix3(this.nm).normalize()), m = n.reduce((s, v) => s.add(v), new THREE.Vector3()), A = Math.abs(m.x), B = Math.abs(m.y), D = Math.abs(m.z);
+    const uv = v => B >= A && B >= D ? [v.x, v.z] : A >= D ? [v.z, v.y] : [v.x, v.y]; for (let i = 1; i < q.length - 1; i++) for (const k of [0, i, i + 1]) { this.p.push(a[k].x, a[k].y, a[k].z); this.n.push(n[k].x, n[k].y, n[k].z); this.c.push(teinte, teinte, teinte); const [s, t] = uv(a[k]); this.t.push(s / this.pas, t / this.pas); }
+  }
+  // flanc lisse entre deux contours ; bouts : disques aux extrémités
+  gaine(A, B, teinte = 1, b0 = true, b1 = true) {
+    const N = A.length, v = p => new THREE.Vector3(...p), a = A.map(v), b = B.map(v), ca = a.reduce((s, q) => s.add(q), new THREE.Vector3()).divideScalar(N), cb = b.reduce((s, q) => s.add(q), new THREE.Vector3()).divideScalar(N), axe = cb.clone().sub(ca).normalize();
+    const nor = a.map((q, i) => { const t = a[(i + 1) % N].clone().sub(a[(i + N - 1) % N]).add(b[(i + 1) % N]).sub(b[(i + N - 1) % N]), u = b[i].clone().sub(a[i]), n = t.cross(u).normalize(), o = q.clone().add(b[i]).multiplyScalar(.5).sub(ca.clone().add(cb).multiplyScalar(.5)); return n.dot(o) < 0 ? n.negate() : n; }), T = q => [q.x, q.y, q.z];
+    const sens = a[1].clone().sub(a[0]).cross(b[0].clone().sub(a[0])).dot(nor[0]) > 0; for (let i = 0; i < N; i++) { const k = (i + 1) % N, q = [[A[i], T(nor[i])], [A[k], T(nor[k])], [B[k], T(nor[k])], [B[i], T(nor[i])]]; if (!sens) q.reverse(); this.lisse(q, teinte); }
+    const bout = (C, n) => { const e = v(C[1]).sub(v(C[0])).cross(v(C[2]).sub(v(C[1]))), q = C.map(x => [x, T(n)]); if (e.dot(n) < 0) q.reverse(); this.lisse(q, teinte); }; if (b0) bout(A, axe.clone().negate()); if (b1) bout(B, axe);
+  }
+  tube(x, y, z, r0, r1, p, n = 8, teinte = 1, axe = 'z') {
+    if (this.rond) n = Math.max(n, 12); const c = (r, q) => Array.from({ length: n }, (_, i) => { const a = (i + .5) / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axe === 'z' ? [x + u, y + v, z + q] : axe === 'x' ? [x + q, y + u, z + v] : [x + u, y + q, z + v]; });
+    this.gaine(c(r0, -p / 2), c(r1, p / 2), teinte);
+  }
+  // n'importe quelle géométrie de Three (tore, capsule, sphère), posée et teintée
+  geo(g, x, y, z, teinte = 1, { rx = 0, ry = 0, rz = 0, s = [1, 1, 1] } = {}) { const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, N = q.attributes.normal, m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s)), nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(), lire = (A, i, t) => { v.fromBufferAttribute(A, i); t ? v.applyMatrix4(m) : v.applyMatrix3(nm).normalize(); return [v.x, v.y, v.z]; }; for (let i = 0; i < P.count; i += 3) this.lisse([0, 1, 2].map(k => [lire(P, i + k, true), lire(N, i + k, false)]), teinte); }
+  capsule(x, y, z, r, l, teinte = 1, axe = 'y', n = 14) { this.geo(new THREE.CapsuleGeometry(r, Math.max(.001, l - 2 * r), 5, n), x, y, z, teinte, axe === 'z' ? { rx: Math.PI / 2 } : axe === 'x' ? { rz: Math.PI / 2 } : {}); }
+  tore(x, y, z, R, r, teinte = 1, o = {}, arc = Math.PI * 2, n = 28) { this.geo(new THREE.TorusGeometry(R, r, 10, n, arc), x, y, z, teinte, o); }
   finir(mat) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere();
     return new THREE.Mesh(g, mat);
@@ -117,7 +142,7 @@ const pan = ([z, l, b, h, k = .45]) => { const m = mix(b, h, .5); return [[-l * 
 function fuselage(co, S, teinte = 1) { for (let i = 0; i < S.length - 1; i++) { co.loft(pan(S[i]), pan(S[i + 1]), teinte * (i % 2 ? .92 : 1.08), i === 0 || i === S.length - 2); const j = S[i + 1], e = 1.035; if (i && i < S.length - 2) { const a = [j[0] - .06, j[1] * e, j[2] * e, j[3] * e, j[4]], b = [j[0] + .06, j[1] * e, j[2] * e, j[3] * e, j[4]]; co.loft(pan(a), pan(b), teinte * .5); } } }
 function verriere(g, y, z, l, h, p) { const s = new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * .55), v = new THREE.Mesh(s, matieres().verre); v.scale.set(l, h, p); v.position.set(0, y, z); g.add(v); }
 
-export function vaisseau(id, teinte) {
+export function vaisseau(id, teinte, plus = {}) {
   const g = new THREE.Group(), M = matieres(), co = new Coque(3.1), feux = [], T = teinte; semer(id.length * 31 + 3); let canons;
   if (id === 'corbeau') { // l'aile noire de la grande image
     fuselage(co, [[-7.6, .10, -.12, .04], [-6.6, .34, -.24, .16], [-4.6, .74, -.42, .5, .4], [-2.4, 1.05, -.62, .86, .4], [.2, 1.3, -.78, 1.0, .45], [2.4, 1.36, -.8, .98, .5], [4.0, 1.1, -.6, .8, .5]]);
@@ -153,6 +178,9 @@ export function vaisseau(id, teinte) {
     lame(co, g, [2.0, .15, -2.6, 3.4, 1.0], [5.2, .05, -1.0, 3.0, .7], { n: 3, feu: T, feux: [[.1, .9, .8, 1, .08]] }); lame(co, g, [5.9, .1, -1.6, 2.4, .4], [8.6, -.7, .6, 1.6, .06], { n: 3, feu: T, feux: [[.15, .8, .7, 1, .07]] }); lame(co, g, [1.4, .8, 2.0, 4.4, .3], [2.4, 2.7, 3.8, 5.0, .08], { n: 2 });
     for (const [x, y, r] of [[-1.0, 0, .7], [1.0, 0, .7], [-5.6, -.05, .64], [5.6, -.05, .64]]) reacteur(co, g, x, y, 5.0, r, T, feux); canons = [[-3.9, -.5, -5.2], [3.9, -.5, -5.2]];
   }
+  if (id === 'corbeau') { const n = k => plus[k] || 0; for (const s of [-1, 1]) { // chaque amélioration se voit sur la coque
+      if (n('canon')) { const l = 1.8 + n('canon') * .32; co.tube(s * 4.4, -.45, -3.1, .1, .13, l, 14, 1.1); co.tube(s * 4.4, -.45, -3.1 - l / 2, .15, .15, .28, 14, 1.5); trait(g, [s * 4.4, -.3, -3.6], [s * 4.4, -.3, -2.6], .035, T); } if (n('jumeaux')) { co.tube(s * 3.2, -.62, -3.0, .11, .14, 2.8, 14, 1.2); co.tube(s * 3.2, -.62, -4.3, .16, .16, .3, 14, 1.5); }
+      for (let i = 0; i < n('coque'); i++) co.boite(s * (1.62 + i * .03), .96 + i * .035, -1.1 + i * .72, .86, .1, .6, 1.5, { fin: .8 }); if (n('missiles')) for (let i = 0; i < Math.min(4, n('missiles')); i++) co.tube(s * (2.5 + i * .5), -.72, .7 + i * .2, .13, .1, 1.7, 12, i % 2 ? 1.5 : .9); if (n('virage')) lame(co, g, [8.4, -1.1, -3.9, -3.3, .06], [8.9, -.1 + n('virage') * .16, -3.2, -2.7, .03], { n: 2, feu: T, feux: [[.1, .95, .8, 1, .05]] }); if (n('mun')) co.tube(s * 1.05, -.7, -1.4, .24, .24, 1 + n('mun') * .2, 16, 1.3); if (n('moteur')) for (let i = 0; i < n('moteur'); i++) co.tube(s * 1.72, .02, 3.3 + i * .2, .8 + i * .012, .8 + i * .012, .07, 22, 1.6); } if (n('bouclier')) for (const s of [-1, 1]) trait(g, [s * 1.98, .5, -.6], [s * 2.0, .48, .3 + n('bouclier') * .3], .07, 0x4aa8ff); if (n('etrave')) co.tube(0, -.02, -6.6, .05, .3 + n('etrave') * .06, 2, 16, 1.6); if (n('nova')) trait(g, [0, -.4, -6], [0, -.5, -4], .06, 0xff7a30); }
   const Z = id === 'titan' ? 4.55 : id === 'faucon' ? 4.1 : 3.95; for (let i = 0; i < 26; i++) co.boite(al(.85, -.85), al(.5, -.45), Z + al(.12, 0), al(.42, .1), al(.3, .08), al(.4, .15), al(1.5, .5)); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) co.tube(s * (.35 + i * .16), -.5 + i * .1, Z - .6, .06, .06, 1.7, 6, 1.3);
   g.add(co.finir(M.chasse)); g.userData = { feux, canons }; return g;
 }
