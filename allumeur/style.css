@@ -18,7 +18,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;background:var(--fond);border:1px solid var(--trait);cursor:pointer;touch-action:none}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#manche{position:absolute;left:0;top:15%;bottom:0;width:50%;touch-action:none}
+#manche{position:absolute;left:0;top:14%;bottom:0;width:46%;touch-action:none}
 #socle{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 146px);top:calc(100% - 104px);width:140px;height:140px;margin:-70px;border-radius:50%;pointer-events:none;opacity:.7;background:radial-gradient(circle,rgba(20,34,56,.35) 40%,rgba(120,180,255,.22) 70%,rgba(8,14,26,.55) 71%);border:4px solid rgba(8,14,26,.75);box-shadow:inset 0 0 0 3px rgba(190,220,255,.5);transition:opacity .12s}
 #socle.vif{opacity:1;position:fixed}
 #socle::before{content:"";position:absolute;inset:-15px;opacity:0;transform:rotate(var(--a,0rad));background:conic-gradient(from 72deg,transparent,#7fc6ff 18deg,transparent 36deg);-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%);border-radius:50%}
@@ -27,19 +27,16 @@ svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-l
 .rond{position:absolute;border-radius:50%;display:grid;place-items:center;padding:0}
 /* gros boutons colorés, un rôle par couleur ; la zone sensible déborde du dessin */
 #tactile .rond{--c1:#8fd0ff;--c2:#3b8cf0;--c3:#1c56ab;border:4px solid #0a1424;background:radial-gradient(circle at 38% 26%,var(--c1),var(--c2) 55%,var(--c3));box-shadow:0 5px 0 #0a1424,inset 0 -6px 0 rgba(0,0,0,.24),inset 0 3px 0 rgba(255,255,255,.5);color:#fff;touch-action:none;transition:transform .06s,filter .1s}
-#tactile .rond::before{content:"";position:absolute;inset:-13px;border-radius:50%}
+#tactile .rond::before{content:"";position:absolute;inset:-7px;border-radius:50%}
 #tactile .rond.vif{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 #0a1424,inset 0 -3px 0 rgba(0,0,0,.24);filter:brightness(1.22)}
 #tactile .rond svg{width:52%;height:52%;stroke:#fff;stroke-width:2.6;fill:none;filter:drop-shadow(0 2px 0 #0a1424)}
-#tactile #bTir{--c1:#ffb08a;--c2:#ff4a2c;--c3:#b81c14;right:max(26px,env(safe-area-inset-right));bottom:24px;width:106px;height:106px}
+#tactile #bTir{--c1:#ffb08a;--c2:#ff4a2c;--c3:#b81c14;right:max(26px,env(safe-area-inset-right));bottom:20px;width:118px;height:118px}
 #bTir svg{transform:translate(var(--dx,0),var(--dy,0))}#bTir::after{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(#ffd34a calc(var(--r,0)*360deg),rgba(8,14,26,.55) 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);opacity:0;pointer-events:none}#bTir.charge::after{opacity:1}
-#tactile #bMissile{--c1:#ffe9a0;--c2:#ffb21e;--c3:#c06a08;right:max(148px,calc(env(safe-area-inset-right) + 122px));bottom:16px;width:68px;height:68px}
-#tactile #bTurbo{--c1:#e0b4ff;--c2:#a04cf5;--c3:#5f1fb0;right:max(28px,calc(env(safe-area-inset-right) + 2px));bottom:150px;width:68px;height:68px}
-#tactile #bEsquive{right:max(128px,calc(env(safe-area-inset-right) + 102px));bottom:106px;width:68px;height:68px}#tactile #bEsquive.vide{filter:saturate(.35) brightness(.75)}#bEsquive.vide::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#fff calc(var(--r,1)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
-#gaz{position:absolute;left:max(14px,env(safe-area-inset-left));top:136px;bottom:22px;width:50px;touch-action:none;--g:.5}
-#gaz::before{content:"";position:absolute;left:17px;right:17px;top:0;bottom:0;border-radius:8px;background:rgba(8,16,28,.66);border:1px solid var(--trait)}
-#gaz i{position:absolute;left:18px;right:18px;bottom:1px;height:calc((100% - 2px)*(.06 + .88*var(--g)));border-radius:7px;background:linear-gradient(0deg,#4aa8ff,#a9d8ff)}
-#gaz b{position:absolute;left:3px;right:3px;height:24px;margin-bottom:-12px;bottom:calc(100%*(.06 + .88*var(--g)));border-radius:12px;background:#eef6ff;box-shadow:0 1px 6px #000}
-.apied #gaz,#bArme{display:none}.apied:not(.ami) #bArme{display:grid}#bArme{right:max(108px,calc(env(safe-area-inset-right) + 82px));bottom:196px;width:124px;height:48px;border-radius:23px;border-color:var(--glace);gap:0;align-content:center}#bArme{grid-auto-flow:column;gap:7px;justify-content:center}#bArme svg{width:20px;height:20px}.apied #nTir{display:none}#bArme em{font:600 12px/1 Saira,sans-serif}
+#tactile #bMissile{--c1:#ffe9a0;--c2:#ffb21e;--c3:#c06a08;right:max(158px,calc(env(safe-area-inset-right) + 132px));bottom:14px;width:80px;height:80px}
+#tactile #bTurbo{--c1:#e0b4ff;--c2:#a04cf5;--c3:#5f1fb0;right:max(26px,env(safe-area-inset-right));bottom:156px;width:80px;height:80px}
+#tactile #bFrein{--c1:#d4dde8;--c2:#7c8ea6;--c3:#43526a;right:max(116px,calc(env(safe-area-inset-right) + 90px));bottom:204px;width:68px;height:68px}
+#tactile #bEsquive{right:max(134px,calc(env(safe-area-inset-right) + 108px));bottom:110px;width:80px;height:80px}#tactile #bEsquive.vide{filter:saturate(.35) brightness(.75)}#bEsquive.vide::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#fff calc(var(--r,1)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+.apied #bFrein,#bArme{display:none}.apied:not(.ami) #bArme{display:grid}#bArme{right:max(118px,calc(env(safe-area-inset-right) + 92px));bottom:206px;width:124px;height:48px;border-radius:23px;border-color:var(--glace);gap:0;align-content:center}#bArme{grid-auto-flow:column;gap:7px;justify-content:center}#bArme svg{width:20px;height:20px}.apied #nTir{display:none}#bArme em{font:600 12px/1 Saira,sans-serif}
 #bTir em{position:absolute;bottom:8px;font:600 14px/1 Saira,sans-serif}
 #bMissile em{position:absolute;right:-3px;top:-5px;min-width:22px;font:600 13px/20px Saira,sans-serif;text-align:center;background:#0b1420;border:1px solid var(--trait);border-radius:11px}
 #bVoyage{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 26px;min-height:46px;font-weight:600;border-color:var(--glace);white-space:nowrap}
