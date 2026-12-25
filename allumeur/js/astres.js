@@ -5,6 +5,7 @@ const C = h => new THREE.Color(h), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const u = v => ({ value: v });
 export const ECHELLE = 1.9, ECART = 2.5; // taille des planètes, distance entre elles
 
+const leger = matchMedia('(pointer:coarse)').matches || location.search.includes('petit'); // téléphone : calculs allégés
 export async function faireCiel(rendu, sys, taille, souffle) {
   const rt = await cuire(rendu, CIEL, { ca: u(C(sys.ciel.a)), cb: u(C(sys.ciel.b)), cc: u(C(sys.ciel.c)), graine: u(sys.ciel.graine) }, taille, souffle);
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { t: u(rt.texture), vie: u(0) },
@@ -28,12 +29,12 @@ export function faireSoleil(s) {
 export function faireTrou(s, ciel, vu) { // vu : direction d'où on le regarde, pour pencher le disque
   const R = new THREE.Matrix3().set(.94, .34, 0, -.34, .94, 0, 0, 0, 1); if (vu) { const d = V().crossVectors(V(0, 1, 0), vu).normalize(), h = V().crossVectors(vu, d), n = vu.clone().multiplyScalar(.4).addScaledVector(h, .84).addScaledVector(d, -.36).normalize(), x = V().crossVectors(n, vu).normalize(), z = V().crossVectors(x, n); R.set(x.x, x.y, x.z, n.x, n.y, n.z, z.x, z.y, z.z); }
   const un = { t: u(ciel), temps: u(0), centre: u(V(0, 0, 0)), rs: u(s.r * .5), vie: u(0), R: u(R) };
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: un, transparent: true, depthWrite: false,
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: un, transparent: true, depthWrite: false, defines: leger ? { PAS: 44, FIN: '.2' } : { PAS: 70, FIN: '.13' },
     vertexShader: `uniform vec3 centre; uniform float rs; varying vec3 w; void main(){ vec3 a=normalize(cameraPosition-centre); vec3 x=normalize(cross(vec3(0.,1.,.001),a)),y=cross(a,x); w=centre+(x*position.x+y*position.y)*rs*34.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     fragmentShader: `precision highp float; varying vec3 w; uniform samplerCube t; uniform vec3 centre; uniform float rs,temps,vie; uniform mat3 R; ${BRUIT}
     void main(){ vec3 o=(cameraPosition-centre)/rs, d=normalize(w-cameraPosition); float bord=length(w-centre)/rs; float saut=max(0.,-dot(o,d)-17.); o+=d*saut; o=R*o; vec3 v=R*d; vec3 c=vec3(0.); float reste=1.; vec3 hv=cross(o,v); float h2=dot(hv,hv); bool pris=false;
-      for(int i=0;i<70;i++){ float r=length(o); if(r<1.){pris=true;break;} if(r>19.&&dot(o,v)>0.)break; float pas=clamp(r*.13,.05,1.6); vec3 a=-1.5*h2*o/pow(r,5.); v+=a*pas; vec3 n=o+v*pas;
-        if(o.y*n.y<0.){ vec3 k=mix(o,n,o.y/(o.y-n.y)); float q=length(k); if(q>2.4&&q<11.){ float an=atan(k.z,k.x); float tour=temps*3./pow(q,1.5); vec3 z=vec3(cos(an-tour)*q,q*1.5,sin(an-tour)*q); float f=.35+1.1*crete(z*vec3(.45,2.4,.45),5); float bd=lisse(2.4,3.3,q)*lisse(11.,5.,q); float dop=1.+.75*dot(normalize(vec3(-k.z,0.,k.x)),-normalize(v)); vec3 te=mix(vec3(1.,.28,.08),vec3(1.,.9,.75),lisse(7.5,2.6,q)); float al=clamp(bd*f*1.1,0.,1.); c+=reste*te*f*f*bd*.62*dop*dop; reste*=1.-al*.8; } }
+      for(int i=0;i<PAS;i++){ float r=length(o); if(r<1.){pris=true;break;} if(r>19.&&dot(o,v)>0.)break; float pas=clamp(r*FIN,.05,1.6); vec3 a=-1.5*h2*o/pow(r,5.); v+=a*pas; vec3 n=o+v*pas;
+        if(o.y*n.y<0.){ vec3 k=mix(o,n,o.y/(o.y-n.y)); float q=length(k); if(q>2.4&&q<11.){ float an=atan(k.z,k.x); float tour=temps*3./pow(q,1.5); vec3 z=vec3(cos(an-tour)*q,q*1.5,sin(an-tour)*q); float f=.35+1.1*crete(z*vec3(.45,2.4,.45),${leger ? 3 : 5}); float bd=lisse(2.4,3.3,q)*lisse(11.,5.,q); float dop=1.+.75*dot(normalize(vec3(-k.z,0.,k.x)),-normalize(v)); vec3 te=mix(vec3(1.,.28,.08),vec3(1.,.9,.75),lisse(7.5,2.6,q)); float al=clamp(bd*f*1.1,0.,1.); c+=reste*te*f*f*bd*.62*dop*dop; reste*=1.-al*.8; } }
         o=n; }
       if(!pris){ vec3 s=textureCube(t,normalize(v*R)).rgb; c+=reste*s*s; } float al=lisse(14.5,10.,bord); gl_FragColor=vec4(c,al); }` }));
   m.frustumCulled = false; m.renderOrder = -5; m.userData.un = un; return m;

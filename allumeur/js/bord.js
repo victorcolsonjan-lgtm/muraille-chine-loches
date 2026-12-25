@@ -1,12 +1,13 @@
 // Tableau de bord dessiné : objectif, boussole, radar, coque, armes, cible.
 const cv = document.getElementById('hud'), g = cv.getContext('2d'); let W = 1, H = 1, K = 1;
+const leger = matchMedia('(pointer:coarse)').matches; if (leger) { const t = g.fillText.bind(g); g.fillText = (s, x, y) => { const c = g.fillStyle; g.fillStyle = 'rgba(0,0,0,.7)'; t(s, x + 1, y + 1); g.fillStyle = c; t(s, x, y); }; }
 const GL = '#a9d8ff', RO = '#ff3b30', F = (t, p = 400) => { g.font = `${p} ${t * K}px Saira,system-ui,sans-serif`; };
-export function tailler(w, h, r) { W = w; H = h; K = Math.max(.82, Math.min(1.2, h / 620)); cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); }
+export function tailler(w, h, r) { W = w; H = h; r = leger ? Math.min(r, 1.6) : r; K = Math.max(.82, Math.min(1.2, h / 620)); cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); }
 export const vider = () => g.clearRect(0, 0, W, H);
 const ligne = (...p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
 const FORMES = { corbeau: [[0, -1, .1, -.55, .17, -.2, .3, -.14, 1.05, -.5, .42, .2, .8, .22, .4, .5, .32, .62, .12, .58, 0, .64]], faucon: [[0, -1, .08, -.2, .3, .1, .85, -.4, .7, .25, .3, .5, .12, .6, 0, .55]], titan: [[0, -.8, .2, -.75, .3, -.2, .55, 0, .68, -.5, .8, -.4, .8, .6, .5, .5, .2, .62, 0, .6]] };
 export function dessiner(e) { // e : état rassemblé par jeu.js
-  vider(); g.lineWidth = 1.2 * K; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; const m = Math.max(18, e.marge);
+  vider(); g.lineWidth = 1.2 * K; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = leger ? 0 : 4; const m = Math.max(18, e.marge);
   // objectif
   g.textAlign = 'left'; g.fillStyle = GL; F(12.5, 600); g.fillText('OBJECTIF', m, 28 * K); g.strokeStyle = 'rgba(169,216,255,.4)'; ligne(m, 34 * K, m + 170 * K, 34 * K); g.fillStyle = '#fff'; F(15); g.strokeStyle = GL; g.beginPath(); g.arc(m + 6 * K, 48 * K, 5 * K, 0, 7); g.stroke(); g.fillText(e.objectif, m + 20 * K, 53 * K);
   for (let i = 0; i < 3; i++) { g.save(); g.translate(m + (8 + i * 20) * K, 73 * K); g.rotate(Math.PI / 4); g.fillStyle = '#ffc75a'; g.strokeStyle = 'rgba(255,199,90,.7)'; const s = 9 * K; i < e.etincelles ? g.fillRect(-s / 2, -s / 2, s, s) : g.strokeRect(-s / 2, -s / 2, s, s); g.restore(); }
@@ -41,7 +42,7 @@ export function dessiner(e) { // e : état rassemblé par jeu.js
 }
 
 export function pied(e) { // objectif, santé, viseur, repères ; rien d'autre
-  vider(); g.lineWidth = 1.2 * K; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; const m = e.tactile ? 22 : 26;
+  vider(); g.lineWidth = 1.2 * K; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = leger ? 0 : 4; const m = e.tactile ? 22 : 26;
   if (e.txt) { g.textAlign = 'left'; g.fillStyle = e.urgent ? RO : GL; F(12.5, 600); g.fillText('OBJECTIF', m, 28 * K); g.strokeStyle = 'rgba(169,216,255,.4)'; ligne(m, 34 * K, m + 170 * K, 34 * K); g.fillStyle = '#fff'; F(15, e.urgent ? 600 : 400); g.fillText(e.txt, m, 53 * K); }
   if (e.vie < .995 || e.combat) { const w = Math.min(230 * K, W * .3), x = W / 2 - w / 2, y = H - 26 * K, n = 20; for (let i = 0; i < n; i++) { g.fillStyle = i / n < e.vie ? (e.vie < .35 ? RO : '#dff0ff') : 'rgba(169,216,255,.16)'; g.fillRect(x + i * w / n, y, w / n - 2, 6 * K); } }
   for (const p of e.ennemis) { if (p.derriere) continue; const w = 34 * K; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(p.x - w / 2, p.y, w, 3.5 * K); g.fillStyle = RO; g.fillRect(p.x - w / 2, p.y, w * p.vie, 3.5 * K); if (p.vise) { g.beginPath(); g.moveTo(p.x, p.y - 3 * K); g.lineTo(p.x - 5 * K, p.y - 11 * K); g.lineTo(p.x + 5 * K, p.y - 11 * K); g.fill(); } }

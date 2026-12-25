@@ -1,5 +1,5 @@
-// Tout le son est fabriqué ici : réacteurs, lasers, explosions, sauts, et une musique lente propre à chaque système.
-let A = null, sortie, musique, effets, bruitBuf, moteur, salle, nappe = [], muet = null;
+// Tout le son est fabriqué ici : réacteurs, lasers, explosions, sauts ; la musique et les voix sont des fichiers.
+let A = null, sortie, musique, effets, bruitBuf, moteur, salle, muet = null;
 export const reglage = { musique: .8, effets: .9, voix: 1 };
 export function reveiller() {
   if (!A) {
@@ -8,14 +8,14 @@ export function reveiller() {
     sortie = A.createDynamicsCompressor(); sortie.threshold.value = -14; sortie.ratio.value = 5; const g = A.createGain(); g.gain.value = 1.5; sortie.connect(g).connect(A.destination);
     musique = A.createGain(); effets = A.createGain(); musique.connect(sortie); effets.connect(sortie); volumes();
     bruitBuf = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = bruitBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    salle = A.createConvolver(); const r = A.createBuffer(2, A.sampleRate * 3.5, A.sampleRate); for (let c = 0; c < 2; c++) { const q = r.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 2.6); } salle.buffer = r; const sg = A.createGain(); sg.gain.value = .5; salle.connect(sg).connect(sortie);
+    salle = A.createConvolver(); const r = A.createBuffer(2, A.sampleRate * (matchMedia('(pointer:coarse)').matches ? 1.6 : 3.2), A.sampleRate); for (let c = 0; c < 2; c++) { const q = r.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 2.6); } salle.buffer = r; const sg = A.createGain(); sg.gain.value = .5; salle.connect(sg).connect(sortie);
     const o = A.createOscillator(), o2 = A.createOscillator(), n = A.createBufferSource(), f = A.createBiquadFilter(), fn = A.createBiquadFilter(), gm = A.createGain(), gn = A.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 46; o2.frequency.value = 23.4; n.buffer = bruitBuf; n.loop = true; f.type = 'lowpass'; f.frequency.value = 160; fn.type = 'bandpass'; fn.frequency.value = 420; fn.Q.value = .6; gm.gain.value = 0; gn.gain.value = 0;
     o.connect(f); o2.connect(f); f.connect(gm).connect(effets); n.connect(fn).connect(gn).connect(effets); o.start(); o2.start(); n.start(); moteur = { o, o2, f, fn, gm, gn };
     if (!navigator.audioSession && matchMedia('(pointer:coarse)').matches) { // anciens iPhone en mode silencieux
       const N = 4000, b = new DataView(new ArrayBuffer(44 + N)), t = (q, x) => [...x].forEach((c, i) => b.setUint8(q + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + N, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, N, true); for (let i = 0; i < N; i++) b.setUint8(44 + i, 128);
       muet = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); muet.loop = true; }
   }
-  if (A.state !== 'running') A.resume().catch(() => {}); if (muet && muet.paused) muet.play().catch(() => {});
+  if (A.state !== 'running') A.resume().catch(() => {}); lancerMusique(); if (muet && muet.paused) muet.play().catch(() => {});
 }
 export function volumes() { if (A) { musique.gain.setTargetAtTime(reglage.musique * .55, A.currentTime, .1); effets.gain.setTargetAtTime(reglage.effets, A.currentTime, .05); } }
 export const etat = () => A && A.state;
@@ -48,10 +48,10 @@ const paroles = {}; let enCours = null;
 export const preparer = k => paroles[k] ??= fetch(`voix/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => A.decodeAudioData(b)).catch(() => { delete paroles[k]; return null; });
 export function taire() { if (enCours) { try { enCours.stop(); } catch (e) { /* déjà finie */ } enCours = null; if (A) musique.gain.setTargetAtTime(reglage.musique * .55, A.currentTime, .3); } }
 export async function parler(k) { if (!A) return 0; const b = await preparer(k); if (!b) return 0; taire(); const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = 1.25 * reglage.voix; s.connect(g).connect(sortie); s.start(); enCours = s; musique.gain.setTargetAtTime(reglage.musique * .22, A.currentTime, .2); s.onended = () => { if (enCours === s) taire(); }; return b.duration; }
-// musique : quatre voix lentes, une basse, des notes qui tombent ; en combat, un battement
-let accord = [110, 165, 220, 277], pas = 0, prochain = 0; export let tension = 0; export const tendre = v => { tension = v; };
-export function ambiance(a) { accord = a; if (!A) return; const t = A.currentTime; for (const n of nappe) { n.g.gain.setTargetAtTime(0, t, 1.5); n.o.forEach(o => o.stop(t + 8)); } nappe = a.map((f, i) => { const g = A.createGain(), fl = A.createBiquadFilter(), l = A.createOscillator(), lg = A.createGain(); fl.type = 'lowpass'; fl.frequency.value = 420 + i * 130; l.frequency.value = .05 + i * .023; lg.gain.value = 260; l.connect(lg).connect(fl.frequency); g.gain.value = 0; g.gain.setTargetAtTime(.10 - i * .012, t, 2.5); const o = [-5, 4].map(c => { const q = A.createOscillator(); q.type = 'sawtooth'; q.frequency.value = f; q.detune.value = c; q.connect(fl); q.start(); return q; }); l.start(); fl.connect(g); g.connect(musique); g.connect(salle); return { g, o: [...o, l] }; }); }
-export function battre() { if (!A || A.state !== 'running') return; const t = A.currentTime; if (t < prochain) return; const d = tension > .5 ? .27 : 1.15; prochain = t + d; pas++;
-  const note = (f, type, v, l, fl) => { const o = A.createOscillator(), g = A.createGain(), q = A.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = fl; o.type = type; o.frequency.value = f; env(g, t, .01, v, l); o.connect(q).connect(g); g.connect(musique); g.connect(salle); o.start(t); o.stop(t + l + .1); };
-  if (tension > .5) { note(accord[0] / 2 * ([1, 1, 1.5, 1, 1, 1.189, 1, 1.5][pas % 8]), 'sawtooth', .34, .2, 520); if (pas % 4 === 0) { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + .2); env(g, t, .003, .9, .28); o.connect(g).connect(musique); o.start(t); o.stop(t + .4); } if (pas % 16 === 8) note(accord[pas % 3 + 1], 'triangle', .3, 1.6, 1800); }
-  else if (Math.random() < .6) note(accord[Math.floor(Math.random() * 4)] * (Math.random() < .5 ? 2 : 4), 'triangle', .13, 2.6, 2600); }
+// musique : l'orgue en voyage, « Nuit rouge peur » (Vorakh) quand ça chauffe ; fondu de l'une à l'autre
+let theme = 'orgue'; const pistes = {}; let veille = false; export const tendre = v => { theme = v > .5 ? 'nuit_rouge' : 'orgue'; };
+function piste(n) { if (pistes[n]) return pistes[n]; const e = new Audio(`musique/${n}.mp3`), g = A.createGain(); e.loop = true; e.preload = 'auto'; g.gain.value = 0; A.createMediaElementSource(e).connect(g).connect(musique); e.addEventListener('ended', () => { e.load(); e.play().catch(() => {}); }); return pistes[n] = { e, g, v: -1, fin: 0 }; }
+function lancerMusique() { for (const n of ['orgue', 'nuit_rouge']) { const p = piste(n); if (p.pret) { if (p.v > 0 && p.e.paused) p.e.play().catch(() => {}); continue; } p.e.play().then(() => { p.pret = true; if (n !== theme) p.e.pause(); }).catch(() => {}); } } // un geste du doigt autorise les deux
+export function dormir(v) { veille = v; for (const p of Object.values(pistes)) if (v) p.e.pause(); else if (p.v > 0) p.e.play().catch(() => {}); }
+export const ambiance = () => {};
+export function battre() { if (!A || A.state !== 'running' || veille) return; for (const n in pistes) { const p = pistes[n], v = n === theme ? 1 : 0; if (!p.pret) continue; if (v !== p.v) { p.v = v; p.fin = A.currentTime + 5; p.g.gain.setTargetAtTime(v * (n === 'orgue' ? 1.35 : .8), A.currentTime, v ? .7 : 1.1); if (v && p.e.paused) p.e.play().catch(() => {}); } else if (!v && !p.e.paused && A.currentTime > p.fin) p.e.pause(); } }

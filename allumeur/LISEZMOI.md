@@ -13,3 +13,4 @@ Jeu spatial en 3D (Three.js 0.180, licence MIT dans `lib/LICENSE`). Tout est fab
 - `js/jeu.js` : la partie
 
 Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisit le système, `?intro` rejoue l'ouverture, `?essai` ouvre l'objet `jeu` pour les tests.
+- `outils/orgue.py` : compose `musique/orgue.mp3` (morceau original pour orgue) ; `musique/nuit_rouge.mp3` vient de Vorakh et joue pendant les combats

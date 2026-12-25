@@ -45,7 +45,7 @@ h2{margin:0;font:300 40px/1 "Saira Extra Condensed",Saira,sans-serif;letter-spac
 #pause label{display:flex;justify-content:space-between;align-items:center;gap:20px;width:min(360px,70%);min-height:32px}
 input[type=range]{width:190px;accent-color:var(--glace)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--glace)}
 #touches{margin:4px 20px;font-size:13px;color:#b9cadb;text-align:center}
-#choix{align-items:center;justify-content:center;gap:22px;background:rgba(2,6,12,.72)}
+#choix{align-items:center;justify-content:center;gap:22px;background:rgba(2,6,12,.93)}
 #cartes{display:flex;gap:14px;width:min(760px,90%)}
 #cartes button{flex:1;min-height:112px;padding:14px 12px;border-color:var(--glace);background:rgba(10,20,34,.9)}#cartes b{display:block;font-size:20px;font-weight:600;margin-bottom:6px}#cartes span{font-weight:300}
 #charge{background:#000;align-items:center;justify-content:center;gap:26px;z-index:9}

@@ -1,6 +1,6 @@
 // Doigts, clavier, souris. Chaque doigt garde son rôle ; l'écran reste toujours en paysage.
 export const cmd = { x: 0, y: 0, tir: false, turbo: false, missile: false, voyage: false, esquive: false, passer: false, rx: 0, ry: 0, tactile: matchMedia('(pointer:coarse)').matches };
-export const options = { sens: 1, avion: matchMedia('(pointer:coarse)').matches, miroir: false }; // avion : manche vers le haut = le nez descend;
+export const options = { sens: 1, avion: false, miroir: false, sensChoisi: false }; // avion : manche vers le haut = le nez descend ; sensChoisi : le joueur a répondu à la question
 const $ = i => document.getElementById(i), touches = {}, doigts = new Map(), souris = { x: 0, y: 0, actif: false, tir: false };
 export const debout = () => cmd.tactile && innerHeight > innerWidth;
 export const taille = () => cmd.tactile ? [Math.max(innerWidth, innerHeight), Math.min(innerWidth, innerHeight)] : [innerWidth, innerHeight];
@@ -11,7 +11,7 @@ export function brancher(actif) {
   enJeu = actif;
   const zone = $('manche'), bouton = $('pouce');
   zone.addEventListener('pointerdown', e => { if (manche !== null) return; manche = e.pointerId; zone.setPointerCapture(e.pointerId); const [x, y] = point(e); zone.o = [x, y]; const b = zone.getBoundingClientRect(); const [w, h] = taille(); $('socle').style.left = x + 'px'; $('socle').style.top = y + 'px'; $('socle').classList.add('vif'); });
-  zone.addEventListener('pointermove', e => { if (e.pointerId !== manche) return; const [x, y] = point(e); let dx = x - zone.o[0], dy = y - zone.o[1]; const l = Math.hypot(dx, dy), m = 58; if (l > m) { dx *= m / l; dy *= m / l; } bouton.style.transform = `translate(${dx}px,${dy}px)`; const k = Math.max(0, Math.min(1, (Math.min(l, m) / m - .1) / .9)), c = Math.pow(k, 1.5); cmd.x = l ? dx / Math.min(l, m) * c : 0; cmd.y = l ? -dy / Math.min(l, m) * c : 0; });
+  zone.addEventListener('pointermove', e => { if (e.pointerId !== manche) return; const [x, y] = point(e); let dx = x - zone.o[0], dy = y - zone.o[1]; const l = Math.hypot(dx, dy), m = 52; if (l > m) { const k = 1 - m / l; zone.o[0] += dx * k; zone.o[1] += dy * k; dx *= m / l; dy *= m / l; $('socle').style.left = zone.o[0] + 'px'; $('socle').style.top = zone.o[1] + 'px'; } bouton.style.transform = `translate(${dx}px,${dy}px)`; const k = Math.max(0, Math.min(1, (Math.min(l, m) / m - .06) / .94)), c = Math.pow(k, 1.25); cmd.x = l ? dx / Math.min(l, m) * c : 0; cmd.y = l ? -dy / Math.min(l, m) * c : 0; });
   const lache = e => { if (e.pointerId !== manche) return; manche = null; cmd.x = cmd.y = 0; bouton.style.transform = ''; $('socle').style.left = $('socle').style.top = ''; $('socle').classList.remove('vif'); };
   zone.addEventListener('pointerup', lache); zone.addEventListener('pointercancel', lache);
   // regard : glisser à droite de l'écran, ou depuis le bouton de tir
