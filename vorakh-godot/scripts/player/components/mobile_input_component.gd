@@ -8,8 +8,8 @@ const BASE := { "Agir": Vector2(-90, -230), "Lame": Vector2(-90, -92), "Lourd": 
 	"Place": Vector2(-60, 56), "Aigle": Vector2(-154, 56), "Bas": Vector2(-248, 56), "Réglages": Vector2(-342, 56),
 	"Appât": Vector2(-60, 150), "Fiole": Vector2(-154, 150), "Épée": Vector2(-248, 150), "Dos": Vector2(-342, 150) }
 const SMALL: Array[String] = ["Place", "Aigle", "Bas", "Appât", "Fiole", "Épée", "Dos", "Réglages"]
-const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.45, "vibrations": 0.6, "camera": 1.0 }
-const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0) }
+const DEFAULTS := { "zone_morte": 0.12, "sensibilite": 1.0, "regard": 1.0, "taille": 1.0, "opacite": 0.45, "vibrations": 0.6, "camera": 1.0, "musique": 0.8 }
+const LIMITS := { "zone_morte": Vector2(0.0, 0.4), "sensibilite": Vector2(0.5, 2.0), "regard": Vector2(0.3, 2.5), "taille": Vector2(0.8, 1.4), "opacite": Vector2(0.15, 0.9), "vibrations": Vector2(0.0, 1.0), "camera": Vector2(0.0, 1.0), "musique": Vector2(0.0, 1.0) }
 const RADIUS := 62.0
 const SMALL_RADIUS := 44.0
 

@@ -13,6 +13,7 @@ MobileGraphicsManager="*res://scripts/graphics/mobile_graphics_manager.gd"
 MercenaryManager="*res://scripts/mercenaries/mercenary_manager.gd"
 FortManager="*res://scripts/forts/fort_manager.gd"
 MissionManager="*res://scripts/missions/mission_manager.gd"
+MusicManager="*res://scripts/audio/music_manager.gd"
 
 [display]
 window/size/viewport_width=1280

@@ -962,3 +962,41 @@ func _hache() -> void:
 	check(not sh.axe and c.style() != ACCombatController.AXE, "au calme, l'espadon reprend sa place au dos")
 	p.switch_back()
 	check(sh.axe, "   et la hache revient")
+
+
+# ---------------- musique (à lancer sans --fixed-fps : le son suit l'horloge réelle)
+
+func _heard(seconds: float) -> float:
+	var top := -200.0
+	var end := Time.get_ticks_msec() + int(seconds * 1000)
+	while Time.get_ticks_msec() < end:
+		top = maxf(top, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index(&"Musique"), 0))
+		await get_tree().process_frame
+	return top
+
+
+func _musique() -> void:
+	var m := MusicManager
+	await _heard(3.0)
+	var calm := await _heard(3.0)
+	check(m.voices[m._now].playing and calm > -45.0, "la musique joue en exploration (%.0f dB)" % calm)
+	m._alarm = 5.0
+	await _heard(2.0)
+	var loud := await _heard(2.0)
+	check(m.mood == &"danger" and loud > calm + 3.0, "danger : elle monte (%.0f dB)" % loud)
+	m._alarm = 0.0
+	p.hud.open_settings()
+	await _heard(2.0)
+	check(m.mood == &"paroles" and m._level < -23.0, "menus et paroles : elle s'efface (%.0f dB)" % m._level)
+	p.touch.put("musique", 0.0)
+	await _heard(0.5)
+	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Musique")) < -70.0, "réglage à zéro : silence")
+	p.touch.put("musique", 0.8)
+	p.hud.settings.close()
+	m.voices[m._now].seek(128.0)
+	await _heard(3.0)
+	check(m.loops == 1 and m.voices[0].playing and m.voices[1].playing, "fin du morceau : la reprise passe par-dessus")
+	var least := 99.0
+	for i in 6:
+		least = minf(least, await _heard(0.8))
+	check(least > -50.0 and not m.voices[1 - m._now].playing, "   sans trou (au plus bas %.0f dB), une seule voix ensuite" % least)

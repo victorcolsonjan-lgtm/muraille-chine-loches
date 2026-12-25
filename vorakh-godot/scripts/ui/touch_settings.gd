@@ -2,7 +2,7 @@ class_name TouchSettings
 extends Control
 ## Réglages des commandes : curseurs, déplacement des boutons, retour aux valeurs d'origine. Bouton « Réglages » ou F10.
 
-const NAMES := { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "regard": "Vitesse du regard", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "camera": "Mouvements de caméra" }
+const NAMES := { "zone_morte": "Zone morte du manche", "sensibilite": "Sensibilité du manche", "regard": "Vitesse du regard", "taille": "Taille des boutons", "opacite": "Opacité des boutons", "vibrations": "Vibrations", "camera": "Mouvements de caméra", "musique": "Musique" }
 
 var player: Player
 ## Déplacement des boutons en cours : on les fait glisser à l'écran.
