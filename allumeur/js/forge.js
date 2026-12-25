@@ -1,8 +1,8 @@
 // La forge : tous les vaisseaux sont bâtis ici, plaque par plaque. L'avant est vers -Z.
 import * as THREE from '../lib/three.module.min.js';
-let graine = 7; export const semer = s => { graine = s; }; const al = (a = 1, b = 0) => { graine = (graine * 16807) % 2147483647; return b + (a - b) * (graine / 2147483647); };
+let graine = 7; export const semer = s => { graine = s; }; export const al = (a = 1, b = 0) => { graine = (graine * 16807) % 2147483647; return b + (a - b) * (graine / 2147483647); };
 
-class Coque { // rassemble des centaines de pièces en un seul maillage
+export class Coque { // rassemble des centaines de pièces en un seul maillage
   constructor(pas) { this.p = []; this.n = []; this.t = []; this.c = []; this.pas = pas; this.m = new THREE.Matrix4(); }
   tri(a, b, c, teinte) {
     const e = b.clone().sub(a), f = c.clone().sub(a), n = e.cross(f).normalize(); const A = Math.abs(n.x), B = Math.abs(n.y), D = Math.abs(n.z);
@@ -22,7 +22,7 @@ class Coque { // rassemble des centaines de pièces en un seul maillage
     this.loft(r(fin, finh, z - p / 2, biais), r(1, 1, z + p / 2, 0), teinte);
   }
   tube(x, y, z, r0, r1, p, n = 8, teinte = 1, axe = 'z') {
-    const c = (r, q) => Array.from({ length: n }, (_, i) => { const a = (i + .5) / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axe === 'z' ? [x + u, y + v, z + q] : [x + u, y + q, z + v]; });
+    const c = (r, q) => Array.from({ length: n }, (_, i) => { const a = (i + .5) / n * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r; return axe === 'z' ? [x + u, y + v, z + q] : axe === 'x' ? [x + q, y + u, z + v] : [x + u, y + q, z + v]; });
     this.loft(c(r0, -p / 2), c(r1, p / 2), teinte);
   }
   finir(mat) {
@@ -35,13 +35,13 @@ class Coque { // rassemble des centaines de pièces en un seul maillage
 const toile = n => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const texture = (c, couleur) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (couleur) t.colorSpace = THREE.SRGBColorSpace; return t; };
 // clair : luminosité moyenne des plaques ; fen : couleurs des fenêtres allumées
-function plaques(n, clair, fen) {
+function plaques(n, clair, fen, net) { // net : grands panneaux propres, pour l'intérieur
   const geant = !!fen;
   const [ch, h] = toile(n), [cc, c] = toile(n), [cr, r] = toile(n), [ce, e] = toile(n);
   h.fillStyle = '#808080'; h.fillRect(0, 0, n, n); c.fillStyle = '#6d6f75'; c.fillRect(0, 0, n, n); r.fillStyle = '#6a6a6a'; r.fillRect(0, 0, n, n); e.fillStyle = '#000'; e.fillRect(0, 0, n, n);
   const coupe = (x, y, w, l, k) => {
-    if (k > 0 && (w > n / 7 || l > n / 7 || al() < .55) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
-    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * 62), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
+    if (k > 0 && (w > n / (net ? 2.6 : 7) || l > n / (net ? 2.6 : 7) || al() < (net ? .34 : .55)) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
+    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * (net ? 20 : 62)), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
     h.fillStyle = `rgb(${g},${g},${g})`; h.fillRect(x + E, y + E, w - 2 * E, l - 2 * E); h.fillStyle = '#1c1c1c'; h.fillRect(x, y, w, E); h.fillRect(x, y, E, l);
     c.fillStyle = `rgb(${t},${t + 1},${t + 5})`; c.fillRect(x, y, w, l); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x, y, w, E); c.fillRect(x, y, E, l); c.fillStyle = 'rgba(190,195,205,.16)'; c.fillRect(x + E, y + E, w - E, E);
     r.fillStyle = `rgb(${b},${b},${b})`; r.fillRect(x, y, w, l);
@@ -51,11 +51,16 @@ function plaques(n, clair, fen) {
   };
   coupe(0, 0, n, n, 9);
   for (let i = 0; i < 240; i++) { const x = al() * n, y = al() * n, l = al() * n * .1; c.strokeStyle = `rgba(${al() < .5 ? '210,210,220' : '10,10,12'},${al() * .22})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (al() - .5) * 5); c.stroke(); r.strokeStyle = 'rgba(30,30,30,.4)'; r.beginPath(); r.moveTo(x, y); r.lineTo(x + l, y); r.stroke(); }
-  for (let i = 0; i < 26; i++) { const x = al() * n, y = al() * n, q = n * (.03 + al() * .09), d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(8,8,9,.42)'); d.addColorStop(1, 'rgba(8,8,9,0)'); c.fillStyle = d; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
+  for (let i = 0; i < (net ? 0 : 26); i++) { const x = al() * n, y = al() * n, q = n * (.03 + al() * .09), d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(8,8,9,.42)'); d.addColorStop(1, 'rgba(8,8,9,0)'); c.fillStyle = d; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
   const H = h.getImageData(0, 0, n, n).data, [cn, N] = toile(n), I = N.createImageData(n, n), a = (x, y) => H[(((y + n) % n) * n + (x + n) % n) * 4] / 255;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (a(x - 1, y) - a(x + 1, y)) * 2.2, dy = (a(x, y + 1) - a(x, y - 1)) * 2.2, k = 127.5 / Math.hypot(dx, dy, 1), i = (y * n + x) * 4; I.data[i] = 127.5 + dx * k; I.data[i + 1] = 127.5 + dy * k; I.data[i + 2] = 127.5 + k; I.data[i + 3] = 255; }
   N.putImageData(I, 0, 0);
   return { map: texture(cc, true), roughnessMap: texture(cr), normalMap: texture(cn), ...(geant ? { emissiveMap: texture(ce, true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 5 } : {}) };
+}
+let DEDANS = null;
+export function matieresDedans() { // panneaux de coursive, sol antidérapant, mobilier
+  if (DEDANS) return DEDANS; matieres(); semer(23); const n = 768, N = (m, clair, d) => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, ...m, ...plaques(n, clair, null, true) }); q.normalScale.set(d, d); q.onBeforeCompile = MAT.clair.onBeforeCompile; return q; };
+  return DEDANS = { mur: N({ color: 0xc3cad6, metalness: .22, roughness: 1, envMapIntensity: .7 }, 186, .8), noir: N({ color: 0x867f82, metalness: .4, roughness: 1, envMapIntensity: .8 }, 128, .9), sol: N({ color: 0x70757f, metalness: .55, roughness: .72, envMapIntensity: .8 }, 120, .7), meuble: N({ color: 0x9299a6, metalness: .6, roughness: .7, envMapIntensity: 1 }, 134, .8) };
 }
 let MAT = null;
 export function matieres(petit) {
@@ -166,9 +171,10 @@ export function croiseur(taille, noyaux, g0, ami) {
     m.add(co.finir(ami ? M.bleu : M.geant)); g.add(m); moities.push(m); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = k * L * (.12 + i * .15), q = k < 0 ? l * mix(.76, .5, i / 3) : l * .98; trait(m, [s * q, h * .12, z], [s * q * (k < 0 ? .93 : 1), h * .12, z + L * .07], 1.5, ami ? 0x3aa6ff : 0xff3c18); }
     if (k > 0) for (const [x, y, r] of [[-l * .55, 0, 9], [l * .55, 0, 9], [0, h * .1, 12]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * taille, 20), braise(ami ? 0x3f9cff : 0xff5a22, 4)); d.position.set(x, y, L * .725); const f = flamme(ami ? 0x2f8cff : 0xff4a1a, r * taille * .9, 90 * taille); f.position.copy(d.position); m.add(d, f); }
   }
+  let quais = null; if (ami || noyaux > 5) { const co = new Coque(40), z = L * .05, p = L * .06, x = l * 1.02; quais = [-1, 1].map(s => [s * l * 1.32, -h * .02, z]); for (const s of [-1, 1]) { co.boite(s * x, h * .42, z, l * .6, h * .16, p * 2.3, 1.2); co.boite(s * x, -h * .46, z, l * .6, h * .16, p * 2.3, 1.2); for (const e of [-1, 1]) co.boite(s * x, -h * .02, z + e * p * 1.05, l * .6, h, p * .22, 1.1); const e = new THREE.Mesh(new THREE.PlaneGeometry(p * 1.9, h * .74), braise(ami ? 0x7cc4ff : 0xff6a3a, 2.4)); e.position.set(s * l * 1.12, -h * .02, z); e.rotation.y = s * Math.PI / 2; g.add(e); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(l * .05, h * .03, p * .1), braise(0xffffff, 3)); b.position.set(s * l * 1.33, h * .36, z + (i - 2.5) * p * .32); g.add(b); } } g.add(co.finir(ami ? M.bleu : M.geant)); }
   boites.push([0, 0, -L * .45, l * .55, h * .75, L * .5], [0, h * .3, L * .36, l * 1.1, h * 1.3, L * .38]);
   if (noyaux) for (let i = 0; i < noyaux; i++) { const f = noyaux === 1 ? .5 : i / (noyaux - 1), z = -L * .5 + f * L * 1.05, haut = i % 2 === 0; const av = z < 0, o = noyau(taille); o.position.set(haut ? 0 : (i % 4 === 1 ? 1 : -1) * l * (av ? .75 : 1.1), haut ? h * (av ? 1.0 : z > L * .3 ? 2.4 : z > -L * .06 ? 1.95 : 1.1) : 0, z); moities[av ? 0 : 1].add(o); pts.push(o); }
-  g.userData = { moities, boites, noyaux: pts, rayon: L }; return g;
+  g.userData = { moities, boites, noyaux: pts, rayon: L, quais, demi: l }; return g;
 }
 function noyau(t) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.IcosahedronGeometry(6.5 * t, 1), braise(0xff2a12, 3.2)), b = new THREE.Mesh(new THREE.TorusGeometry(9.5 * t, 1.1 * t, 6, 20), matieres().chasse), c = b.clone(); a.name = 'coeur'; b.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(b.geometry.attributes.position.count * 3).fill(1), 3)); c.rotation.x = Math.PI / 2; g.add(a, b, c); g.userData = { vie: 130, max: 130, r: 13 * t }; return g; }
 

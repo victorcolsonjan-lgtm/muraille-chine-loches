@@ -1,6 +1,6 @@
 // Tout le son est fabriqué ici : réacteurs, lasers, explosions, sauts, et une musique lente propre à chaque système.
 let A = null, sortie, musique, effets, bruitBuf, moteur, salle, nappe = [], muet = null;
-export const reglage = { musique: .8, effets: .9 };
+export const reglage = { musique: .8, effets: .9, voix: 1 };
 export function reveiller() {
   if (!A) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ancien téléphone */ }
@@ -33,6 +33,8 @@ const S = {
   degat: v => { ton('square', 180, 60, .22, .3 * v, { q: 900 }); souffle(1500, 200, .25, .4 * v); },
   verrou: v => { ton('sine', 1180, 1180, .05, .12 * v); ton('sine', 1560, 1560, .07, .12 * v, { retard: .08 }); },
   alarme: v => { ton('square', 440, 430, .16, .1 * v, { q: 1400 }); ton('square', 350, 345, .16, .1 * v, { q: 1400, retard: .2 }); },
+  porte: v => { souffle(500, 2600, .45, .3 * v, { a: .05, type: 'bandpass', echo: .5 }); ton('sawtooth', 70, 46, .4, .2 * v, { q: 500, echo: .3 }); ton('sine', 90, 50, .16, .5 * v, { retard: .36 }); },
+  pas: v => { souffle(900 + Math.random() * 500, 160, .06, .2 * v, { echo: .25 }); ton('sine', 110, 60, .06, .22 * v); },
   clic: v => ton('triangle', 620, 420, .05, .2 * v),
   etincelle: v => [523, 659, 784, 1046, 1318].forEach((f, i) => ton('sine', f, f, 1.5, .18 * v, { retard: i * .09, echo: 1, a: .01 })),
   eclat: v => ton('sine', 1046 * (1 + Math.floor(Math.random() * 3) * .25), 1046, .35, .16 * v, { echo: .7 }),
@@ -41,6 +43,11 @@ const S = {
   soleil: v => { ton('sine', 40, 84, 5, .8 * v, { a: 2, echo: .8 }); souffle(200, 6000, 4, .5 * v, { a: 2.5, echo: 1 }); [261.6, 329.6, 392, 523.2, 659.2, 784].forEach((f, i) => ton('triangle', f, f, 5, .13 * v, { retard: 2.2 + i * .16, echo: 1, a: .3 })); },
 };
 export const jouer = (n, v = 1) => { if (A && A.state === 'running' && v > .02) S[n](Math.min(1.2, v)); };
+// voix : chargées à la demande, gardées en mémoire
+const paroles = {}; let enCours = null;
+export const preparer = k => paroles[k] ??= fetch(`voix/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => A.decodeAudioData(b)).catch(() => { delete paroles[k]; return null; });
+export function taire() { if (enCours) { try { enCours.stop(); } catch (e) { /* déjà finie */ } enCours = null; if (A) musique.gain.setTargetAtTime(reglage.musique * .55, A.currentTime, .3); } }
+export async function parler(k) { if (!A) return 0; const b = await preparer(k); if (!b) return 0; taire(); const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = 1.25 * reglage.voix; s.connect(g).connect(sortie); s.start(); enCours = s; musique.gain.setTargetAtTime(reglage.musique * .22, A.currentTime, .2); s.onended = () => { if (enCours === s) taire(); }; return b.duration; }
 // musique : quatre voix lentes, une basse, des notes qui tombent ; en combat, un battement
 let accord = [110, 165, 220, 277], pas = 0, prochain = 0; export let tension = 0; export const tendre = v => { tension = v; };
 export function ambiance(a) { accord = a; if (!A) return; const t = A.currentTime; for (const n of nappe) { n.g.gain.setTargetAtTime(0, t, 1.5); n.o.forEach(o => o.stop(t + 8)); } nappe = a.map((f, i) => { const g = A.createGain(), fl = A.createBiquadFilter(), l = A.createOscillator(), lg = A.createGain(); fl.type = 'lowpass'; fl.frequency.value = 420 + i * 130; l.frequency.value = .05 + i * .023; lg.gain.value = 260; l.connect(lg).connect(fl.frequency); g.gain.value = 0; g.gain.setTargetAtTime(.10 - i * .012, t, 2.5); const o = [-5, 4].map(c => { const q = A.createOscillator(); q.type = 'sawtooth'; q.frequency.value = f; q.detune.value = c; q.connect(fl); q.start(); return q; }); l.start(); fl.connect(g); g.connect(musique); g.connect(salle); return { g, o: [...o, l] }; }); }
