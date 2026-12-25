@@ -9,6 +9,10 @@ signal parry_succeeded(ghost: Ghost)
 enum State { FREE, STRIKE, GUARD, DODGE, REEL, VAULT, FINISHER, CHARGE, PLUNGE }
 
 ## Enchaînements de chaque posture ; le troisième coup conclut. À deux mains : plus lent, plus large, plus lourd.
+## Distances de danger : poursuivi, repéré, simple approche.
+const DANGER_HUNT := 22.0
+const DANGER_ALERT := 13.0
+const DANGER_NEAR := 7.5
 const ONE := { "lights": [&"taille", &"revers", &"estoc"], "heavy": &"estoc_long", "damage": 1.0, "posture": 1.0, "reach": 2.5, "arc": 0.1, "guard": 1.0, "parry": 0.0 }
 const TWO := { "lights": [&"fauche", &"fauche2", &"fendoir"], "heavy": &"fendoir", "damage": 1.4, "posture": 1.7, "reach": 3.0, "arc": -0.25, "guard": 0.7, "parry": -0.03 }
 const SIGHT := 9.0
@@ -51,6 +55,8 @@ var _guard_age := 9.0
 var _dir := Vector3.ZERO
 var _path: Array[Vector3] = []
 var _scan := 0.0
+var _watch := 0.0
+var _danger := false
 var _safe := 0.0
 
 
@@ -97,6 +103,45 @@ func _pick() -> void:
 ## Un spectre le chasse de près, ou il en a verrouillé un : posture de combat.
 func engaged() -> bool:
 	return _there(target) and (target.hunting() or lock_on.on())
+
+
+## Un danger approche : un ennemi le chasse ou l'a repéré, ou vient sur lui. Accroupi ou caché, il garde l'arme au
+## fourreau tant que personne ne le poursuit ; à cheval, on ne dégaine pas. Vérifié cinq fois par seconde.
+func danger(delta: float) -> bool:
+	_watch -= delta
+	if _watch > 0.0:
+		return _danger
+	_watch = 0.2
+	_danger = player.horse == null and (engaged() or menace() != null)
+	return _danger
+
+
+## L'ennemi qui justifie de dégainer, le plus proche, ou null.
+func menace() -> Ghost:
+	var best: Ghost = null
+	var near := INF
+	# en filature ou dans une foule, sortir l'arme le trahirait : seul un poursuivant l'y oblige
+	var incognito := MissionManager.active != null and MissionManager.active.contains(player.global_position)
+	for g: Ghost in player.get_tree().get_nodes_in_group(&"ghosts"):
+		if not _there(g) or not g.visible or not g.is_physics_processing():
+			continue
+		var to := player.global_position - g.global_position
+		var d := to.length()
+		if absf(to.y) > 3.5 or d >= near:
+			continue
+		var close: bool
+		if g.hunting():
+			close = d < DANGER_HUNT
+		elif player.crouched or player.stash or incognito:
+			close = false # discrétion : lame au fourreau
+		elif g.mind() >= FortManager.Suspicion.CURIEUX:
+			close = d < DANGER_ALERT
+		else: # il ignore Vaelen, mais il arrive droit sur lui
+			close = d < DANGER_NEAR and (d < 3.5 or g.velocity.dot(to) > 0.25 * d)
+		if close:
+			best = g
+			near = d
+	return best
 
 
 ## Encore là, debout, et dans le monde.

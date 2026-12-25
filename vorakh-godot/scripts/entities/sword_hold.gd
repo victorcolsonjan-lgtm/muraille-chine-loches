@@ -27,6 +27,12 @@ var carry := 0.0
 var carry_pose := {} # os -> Quaternion
 ## Pieds verrouillés (gestes sur place).
 var plant := false
+## Geste du fourreau : prise de la main droite (0 à 1), et sa consigne dans l'os qui porte le fourreau.
+var stow := 0.0
+var stow_bone := "haut"
+var stow_pose := Transform3D.IDENTITY
+## Mesure : écart entre la main et le fourreau, en mètres.
+var stow_gap := 0.0
 
 var _w := 0.0
 var _foot := [null, null] # Transform3D monde
@@ -58,13 +64,22 @@ func _process_modification() -> void:
 		var tilt := Quaternion(Vector3.RIGHT, OLD_TILT * armed)
 		s.set_bone_pose_rotation(hand, tilt.slerp(carry_pose["mainD"], carry) if carry_pose.has("mainD") else tilt)
 	_plant_feet(s, dt)
-	_w = move_toward(_w, 1.0 if two_hands and armed > 0.5 else 0.0, dt * 7.0)
+	_w = move_toward(_w, 1.0 if two_hands and armed > 0.5 and stow < 0.02 else 0.0, dt * 7.0)
 	grip_gap = 0.0
 	if _w > 0.001:
 		var h := s.get_bone_global_pose(hand)
 		var grip := h * (BORE + Vector3(0, 0, LEFT_ALONG))
-		_reach(s, grip, h.basis.z.normalized(), _w)
+		_reach(s, "G", grip, h.basis.z.normalized(), Vector3.ZERO, _w)
 		grip_gap = (s.get_bone_global_pose(s.find_bone("mainG")) * BORE).distance_to(grip)
+	if stow > 0.001:
+		var hip := stow_bone == "bassin"
+		var chest := s.find_bone("torse")
+		if hip: # l'épaule droite va chercher la hanche gauche
+			s.set_bone_pose_rotation(chest, s.get_bone_pose_rotation(chest) * Quaternion(Vector3.UP, 0.5 * stow) * Quaternion(Vector3.RIGHT, 0.14 * stow))
+		var goal := s.get_bone_global_pose(s.find_bone(stow_bone)) * stow_pose
+		var at := goal * BORE
+		_reach(s, "D", at, goal.basis.z.normalized(), Vector3(-0.35, -0.5, 0.35) if hip else Vector3(-0.75, 0.6, 0.35), stow, goal.basis.y)
+		stow_gap = (s.get_bone_global_pose(hand) * BORE).distance_to(at)
 
 
 static func _solve(s: Skeleton3D, a: int, b: int, goal: Vector3, l1: float, l2: float, pole: Vector3, way: float, w: float) -> void:
@@ -84,21 +99,24 @@ static func _solve(s: Skeleton3D, a: int, b: int, goal: Vector3, l1: float, l2: 
 	s.set_bone_pose_rotation(b, s.get_bone_pose_rotation(b).slerp(Quaternion(Vector3.RIGHT, flex * way), w))
 
 
-## Main gauche : poing refermé sur la poignée, pouce vers la garde.
-func _reach(s: Skeleton3D, grip: Vector3, blade: Vector3, w: float) -> void:
-	var a := s.find_bone("brasG")
-	var b := s.find_bone("avantG")
-	var c := s.find_bone("mainG")
+## Une main vient saisir une poignée, pouce vers la garde. side : coude (repère du torse), ou zéro pour garder celui du geste.
+## palm : sens de la paume, ou zéro pour suivre l'avant-bras.
+func _reach(s: Skeleton3D, which: String, grip: Vector3, blade: Vector3, side: Vector3, w: float, palm := Vector3.ZERO) -> void:
+	var a := s.find_bone("bras" + which)
+	var b := s.find_bone("avant" + which)
+	var c := s.find_bone("main" + which)
 	var chest := s.get_bone_global_pose(s.get_bone_parent(a)).basis
 	var elbow := s.get_bone_global_pose(b).origin
 	var from := s.get_bone_global_pose(a).origin
 	# le coude reste où le geste l'a mis, sinon bas et dehors
-	var pole := (elbow - from).normalized() * 0.6 + chest * Vector3(0.5, -0.45, 0.0)
+	var pole := (elbow - from).normalized() * 0.6 + chest * Vector3(0.5, -0.45, 0.0) if side == Vector3.ZERO else chest * side
 	var along := (s.get_bone_global_pose(c).origin - elbow).normalized()
 	var hold := Basis.IDENTITY
 	var before := [s.get_bone_pose_rotation(a), s.get_bone_pose_rotation(b), s.get_bone_pose_rotation(c)]
 	for i in 5:
 		var edge := (along - blade * along.dot(blade)).normalized()
+		if palm != Vector3.ZERO:
+			edge = -palm.normalized()
 		hold = Basis((-edge).cross(blade), -edge, blade)
 		_solve(s, a, b, grip - hold * BORE, 0.30, 0.265, pole, -1.0, 1.0)
 		along = (s.get_bone_global_pose(c).origin - s.get_bone_global_pose(b).origin).normalized()

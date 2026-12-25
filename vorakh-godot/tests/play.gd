@@ -25,7 +25,7 @@ func _ready() -> void:
 	MissionManager.save_path = "user://essai_missions_%s.json" % args[0]
 	MissionManager.enabled = args[0].begins_with("m")
 	FortManager.save_path = "user://essai_forts_%s.json" % args[0]
-	FortManager.enabled = not args[0] in ["combat", "epees", "mercenaires", "chute", "cheval", "zones"] or args.has("forts")
+	FortManager.enabled = not args[0] in ["combat", "epees", "mercenaires", "chute", "cheval", "zones", "fourreau"] or args.has("forts")
 	Campaign.new_game()
 	Campaign.game_finished.connect(func(e: StringName) -> void: _ended = e)
 	_mode = args[0]
@@ -61,6 +61,8 @@ func _ready() -> void:
 			await _infiltration()
 		elif args[0] == "epees":
 			await _swords()
+		elif args[0] == "fourreau":
+			await _sheathing()
 		elif args[0] in ["m1", "m1b", "m1c", "m2", "m3", "m3b"]:
 			await call("_" + args[0])
 		elif args[0] == "chute":
@@ -127,6 +129,10 @@ func go(target: Vector3, reach := 0.9) -> bool:
 		var path := NavigationServer3D.map_get_path(map, world.player.global_position, target, true)
 		if path.is_empty() or path[-1].distance_to(target) > 2.6:
 			await wait(60)
+			# raccord entre deux lieux : le tapis de navigation s'arrête, le sol continue ; il finit à pied, tout droit
+			if path.size() > 1 and attempt > 0 and await follow(path, 0.9, 900):
+				var on := (target - path[-1]).slide(Vector3.UP)
+				await follow([path[-1] + on.normalized() * minf(4.0, on.length())], 0.6, 300)
 			continue
 		if await follow(path, reach, 1500):
 			return true
@@ -142,13 +148,21 @@ func reach_anchor(room: InteriorBase, id: StringName) -> bool:
 		if await _reach(anchor):
 			return true
 		if _falls == before and world.player.hp > 0.0:
-			break
+			if _threats() == 0 and attempt > 0:
+				break
+			await _until(func() -> bool: return _threats() == 0 or world.player.locked, 1500) # il finit son combat d'abord
+			if not world.player.locked:
+				continue
 		# tombé en route : il se relève au point de reprise et refait le chemin, comme un joueur
 		await _until(func() -> bool: return not world.player.locked, 400)
 		print("     tombé, repart de ", world.player.global_position.snappedf(0.1))
 		if world.player.global_position.distance_to(Vector3(0, 0, 0)) < 16.0:
 			await travel(ROUTES[StringName(_mode)])
 	return false
+
+
+func _threats() -> int:
+	return get_tree().get_nodes_in_group(&"ghosts").filter(func(g: Ghost) -> bool: return g.hunting() and g.global_position.distance_to(world.player.global_position) < 7.0).size()
 
 
 func _reach(anchor: InteractableAnchor) -> bool:
@@ -645,7 +659,7 @@ func _settle() -> void:
 
 ## Le robot se défend : il frappe les spectres trop proches.
 func _physics_process(_delta: float) -> void:
-	if world == null or world.player == null or _mode in ["combat", "epees", "mercenaires", "chute", "forts", "infiltration", "epees"]:
+	if world == null or world.player == null or _mode in ["combat", "epees", "mercenaires", "chute", "forts", "infiltration", "fourreau"]:
 		return
 	for g: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
 		if g.hunting() and g.global_position.distance_to(world.player.global_position) < 3.0 and absf(g.global_position.y - world.player.global_position.y) < 1.6 and world.player.combat.state == ACCombatController.State.FREE:
@@ -1159,8 +1173,8 @@ func _swords() -> void:
 		await wait(30)
 		k._drawn = 9.0
 		await wait(40)
-		check(k.blade().visible and k._anim.current_animation == ("garde2" if two else "garde1"), "au repos, arme en main : %s" % k._anim.current_animation)
-		check(not (k._sword.visible and k._long.visible), "une seule lame visible")
+		check(k.sheath.ready_to_fight() and k._anim.current_animation == ("garde2" if two else "garde1"), "au repos, arme en main : %s" % k._anim.current_animation)
+		check(k.blade().get_parent() == k.sockets["hand_r"] and (k._long if two else k._sword).get_parent() != k.sockets["hand_r"], "une seule lame en main, l'autre au fourreau")
 		var gap := 0.0
 		var slip := 0.0
 		var seen := {}
@@ -1203,6 +1217,116 @@ func _swords() -> void:
 		p.auto_direction = Vector3.ZERO
 		check(k.hold.carry > 0.9 and gap < 0.03, "arme tenue en course (écart %.1f mm)" % (gap * 1000.0))
 	check(c.switch_stance() and not c.two_hands, "retour à une main")
+
+
+# ---------------- rangement de l'arme
+
+## Rangée au calme, sortie quand un danger approche, rangée après ; pointes au-dessus du sol dans tous les gestes.
+func _sheathing() -> void:
+	var p := world.player
+	var c := p.combat
+	var k := p._knight
+	var hand: Node3D = k.sockets["hand_r"]
+	Campaign.complete_quest(&"q01_cathedral_choir")
+	var g := world.rooms[&"cite_neige"].ghosts[0]
+	for other: Ghost in get_tree().get_nodes_in_group(&"ghosts"):
+		if other != g:
+			other.process_mode = Node.PROCESS_MODE_DISABLED
+			other.set_physics_process(false)
+	var spot := g.global_position
+	for two: bool in [false, true]:
+		var name_ := "espadon (dos)" if two else "épée longue (hanche)"
+		if c.two_hands != two:
+			check(c.switch_stance(), "changement de posture")
+		check(k.sheath.state == SwordSheath.State.HOLSTERED, "%s : changer de posture au calme ne dégaine pas" % name_)
+		# loin de tout
+		g.reset()
+		g.global_position = spot + Vector3(0, 0, 40)
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		_face_off(g, 4.0)
+		p.global_position = spot + Vector3(0, 0.2, 0)
+		p.auto_direction = Vector3(0.3, 0, 0.6)
+		var out := false
+		for i in 90:
+			await get_tree().process_frame
+			out = out or k.blade().get_parent() == hand
+		p.auto_direction = Vector3.ZERO
+		check(not out and k.sheath.state == SwordSheath.State.HOLSTERED, "%s : rangée tant que rien ne menace" % name_)
+		check(k._anim.current_animation == "repos" or k._anim.current_animation == "marche", "au calme, posture de repos : %s" % k._anim.current_animation)
+		# un ennemi approche, sans l'avoir vu ; Vaelen accroupi d'abord
+		p.global_position = spot + Vector3(0, 0.2, 0)
+		p.velocity = Vector3.ZERO
+		p.crouched = true
+		g.process_mode = Node.PROCESS_MODE_INHERIT
+		g.set_physics_process(true)
+		g.global_position = p.global_position + Vector3(0, 0, 5.0)
+		g.velocity = Vector3(0, 0, -1.5)
+		check(c.menace() == null, "accroupi, l'arme reste au fourreau")
+		p.crouched = false
+		g.velocity = Vector3(0, 0, 1.5)
+		check(c.menace() == null, "il s'éloigne : pas de danger")
+		g.velocity = Vector3(0, 0, -1.5)
+		check(c.menace() == g, "il approche à 5 m : danger")
+		g.global_position = p.global_position + Vector3(0, 0, 30.0)
+		check(c.menace() == null, "à 30 m, pas encore")
+		g.global_position = p.global_position + Vector3(0, 0, 9.0)
+		g._enter(Ghost.Mood.ALERT)
+		var frames := 0
+		var gap := 0.0
+		var clock := 0.0
+		while not k.sheath.state == SwordSheath.State.EQUIPPED and frames < 200:
+			await get_tree().process_frame
+			clock += get_process_delta_time()
+			frames += 1
+			if k.sheath.state == SwordSheath.State.DRAW and k.hold.stow > 0.995:
+				gap = maxf(gap, k.hold.stow_gap)
+		check(k.sheath.state == SwordSheath.State.EQUIPPED and k.blade().get_parent() == hand, "%s : dégainée en %.2f s quand il est repéré" % [name_, clock])
+		check(gap < 0.03, "la main est sur la poignée (%.0f mm)" % (gap * 1000.0))
+		check(clock < 1.3, "assez vite (%.2f s)" % clock)
+		# plus de danger : elle rentre
+		g.reset()
+		g.global_position = p.global_position + Vector3(0, 0, 60)
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		g.set_physics_process(false)
+		clock = 0.0
+		gap = 0.0
+		while k.sheath.state != SwordSheath.State.HOLSTERED and clock < 9.0:
+			await get_tree().process_frame
+			clock += get_process_delta_time()
+			if k.sheath.state == SwordSheath.State.SHEATHE and k.sheath._t > 0.5 and k.sheath._t < 0.76:
+				gap = maxf(gap, k.hold.stow_gap)
+		check(k.sheath.state == SwordSheath.State.HOLSTERED and k.blade().get_parent() != hand, "%s : rangée %.1f s après" % [name_, clock])
+		check(gap < 0.03, "la lame entre dans l'axe du fourreau (%.0f mm)" % (gap * 1000.0))
+		await wait(20)
+		check(k.blade().transform.is_equal_approx(Transform3D.IDENTITY), "verrouillée au fond du fourreau")
+		# un coup donné arme au fourreau : la lame est déjà en main à l'image du coup
+		c.light()
+		await wait(2)
+		check(k.blade().get_parent() == hand, "frappe au fourreau : la lame sort sur-le-champ")
+		await _settle()
+		await _until(func() -> bool: return k.sheath.state == SwordSheath.State.HOLSTERED, 900)
+		check(k.sheath.state == SwordSheath.State.HOLSTERED, "puis elle rentre")
+	# les gestes qui descendent : la pointe se relève au lieu de traverser le sol
+	p.set_process(false)
+	p.set_physics_process(false)
+	for clip: String in ["repos", "marche", "course", "sprint", "atterrit", "vacille", "chute", "roulade", "esq_ar", "garde2"]:
+		k._anim.play(clip, 0.0)
+		k._anim.speed_scale = 1.0
+		await wait(4)
+		var low := INF
+		for i in 45:
+			await get_tree().process_frame
+			low = minf(low, minf(k.sheath.tip_height(0), k.sheath.tip_height(1)))
+			if not k._anim.is_playing():
+				break
+		if clip == "roulade": # le corps lui-même touche terre
+			check(low > -0.3, "roulade : pointe au plus bas %.2f m" % low)
+		else:
+			check(low > -0.02, "%s : pointe la plus basse à %.2f m du sol" % [clip, low])
+	k.low = true
+	k._anim.play("repos", 0.0)
+	await wait(40)
+	check(minf(k.sheath.tip_height(0), k.sheath.tip_height(1)) > 0.0, "accroupi : pointe à %.2f m" % minf(k.sheath.tip_height(0), k.sheath.tip_height(1)))
 
 
 # ---------------- missions vivantes

@@ -655,7 +655,7 @@ func _process(delta: float) -> void:
 		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(_wish.x, _wish.z), 1.0 - exp(-delta * 13.0))
 	elif flat.length() > 0.4 and combat.state == ACCombatController.State.FREE:
 		_knight.rotation.y = lerp_angle(_knight.rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-delta * 10.0))
-	_knight.armed(combat.engaged())
+	_knight.armed(combat.danger(delta))
 	if _air < 0.22:
 		_knight.walk(-flat.length() if back else flat.length())
 	animator.update(hips, delta)

@@ -8,12 +8,28 @@ uniform sampler2D tint : source_color, filter_linear_mipmap;
 uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // laine tissée, cuite dans Blender
 uniform sampler2D weave_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float lift = 0.0;
+uniform vec4 zone_a[2]; // fourreaux : la cape passe dessous (dos) ou en dedans (hanche)
+uniform vec4 zone_b[2];
+uniform float floor_y = -10000.0; // la cape s'étale au sol, elle ne le traverse pas
 void vertex() {
 	float t = UV.y; // 0 aux épaules, 1 aux lambeaux
 	float w = sin(TIME * 2.6 + t * 5.0 + UV.x * 4.0) * 0.05 + sin(TIME * 4.1 + UV.x * 9.0) * 0.02;
 	VERTEX.z -= t * t * lift * 1.1 + w * t * (1.0 + lift);
 	VERTEX.y += t * t * lift * 0.62;
 	VERTEX.x *= 1.0 + t * 0.25;
+	for (int i = 0; i < 2; i++) {
+		vec3 a = zone_a[i].xyz;
+		vec3 d = zone_b[i].xyz - a;
+		bool dos = zone_b[i].w < 0.5;
+		vec2 p = dos ? VERTEX.xy - a.xy : VERTEX.yz - a.yz;
+		vec2 e = dos ? d.xy : d.yz;
+		float k = clamp(dot(p, e) / max(dot(e, e), 0.001), 0.0, 1.0);
+		float near = 1.0 - smoothstep(zone_a[i].w, zone_a[i].w * 2.6, length(p - e * k));
+		if (dos) { VERTEX.z = mix(VERTEX.z, max(VERTEX.z, a.z + d.z * k + 0.034), near); }
+		else { VERTEX.x = mix(VERTEX.x, min(VERTEX.x, a.x + d.x * k - 0.034), near); }
+	}
+	float under = floor_y + 0.02 + 0.015 * sin(UV.x * 40.0) - (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	if (under > 0.0) { VERTEX += transpose(mat3(MODEL_MATRIX)) * vec3(0.0, under, 0.0); }
 }
 void fragment() {
 	vec4 c = texture(tint, UV);
@@ -83,6 +99,8 @@ var hold := SwordHold.new()
 var two_hands := false
 var _long: Node3D
 var _arms := {}
+## Fourreaux : état, sockets et gestes pour sortir ou ranger la lame.
+var sheath := SwordSheath.new()
 
 
 func _init() -> void:
@@ -90,22 +108,15 @@ func _init() -> void:
 	add_child(model)
 	sockets = HumanoidMercenaryBuilder.equip(self, model)
 	_sword = model.find_child("Epee") as Node3D
-	_sword.visible = false # au repos, il la porte au dos
 	_skeleton = model.find_child("Skeleton3D") as Skeleton3D
 	for node in model.find_children("*", "MeshInstance3D"):
 		var mesh := (node as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
 			var source := mesh.surface_get_material(i) as StandardMaterial3D
 			(node as MeshInstance3D).set_surface_override_material(i, _friction_material() if source.resource_name == "friction" else MaterialLibrary.body(source))
-	# l'épée suit la main, lame inclinée vers l'avant du poing
-	var hand: Node3D = sockets["hand_r"]
 	_long = model.find_child("EpeeLongue") as Node3D
 	for blade: Node3D in [_sword, _long]:
-		blade.get_parent().remove_child(blade)
 		blade.owner = null
-		hand.add_child(blade)
-		blade.transform = SwordHold.held()
-		blade.visible = false
 	_anim = model.find_child("AnimationPlayer") as AnimationPlayer
 	for clip in _anim.get_animation_list():
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_NONE if STRIKES.has(StringName(clip)) else Animation.LOOP_LINEAR
@@ -138,20 +149,22 @@ func _init() -> void:
 	cloth.material_override = _cape
 	cloth.custom_aabb = AABB(Vector3(-1.5, -2, -2.5), Vector3(3, 3, 3))
 	back.add_child(cloth)
+	sheath.setup(self)
+	add_child(sheath)
 
 
 static func _cape_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 14
-	var ny := 12
+	var nx := 28
+	var ny := 30
 	for j in ny + 1:
 		for i in nx + 1:
 			var u := float(i) / nx
 			var t := float(j) / ny
 			var a := (u - 0.5) * 2.0 * 1.02
 			st.set_uv(Vector2(u, t))
-			st.add_vertex(Vector3(sin(a) * 0.265, 0.33 - absf(u - 0.5) * 0.06 - t * 1.18, -cos(a) * 0.17 - 0.06 - t * 0.12 - (0.025 if i % 2 else 0.0)))
+			st.add_vertex(Vector3(sin(a) * 0.265, 0.33 - absf(u - 0.5) * 0.06 - t * 1.18, -cos(a) * 0.17 - 0.06 - t * 0.12 - (0.0125 - 0.0125 * cos(i * PI / 2.0))))
 	for j in ny:
 		for i in nx:
 			var k := j * (nx + 1) + i
@@ -164,8 +177,10 @@ static func _cape_mesh() -> ArrayMesh:
 
 ## Change de posture ; l'arme change de main au geste suivant.
 func stance(two: bool) -> void:
+	if two == two_hands:
+		return
 	two_hands = two
-	_drawn = maxf(_drawn, 4.0)
+	sheath.swap()
 
 
 ## Bassin et pieds : le premier passe avant la tenue de l'épée, les seconds après, et les plaques des jambes en dernier.
@@ -205,7 +220,7 @@ func walk(v: float) -> void:
 	var way := signf(v) if v != 0.0 else 1.0
 	v = absf(v)
 	if v < 0.2:
-		var still: StringName = _stance_clip() if (_drawn > 0.0 or _on_guard) and not low else &"repos"
+		var still: StringName = _stance_clip() if (sheath.ready_to_fight() or _on_guard) and not low else &"repos"
 		if _anim.current_animation != still:
 			play(still)
 		_anim.speed_scale = 1.0
@@ -228,8 +243,9 @@ func walk(v: float) -> void:
 
 ## Joue un geste d'arme capté.
 func strike(clip: StringName, speed: float) -> void:
-	if not clip in [&"demitour", &"vacille"] and not (clip in SwordHold.BODY_ONLY or clip == &"roulade") or _drawn > 0.0:
-		_drawn = 5.0
+	if not clip in [&"demitour", &"vacille"] and not (clip in SwordHold.BODY_ONLY or clip == &"roulade"):
+		_drawn = maxf(_drawn, 4.0)
+		sheath.force()
 	_busy = STRIKES[clip]["length"] / speed
 	_anim.speed_scale = 1.0
 	_anim.stop(true)
@@ -262,8 +278,9 @@ func land(force: float) -> void:
 	if force < 0.6:
 		_pending = [[0.0, "", force]]
 		return
+	var had := _drawn if sheath.state != SwordSheath.State.HOLSTERED else 0.0
 	strike(&"atterrit", 1.0)
-	_drawn = 1.6
+	_drawn = maxf(had, 1.4) # le poing se plante avec la lame, puis elle retourne au fourreau
 	_anim.seek(0.05, true)
 	strain = 1.0
 	_skid = 0.32
@@ -306,13 +323,14 @@ func _legs_fx(delta: float) -> void:
 func guard(on: bool) -> void:
 	_on_guard = on
 	if on:
-		_drawn = 5.0
+		_drawn = maxf(_drawn, 4.0)
+		sheath.force()
 
 
-## Épée au poing tant qu'un spectre le chasse.
+## Un danger approche : il dégaine. Plus rien : il range, après un temps.
 func armed(on: bool) -> void:
 	if on:
-		_drawn = maxf(_drawn, 2.0)
+		_drawn = maxf(_drawn, 2.5)
 
 
 func _process(delta: float) -> void:
@@ -325,9 +343,16 @@ func _process(delta: float) -> void:
 
 ## Ce que la main tient, et ce que les pieds font.
 func _hold_sword(delta: float) -> void:
-	var out := _drawn > 0.0
-	_sword.visible = out and two_hands
-	_long.visible = out and not two_hands
+	sheath.ask(_drawn > 0.0, _busy > 0.0 or _on_guard)
+	sheath.riding = _anim.current_animation == &"selle"
+	sheath.rolling = _anim.current_animation == &"roulade"
+	sheath.step(delta)
+	var out := sheath._in_hand
+	if is_inside_tree():
+		var z := sheath.zones()
+		_cape.set_shader_parameter("zone_a", z[0])
+		_cape.set_shader_parameter("zone_b", z[1])
+		_cape.set_shader_parameter("floor_y", global_position.y)
 	var now := StringName(_anim.current_animation)
 	hold.clip = now
 	hold.two_hands = two_hands and now != &"atterrit" and now != &"chute" and now != &"bond" and now != &"selle" and now != &"roulade"
