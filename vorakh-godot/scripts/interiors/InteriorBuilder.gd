@@ -19,6 +19,8 @@ const COLORS := {
 
 const MASONRY := ["stone", "ruin", "dark", "basalt", "warm", "trim", "obsidian"]
 const PLAIN := ["plaster", "cloth", "grass", "moss", "mud", "thatch", "sand", "roof", "slate", "tile", "bone"]
+## Matières modélisées et cuites dans Blender (tools/blender_matieres.py).
+const COVER := { "plaster": "crepi", "thatch": "chaume", "roof": "ardoise", "slate": "ardoise", "tile": "tuile", "cloth": "toile" }
 const FIR_SHADER := "shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 uniform sampler2D leaf : source_color, filter_linear_mipmap_anisotropic;
@@ -303,8 +305,13 @@ func put(kind: String, xf: Transform3D, mat := "stone", color := Color.TRANSPARE
 	var group := "stone"
 	if kind == "fir":
 		group = "sapin"
-	elif mat in ["iron", "gold", "wood", "snow"]:
+	elif mat == "wood":
+		var s := xf.basis.get_scale() # une poutre montre son fil ; une porte, un plancher, un tonneau sont en planches
+		group = "planche" if s.x + s.y + s.z - s[s.max_axis_index()] - s[s.min_axis_index()] > 0.5 else "wood"
+	elif mat in ["iron", "gold", "snow"]:
 		group = mat
+	elif COVER.has(mat):
+		group = COVER[mat]
 	elif mat in PLAIN:
 		group = "doux"
 	elif kind == "rock" or mat == "rock":

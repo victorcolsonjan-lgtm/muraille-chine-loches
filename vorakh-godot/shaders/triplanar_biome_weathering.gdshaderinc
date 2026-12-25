@@ -24,38 +24,73 @@ uniform float cracks : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 crack_glow : source_color = vec3(0.0);
 uniform bool anchored = false; // pièce mobile : la matière voyage avec elle
 
+// pose : 0 projetée dans le monde ; 1 rangs horizontaux qui montent la pente (toits, enduit) ; 2 fil le long de la pièce (bois)
+uniform int laying = 0;
+
+varying vec3 rel; // depuis le centre de la pièce, tournée comme elle
+varying vec3 along; // sa plus grande longueur
+varying vec3 broad; // la suivante
+varying float shift;
 varying vec3 at;
 varying vec3 way;
 
 void vertex() {
 	mat3 m = mat3(MODEL_MATRIX);
 	at = anchored ? m * VERTEX : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rel = m * VERTEX;
+	vec3 size = vec3(length(m[0]), length(m[1]), length(m[2]));
+	int big = size.x >= size.y && size.x >= size.z ? 0 : (size.y >= size.z ? 1 : 2);
+	int mid = big == 0 ? (size.y >= size.z ? 1 : 2) : (big == 1 ? (size.x >= size.z ? 0 : 2) : (size.x >= size.y ? 0 : 1));
+	along = m[big] / size[big];
+	broad = m[mid] / size[mid];
+	shift = anchored ? 0.37 : fract(sin(dot(MODEL_MATRIX[3].xyz, vec3(12.99, 78.23, 37.72))) * 437.5);
 	// normale juste même sur une pièce étirée
 	way = normalize(m * (NORMAL / vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]))));
 }
 
 void fragment() {
 	vec3 n = normalize(way);
-	vec3 p = at / metres;
-	vec2 ux = vec2(-p.z * sign(n.x), -p.y);
-	vec2 uy = vec2(p.x, p.z);
-	vec2 uz = vec2(p.x * sign(n.z), -p.y);
-#ifdef LITE
-	vec3 a = abs(n);
-	vec4 s = a.y > max(a.x, a.z) ? texture(surface, uy) : (a.x > a.z ? texture(surface, ux) : texture(surface, uz));
-#else
-	vec3 w = pow(abs(n), vec3(7.0));
-	w /= w.x + w.y + w.z;
-	vec4 s = texture(surface, ux) * w.x + texture(surface, uy) * w.y + texture(surface, uz) * w.z;
-	vec3 tx = texture(relief, ux).xyz * 2.0 - 1.0;
-	vec3 ty = texture(relief, uy).xyz * 2.0 - 1.0;
-	vec3 tz = texture(relief, uz).xyz * 2.0 - 1.0;
-	float power = normal_power * q_normal;
-	n = normalize(n
-		+ (vec3(0.0, 0.0, -sign(n.x)) * tx.x + vec3(0.0, 1.0, 0.0) * tx.y) * w.x * power
-		+ (vec3(1.0, 0.0, 0.0) * ty.x - vec3(0.0, 0.0, 1.0) * ty.y) * w.y * power
-		+ (vec3(sign(n.z), 0.0, 0.0) * tz.x + vec3(0.0, 1.0, 0.0) * tz.y) * w.z * power);
+	vec4 s;
+	if (laying > 0) { // une seule projection, dans le repère de la pièce
+		vec3 up = vec3(0.0, 1.0, 0.0);
+		vec2 off = vec2(shift, 0.0);
+		if (laying == 2) {
+			bool butt = abs(dot(n, normalize(along))) > 0.8; // en bout
+			up = butt ? normalize(broad) : normalize(along);
+			off = vec2(shift, fract(shift * 7.3));
+		} else if (abs(n.y) > 0.995) {
+			up = vec3(0.0, 0.0, 1.0);
+		}
+		vec3 side = normalize(cross(up, n));
+		vec3 rise = cross(n, side);
+		vec2 uv = vec2(dot(rel, side), -dot(rel, rise)) / metres + off;
+		s = texture(surface, uv);
+#ifndef LITE
+		vec2 t = texture(relief, uv).xy * 2.0 - 1.0;
+		n = normalize(n + (side * t.x + rise * t.y) * normal_power * q_normal);
 #endif
+	} else {
+		vec3 p = at / metres;
+		vec2 ux = vec2(-p.z * sign(n.x), -p.y);
+		vec2 uy = vec2(p.x, p.z);
+		vec2 uz = vec2(p.x * sign(n.z), -p.y);
+#ifdef LITE
+		vec3 a = abs(n);
+		s = a.y > max(a.x, a.z) ? texture(surface, uy) : (a.x > a.z ? texture(surface, ux) : texture(surface, uz));
+#else
+		vec3 w = pow(abs(n), vec3(7.0));
+		w /= w.x + w.y + w.z;
+		s = texture(surface, ux) * w.x + texture(surface, uy) * w.y + texture(surface, uz) * w.z;
+		vec3 tx = texture(relief, ux).xyz * 2.0 - 1.0;
+		vec3 ty = texture(relief, uy).xyz * 2.0 - 1.0;
+		vec3 tz = texture(relief, uz).xyz * 2.0 - 1.0;
+		float power = normal_power * q_normal;
+		n = normalize(n
+			+ (vec3(0.0, 0.0, -sign(n.x)) * tx.x + vec3(0.0, 1.0, 0.0) * tx.y) * w.x * power
+			+ (vec3(1.0, 0.0, 0.0) * ty.x - vec3(0.0, 0.0, 1.0) * ty.y) * w.y * power
+			+ (vec3(sign(n.z), 0.0, 0.0) * tz.x + vec3(0.0, 1.0, 0.0) * tz.y) * w.z * power);
+#endif
+	}
 	float h = s.a;
 	// deux échelles de variation : casse la répétition à 5 m et à 23 m
 	vec2 wide = at.xz * 0.043 + at.y * vec2(0.031, 0.043);

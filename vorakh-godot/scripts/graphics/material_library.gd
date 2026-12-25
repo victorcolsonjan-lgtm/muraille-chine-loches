@@ -9,12 +9,19 @@ const MIST: Shader = preload("res://shaders/ground_mist.gdshader")
 const LAVA: Shader = preload("res://shaders/stylized_lava_flow.gdshader")
 
 ## Décors. tex : fichier ; m : mètres par motif ; n : relief ; r : rugosité bosse, creux ; metal ; gain.
+## pose : 1 en rangs qui montent la pente, 2 dans le fil de la pièce, sinon projetée dans le monde.
 const FAMILIES := {
-	"mur": { "tex": "taille", "m": 2.9, "n": 1.2, "r": [0.78, 0.92], "metal": 0.0, "gain": 1.35 },
+	"mur": { "tex": "taille", "m": 3.5, "n": 1.0, "r": [0.78, 0.92], "metal": 0.0, "gain": 2.0 },
 	"stone": { "tex": "pierre", "m": 1.9, "n": 1.0, "r": [0.78, 0.92], "metal": 0.0, "gain": 1.3 },
 	"moellon": { "tex": "moellon", "m": 2.6, "n": 1.25, "r": [0.78, 0.92], "metal": 0.0, "gain": 1.35 },
 	"roche": { "tex": "roche", "m": 4.2, "n": 1.4, "r": [0.82, 0.94], "metal": 0.0, "gain": 1.3 },
-	"wood": { "tex": "bois", "m": 1.5, "n": 1.0, "r": [0.72, 0.9], "metal": 0.0, "gain": 1.35 },
+	"wood": { "tex": "poutre", "m": 1.3, "n": 1.0, "r": [0.72, 0.9], "metal": 0.0, "gain": 1.8, "pose": 2 },
+	"planche": { "tex": "planche", "m": 1.15, "n": 1.0, "r": [0.72, 0.9], "metal": 0.0, "gain": 1.8, "pose": 2 },
+	"crepi": { "tex": "crepi", "m": 2.6, "n": 1.0, "r": [0.84, 0.95], "metal": 0.0, "gain": 1.4, "pose": 1 },
+	"ardoise": { "tex": "ardoise", "m": 1.9, "n": 1.0, "r": [0.5, 0.82], "metal": 0.0, "gain": 1.8, "pose": 1 },
+	"tuile": { "tex": "tuile", "m": 1.5, "n": 1.0, "r": [0.74, 0.9], "metal": 0.0, "gain": 1.8, "pose": 1 },
+	"chaume": { "tex": "chaume", "m": 1.7, "n": 1.0, "r": [0.86, 0.97], "metal": 0.0, "gain": 1.8, "pose": 1 },
+	"toile": { "tex": "toile", "m": 0.4, "n": 0.8, "r": [0.82, 0.95], "metal": 0.0, "gain": 1.6, "pose": 1 },
 	"iron": { "tex": "metal", "m": 1.1, "n": 0.7, "r": [0.32, 0.55], "metal": 0.8, "gain": 1.45 },
 	"gold": { "tex": "metal", "m": 1.1, "n": 0.5, "r": [0.28, 0.5], "metal": 0.85, "gain": 1.4 },
 	"snow": { "tex": "neige", "m": 3.4, "n": 0.55, "r": [0.68, 0.84], "metal": 0.0, "gain": 1.36 },
@@ -39,7 +46,7 @@ const PLACES := {
 const BODY := {
 	"tissu": { "tex": "tissu", "force": 1.0, "r": 0.86 }, "cuir": { "tex": "cuir", "force": 1.0, "r": 0.72 },
 	"chair": { "tex": "peau", "force": 0.7, "r": 0.60, "peau": true }, "peau": { "tex": "peau", "force": 0.9, "r": 0.66, "peau": true },
-	"poil": { "tex": "tissu", "force": 0.3, "r": 0.8 }, "os": { "tex": "os", "force": 0.9, "r": 0.68 }, "bois": { "tex": "os", "force": 1.0, "r": 0.82 },
+	"poil": { "tex": "tissu", "force": 0.3, "r": 0.8 }, "os": { "tex": "os", "force": 0.9, "r": 0.68 }, "bois": { "tex": "poutre", "force": 1.0, "r": 0.82 },
 	"acier": { "tex": "acier", "force": 0.8, "r": 0.5, "metal": 0.75, "usure": true }, "fer": { "tex": "acier", "force": 1.0, "r": 0.55, "metal": 0.7, "usure": true },
 	"maille": { "tex": "maille", "force": 1.2, "r": 0.42, "metal": 0.7 },
 	"laiton": { "tex": "acier", "force": 0.6, "r": 0.4, "metal": 0.8, "usure": true },
@@ -78,12 +85,12 @@ static func decor(family: String, biome: StringName = &"neige", tint := Color.WH
 	var m := ShaderMaterial.new()
 	m.resource_name = "decor_%s_%s" % [family, biome]
 	m.shader = DECOR_LITE if quality() < 2 else DECOR
-	var loose := 0.35 if family in ["wood", "iron", "gold"] else 1.0 # le bois et le métal se salissent moins
+	var loose := 0.35 if family in ["wood", "planche", "iron", "gold", "toile"] else 0.6 if family in ["ardoise", "tuile", "chaume", "crepi"] else 1.0 # le bois et le métal se salissent moins
 	var clean := family == "snow"
 	for q: Array in [
 		["surface", texture(f["tex"])], ["relief", texture(f["tex"] + "_n")], ["masks", texture("masques")],
 		["metres", f["m"]], ["normal_power", f["n"]], ["gain", f["gain"]], ["rough_low", f["r"][0]], ["rough_high", f["r"][1]], ["metal", f["metal"]],
-		["tint", tint], ["anchored", anchored],
+		["tint", tint], ["anchored", anchored], ["laying", f.get("pose", 0)],
 		["top_color", b["haut"]], ["top_amount", 0.0 if clean else b["h"] * (0.6 if family in ["iron", "gold"] else 1.0)],
 		["low_color", b["bas"]], ["low_amount", 0.0 if clean else b["b"] * loose], ["damp", b["humide"]],
 		["cracks", b["fissures"] if family in ["mur", "moellon", "stone", "roche"] else 0.0],
@@ -141,7 +148,7 @@ static func body(source: StandardMaterial3D, clear := 0.95, triplanar := false) 
 		m.metallic = p.get("metal", 0.0)
 		m.normal_enabled = quality() > 0
 		m.normal_texture = texture(p["tex"] + "_n")
-		m.albedo_texture = texture(p["tex"] + "_c")
+		m.albedo_texture = texture(p["tex"] if p["tex"] == "poutre" else p["tex"] + "_c")
 		m.albedo_color = Color(clear, clear, clear) * 1.32
 		m.albedo_color.a = 1.0
 		m.uv1_triplanar = triplanar

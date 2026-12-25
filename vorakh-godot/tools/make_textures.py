@@ -31,7 +31,7 @@ def relief(h, force):
 def ecrire(n, a, mode=None): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype("uint8"), mode).save(D + n + ".webp", quality=94, method=6, exact=True)
 
 
-for n, source, couleur in [("moellon",) * 2 + (.5,), ("roche",) * 2 + (.5,), ("bois",) * 2 + (.2,)]:
+for n, source, couleur in [("moellon",) * 2 + (.5,), ("roche",) * 2 + (.5,)]:
     a = lire(source + ".webp"); l = a @ [.3, .59, .11]
     d = l / np.maximum(flou(l, 90), .02)
     c = a / np.maximum(l, .02)[..., None]; c = 1 + (c / c.mean((0, 1)) - 1) * couleur

@@ -13,6 +13,8 @@ func _ready() -> void:
 	var world: World = (load("res://scenes/World.tscn") as PackedScene).instantiate()
 	add_child(world)
 	await get_tree().process_frame
+	if OS.has_environment("PROFIL"): # 0 à 3
+		MobileGraphicsManager._shift(int(OS.get_environment("PROFIL"))) # sans toucher aux réglages enregistrés
 	world.player.hud.visible = false
 	world.player.set_physics_process(false)
 	world.player.set_process(false)

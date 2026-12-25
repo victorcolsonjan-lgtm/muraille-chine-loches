@@ -5,9 +5,11 @@ extends Node3D
 const CAPE_SHADER := "shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tint : source_color, filter_linear_mipmap;
+uniform sampler2D weave : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // laine tissée, cuite dans Blender
+uniform sampler2D weave_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float lift = 0.0;
 void vertex() {
-	float t = 1.0 - UV.y;
+	float t = UV.y; // 0 aux épaules, 1 aux lambeaux
 	float w = sin(TIME * 2.6 + t * 5.0 + UV.x * 4.0) * 0.05 + sin(TIME * 4.1 + UV.x * 9.0) * 0.02;
 	VERTEX.z -= t * t * lift * 1.1 + w * t * (1.0 + lift);
 	VERTEX.y += t * t * lift * 0.62;
@@ -15,8 +17,12 @@ void vertex() {
 }
 void fragment() {
 	vec4 c = texture(tint, UV);
-	if (c.a < 0.5) { discard; }
-	ALBEDO = c.rgb * 0.75;
+	vec2 fil = UV * vec2(2.0, 3.9);
+	vec3 w = texture(weave, fil).rgb;
+	if (c.a + (w.g - 0.78) * 0.5 < 0.5) { discard; } // le bord s'effiloche fil à fil
+	ALBEDO = c.rgb * w * w * 1.15;
+	NORMAL_MAP = texture(weave_n, fil).xyz;
+	NORMAL_MAP_DEPTH = 0.9;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
@@ -127,6 +133,8 @@ func _init() -> void:
 	shader.code = CAPE_SHADER
 	_cape.shader = shader
 	_cape.set_shader_parameter("tint", preload("res://models/cape_vaelen.webp"))
+	_cape.set_shader_parameter("weave", MaterialLibrary.texture("tissu_c"))
+	_cape.set_shader_parameter("weave_n", MaterialLibrary.texture("tissu_n"))
 	cloth.material_override = _cape
 	cloth.custom_aabb = AABB(Vector3(-1.5, -2, -2.5), Vector3(3, 3, 3))
 	back.add_child(cloth)
@@ -142,7 +150,7 @@ static func _cape_mesh() -> ArrayMesh:
 			var u := float(i) / nx
 			var t := float(j) / ny
 			var a := (u - 0.5) * 2.0 * 1.02
-			st.set_uv(Vector2(u, 1.0 - t))
+			st.set_uv(Vector2(u, t))
 			st.add_vertex(Vector3(sin(a) * 0.265, 0.33 - absf(u - 0.5) * 0.06 - t * 1.18, -cos(a) * 0.17 - 0.06 - t * 0.12 - (0.025 if i % 2 else 0.0)))
 	for j in ny:
 		for i in nx:
@@ -150,6 +158,7 @@ static func _cape_mesh() -> ArrayMesh:
 			for v: int in [k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1]:
 				st.add_index(v)
 	st.generate_normals()
+	st.generate_tangents()
 	return st.commit()
 
 

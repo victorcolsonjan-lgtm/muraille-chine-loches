@@ -12,6 +12,12 @@ static func _piece(b: InteriorBuilder, base: Transform3D, kind: String, c: Vecto
 	b.put(kind, Transform3D(t.basis.scaled_local(size), t.origin), mat)
 
 
+## Garniture : couleur fixe, pour ne pas décaler le tirage au sort du reste du décor.
+static func _trim(b: InteriorBuilder, base: Transform3D, c: Vector3, size: Vector3, turn := 0.0, mat := "iron") -> void:
+	var t := base * Transform3D(Basis(Vector3.BACK, turn), c)
+	b.put("box", Transform3D(t.basis.scaled_local(size), t.origin), mat, (InteriorBuilder.COLORS[mat] as Color).lightened(0.05))
+
+
 static func _window(b: InteriorBuilder, base: Transform3D, c: Vector3, w: float, h: float, turn: float, color: Color, frame := "wood") -> void:
 	var t := base * Transform3D(Basis(Vector3.UP, turn), c)
 	b._glow("box", Transform3D(t.basis.scaled_local(Vector3(w, h, 0.08)), t.origin), color)
@@ -59,6 +65,14 @@ static func house(b: InteriorBuilder, p: Vector3, yaw: float, w: float, d: float
 	# porte
 	_piece(b, t, "box", Vector3(-w * 0.2, 1.05, d / 2 + 0.03), Vector3(1.15, 2.1, 0.14), "wood")
 	_piece(b, t, "box", Vector3(-w * 0.2, 2.2, d / 2 + 0.08), Vector3(1.6, 0.26, 0.3), "wood")
+	for yy: float in [0.45, 1.65]: # pentures forgées, et l'anneau
+		_trim(b, t, Vector3(-w * 0.2 - 0.12, yy, d / 2 + 0.11), Vector3(0.84, 0.085, 0.03))
+		_trim(b, t, Vector3(-w * 0.2 + 0.32, yy, d / 2 + 0.11), Vector3(0.12, 0.12, 0.03), PI / 4)
+	_trim(b, t, Vector3(-w * 0.2 + 0.4, 1.05, d / 2 + 0.12), Vector3(0.13, 0.13, 0.05), PI / 4)
+	for e: float in [-1.0, 1.0]: # volets ouverts
+		_trim(b, t, Vector3(w * 0.24 + e * 0.79, 1.45, d / 2 + 0.05), Vector3(0.52, 1.02, 0.06), 0.0, "wood")
+		for yy: float in [1.15, 1.75]:
+			_trim(b, t, Vector3(w * 0.24 + e * 0.72, yy, d / 2 + 0.09), Vector3(0.38, 0.05, 0.02))
 	for e: float in [-1.0, 1.0]:
 		_piece(b, t, "box", Vector3(-w * 0.2 + e * 0.7, 1.05, d / 2 + 0.07), Vector3(0.2, 2.2, 0.24), "wood")
 	_piece(b, t, "box", Vector3(-w * 0.2, 0.1, d / 2 + 0.55), Vector3(1.8, 0.24, 0.9), "trim")
