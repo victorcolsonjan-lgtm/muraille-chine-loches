@@ -8,7 +8,7 @@ import { SYSTEMES, VAISSEAUX } from './univers.js';
 import { faireCiel, faireSoleil, faireTrou, fairePulsar, fairePlanete, grain, ECART, ECHELLE } from './astres.js';
 import { matieres, vaisseau, chasseur, croiseur, station, rocher } from './forge.js';
 import { Lasers, Feux, poussiere, portail } from './feu.js';
-import { aFront, cmd, vibrer, options, brancher, pied, lire, placer, taille, viseur, debout } from './commandes.js';
+import { aFront, cmd, vibrer, options, brancher, pied, lire, placer, taille, echelle, surveiller, viseur, debout } from './commandes.js';
 import { Tunnel } from './tunnel.js';
 import * as son from './son.js';
 import * as bord from './bord.js';
@@ -45,8 +45,9 @@ jour.castShadow = true; jour.shadow.mapSize.setScalar(petit ? 512 : 1024); Objec
 const comp = new EffectComposer(rendu, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: petit ? 2 : 4 }));
 const passe = new RenderPass(scene, cam), eclat = new UnrealBloomPass(new THREE.Vector2(4, 4), .62, .55, 1.0); comp.addPass(passe); comp.addPass(eclat); comp.addPass(new OutputPass());
 let nettete = +q.get('net') || Math.min(devicePixelRatio || 1, petit ? 1.2 : 1.75), plafond = nettete, LX = 1, LY = 1;
-function retailler() { placer(); [LX, LY] = taille(); cam.aspect = LX / LY; cam.updateProjectionMatrix(); rendu.setPixelRatio(nettete); rendu.setSize(LX, LY, false); comp.setPixelRatio(nettete); comp.setSize(LX, LY); eclat.setSize(LX * nettete * (petit ? .3 : .5), LY * nettete * (petit ? .3 : .5)); bord.tailler(LX, LY, Math.min(2, devicePixelRatio || 1)); }
-addEventListener('resize', retailler); addEventListener('orientationchange', () => setTimeout(retailler, 250));
+const netteteP = () => nettete * echelle(); // l'image garde le même nombre de points quand l'interface rétrécit
+function retailler() { placer(); [LX, LY] = taille(); const nettete = netteteP(); cam.aspect = LX / LY; cam.updateProjectionMatrix(); rendu.setPixelRatio(nettete); rendu.setSize(LX, LY, false); comp.setPixelRatio(nettete); comp.setSize(LX, LY); eclat.setSize(LX * nettete * (petit ? .3 : .5), LY * nettete * (petit ? .3 : .5)); bord.tailler(LX, LY, Math.min(2, devicePixelRatio || 1)); }
+surveiller(() => { const [w, h] = taille(); if (Math.abs(w - LX) > .5 || Math.abs(h - LY) > .5 || placer.d !== debout()) retailler(); placer(); placer.d = debout(); });
 
 // ---- monde
 matieres(petit); const bruit = grain(), lasers = new Lasers(scene), feux = new Feux(scene, petit ? 1050 : 1800), poudre = poussiere(scene, petit ? 260 : 460), pmrem = new THREE.PMREMGenerator(rendu), tunnel = new Tunnel();
