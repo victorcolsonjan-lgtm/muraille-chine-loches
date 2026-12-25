@@ -3,6 +3,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import * as son from './son.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x)), al = (a, b) => a + Math.random() * (b - a);
+import { roule as enBoule } from './allures.js';
 export const ROULADE = .55, VROULE = 8.6;
 // hauteur que l'on peut toucher : debout, accroupi
 export const taille = e => ((e.g && e.g.userData.haute) || (e.boss ? 2.4 : 1.95)) - (e.bas > 0 ? (e.boss ? .75 : .62) : 0);
@@ -15,7 +16,7 @@ export function rouler(I, e, de, A) { // de : d'où vient le danger
 // à appeler à chaque image ; vrai si le geste en cours prend toute la place
 export function reflexes(I, e, dt, menace) {
   e.haut0 ??= e.haut; e.rpause = (e.rpause ?? al(.3, 1.4)) - dt; e.alerte = (e.alerte || 0) - dt; e.bas = Math.max(0, (e.bas || 0) - dt); e.crosseT = (e.crosseT || 0) - dt; e.haut = e.bas > 0 ? e.haut0 * .7 : e.haut0;
-  if (e.roul > 0) { e.roul -= dt; const x = e.p.x, z = e.p.z; I.bouger(e.p, e.rd.x * VROULE * dt, e.rd.z * VROULE * dt, .36); e.v = Math.hypot(e.p.x - x, e.p.z - z) / dt; e.av = 1; e.face = Math.atan2(-e.rd.x, -e.rd.z); if (e.roul <= 0) { e.roul = 0; if (Math.random() < .5) e.bas = al(.3, .8); } return true; }
+  if (e.roul > 0) { e.roul -= dt; const x = e.p.x, z = e.p.z; I.bouger(e.p, e.rd.x * VROULE * dt, e.rd.z * VROULE * dt, .36); e.v = Math.hypot(e.p.x - x, e.p.z - z) / dt; if (enBoule(e.g.userData.al)) { e.av = 1; e.face = Math.atan2(-e.rd.x, -e.rd.z); } else { e.av = 1; e.esqX = e.rd.x * Math.cos(e.face) - e.rd.z * Math.sin(e.face); } if (e.roul <= 0) { e.roul = 0; if (Math.random() < .5) e.bas = al(.3, .8); } return true; }
   if (e.alerte > 0) return false; const A = adresse(I, e); let de = null, fort = 0;
   for (const g of I.grenades || []) if ((g.camp || 0) !== e.camp && g.m.position.distanceTo(e.p) < 5) { de = g.m.position; fort = 1; }
   if (!de) for (const t of I.tirs) { if (t.camp !== undefined ? t.camp === e.camp : !t.ami || e.camp === 0) continue; const x = e.p.x - t.p.x, z = e.p.z - t.p.z, vv = t.v.x * t.v.x + t.v.z * t.v.z || 1, s = (x * t.v.x + z * t.v.z) / vv; if (s < .04 || s > .55 || Math.hypot(x - t.v.x * s, z - t.v.z * s) > .85) continue; de = t.p; fort = t.zone ? .3 : 0; break; }
@@ -48,4 +49,4 @@ export function tactique(I, e, dt, c, d) {
 export function bouclierChef(I, e, dt) {
   if (!e.ecuFait && e.vie < e.max * .55) { e.ecuFait = true; e.ecu = 4.5; son.jouer('charge', .8); if (!I.domeChef) { I.domeChef = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, .5, .12), transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); I.scene.add(I.domeChef); } }
   if (!I.domeChef) return; e.ecu = Math.max(0, (e.ecu || 0) - dt); I.domeChef.visible = e.ecu > 0 && e.vie > 0; if (I.domeChef.visible) { I.domeChef.position.set(e.p.x, 1.1, e.p.z); I.domeChef.scale.setScalar(1.6); I.domeChef.material.opacity = e.touche > 0 ? .5 : e.ecu < 1 ? .1 + .1 * Math.sin(e.ecu * 30) : .2; } }
-export const gestes = (e, dt) => { const x = e.p.x - (e.ox ?? e.p.x), z = e.p.z - (e.oz ?? e.p.z); e.ox = e.p.x; e.oz = e.p.z; e.lat = (e.lat || 0) + (borne((x * Math.cos(e.face) - z * Math.sin(e.face)) / Math.max(.001, dt) / 4, -1, 1) - (e.lat || 0)) * Math.min(1, dt * 8); return { roule: e.roul > 0 ? 1 - e.roul / ROULADE : 0, bas: e.bas > 0, frappe: e.frappe > 0 ? e.frappe : 0, cote: e.lat }; };
+export const gestes = (e, dt) => { const x = e.p.x - (e.ox ?? e.p.x), z = e.p.z - (e.oz ?? e.p.z); e.ox = e.p.x; e.oz = e.p.z; e.lat = (e.lat || 0) + (borne((x * Math.cos(e.face) - z * Math.sin(e.face)) / Math.max(.001, dt) / 4, -1, 1) - (e.lat || 0)) * Math.min(1, dt * 8); return { roule: e.roul > 0 ? Math.max(.001, 1 - e.roul / ROULADE) : 0, esqX: e.esqX, touche: e.touche, bas: e.bas > 0, frappe: e.frappe > 0 ? e.frappe : 0, cote: e.lat }; };

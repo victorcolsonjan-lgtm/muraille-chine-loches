@@ -54,3 +54,9 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/tetes.js` : casques (trilampe, cyclope, cornu, acier, scaphandre, insecte, sombre…) et visages humains (`coiffure` : coupes, barbe, cache-œil, masque, implant).
 - `js/equipages.js` : onze équipages ennemis et neuf équipiers ; jamais les mêmes deux fois de suite.
 - `js/campagne/lieux.js`, `plans.js`, `coques.js`, `js/salles.js` : salles, plans variés, coques abordables, styles d'intérieur.
+
+## Démarches, esquives, impacts et galerie
+
+- `js/allures.js` : dix-sept allures (propriété `allure` d'une tenue, dans l'ordre de la planche). Chacune associe une marche, une esquive et une réaction à l'impact, posées par `jouerAllure` après l'animation commune. Les autres équipages héritent de l'allure de leur modèle.
+- `js/galerie.js` : bouton « Personnages » du menu. Socles, caméra posée avec un très léger travelling, cycle marche / esquive / impact ; toucher un personnage l'approche et donne ses trois gestes.
+
