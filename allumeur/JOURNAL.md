@@ -38,3 +38,4 @@
 - Convois et vaisseaux lointains : mêmes vrais jets, plus aucun cône uni.
 - Chantier spatial : caisses jaunes lisses remplacées par des conteneurs à cadre et nervures ; citernes à dômes, cerclages et passerelle.
 - Ouverture : la bande noire est assez haute pour deux lignes de texte.
+- Film de décollage : 68 images calculées, joué quand on touche Histoire ; un toucher le passe. Vérifié sur écran de téléphone simulé.
