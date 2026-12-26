@@ -21,7 +21,11 @@ export function faireSoleil(s) {
     vertexShader: 'varying vec3 p,n,v; void main(){ p=normalize(position); n=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); v=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `precision highp float; varying vec3 p,n,v; uniform float vie,temps; uniform vec3 mort,vif; ${BRUIT}
     void main(){ vec3 q=p*3.2+vec3(0.,temps*.03,0.); float a=fbm(q+fbm(q*2.+temps*.05,4)*1.6,6)+.5, f=crete(q*1.7+temps*.02,5); float m=clamp(dot(n,v),0.,1.);
-      vec3 vieux=mort*(.25+1.5*pow(f,2.5))+vec3(1.,.35,.1)*pow(f,7.)*2.; vec3 neuf=vif*(1.6+1.6*a)+vec3(1.,.9,.7)*pow(f,3.)*1.6; vec3 c=mix(vieux*1.6,neuf*.95,vie); c*=.55+.6*pow(m,.5); gl_FragColor=vec4(c,1.); }` }));
+      vec3 vieux=mort*(.25+1.5*pow(f,2.5))+vec3(1.,.35,.1)*pow(f,7.)*2.; float gr=fbm(p*26.+temps*.12,4)+.5, ta=lisse(.30,.44,fbm(p*2.1+vec3(temps*.004),5)+.5); vec3 prof=vif*vif*vec3(1.,.62,.36); vec3 neuf=mix(prof*.55,vif*1.25,clamp(gr*.75+a*.45-.1,0.,1.))*(.35+.65*ta)+mix(vif,vec3(1.),.4)*pow(f,3.)*1.5; vec3 c=mix(vieux*1.6,neuf*(.62+.75*m)+vif*pow(1.-m,3.)*1.3,vie); c*=mix(.55+.6*pow(m,.5),1.,vie); gl_FragColor=vec4(c,1.); }` }));
+  // la couronne : des filaments qui bougent autour du disque
+  const cour = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...un, r: u(s.r) }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'uniform float r; varying vec2 k; void main(){ k=position.xy*3.4; vec3 o=(modelMatrix*vec4(0.,0.,0.,1.)).xyz,a=normalize(cameraPosition-o),x=normalize(cross(vec3(0.,1.,.001),a)),y=cross(a,x); gl_Position=projectionMatrix*viewMatrix*vec4(o+(x*k.x+y*k.y)*r,1.); }',
+    fragmentShader: `precision highp float; varying vec2 k; uniform float vie,temps; uniform vec3 mort,vif; ${BRUIT} void main(){ float q=length(k); if(q<.9||q>3.4)discard; vec2 d=k/q; float f=crete(vec3(d*2.2,q*.35-temps*.03),4), fin=crete(vec3(d*8.,q*.5-temps*.05),4); float e=q-1.; float a=exp(-e*5.)*.9+exp(-e*1.9)*(.10+.75*f*f+.25*fin*f); a*=lisse(3.4,2.2,q)*lisse(.94,1.0,q); vec3 c=mix(mort*1.4+vec3(.25,.05,0.),mix(vif,vec3(1.),exp(-e*7.)*.6),vie); gl_FragColor=vec4(c*a*(.35+.75*vie),1.); }` })); cour.frustumCulled = false; g.add(cour);
   g.add(boule); g.userData = { un, boule, r: s.r }; return g;
 }
 
@@ -60,7 +64,7 @@ export async function fairePlanete(rendu, p, taille, bruit2, souffle) {
       vec3 dn=tourne(n,temps*.0016); float s0=1.-nuages; nu=lisse(s0-.03,s0+.24,textureCube(tu,dn).r); ombre=lisse(s0-.02,s0+.26,textureCube(tu,normalize(dn+tourne(soleil-n*J,temps*.0016)*.012)).r);
       #endif
       vec3 L=lum*couchant*force; float ap=max(0.,dot(nn,appoint)*.85+.15)*(1.-jour*.7); vec3 AP=vec3(.62,.74,1.)*ap; vec3 r=c*(L*jour*2.5*(1.-ombre*.6)+AP*.8*(1.-ombre*.5)+air*.05+.01);
-      if(mer){ vec3 h=normalize(v+soleil); r+=L*pow(max(0.,dot(nn,h)),130.)*3.5*(1.-nu)*step(0.,J); r+=air*.10*pow(1.-max(0.,dot(n,v)),4.)*jour; }
+      if(mer){ vec3 h=normalize(v+soleil); r+=L*pow(max(0.,dot(nn,h)),220.)*2.*(1.-nu)*step(0.,J); r+=air*.10*pow(1.-max(0.,dot(n,v)),4.)*jour; }
       float nuit=type==0?lisse(.12,-.12,J):type==4?mix(.35,1.,lisse(.3,-.1,J)):1.; vec3 LU=lueur; float el=type==0?1.5:type==1?3.2:2.2;
       if(type==1){ float o=texture2D(grain,q*5.+vec2(temps*.0021,-temps*.0013)).r*texture2D(grain,q*11.-temps*.0017).r; el*=.65+1.5*o; LU=mix(lueur,vec3(1.,.72,.28),clamp(m.a*o*1.6,0.,1.)); }
       if(mer&&bio>0.){ LU=mix(vec3(.02,.55,1.),vec3(.12,1.,.72),texture2D(grain,q*3.+.3).r); nuit=mix(.16,1.,lisse(.35,-.1,J)); el=2.6*(.7+.6*sin(temps*.35+q.x*40.+q.y*23.)*.5+.3); }
