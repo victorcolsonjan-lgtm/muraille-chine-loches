@@ -34,6 +34,17 @@ export const LIGNES2 = {
   zm9a: ['regent', 'Trop tard. Le Dévoreur a déjà choisi sa planète.'],
   im10a: ['regent', 'J\'ai vu trois guerres. Les gens libres finissent toujours par se faire du mal.'], im10b: ['regent', 'Branchés tous ensemble, ils n\'auront plus jamais mal.'], im10c: ['nour', 'Des millions de gens dorment derrière nous, Sacha. Et il n\'y a plus que nous.'],
   rm10a: ['sol', 'Quatre générateurs protègent le Dévoreur. Commence par eux.'], rm10b: ['nour', 'Bouclier à terre ! Tous les vaisseaux, feu !'], rm10c: ['sol', 'Il est immobile. À toi d\'entrer.'], rm10d: ['regent', 'Regarde-moi. J\'étais un bon père, moi aussi. J\'ai branché mon fils le premier.'], rm10e: ['nour', 'Il s\'effondre ! Reviens-nous !'],
+  // ---- le passé des uns et des autres. Ilena, la Reine, volait avec Nour : elle l'a attendue neuf jours. Le Décompte était le fils du Régent.
+  rm1e: ['tarek', 'Escadron Aurore, présent ! J\'ai apporté des sandwichs.'], zm1b: ['alma', 'Grand comme une lune. J\'en rêvais, quand j\'étais branchée. Je croyais que c\'était un cauchemar.'],
+  rm3e: ['nour', 'Cette voix. Non. C\'est impossible.'], zm3b: ['sol', 'Nour, tu trembles.'], zm3c: ['nour', 'Je viens d\'entendre une morte.'],
+  rm4d: ['tarek', 'Je ne vois rien, je n\'entends rien, et j\'ai faim. Tout est normal.'], zm5b: ['alma', 'J\'ai dix ans de retard sur ta vie, Sacha. Tu me raconteras ? Tout ?'],
+  rm6f: ['tarek', 'Trois ponts à pied. Et personne n\'a pensé à me prévenir.'], rm7e: ['tarek', 'Je peux chanter, si tu veux.'], rm7f: ['sol', 'Non.'],
+  zm7b: ['alma', 'Ne l\'écoute pas. Le Régent parle doucement quand il a peur.'],
+  rm8e: ['nour', 'Ilena ? C\'est toi ? J\'ai vu ton vaisseau brûler.'], rm8f: ['reine', 'Oui. Tu l\'as vu brûler, et tu es partie. Je t\'ai attendue neuf jours, Nour.'],
+  zm8b: ['nour', 'Je l\'ai laissée là-bas. Je laisse toujours quelqu\'un.'], rm9f: ['nour', 'Ilena. Tu es venue.'], rm9g: ['reine', 'Pas pour toi. Enfin. Pas que pour toi.'],
+  rm9h: ['vesk', 'Ici Vesk. J\'ai gardé Karn pendant vingt ans. Leur canon de gauche tire toujours en premier.'],
+  rm10f: ['regent', 'Mon fils, tu l\'as déjà rencontré. Il comptait si bien.'], rm10g: ['sacha', 'Le Décompte. C\'était votre fils.'], rm10h: ['tarek', 'Après ça, tu me dois onze repas. Alors tu reviens.'],
+  zm10c: ['alma', 'Elle compte, Sacha. Écoute. Et cette fois, ce n\'est pas moi.'],
   zm10a: ['nour', 'Tout le monde se réveille, Sacha. C\'est fini.'], zm10b: ['sol', 'Non. Regarde bien. Là-bas, une balise vient de s\'allumer.'],
 };
 const v = (...x) => x;
@@ -41,8 +52,8 @@ const v = (...x) => x;
 export const auSol = (txt, voix, taches, canons = [], camps = [1]) => ({ t: 'aborder', quoi: 'sol', txt, voix, ponts: [{ sol: { canons }, camps, taches }] });
 export const TS = { plaine: (n = 7, voix) => ({ t: 'nettoyer', z: 1, n, txt: 'Traverser la plaine', voix }), tranchees: (n = 7) => ({ t: 'prendre', z: 2, n, txt: 'Prendre les tranchées' }), ruines: (n = 7) => ({ t: 'nettoyer', z: 3, n, txt: 'Nettoyer les ruines' }), canon: (z, renfort = 5) => ({ t: 'activer', z, act: 'Piéger le canon', enCours: 'Charge', txt: 'Canons à détruire', s: 5, renfort, boum: true }), tenir: (z, s = 45, n = 5) => ({ t: 'tenir', z, s, n, pause: 12, txt: 'Tenir la position', voix: v('rsf') }), fort: (nom, n = 5) => ({ t: 'chef', z: 4, n, nom, txt: 'Prendre le fort' }) };
 export const MISSIONS = [
-  { id: 'm1', nom: 'Premier contact', camps: [1, 2], allies: { ailiers: 3, capital: 1 }, intro: [['im1a', 'planete'], ['im1b', 'lieu:balise']], fin: [['zm1a', 'vaisseau']], par: 13, obj: [
-    { t: 'aller', ou: 'avantposte', de: 'entree', loin: 1500, txt: 'Rejoindre l\'escadron', voix: v('rm1a') },
+  { id: 'm1', nom: 'Premier contact', camps: [1, 2], allies: { ailiers: 3, capital: 1 }, intro: [['im1a', 'planete'], ['im1b', 'lieu:balise']], fin: [['zm1a', 'vaisseau'], ['zm1b', 'allie']], par: 13, obj: [
+    { t: 'aller', ou: 'avantposte', de: 'entree', loin: 1500, txt: 'Rejoindre l\'escadron', voix: v('rm1a', 'rm1e') },
     { t: 'scanner', ou: 'balise', n: 3, s: 5, txt: 'Lire les balises' },
     { t: 'bataille', ou: 'balise', camps: { 0: 4, 1: 7 }, n: 14, txt: 'Repousser la Flotte Noire', voix: v('rm1b') },
     { t: 'poursuivre', camp: 1, de: 'balise', route: ['avant', 'station', 'entree', 'flotte'], txt: 'Rattraper l\'éclaireur', nom: 'L\'éclaireur' },
@@ -62,9 +73,9 @@ export const MISSIONS = [
       { t: 'nettoyer', z: 2, n: 5, txt: 'Prendre la soute' }, { t: 'activer', z: [4, 6], act: 'Poser la charge', enCours: 'Charge', txt: 'Charges à poser', s: 6 }, { t: 'chef', z: 8, n: 4, nom: 'Le contremaître', txt: 'Prendre la salle de commande' }, { t: 'activer', z: 8, act: 'Pirater', enCours: 'Piratage', txt: 'Voler les plans', s: 14, renfort: 6 }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm2c') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'cible', ou: 'sortie', type: 'transport', camp: 1, n: 4, garde: 7, fuite: true, txt: 'Arrêter les cargos', voix: v('rm2d') },
     { t: 'capital', ou: 'sortie', camp: 1, taille: 1.3, genre: 'canon', txt: 'Détruire le croiseur du chantier', nom: 'Le Marteau', front: { 0: 5, 1: 7 } }] },
-  { id: 'm3', nom: 'La flotte perdue', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im3a', 'lieu:epaves'], ['im3b', 'lieu:coeur']], fin: [['zm3a', 'vaisseau']], par: 17, obj: [
+  { id: 'm3', nom: 'La flotte perdue', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im3a', 'lieu:epaves'], ['im3b', 'lieu:coeur']], fin: [['zm3b', 'vaisseau'], ['zm3c', 'lieu:epaves'], ['zm3a', 'vaisseau']], par: 17, obj: [
     { t: 'scanner', ou: 'epaves', n: 4, s: 6, txt: 'Lire les boîtes noires', voix: v('rm3a') },
-    { t: 'bataille', ou: 'epaves', camps: { 0: 3, 2: 8 }, n: 14, txt: 'Repousser les Vipères', voix: v('rm3b') },
+    { t: 'bataille', ou: 'epaves', camps: { 0: 3, 2: 8 }, n: 14, txt: 'Repousser les Vipères', voix: v('rm3b', 'rm3e') },
     { t: 'escorter', de: 'phare', vers: 'epaves', n: 2, camps: [2], txt: 'Ramener le survivant', voix: v('rm3c') },
     { t: 'cible', ou: 'phare', type: 'tourelle', camp: 2, n: 4, garde: 5, txt: 'Faire taire les pièges' },
     { t: 'capital', ou: 'coeur', camp: 2, taille: 1.2, genre: 'bouclier', abord: true, txt: 'Immobiliser le pilleur', nom: 'Pilleur d\'épaves', voix: v('rm3d'), front: { 0: 4, 2: 6 } },
@@ -72,14 +83,14 @@ export const MISSIONS = [
       { t: 'nettoyer', z: 2, n: 5, txt: 'Prendre la soute' }, { t: 'prendre', z: 6, n: 5, txt: 'Tenir la caserne' }, { t: 'activer', z: 4, act: 'Lire la boîte noire', enCours: 'Lecture', txt: 'Trouver la boîte noire', s: 12, renfort: 5 }, { t: 'chef', z: 8, n: 4, camp: 2, nom: 'Le pilleur', txt: 'Vaincre le pilleur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir' }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'survivre', ou: 'fond', s: 100, camps: [1, 2], txt: 'Tenir jusqu\'au saut' }] },
   { id: 'm4', nom: 'Tempête cosmique', camps: [1, 2], allies: { ailiers: 3 }, intro: [['im4a', 'lieu:oeil'], ['im4b', 'planete']], fin: [['zm4a', 'vaisseau']], par: 14, obj: [
-    { t: 'aller', ou: 'bord', txt: 'Entrer dans la nébuleuse', voix: v('rm4a') },
+    { t: 'aller', ou: 'bord', txt: 'Entrer dans la nébuleuse', voix: v('rm4a', 'rm4d') },
     { t: 'bataille', ou: 'bord', camps: { 0: 4, 1: 7 }, n: 13, txt: 'Ouvrir le passage' },
     { t: 'scanner', ou: 'relais', n: 4, s: 6, txt: 'Allumer les relais', voix: v('rm4b'), garde: 4 },
     { t: 'survivre', ou: 'oeil', s: 90, camps: [2], txt: 'Traverser l\'œil de la tempête' },
     { t: 'cible', ou: 'oeil', type: 'soutien', camp: 1, n: 4, garde: 7, txt: 'Détruire les vaisseaux de soutien' },
     { t: 'poursuivre', camp: 1, de: 'oeil', route: ['relais', 'bord', 'oeil', 'sortie'], txt: 'Abattre le messager', nom: 'Le messager', dur: 1.7, garde: 4, voix: v('rm4c') },
     { t: 'boss', ou: 'sortie', camp: 1, genre: 'jumelles', txt: 'Vaincre les Jumelles', front: { 0: 4, 1: 5 } }] },
-  { id: 'm5', nom: 'Défense planétaire', camps: [1], allies: { ailiers: 3, capital: 1 }, intro: [['im5a', 'planete'], ['im5b', 'allie']], fin: [['zm5a', 'planete']], par: 15, obj: [
+  { id: 'm5', nom: 'Défense planétaire', camps: [1], allies: { ailiers: 3, capital: 1 }, intro: [['im5a', 'planete'], ['im5b', 'allie']], fin: [['zm5a', 'planete'], ['zm5b', 'vaisseau']], par: 15, obj: [
     { t: 'defendre', ou: 'bouclier', quoi: 'generateur', s: 130, camps: [1], txt: 'Protéger le générateur', voix: v('rm5a'), allies: 5 },
     { t: 'cible', ou: 'ligne', type: 'lourd', camp: 1, n: 7, garde: 5, txt: 'Abattre les bombardiers' },
     { t: 'escorter', de: 'ville', vers: 'entree', n: 4, camps: [1], txt: 'Escorter les navettes', voix: v('rm5b') },
@@ -93,34 +104,34 @@ export const MISSIONS = [
     { t: 'cible', ou: 'croiseur', type: 'tourelle', camp: 1, n: 4, garde: 4, txt: 'Détruire les tourelles' },
     { t: 'capital', ou: 'croiseur', camp: 1, taille: 1.9, genre: 'renvoi', abord: true, txt: 'Immobiliser la Couronne', nom: 'La Couronne', voix: v('rm6a'), front: { 0: 5, 1: 6 } },
     { t: 'aborder', txt: 'Se poser dans la Couronne', ponts: [
-      { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 45, n: 4, pause: 12, txt: 'Tenir le hangar', voix: v('rm6b') }, { t: 'nettoyer', z: [2, 4], n: 4, txt: 'Prendre la soute' }, { t: 'chef', z: 8, n: 4, nom: 'L\'officier de pont', txt: 'Atteindre l\'ascenseur' }] },
+      { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 45, n: 4, pause: 12, txt: 'Tenir le hangar', voix: v('rm6b', 'rm6f') }, { t: 'nettoyer', z: [2, 4], n: 4, txt: 'Prendre la soute' }, { t: 'chef', z: 8, n: 4, nom: 'L\'officier de pont', txt: 'Atteindre l\'ascenseur' }] },
       { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Prendre les machines', voix: v('rm6c') }, { t: 'activer', z: [4, 6], act: 'Couper', enCours: 'Coupure', txt: 'Générateurs à couper', s: 8, renfort: 5 }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter à la passerelle' }] },
       { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie', voix: v('rm6d') }, { t: 'prendre', z: 5, n: 7, txt: 'Prendre la salle de garde' }, { t: 'chef', z: 7, n: 3, nom: 'L\'amiral', txt: 'Vaincre l\'amiral' }, { t: 'activer', z: 7, act: 'Prendre les codes', enCours: 'Copie', txt: 'Prendre les codes', s: 9, renfort: 5 }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm6e') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'aller', ou: 'repli', txt: 'S\'éloigner de la Couronne' }] },
-  { id: 'm7', nom: 'Le réacteur', camps: [1, 2], allies: { ailiers: 3 }, intro: [['im7a', 'lieu:station'], ['im7b', 'lieu:cristaux']], fin: [['zm7a', 'planete']], par: 19, obj: [
+  { id: 'm7', nom: 'Le réacteur', camps: [1, 2], allies: { ailiers: 3 }, intro: [['im7a', 'lieu:station'], ['im7b', 'lieu:cristaux']], fin: [['zm7a', 'planete'], ['zm7b', 'vaisseau']], par: 19, obj: [
     { t: 'cible', ou: 'cristaux', type: 'generateur', camp: 1, n: 5, garde: 5, txt: 'Détruire les émetteurs', voix: v('rm7a') },
     { t: 'bataille', ou: 'cristaux', camps: { 0: 4, 1: 6, 2: 5 }, n: 15, txt: 'Nettoyer les cristaux' },
     { t: 'scanner', ou: 'antenne', n: 3, s: 6, txt: 'Pirater les antennes', garde: 4 },
     auSol('Se poser sur Boréale', v('rs7'), [TS.plaine(7), TS.tranchees(7), TS.ruines(7), TS.fort('Le commandant du fort')], [3]),
     { t: 'aborder', quoi: 'station', ou: 'station', txt: 'Se poser sur la station', ponts: [{ carte: 'station', camps: [1, 2], taches: [
-      { t: 'nettoyer', z: 2, n: 5, txt: 'Fouiller la caserne', voix: v('rm7b') }, { t: 'prendre', z: 4, n: 5, camp: 2, txt: 'Prendre l\'entrepôt' }, { t: 'activer', z: 9, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit est', s: 9, renfort: 5, voix: v('rm7c') }, { t: 'nettoyer', z: 6, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'activer', z: 10, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit ouest', s: 9, renfort: 5 }, { t: 'chef', z: 11, n: 4, camp: 1, nom: 'Le gardien du réacteur', txt: 'Atteindre le réacteur' }, { t: 'tenir', z: 11, s: 60, n: 5, pause: 14, txt: 'Tenir le réacteur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm7d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
+      { t: 'nettoyer', z: 2, n: 5, txt: 'Fouiller la caserne', voix: v('rm7b', 'rm7e', 'rm7f') }, { t: 'prendre', z: 4, n: 5, camp: 2, txt: 'Prendre l\'entrepôt' }, { t: 'activer', z: 9, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit est', s: 9, renfort: 5, voix: v('rm7c') }, { t: 'nettoyer', z: 6, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'activer', z: 10, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit ouest', s: 9, renfort: 5 }, { t: 'chef', z: 11, n: 4, camp: 1, nom: 'Le gardien du réacteur', txt: 'Atteindre le réacteur' }, { t: 'tenir', z: 11, s: 60, n: 5, pause: 14, txt: 'Tenir le réacteur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm7d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'boss', ou: 'sortie', camp: 1, genre: 'faucheur', txt: 'Vaincre le Faucheur', front: { 0: 5, 1: 6 } }] },
-  { id: 'm8', nom: 'La flotte fantôme', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im8a', 'lieu:champ'], ['im8b', 'lieu:epave']], fin: [['zm8a', 'vaisseau']], par: 18, obj: [
+  { id: 'm8', nom: 'La flotte fantôme', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im8a', 'lieu:champ'], ['im8b', 'lieu:epave']], fin: [['zm8a', 'vaisseau'], ['zm8b', 'lieu:epave']], par: 18, obj: [
     { t: 'aller', ou: 'champ', txt: 'Entrer dans la Ceinture', voix: v('rm8a') },
     { t: 'bataille', ou: 'champ', camps: { 0: 4, 2: 9 }, n: 16, txt: 'Déjouer l\'embuscade' },
     { t: 'cible', ou: 'epave', type: 'generateur', camp: 2, n: 4, garde: 6, txt: 'Détruire les antennes', voix: v('rm8b') },
     { t: 'boss', ou: 'epave', camp: 2, genre: 'serpent', txt: 'Vaincre la Murène', front: { 0: 4, 2: 5 } },
     { t: 'capital', ou: 'nid', camp: 2, taille: 1.7, genre: 'bouclier', abord: true, txt: 'Immobiliser le nid', nom: 'Le Nid', front: { 0: 5, 2: 7 } },
-    { t: 'aborder', txt: 'Entrer dans le nid', voix: v('rm8c'), ponts: [
+    { t: 'aborder', txt: 'Entrer dans le nid', voix: v('rm8c', 'rm8e'), ponts: [
       { carte: 'quai', camps: [2], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 6], n: 5, txt: 'Avancer dans le nid' }, { t: 'prendre', z: 4, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter' }] },
       { carte: 'passerelle', camps: [2], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 7, txt: 'Vaincre sa garde' }, { t: 'chef', z: 7, n: 3, camp: 2, tenue: 'reine', nom: 'La Reine', txt: 'Vaincre la Reine' }] },
-      { carte: 'quai', depart: 8, calme: true, camps: [1], taches: [{ t: 'chef', z: 2, n: 5, camp: 1, nom: 'Le chasseur du Régent', txt: 'Repousser la Flotte Noire', voix: v('rm8d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
+      { carte: 'quai', depart: 8, calme: true, camps: [1], taches: [{ t: 'chef', z: 2, n: 5, camp: 1, nom: 'Le chasseur du Régent', txt: 'Repousser la Flotte Noire', voix: v('rm8f', 'rm8d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'sortie', camps: { 0: 5, 1: 9 }, n: 16, txt: 'Vaincre avec les Vipères' }] },
   { id: 'm9', nom: 'L\'assaut final', camps: [1], allies: { ailiers: 4, capital: 2 }, intro: [['im9a', 'allie'], ['im9b', 'lieu:forteresse']], fin: [['zm9a', 'planete']], par: 22, obj: [
     { t: 'bataille', ou: 'ligne', camps: { 0: 9, 1: 13 }, n: 26, txt: 'Enfoncer la première ligne', voix: v('rm9a') },
-    { t: 'cible', ou: 'canons', type: 'tourelle', camp: 1, n: 7, garde: 6, txt: 'Faire taire les canons', voix: v('rm9b') },
-    { t: 'capital', ou: 'flanc', camp: 1, taille: 1.3, genre: ['renvoi', 'fuite'], nb: 2, txt: 'Briser le flanc', nom: 'Gardiens de Karn', voix: v('rm9c'), front: { 0: 8, 1: 9 } },
+    { t: 'cible', ou: 'canons', type: 'tourelle', camp: 1, n: 7, garde: 6, txt: 'Faire taire les canons', voix: v('rm9b', 'rm9h') },
+    { t: 'capital', ou: 'flanc', camp: 1, taille: 1.3, genre: ['renvoi', 'fuite'], nb: 2, txt: 'Briser le flanc', nom: 'Gardiens de Karn', voix: v('rm9c', 'rm9f', 'rm9g'), front: { 0: 8, 1: 9 } },
     { t: 'cible', ou: 'forteresse', type: 'generateur', camp: 1, n: 4, garde: 8, txt: 'Détruire le bouclier de Karn' },
     auSol('Se poser sur Karn', v('rs9'), [TS.plaine(9), TS.canon([1, 2], 6), TS.ruines(8), TS.fort('Le gardien des portes', 7), TS.tenir(4, 40, 6)], [1, 2]),
     { t: 'capital', ou: 'forteresse', camp: 1, taille: 1.9, genre: 'canon', abord: true, txt: 'Immobiliser la citadelle', nom: 'La Citadelle', voix: v('rm9d'), front: { 0: 8, 1: 9 } },
@@ -129,17 +140,17 @@ export const MISSIONS = [
       { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 7, txt: 'Traverser la galerie', voix: v('rm9e') }, { t: 'prendre', z: 5, n: 8, txt: 'Prendre la salle de garde' }, { t: 'nettoyer', z: 7, n: 7, txt: 'Prendre la salle du trône' }, { t: 'activer', z: 7, act: 'Ouvrir le ciel', enCours: 'Ouverture', txt: 'Ouvrir la route', s: 14, renfort: 7 }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir' }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'ligne', camps: { 0: 9, 1: 11 }, n: 20, txt: 'Finir la bataille' }] },
-  { id: 'm10', nom: 'Le dernier vaisseau', camps: [1], allies: { ailiers: 4, capital: 2 }, intro: [['im10a', 'soleil'], ['im10b', 'titan'], ['im10c', 'vaisseau']], fin: [['zm10a', 'soleil'], ['zm10b', 'vaisseau']], par: 24, titan: true, obj: [
+  { id: 'm10', nom: 'Le dernier vaisseau', camps: [1], allies: { ailiers: 4, capital: 2 }, intro: [['im10a', 'soleil'], ['im10b', 'titan'], ['im10c', 'vaisseau']], fin: [['zm10a', 'soleil'], ['zm10b', 'vaisseau'], ['zm10c', 'soleil']], par: 24, titan: true, obj: [
     { t: 'bataille', ou: 'ligne', camps: { 0: 9, 1: 12 }, n: 22, txt: 'Atteindre le Dévoreur' },
     { t: 'cible', ou: 'titan', type: 'generateur', camp: 1, n: 4, garde: 8, haut: 420, txt: 'Détruire les générateurs', voix: v('rm10a') },
     { t: 'titan', ou: 'titan', part: .5, txt: 'Bombarder le Dévoreur', nom: 'Le Dévoreur', voix: v('rm10b'), front: { 0: 8, 1: 10 } },
     { t: 'cible', ou: 'flanc', type: 'soutien', camp: 1, n: 5, garde: 8, txt: 'Empêcher les réparations' },
     { t: 'defendre', ou: 'fuite', quoi: 'capital', s: 100, camps: [1], txt: 'Protéger l\'Aurore', allies: 5 },
     { t: 'titan', ou: 'titan', part: 0, txt: 'Bombarder encore', nom: 'Le Dévoreur', front: { 0: 8, 1: 10 } },
-    { t: 'aborder', quoi: 'titan', txt: 'Entrer dans le Dévoreur', voix: v('rm10c'), ponts: [
+    { t: 'aborder', quoi: 'titan', txt: 'Entrer dans le Dévoreur', voix: v('rm10c', 'rm10h'), ponts: [
       { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 4], n: 6, txt: 'Prendre le hangar' }, { t: 'chef', z: 8, n: 5, nom: 'Le garde rouge', txt: 'Atteindre l\'ascenseur' }] },
       { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 8, txt: 'Prendre le cœur' }, { t: 'activer', z: [4, 6], act: 'Surcharger', enCours: 'Surcharge', txt: 'Réacteurs à surcharger', s: 9, renfort: 6 }, { t: 'tenir', z: 8, s: 50, n: 6, pause: 12, txt: 'Attendre l\'ascenseur' }] },
-      { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 7, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 8, txt: 'Vaincre la garde' }, { t: 'chef', z: 7, n: 3, tenue: 'regent', nom: 'Le Régent', txt: 'Vaincre le Régent', duel: v('rm10d') }] },
+      { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 7, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 8, txt: 'Vaincre la garde' }, { t: 'chef', z: 7, n: 3, tenue: 'regent', nom: 'Le Régent', txt: 'Vaincre le Régent', duel: v('rm10d', 'rm10f', 'rm10g') }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm10e') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'aller', ou: 'fuite', txt: 'S\'éloigner du Dévoreur' }] },
 ];

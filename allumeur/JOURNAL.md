@@ -99,3 +99,12 @@
 - `js/cinema.js` : ombres de contact, rayons du soleil, reflets d'objectif, flou de vitesse, couleurs, grain. C'est la première chose coupée si l'appareil peine.
 - `js/meteo.js` : neige, braises, sable, spores, cendre selon la planète ; poussière dans les vaisseaux.
 - Dégâts reçus presque divisés par deux en vol et par deux à pied ; la vie remonte plus tôt et plus vite.
+
+## Passe 16 : de vrais humains, une vraie lumière, une histoire qui se souvient
+- Corps : visages, mains et membres tirés de MakeHuman (données CC0) par `outils/humains.py`, affichés par `js/humain.js`, `js/cheveux.js`, `js/tetes.js`. Tenues, casques et couleurs inchangés. Respiration, appuis, regards, clignement (`vivre` dans `js/personnage.js`).
+- Lumière : ciels photographiés de Poly Haven (CC0), `outils/ciels.py`, `js/lumiere.js`. Intérieurs moins blancs, neige moins éblouissante, rochers de l'espace en vraie pierre.
+- Audit de l'histoire : Tarek disparaissait après l'ouverture ; l'aveu de Nour n'avait pas de suite ; un seul choix ; Alma se taisait une fois sauvée ; la Reine et le Régent n'avaient pas de passé.
+- Liens (`LIENS` dans `js/histoire.js`, `partie.liens`) : trois aveux, trois réponses, gardées en mémoire. Au chapitre 4 : Tarek retient des renforts, la montre réparée par Nour relève une fois, Sol dit comment réveiller Alma. L'épilogue change.
+- Qui est qui : Tarek plaisante quand il a honte, il était l'un des deux cents sauvés par Alma ; Nour donne des ordres pour ne pas s'excuser, elle garde la montre ; Sol fait plus confiance aux machines, elle a soudé le siège d'Alma ; Ilena, la Reine, a attendu Nour neuf jours ; le Décompte était le fils du Régent. Alma parle enfin dans la campagne ; Vesk aussi, s'il a été épargné.
+- 67 répliques enregistrées en plus (Supertonic), relues par Whisper.
+- Vérifié par robot : les quatre visites de l'Aurore, les deux réponses de chaque aveu, les deux fins, début de l'histoire, missions 4 et 8 entières, manette à pied et en vol, 400 gestes au hasard, retour au menu : 0 erreur. Menu affiché après 6,2 Mo. Pas essayé sur un vrai téléphone ni un vrai Mac.
