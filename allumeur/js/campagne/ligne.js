@@ -9,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (v, a, b)
 // ---- quatre silhouettes, deux par camp : on reconnaît le camp à la forme et aux feux
 const oct = (l, h, z, y = 0, k = .55) => [[-l, y - h * .35, z], [-l * k, y - h, z], [l * k, y - h, z], [l, y - h * .35, z], [l, y + h * .3, z], [l * k * .8, y + h, z], [-l * k * .8, y + h, z], [-l, y + h * .3, z]];
 function herisse(c, n, f, z0, z1, e) { for (let i = 0; i < n; i++) { const z = al(z1, z0), [l, h] = f(z), s = al() < .5 ? -1 : 1, x = al(l * .5, -l * .5), t = al(e, e * .3); c.boite(x, s * h * .96, z, al(e * 2, e * .5), t, al(e * 3.4, e * .8), al(1.4, .65)); if (i % 2) c.boite(s * l * .98, al(h * .28, -h * .32), z, t * .8, al(e, e * .3), al(e * 3.6, e), al(1.35, .6)); } }
-let JETS = []; const tuyere = (l, x, y, z, r) => { l.tube(x, y, z + .2, r, r * .92, 2, 14, 1); JETS.push([x, y, z + r * .1, r * .86, r * 7]); };
+let JETS = []; let HC = null; const tuyere = (l, x, y, z, r) => { for (const [k, e, q] of [[1, 0, .1], [.8, .25, .3], [.56, .5, .75], [.32, .75, 1.6]]) l.tube(x, y, z + .2 + e, r * k, r * k * .97, 2, 20, q); for (let i = 0; i < 7; i++) { const a = i * .8976; HC.boite(x + Math.cos(a) * r * .56, y + Math.sin(a) * r * .56, z + 2.2, r * (.07 + .5 * Math.abs(Math.cos(a))), r * (.07 + .5 * Math.abs(Math.sin(a))), .8, .25); } HC.tore(x, y, z + 1.5, r * 1.1, r * .17, 1.2, {}, Math.PI * 2, 26); HC.tore(x, y, z + r * .35, r * 1.22, r * .08, .7, {}, Math.PI * 2, 26); for (let i = 0; i < 8; i++) { const a = i * .7854 + .39; HC.boite(x + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 1.2, z + r * .1, r * .2, r * .2, r * .7, i % 2 ? 1.3 : .75); } JETS.push([x, y, z + r * .1, r * .86, r * 7]); };
 const FORMES = {
   // la Lance : étrave longue et plate, château à l'arrière, tôles claires (croiseur gris de l'image)
   lance(c, l) {
@@ -42,7 +42,7 @@ const FORMES = {
   },
 };
 const CAMP = [{ f: ['lance', 'enclume'], c: 0x4aa4ff, tole: [1.02, 1.1, 1.26], lance: [.35, 1.5, 4.2] }, { f: ['cathedrale', 'leviathan'], c: 0xff4a1c, tole: [1.05, .84, .76], lance: [4.4, .7, .2] }], OR = [4.2, 2.3, .45];
-let MOD = null; const modeles = () => MOD ??= Object.fromEntries(Object.entries(FORMES).map(([k, f]) => { semer(k.length * 577 + 11); JETS = []; const c = new Coque(120), l = new Coque(1), b = f(c, l), M = matieres(); return [k, { g: c.finir(M.geant).geometry, l: l.finir(M.geant).geometry, f: jets(JETS), b, m: k === 'lance' || k === 'enclume' ? M.bleu : M.geant }]; }));
+let MOD = null; const modeles = () => MOD ??= Object.fromEntries(Object.entries(FORMES).map(([k, f]) => { semer(k.length * 577 + 11); JETS = []; const c = HC = new Coque(120), l = new Coque(1), b = f(c, l), M = matieres(); return [k, { g: c.finir(M.geant).geometry, l: l.finir(M.geant).geometry, f: jets(JETS), b, m: k === 'lance' || k === 'enclume' ? M.bleu : M.geant }]; }));
 export const formesLigne = modeles;
 
 export class Ligne {

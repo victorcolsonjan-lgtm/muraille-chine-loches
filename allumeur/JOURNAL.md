@@ -143,3 +143,8 @@
 - Explosions et fumées : plus de coupure nette au ras du sol.
 - Téléphone : grandes salles allégées (+3 % de triangles par rapport à la passe 20, au lieu de +28 %).
 - Testé : mission 5 finie, début de l'histoire et une quête au sol jouées, 0 erreur.
+
+## Passe 23 : boss et réacteurs
+- Boss de vol : plaques de blindage, bords usés, énergie dans les fentes, qui déborde quand ils perdent de la vie.
+- Croiseurs et géants : vraies tuyères au lieu de disques blancs. Rayons du soleil : seules les lumières proches du soleil en envoient.
+- Testé : missions 2, 6 et 7 finies, 0 erreur (les 10 missions sauf 3, 9 et 10 depuis la passe 21).

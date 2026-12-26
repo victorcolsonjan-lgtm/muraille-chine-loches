@@ -1,7 +1,7 @@
 // Les combats qui ne se ressemblent pas. Cinq façons de faire tomber un géant, et quatre vaisseaux boss qui se battent chacun à leur manière.
 // Géants : 'canon' tire quand il charge ; 'survol' passer dans les anneaux pour bombarder ; 'renvoi' tirer sur ses torpilles ; 'bouclier' entrer par la brèche ; 'fuite' le rattraper et casser ses moteurs
 import * as THREE from '../lib/three.module.min.js';
-import { Coque, matieres, braise, flamme, semer, al } from './forge.js';
+import { Coque, matieres, braise, flamme, semer, al, chambre } from './forge.js';
 import { tige } from './tetes.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = () => V(Math.random() - .5, Math.random() - .5, Math.random() - .5), AV = V(0, 0, -1), C = c => new THREE.Color(c), VERT = 0x4affc0;
 const lumi = (c, k = 2, o = 1) => new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(k), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
@@ -11,10 +11,26 @@ export const GEANTS = {
 export const BOSS = { belier: { nom: 'Le Bélier', dit: 'Esquive, puis tire derrière', vie: 1150 }, serpent: { nom: 'La Murène', dit: 'Tire sur la queue', vie: 820 }, jumelles: { nom: 'Les Jumelles', dit: 'Abats les deux vite', vie: 1200 }, faucheur: { nom: 'Le Faucheur', dit: 'Évite ses lames', vie: 1250 } };
 
 // ---- les tôles des boss : sombres, avec une couleur propre à chacun
-const toles = {}, tole = c => toles[c] ??= (() => { const m = matieres().chasse, q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(C(c)).multiplyScalar(2.9); q.metalness = .45; q.roughness = .7; q.side = THREE.DoubleSide; return q; })();
+// Leur peau : de vraies écailles de blindage, des bords usés, et de l'énergie qui coule dans les fentes ; plus le boss souffre, plus elle déborde
+const PEAU = { t: { value: 0 }, mal: { value: 0 } };
+const peau = (q, base, vif) => { const cv = { value: C(vif) }; q.onBeforeCompile = (s, R) => { base.onBeforeCompile?.(s, R); Object.assign(s.uniforms, { tB: PEAU.t, mB: PEAU.mal, cB: cv });
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vB = position;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vB; uniform float tB, mB; uniform vec3 cB; vec3 hB(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+vec3 ecB(vec3 p){ vec3 i=floor(p),f=p-i; float a=9.,b=9.,id=0.; for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){ vec3 g=vec3(x,y,z),h=hB(i+g+40.),r=g+h*.86-f; float d=dot(r,r); if(d<a){ b=a; a=d; id=h.x; } else if(d<b) b=d; } return vec3(sqrt(b)-sqrt(a),id,a); }
+float nB(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hB(i).x,hB(i+vec3(1,0,0)).x,f.x),mix(hB(i+vec3(0,1,0)).x,hB(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(hB(i+vec3(0,0,1)).x,hB(i+vec3(1,0,1)).x,f.x),mix(hB(i+vec3(0,1,1)).x,hB(i+vec3(1,1,1)).x,f.x),f.y),f.z); }
+float feB, prB;`).replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 pB=vB*vec3(.092,.092,.062); prB=1.-smoothstep(.12,.7,length(fwidth(pB))*2.); vec3 eB=ecB(pB+nB(vB*.09)*.6); float gB=nB(vB*.5)*.6+nB(vB*1.7)*.4; float jB=smoothstep(.02,.1,eB.x);
+ diffuseColor.rgb*=.8+.6*eB.y; diffuseColor.rgb*=mix(1.,(.3+.7*jB),prB); diffuseColor.rgb*=.62+.76*gB; diffuseColor.rgb+=diffuseColor.rgb*.8*smoothstep(.08,.12,eB.x)*smoothstep(.24,.13,eB.x)*smoothstep(.4,.55,gB)*prB;
+ { float fl=nB(vB*.13+vec3(0.,0.,-tB*.9)); feB=(1.-smoothstep(.0,.055+.05*mB,eB.x))*smoothstep(.62-.42*mB,.86-.3*mB,fl)*(.75+.25*sin(tB*3.+vB.z*.2)); }`)
+  .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.55+.75*gB)+.25*(1.-jB),.18,1.);')
+  .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { float hh=smoothstep(.0,.2,eB.x)*.8; vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 gr=sign(dt)*(clamp(dFdx(hh),-.12,.12)*r1+clamp(dFdy(hh),-.12,.12)*r2)*.9; normal=normalize(abs(dt)*normal-gr*prB); }`)
+  .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=cB*feB*(1.5+2.5*mB)*mix(.35,1.,prB);'); }; q.customProgramCacheKey = () => 'peauBoss'; };
+const toles = {}, tole = (c, vif) => toles[c] ??= (() => { const m = matieres().chasse, q = m.clone(); peau(q, m, vif); q.color.multiply(C(c)).multiplyScalar(2.9); q.metalness = .45; q.roughness = .7; q.side = THREE.DoubleSide; return q; })();
 const gard = {}; const piece = (k, f) => { const m = gard[k] ??= f(); return m.clone(true); };
-const reacteur = (g, l, x, y, z, r, c) => { l.tube(x, y, z, r * .8, r * .7, r * .3, 18, 1); const f = flamme(c, r * .8, r * 9); f.position.set(x, y, z); g.add(f); };
-const monter = (co, lum, teinte, c, plus) => { const g = new THREE.Group(); if (plus) plus(g, lum); const a = co.finir(tole(teinte)), b = lum.finir(braise(c, 3.4)); a.name = 'coque'; b.name = 'lum'; g.add(a, b); return g; };
+const reacteur = (g, l, x, y, z, r, c) => { const f = flamme(c, r * .8, r * 9), d = new THREE.Mesh(new THREE.CircleGeometry(r * .82, 32), chambre(f.material.uniforms, r * 1.17)); f.position.set(x, y, z); d.position.set(x, y, z + r * .12); g.add(d, f); };
+const monter = (co, lum, teinte, c, plus) => { const g = new THREE.Group(); if (plus) plus(g, lum); const a = co.finir(tole(teinte, c)), b = lum.finir(braise(c, 3.4)); a.name = 'coque'; b.name = 'lum'; g.add(a, b); return g; };
 const corne = (co, p, r, t = 1.3) => co.geo(tige(p.map(q => V(...q)), v => r * (1 - v) + .06, { n: 14, k: 10 }), 0, 0, 0, t);
 const FORMES = {
   belier() { // un mufle blindé, trois cornes, deux réacteurs trop gros pour lui
@@ -122,7 +138,7 @@ export class Duels {
     if (vol) for (const q of b.parts) if (q.vie > 0) { const e = J.p.distanceTo(q.p), r = q.r * .72 + 4; if (e < r) { const n = J.p.clone().sub(q.p).normalize(); J.p.addScaledVector(n, r - e); J.reb.addScaledVector(n, 40); if (b.m !== 'charge' && !(J.esq > 0)) this.mal(.1, .6); } } }
 
   // ---------------------------------------------------------------- chaque image
-  avancer(dt) {
+  avancer(dt) { PEAU.t.value += dt; { const v = this.vieBoss; PEAU.mal.value += ((v ? 1 - v.v : 0) - PEAU.mal.value) * Math.min(1, dt * 3); }
     const X = this.X, J = X.J; this.t += dt; this.cd -= dt; this.geants = this.geants.filter(d => { if (!d.c.vie || d.c.fini) { this.finGeant(d); d.c.duel = null; this.balles.forEach(b => { if (b.d === d) b.t = 99; }); return false; } this.vivreGeant(d, dt); return true; }); for (const b of this.boss) this.vivreBoss(b, dt); this.boss = this.boss.filter(b => !b.fini || !b.parti);
     this.balles = this.balles.filter(b => { b.t += dt; b.m.rotation.x += dt * 3; b.m.rotation.y += dt * 2; if (b.retour) { const n = b.d.N[0], c = n.getWorldPosition(V()), w = c.sub(b.p), l = w.length(); b.v.lerp(w.normalize().multiplyScalar(620), Math.min(1, dt * 5)); b.p.addScaledVector(b.v, dt); X.feux.une(b.p, V(), C(0x40c8ff), 9, .5, 0); if (l < 34 || b.t > 90) { if (b.t < 90 && b.d.c.vie) { X.feux.boum(b.p, 5); X.secouer(1); X.son.jouer('explose', 1); n.userData.clos = false; X.frapper(b.d.c, n, 1); n.userData.clos = true; } b.m.removeFromParent(); return false; } return true; }
       if (X.vol() && !J.mort) { const w = J.p.clone().addScaledVector(J.v, .3).sub(b.p).normalize(); b.v.lerp(w.multiplyScalar(135 + 20 * Math.min(2, b.t * .2)), Math.min(1, dt * 1.5)); if (b.p.distanceTo(J.p) < 15) { if (!(J.esq > 0)) { this.cd = 0; this.mal(.34); } X.feux.boum(b.p, 2.4); X.son.jouer('explosion', 1); b.t = 99; } } b.p.addScaledVector(b.v, dt); if (Math.random() < .5) X.feux.une(b.p, V(), C(0xff7030), 7, .4, 0); if (b.t > 11) { if (b.t < 90) X.feux.boum(b.p, 1.6); b.m.removeFromParent(); return false; } return true; });
