@@ -51,12 +51,12 @@ export function solMouille(base, z, coul) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vMonde; uniform vec4 boite; uniform float haut; uniform vec3 neon;
 float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float br(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
-float flaque(){ vec2 q=vMonde.xz; float n=br(q*.42)*.6+br(q*1.15+7.)*.28+br(q*3.1)*.12; return smoothstep(.42,.62,n); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat eau=flaque(); roughnessFactor=mix(roughnessFactor*.75,.1,eau); diffuseColor.rgb*=mix(1.,.42,eau);')
+float flaque(){ vec2 q=vMonde.xz; float n=br(q*.42)*.6+br(q*1.15+7.)*.28+br(q*3.1)*.12; return smoothstep(.6,.76,n); }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat eau=flaque(); roughnessFactor=mix(roughnessFactor*.75,.1,eau); diffuseColor.rgb*=mix(1.,.6,eau);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),eau*.85));')
       .replace('#include <opaque_fragment>', `{ vec3 W=normalize(vMonde-cameraPosition),R=reflect(W,vec3(0.,1.,0.)); vec2 on=(vec2(br(vMonde.xz*5.),br(vMonde.zx*5.+3.))-.5)*mix(.3,.035,eau); R.xz+=on; float tx=((R.x>0.?boite.y:boite.x)-vMonde.x)/(abs(R.x)<1e-4?(R.x>0.?1e-4:-1e-4):R.x),tz=((R.z>0.?boite.w:boite.z)-vMonde.z)/(abs(R.z)<1e-4?(R.z>0.?1e-4:-1e-4):R.z),t=clamp(min(tx,tz),0.,200.),y=vMonde.y+R.y*t,f=mix(.16,1.,eau)*(.12+.88*pow(1.-max(0.,-W.y),3.)),l=mix(1.2,5.5,eau)/(1.+t*.05);
  float mur=step(y,haut)*(exp(-abs(y-1.15)*l)+.35*exp(-y*l)); float tc=haut/max(R.y,.02); vec3 c=vMonde+R*tc; vec2 mi=vec2(boite.x+boite.y,boite.z+boite.w)*.5; bool lg=(boite.w-boite.z)>=(boite.y-boite.x); float u=lg?c.z-boite.z:c.x-boite.x,w=lg?abs(c.x-mi.x):abs(c.z-mi.y),L=lg?boite.w-boite.z:boite.y-boite.x,pa=L/max(2.,floor(L/4.+.5)); float da=step(haut,y)*exp(-abs(fract(u/pa)-1.*floor(fract(u/pa)+.5))*pa*2.2)*smoothstep(2.3,1.1,w);
- outgoingLight+=min(neon*mur*f*1.15+vec3(.75,.86,1.)*da*f*.9,vec3(3.)); }
+ outgoingLight+=min(mix(neon,vec3(dot(neon,vec3(.33))),.45)*mur*f*.42+vec3(.75,.86,1.)*da*f*.5,vec3(.9)); }
 #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'mouille'; return m;
 }

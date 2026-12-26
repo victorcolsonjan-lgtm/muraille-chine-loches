@@ -66,17 +66,17 @@ function plaques(n, clair, fen, net) { // net : grands panneaux propres, pour l'
   const [ch, h] = toile(n), [cc, c] = toile(n), [cr, r] = toile(n), [ce, e] = toile(n);
   h.fillStyle = '#808080'; h.fillRect(0, 0, n, n); c.fillStyle = '#6d6f75'; c.fillRect(0, 0, n, n); r.fillStyle = '#6a6a6a'; r.fillRect(0, 0, n, n); e.fillStyle = '#000'; e.fillRect(0, 0, n, n);
   const coupe = (x, y, w, l, k) => {
-    if (k > 0 && (w > n / (net ? 2.6 : 7) || l > n / (net ? 2.6 : 7) || al() < (net ? .34 : .55)) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
-    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * (net ? 20 : 62)), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
+    if (k > 0 && (w > n / (net ? 2.6 : 7) || l > n / (net ? 2.6 : 7) || al() < (net ? .13 : .55)) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
+    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * (net ? 9 : 62)), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
     h.fillStyle = `rgb(${g},${g},${g})`; h.fillRect(x + E, y + E, w - 2 * E, l - 2 * E); h.fillStyle = '#1c1c1c'; h.fillRect(x, y, w, E); h.fillRect(x, y, E, l);
     c.fillStyle = `rgb(${t},${t + 1},${t + 5})`; c.fillRect(x, y, w, l); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x, y, w, E); c.fillRect(x, y, E, l); c.fillStyle = 'rgba(190,195,205,.16)'; c.fillRect(x + E, y + E, w - E, E);
     r.fillStyle = `rgb(${b},${b},${b})`; r.fillRect(x, y, w, l);
-    if (al() < .4) { h.fillStyle = '#3c3c3c'; for (let i = 5 * E; i < w - 5 * E; i += 11 * E) { h.fillRect(x + i, y + 4 * E, E * 2, E * 2); h.fillRect(x + i, y + l - 6 * E, E * 2, E * 2); } }
-    if (al() < .22) { h.fillStyle = '#2e2e2e'; for (let i = 6 * E; i < l - 8 * E; i += 6 * E) h.fillRect(x + w * .2, y + i, w * .6, 2 * E); }
+    if (al() < (net ? .16 : .4)) { h.fillStyle = '#3c3c3c'; for (let i = 5 * E; i < w - 5 * E; i += 11 * E) { h.fillRect(x + i, y + 4 * E, E * 2, E * 2); h.fillRect(x + i, y + l - 6 * E, E * 2, E * 2); } }
+    if (al() < (net ? .05 : .22)) { h.fillStyle = '#2e2e2e'; for (let i = 6 * E; i < l - 8 * E; i += 6 * E) h.fillRect(x + w * .2, y + i, w * .6, 2 * E); }
     if (geant && al() < .34) { const f = al(), cou = fen[f < .74 ? 0 : f < .9 ? 1 : 2]; for (let j = 7 * E; j < l - 7 * E; j += 9 * E) { if (al() < .45) continue; for (let i = 6 * E; i < w - 6 * E; i += 6 * E) if (al() < .5) { const a = .25 + al() * .75; e.fillStyle = `rgba(${cou},${a})`; e.fillRect(x + i, y + j, 3 * E, 2 * E); } } }
   };
   coupe(0, 0, n, n, 9);
-  for (let i = 0; i < 240; i++) { const x = al() * n, y = al() * n, l = al() * n * .1; c.strokeStyle = `rgba(${al() < .5 ? '210,210,220' : '10,10,12'},${al() * .22})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (al() - .5) * 5); c.stroke(); r.strokeStyle = 'rgba(30,30,30,.4)'; r.beginPath(); r.moveTo(x, y); r.lineTo(x + l, y); r.stroke(); }
+  for (let i = 0; i < (net ? 60 : 240); i++) { const x = al() * n, y = al() * n, l = al() * n * .1; c.strokeStyle = `rgba(${al() < .5 ? '210,210,220' : '10,10,12'},${al() * .22})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (al() - .5) * 5); c.stroke(); r.strokeStyle = 'rgba(30,30,30,.4)'; r.beginPath(); r.moveTo(x, y); r.lineTo(x + l, y); r.stroke(); }
   for (let i = 0; i < (net ? 0 : 26); i++) { const x = al() * n, y = al() * n, q = n * (.03 + al() * .09), d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(8,8,9,.42)'); d.addColorStop(1, 'rgba(8,8,9,0)'); c.fillStyle = d; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
   const H = h.getImageData(0, 0, n, n).data, [cn, N] = toile(n), I = N.createImageData(n, n), a = (x, y) => H[(((y + n) % n) * n + (x + n) % n) * 4] / 255;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (a(x - 1, y) - a(x + 1, y)) * 2.2, dy = (a(x, y + 1) - a(x, y - 1)) * 2.2, k = 127.5 / Math.hypot(dx, dy, 1), i = (y * n + x) * 4; I.data[i] = 127.5 + dx * k; I.data[i + 1] = 127.5 + dy * k; I.data[i + 2] = 127.5 + k; I.data[i + 3] = 255; }
@@ -86,7 +86,7 @@ function plaques(n, clair, fen, net) { // net : grands panneaux propres, pour l'
 let DEDANS = null;
 export function matieresDedans() { // panneaux de coursive, sol antidérapant, mobilier
   if (DEDANS) return DEDANS; matieres(); semer(23); const n = 768, N = (m, clair, d) => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, ...m, ...plaques(n, clair, null, true) }); q.normalScale.set(d, d); q.onBeforeCompile = MAT.clair.onBeforeCompile; return q; };
-  return DEDANS = { mur: N({ color: 0xc3cad6, metalness: .22, roughness: 1, envMapIntensity: .7 }, 186, .8), noir: N({ color: 0x867f82, metalness: .4, roughness: 1, envMapIntensity: .8 }, 128, .9), sol: N({ color: 0x70757f, metalness: .55, roughness: .72, envMapIntensity: .8 }, 120, .7), meuble: N({ color: 0x9299a6, metalness: .6, roughness: .7, envMapIntensity: 1 }, 134, .8) };
+  return DEDANS = { mur: N({ color: 0xc3cad6, metalness: .22, roughness: 1, envMapIntensity: .7 }, 190, .45), noir: N({ color: 0xa39ea0, metalness: .16, roughness: 1, envMapIntensity: .55 }, 158, .45), sol: N({ color: 0x70757f, metalness: .2, roughness: .8, envMapIntensity: .6 }, 146, .4), meuble: N({ color: 0x9299a6, metalness: .35, roughness: .7, envMapIntensity: .8 }, 150, .5) };
 }
 let MAT = null;
 export function matieres(petit) {

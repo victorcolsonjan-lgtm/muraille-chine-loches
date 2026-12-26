@@ -36,11 +36,11 @@ svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-l
 #tactile #bTurbo{right:max(26px,var(--d));bottom:156px;width:80px;height:80px}
 #tactile #bFrein{right:max(116px,calc(var(--d) + 90px));bottom:204px;width:68px;height:68px}
 #tactile #bEsquive{right:max(134px,calc(var(--d) + 108px));bottom:110px;width:80px;height:80px}#tactile #bEsquive.vide{opacity:1;border-color:rgba(255,255,255,.14)}#bEsquive.vide svg{opacity:.4}#bEsquive.vide::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(#fff calc(var(--r,1)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
-.apied #bFrein,#bArme{display:none}.apied:not(.ami) #bArme{display:grid}#bArme{right:max(118px,calc(var(--d) + 92px));bottom:206px;width:124px;height:48px;border-radius:24px;gap:0;align-content:center}#bArme{grid-auto-flow:column;gap:7px;justify-content:center}#bArme svg{width:20px;height:20px}.apied #nTir{display:none}#bArme em{font:600 12px/1 Saira,sans-serif}
+.apied #bFrein,#bArme{display:none}.apied:not(.ami) #bArme{display:grid}#bArme{right:calc(max(22px,var(--d)) + 128px);top:16px;width:128px;height:46px;border-radius:24px;gap:0;align-content:center}#bArme{grid-auto-flow:column;gap:7px;justify-content:center}#bArme svg{width:20px;height:20px}#tactile #bRecharge{right:max(124px,calc(var(--d) + 98px));bottom:200px;width:58px;height:58px}#scene:not(.apied) #bRecharge{right:max(200px,calc(var(--d) + 174px));bottom:192px}.ami #bRecharge{display:none}#tactile #bRecharge.agit{border-color:#ffc75a;color:#ffc75a}#bArme em{font:600 12px/1 Saira,sans-serif}
 #bTir em{position:absolute;bottom:13px;font:600 14px/1 Saira,sans-serif}
 #bMissile em{position:absolute;right:-3px;top:-5px;min-width:22px;font:600 13px/20px Saira,sans-serif;text-align:center;background:#eef5fc;color:#0a1119;border-radius:11px}
 #bVoyage{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 26px;min-height:46px;font-weight:600;background:rgba(238,245,252,.94);color:#0a1119;border-color:transparent;white-space:nowrap}
-#bPause{position:absolute;left:max(14px,var(--g));top:84px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-color:transparent;background:none}
+#bPause{position:absolute;left:max(14px,var(--g));top:72px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-color:transparent;background:none}
 section{position:absolute;inset:0;display:flex;flex-direction:column;z-index:5}
 h1{margin:0;font:300 clamp(50px,calc(15*var(--h)),124px)/.95 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.05em}
 #menu{padding:calc(8*var(--h)) max(calc(6*var(--w)),var(--g))}
@@ -156,3 +156,7 @@ section button:active:not(:disabled){background:rgba(238,245,252,.9);color:#0a11
 #affiche:before{content:"";position:absolute;inset:0;background:#000;opacity:0;z-index:2;transition:opacity .25s;pointer-events:none}#affiche.noir:before{opacity:1}
 
 #dit.alarme:not(.bas) { margin-top: 62px; }
+
+/* en jeu : le titre se fait petit et laisse voir le combat, les voix passent tout en haut */
+#scene.jeu:not(.apied) #titre:not(.fiche){top:27%}#scene.jeu:not(.apied) #titre:not(.fiche) b{font-size:clamp(28px,calc(7.4*var(--h)),54px)}
+#scene.jeu:not(.apied) #dit:not(.bas){top:12px;left:26%;right:26%}

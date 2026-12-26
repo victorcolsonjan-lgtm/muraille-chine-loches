@@ -33,7 +33,7 @@ function lever(id) {
   if (d.b && ![...doigts.values()].some(o => o.b === d.b)) { d.b.classList.remove('vif'); if (TENUS[d.role]) cmd[d.role] = false; if (d.role === 'esquive') cmd.bas = false; if (d.role === 'tir') { cmd.ax = cmd.ay = 0; d.b.style.setProperty('--dx', '0px'); d.b.style.setProperty('--dy', '0px'); } } }
 export function toutLacher() { for (const id of [...doigts.keys()]) lever(id); lacherBaton(); cmd.tir = cmd.turbo = cmd.frein = cmd.bas = false; cmd.ax = cmd.ay = 0; for (const k in touches) touches[k] = false; souris.tir = souris.droit = false; }
 export function brancher(actif) {
-  enJeu = actif; const ROLES = [['bTir', 'tir'], ['bTurbo', 'turbo'], ['bFrein', 'frein'], ['bMissile', 'missile'], ['bVoyage', 'voyage'], ['bEsquive', 'esquive'], ['bArme', 'arme'], ['manche', 'manche'], ['regard', 'regard']];
+  enJeu = actif; const ROLES = [['bTir', 'tir'], ['bTurbo', 'turbo'], ['bFrein', 'frein'], ['bMissile', 'missile'], ['bVoyage', 'voyage'], ['bEsquive', 'esquive'], ['bArme', 'arme'], ['bRecharge', 'purge'], ['manche', 'manche'], ['regard', 'regard']];
   for (const [i, role] of ROLES) { const b = $(i); b.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation(); if (doigts.has(e.pointerId)) lever(e.pointerId); const [x, y] = point(e), d = { role, x, y, ox: x, oy: y, fond: false, b: role === 'manche' || role === 'regard' ? null : b }; doigts.set(e.pointerId, d);
     if (role === 'manche') { if (baton !== null) lacherBaton(); poserBaton(e.pointerId, d, x, y); vibrer(8); return; } if (role === 'regard') return;
