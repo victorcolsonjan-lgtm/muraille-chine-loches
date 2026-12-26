@@ -25,3 +25,8 @@
 ## Passe 5 : le script Blender
 - Défauts du script d'origine : un cylindre lumineux cachait toute la vue, les corps n'avaient aucun poids (ils ne bougeaient pas), les rotations animées étaient ignorées.
 - `outils/univers_blender.py` : six mondes, flotte, faille temporelle, passerelle, 17 personnages à squelette commun, 51 actions (déplacement, esquive, impact).
+
+## Passe 6 : les grands vaisseaux de près
+- Réacteurs des géants : les cônes unis sont remplacés par de vrais jets (bords fondus, cœur blanc, filaments).
+- Entrées de hangar : le rectangle uni devient une salle éclairée vue en profondeur, sans triangle de plus.
+- Vérifié : quête 9 gagnée de bout en bout (vol puis abordage), quatre formes de géants photographiées.

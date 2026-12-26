@@ -108,9 +108,44 @@ export const braise = (c, f = 5) => new THREE.MeshBasicMaterial({ color: new THR
 export function flamme(c, r, l) {
   const g = new THREE.CylinderGeometry(r, r * .12, l, 14, 10, true); g.rotateX(Math.PI / 2); g.translate(0, 0, l / 2); g.scale(1, 1, 1);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(c) }, p: { value: 1 }, t: { value: 0 }, L: { value: l } },
-    vertexShader: 'uniform float L,p; varying float k; varying vec3 n,v; void main(){ vec3 q=position; k=q.z/L; q.z*=.35+p; q.xy*=1.+.25*(1.-k)*(p-1.); vec4 w=modelViewMatrix*vec4(q,1.); n=normalMatrix*normal; v=-w.xyz; gl_Position=projectionMatrix*w; }',
-    fragmentShader: 'uniform vec3 c; uniform float t,p; varying float k; varying vec3 n,v; void main(){ float f=abs(dot(normalize(n),normalize(v))); float a=pow(max(0.,1.-k),1.7)*(.35+.65*f)*(.86+.14*sin(k*46.-t*40.)); vec3 q=mix(c,vec3(1.),pow(max(0.,1.-k),7.)*.4); gl_FragColor=vec4(q*a*(.8+p*.6),a); }' }));
+    vertexShader: 'uniform float L,p; varying float k,h; varying vec3 n,v,x; void main(){ vec3 q=position; k=q.z/L; h=atan(q.y,q.x); q.z*=.35+p; q.xy*=(1.+.25*(1.-k)*(p-1.))*(1.+.5*k*(1.-k)); vec4 w=modelViewMatrix*vec4(q,1.); n=normalMatrix*normal; x=normalMatrix*vec3(0.,0.,1.); v=-w.xyz; gl_Position=projectionMatrix*w; }',
+    // bords fondus, coeur blanc, losanges de choc et filaments qui filent vers l'arrière
+    fragmentShader: `uniform vec3 c; uniform float t,p; varying float k,h; varying vec3 n,v,x;
+void main(){ vec3 V=normalize(v); float A=dot(normalize(x),V), f=clamp(abs(dot(normalize(n),V))/max(.2,sqrt(1.-A*A)),0.,1.);
+ float u=max(0.,1.-k), fil=.72+.28*sin(h*5.+sin(k*17.-t*23.)*1.6)*sin(k*31.-t*37.), los=pow(.5+.5*cos(k*44.),6.)*exp(-k*5.)*pow(f,3.);
+ float a=(pow(u,2.4)*pow(f,1.9)*fil*.62+exp(-k*9.)*f*.5+los*.7)*smoothstep(0.,.02,k+.012);
+ vec3 q=mix(c,vec3(1.),clamp(exp(-k*8.)*f*.6+los*.5,0.,1.)); gl_FragColor=vec4(q*a*(.8+p*.6),a); }` }));
   return m;
+}
+
+// les réacteurs des géants, tous dans une seule géométrie. l : [x, y, z, rayon, longueur]
+export function jets(l) {
+  const P = [], N = [], K = []; for (const [x, y, z, r, L] of l) { const g = new THREE.CylinderGeometry(r, r * .1, L, 16, 9, true).rotateX(Math.PI / 2).translate(0, 0, L / 2).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const k = p.getZ(i) / L, e = 1 + .5 * k * (1 - k); P.push(x + p.getX(i) * e, y + p.getY(i) * e, z + p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(k, Math.atan2(p.getY(i), p.getX(i))); } }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('kh', new THREE.Float32BufferAttribute(K, 2)); return G;
+}
+const temps = { value: 0 }; export const battre = m => { m.onBeforeRender = () => { temps.value = performance.now() / 1000 % 1000; }; return m; };
+export const matiereJet = c => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(c) }, t: temps },
+  vertexShader: `attribute vec2 kh; varying vec2 k; varying vec3 n,v,x,q; uniform vec3 c; void main(){ mat4 M=modelViewMatrix; q=c;
+#ifdef USE_INSTANCING
+ M=M*instanceMatrix;
+#endif
+#ifdef USE_INSTANCING_COLOR
+ q*=instanceColor;
+#endif
+ k=kh; vec4 w=M*vec4(position,1.); n=mat3(M)*normal; x=mat3(M)*vec3(0.,0.,1.); v=-w.xyz; gl_Position=projectionMatrix*w; }`,
+  fragmentShader: `uniform float t; varying vec2 k; varying vec3 n,v,x,q; void main(){ vec3 V=normalize(v); float A=dot(normalize(x),V),f=clamp(abs(dot(normalize(n),V))/max(.2,sqrt(1.-A*A)),0.,1.),u=max(0.,1.-k.x);
+ float fil=.72+.28*sin(k.y*5.+sin(k.x*17.-t*23.)*1.6)*sin(k.x*31.-t*37.),los=pow(.5+.5*cos(k.x*38.),6.)*exp(-k.x*4.)*pow(f,3.),a=pow(u,2.2)*pow(f,1.9)*fil*.7+exp(-k.x*8.)*f*.6+los*.6;
+ gl_FragColor=vec4(mix(q,vec3(1.6),clamp(exp(-k.x*8.)*f*.7+los*.5,0.,1.))*a,a); }` });
+// l'entrée d'un quai : on voit la salle derrière, avec sa vraie profondeur, sans un seul triangle de plus
+export function bouche(w, h, c) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(c) }, d: { value: new THREE.Vector3(w / 2, h / 2, w * 1.5) } },
+    vertexShader: 'varying vec3 p,o; void main(){ p=position; o=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform vec3 c,d; varying vec3 p,o; float b(float a,float x,float y){ return smoothstep(x-.02,x+.02,a)*(1.-smoothstep(y-.02,y+.02,a)); }
+void main(){ vec3 r=normalize(p-o); r.z=min(r.z,-.02); vec3 a=(sign(r)*d-vec3(p.xy,0.))/(r+vec3(1e-5)); float tz=-d.z/r.z,m=min(min(a.x,a.y),tz); vec3 h=vec3(p.xy,0.)+r*m,u=h/d; float z=-u.z; vec3 q;
+ if(m==tz){ float porte=b(abs(u.x),-1.,.42)*b(u.y,-1.,.35); q=mix(c*.34,vec3(1.,.95,.9)*.95,porte*(.55+.45*step(.06,abs(u.x)))); q+=c*2.*b(u.y,.55,.66)*b(abs(u.x),-1.,.7); }
+ else if(m==a.y){ if(r.y>0.){ q=c*.16+vec3(2.6,2.4,2.2)*b(abs(u.x),.28,.42)*step(.35,fract(z*5.)); } else { q=mix(vec3(.10),c*.5,.35)*(.8+.2*step(.04,fract(z*6.))*step(.04,fract(u.x*3.)))+vec3(1.3,.8,.12)*b(abs(u.x),.62,.68); q+=vec3(.8)*b(abs(u.x),.22,.48)*.35; } }
+ else { q=c*(.2+.12*step(.08,fract(z*4.)))+c*2.4*b(u.y,-.12,-.02)+vec3(.05); q*=.75+.25*step(.1,fract(u.y*2.+.05)); }
+ q*=1.15-.45*z; q+=c*.10; gl_FragColor=vec4(q,1.); }` }));
 }
 
 function reacteur(co, g, x, y, z, r, teinte, feux) { // tuyère à huit pans, anneaux et cœur
@@ -208,7 +243,7 @@ export function croiseur(taille, noyaux, g0, ami, abord) {
     m.add(co.finir(ami ? M.bleu : M.geant)); g.add(m); moities.push(m); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = k * L * (.12 + i * .15), q = k < 0 ? l * mix(.76, .5, i / 3) : l * .98; trait(m, [s * q, h * .12, z], [s * q * (k < 0 ? .93 : 1), h * .12, z + L * .07], 1.5, ami ? 0x3aa6ff : 0xff3c18); }
     if (k > 0) for (const [x, y, r] of [[-l * .55, 0, 9], [l * .55, 0, 9], [0, h * .1, 12]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * taille, 20), braise(ami ? 0x3f9cff : 0xff5a22, 4)); d.position.set(x, y, L * .725); const f = flamme(ami ? 0x2f8cff : 0xff4a1a, r * taille * .9, 90 * taille); f.position.copy(d.position); m.add(d, f); }
   }
-  let quais = null; if (ami || abord || noyaux > 5) { const co = new Coque(40), z = L * .05, p = L * .06, x = l * 1.02; quais = [-1, 1].map(s => [s * l * 1.32, -h * .02, z]); for (const s of [-1, 1]) { co.boite(s * x, h * .42, z, l * .6, h * .16, p * 2.3, 1.2); co.boite(s * x, -h * .46, z, l * .6, h * .16, p * 2.3, 1.2); for (const e of [-1, 1]) co.boite(s * x, -h * .02, z + e * p * 1.05, l * .6, h, p * .22, 1.1); const e = new THREE.Mesh(new THREE.PlaneGeometry(p * 1.9, h * .74), braise(ami ? 0x7cc4ff : 0xff6a3a, 2.4)); e.position.set(s * l * 1.12, -h * .02, z); e.rotation.y = s * Math.PI / 2; g.add(e); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(l * .05, h * .03, p * .1), braise(0xffffff, 3)); b.position.set(s * l * 1.33, h * .36, z + (i - 2.5) * p * .32); g.add(b); } } g.add(co.finir(ami ? M.bleu : M.geant)); }
+  let quais = null; if (ami || abord || noyaux > 5) { const co = new Coque(40), z = L * .05, p = L * .06, x = l * 1.02; quais = [-1, 1].map(s => [s * l * 1.32, -h * .02, z]); for (const s of [-1, 1]) { co.boite(s * x, h * .42, z, l * .6, h * .16, p * 2.3, 1.2); co.boite(s * x, -h * .46, z, l * .6, h * .16, p * 2.3, 1.2); for (const e of [-1, 1]) co.boite(s * x, -h * .02, z + e * p * 1.05, l * .6, h, p * .22, 1.1); const e = bouche(p * 1.9, h * .74, ami ? 0x7cc4ff : 0xff6a3a); e.position.set(s * l * 1.12, -h * .02, z); e.rotation.y = s * Math.PI / 2; g.add(e); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(l * .05, h * .03, p * .1), braise(0xffffff, 3)); b.position.set(s * l * 1.33, h * .36, z + (i - 2.5) * p * .32); g.add(b); } } g.add(co.finir(ami ? M.bleu : M.geant)); }
   boites.push([0, 0, -L * .45, l * .55, h * .75, L * .5], [0, h * .3, L * .36, l * 1.1, h * 1.3, L * .38]);
   if (noyaux) for (let i = 0; i < noyaux; i++) { const f = noyaux === 1 ? .5 : i / (noyaux - 1), z = -L * .5 + f * L * 1.05, haut = i % 2 === 0; const av = z < 0, o = noyau(taille); o.position.set(haut ? 0 : (i % 4 === 1 ? 1 : -1) * l * (av ? .75 : 1.1), haut ? h * (av ? 1.0 : z > L * .3 ? 2.4 : z > -L * .06 ? 1.95 : 1.1) : 0, z); moities[av ? 0 : 1].add(o); pts.push(o); }
   g.userData = { moities, boites, noyaux: pts, rayon: L, quais, demi: l }; return g;
