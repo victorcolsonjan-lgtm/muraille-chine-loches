@@ -5,6 +5,7 @@ import { RenderPass } from '../lib/RenderPass.js';
 import { UnrealBloomPass } from '../lib/UnrealBloomPass.js';
 import { OutputPass } from '../lib/OutputPass.js';
 import { Cinema, finition } from './cinema.js';
+import { brancherLumiere } from './lumiere.js';
 import { SYSTEMES, VAISSEAUX } from './univers.js';
 import { Failles } from './failles.js';
 import { faireCiel, faireSoleil, faireTrou, fairePulsar, fairePlanete, grain, ECART, ECHELLE } from './astres.js';
@@ -66,7 +67,7 @@ surveiller(() => { const [w, h] = taille(); if (Math.abs(w - LX) > .5 || Math.ab
 // ---- monde
 matieres(petit); const bruit = grain(), lasers = new Lasers(scene), feux = new Feux(scene, petit ? 1090 : 3200), poudre = poussiere(scene, petit ? 260 : 460), pmrem = new THREE.PMREMGenerator(rendu), tunnel = new Tunnel();
 const eblouir = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createRadialGradient(128, 128, 0, 128, 128, 128); d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(.08, 'rgba(255,255,255,.55)'); d.addColorStop(.3, 'rgba(255,255,255,.13)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); const s = () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true })); m.renderOrder = 20; scene.add(m); return m; }; return [s(), s()]; })();
-const cieux = new Cieux({ rendu, scene, pmrem, taille: Math.floor(NCIEL / 4) * 4, petit, jour, contre, appoint, poudre });
+brancherLumiere(pmrem); const cieux = new Cieux({ rendu, scene, pmrem, taille: Math.floor(NCIEL / 4) * 4, petit, jour, contre, appoint, poudre });
 let S = null, etape = 'charge', phase = 0, temps = 0, lent = 1, lentFin = 0, secousse = 0, touche = 0, mal = 0, fondu = 1;
 const partie = { sys: 0, faits: [], v: 0, fini: false, plus: {}, aurore: [], prologue: false, entendu: [], main: null }; // aurore : systèmes où l'on a parlé à Nour ; plus : renforts choisis
 let M = null, carr = false; // M : la mission de campagne en cours ; carr : on joue avec la carrière du quartier général
@@ -475,7 +476,7 @@ function avancer(dt0) {
 // ce que l'étage cinéma doit savoir à chaque image : où est le soleil, si l'on file, si l'on vient d'être touché
 function filmer(vol) {
   const I = D && passe.scene === D.scene ? D : null, dehors = passe.scene === scene; sortieI.uniforms.fT.value = temps; if (eclat.enabled) rendu.toneMappingExposure = I && I.sol ? 1.1 : 1.24; sortieI.uniforms.fMal.value = Math.min(1, Math.max(I ? I.mal || 0 : dehors ? mal : 0, secousse * .5));
-  cinema.regler(cam, { pied: !dehors, soleil: dehors && S && S.soleil && S.soleil.visible !== false ? ZERO : null, direction: I && I.soleilVu, fort: dehors ? .35 + .65 * (S && S.vie || 0) : 1, vite: vol && dehors && etape !== 'cine' ? Math.min(1, etape === 'voyage' ? 1 : (J.turbo || 0) * .8) : 0, teinte: I && I.soleilVu ? I.ombre.color : null });
+  cinema.regler(cam, { pied: !dehors, sol: !!I && !I.sol && passe.scene === I.scene, soleil: dehors && S && S.soleil && S.soleil.visible !== false ? ZERO : null, direction: I && I.soleilVu, fort: dehors ? .35 + .65 * (S && S.vie || 0) : 1, vite: vol && dehors && etape !== 'cine' ? Math.min(1, etape === 'voyage' ? 1 : (J.turbo || 0) * .8) : 0, teinte: I && I.soleilVu ? I.ombre.color : null });
 }
 const ZERO = V();
 function alleger() { if (cinema.riche) { cinema.riche = false; return; } palier++; if (palier === 1) { for (const r of [comp.renderTarget1, comp.renderTarget2]) { r.samples = 0; r.dispose(); } } else if (palier === 2) { jour.castShadow = false; if (D) D.ombre.castShadow = false; } else { eclat.enabled = false; rendu.toneMappingExposure = 1.32; } }

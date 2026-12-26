@@ -7,16 +7,20 @@ const PROF = `uniform sampler2D tc; uniform highp sampler2D tp; uniform vec2 tan
 export class Cinema extends Pass {
   constructor(petit) {
     super(); this.petit = petit; this.riche = true; this.demi = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
-    this.un = { tc: u(null), tp: u(null), td: u(null), tan2: u(new THREE.Vector2(1, 1)), bords: u(new THREE.Vector2(.1, 100)), soleil: u(new THREE.Vector2()), vu: u(0), pied: u(0), ratio: u(2), vite: u(0), pas: u(new THREE.Vector2()), teinte: u(new THREE.Color(1, .85, .65)), riche: u(1) };
+    this.un = { tc: u(null), tp: u(null), td: u(null), tan2: u(new THREE.Vector2(1, 1)), bords: u(new THREE.Vector2(.1, 100)), soleil: u(new THREE.Vector2()), vu: u(0), pied: u(0), ratio: u(2), vite: u(0), pas: u(new THREE.Vector2()), teinte: u(new THREE.Color(1, .85, .65)), riche: u(1), sol: u(0), monde: u(new THREE.Matrix4()) };
     const N = petit ? 7 : 14, R = petit ? 12 : 28;
     // demi-définition : a = ombre de contact, rgb = rayons
-    this.q1 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF}
+    this.q1 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform float sol; uniform mat4 monde; float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 a=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5); return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y); }
       vec3 lieu(vec2 p){ float z=loin(p); return vec3((p*2.-1.)*tan2*z,z); }
       void main(){ float br=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 P=lieu(v); float ao=1., fin=pied>.5?160.:7000.;
         if(P.z<fin){ vec3 n=normalize(cross(dFdy(P),dFdx(P))); if(n.z>0.) n=-n; float r=pied>.5?min(.75,P.z*.22):P.z*.05, s=0.; float e=r/(P.z*tan2.y*2.);
           for(int i=0;i<${N};i++){ float k=(float(i)+br)/float(${N}), a=(float(i)*2.399963+br*6.2831853); vec2 p=v+vec2(cos(a)/ratio,sin(a))*e*sqrt(k); vec3 w=lieu(p)-P; float l=dot(w,w); s+=max(0.,dot(w,n)-.03*r-.0018*P.z)*max(0.,1.-l/(r*r))/(l+.0004*r)*r; }
           ao=clamp(1.-s*1.35/float(${N}),0.,1.); ao=mix(ao,1.,smoothstep(fin*.4,fin,P.z)); }
         vec3 c=vec3(0.); if(vu>.01){ vec2 d=(soleil-v)*.82/float(${R}), p=v+d*br; float k=1.; for(int i=0;i<${R};i++){ if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){ vec3 q=texture2D(tc,p).rgb; float l=max(q.r,max(q.g,q.b)); c+=q/max(l,.001)*min(max(l-1.15,0.),2.2)*k; } k*=${petit ? '.9' : '.955'}; p+=d; } c*=vu*${petit ? '.09' : '.042'}; }
+        // le sol des vaisseaux est ciré : il renvoie l'image de ce qui est devant, plus net dans les zones humides
+        if(sol>.5&&P.z<40.){ vec3 W=(monde*vec4(P.xy,-P.z,1.)).xyz, U=(vec4(0.,1.,0.,0.)*monde).xyz; if(abs(W.y)<.09&&dot(normalize(vec3(P.xy,-P.z)),U)<-.02){ vec3 E=normalize(vec3(P.xy,-P.z)); float eau=smoothstep(.42,.72,gr(W.xz*.55)*.65+gr(W.xz*1.9)*.35); vec3 nU=normalize(U+(vec3(gr(W.xz*9.),gr(W.xz*9.+31.),gr(W.xz*9.+77.))-.5)*mix(.07,.012,eau)); vec3 R=reflect(E,nU); float t=.12+.1*br, pas=.14; vec3 tr=vec3(0.); float k=0.;
+          for(int i=0;i<${petit ? 16 : 34};i++){ vec3 q=vec3(P.xy,-P.z)+R*t; if(q.z>-.05) break; vec2 p=q.xy/(-q.z*tan2)*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.) break; float e=-q.z-loin(p); if(e>0.&&e<pas*1.6+.12){ vec2 b=smoothstep(vec2(0.),vec2(.09),p)*smoothstep(vec2(0.),vec2(.09),1.-p); tr=min(texture2D(tc,p).rgb,vec3(3.)); k=b.x*b.y*exp(-t*.09); break; } pas*=${petit ? '1.24' : '1.11'}; t+=pas; }
+          float fr=pow(1.-max(0.,dot(-E,U)),3.); c+=tr*k*(.10+.62*fr)*mix(.5,1.15,eau)*smoothstep(40.,24.,P.z); } }
         gl_FragColor=vec4(c,ao); }` }));
     this.q2 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform sampler2D td; uniform vec2 pas; uniform float vite, riche; uniform vec3 teinte;
       float disque(vec2 p,vec2 c,float r){ return smoothstep(r,r*.55,length((p-c)*vec2(ratio,1.))); }
@@ -31,8 +35,8 @@ export class Cinema extends Pass {
   }
   setSize(w, h) { this.demi.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); this.un.pas.value.set(1.1 / w, 1.1 / h); this.un.ratio.value = w / h; }
   // soleil : une direction (pied) ou un lieu ; fort : 0 le cache ; vite : 0 à 1
-  regler(cam, { soleil, direction, fort = 1, pied = false, vite = 0, teinte }) {
-    const U = this.un, D = this.D; U.pied.value = pied ? 1 : 0; U.vite.value += (vite - U.vite.value) * .12; const t = Math.tan(cam.fov * Math.PI / 360); U.tan2.value.set(t * cam.aspect, t); U.bords.value.set(cam.near, cam.far); if (teinte) U.teinte.value.copy(teinte); let vu = 0;
+  regler(cam, { soleil, direction, fort = 1, pied = false, sol = false, vite = 0, teinte }) {
+    const U = this.un, D = this.D; U.pied.value = pied ? 1 : 0; U.sol.value = sol ? 1 : 0; cam.updateMatrixWorld(); U.monde.value.copy(cam.matrixWorld); U.vite.value += (vite - U.vite.value) * .12; const t = Math.tan(cam.fov * Math.PI / 360); U.tan2.value.set(t * cam.aspect, t); U.bords.value.set(cam.near, cam.far); if (teinte) U.teinte.value.copy(teinte); let vu = 0;
     if (fort > 0 && (soleil || direction)) { cam.updateMatrixWorld(); if (direction) D.copy(direction).multiplyScalar(100).add(cam.position); else D.copy(soleil); D.applyMatrix4(cam.matrixWorldInverse); if (D.z < 0) { D.applyMatrix4(cam.projectionMatrix); U.soleil.value.set(D.x * .5 + .5, D.y * .5 + .5); const b = Math.max(Math.abs(D.x), Math.abs(D.y)); vu = fort * Math.max(0, Math.min(1, (1.35 - b) / .35)); } }
     U.vu.value = vu;
   }
