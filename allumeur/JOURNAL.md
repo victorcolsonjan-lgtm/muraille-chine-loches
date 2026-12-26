@@ -30,3 +30,5 @@
 - Réacteurs des géants : les cônes unis sont remplacés par de vrais jets (bords fondus, cœur blanc, filaments).
 - Entrées de hangar : le rectangle uni devient une salle éclairée vue en profondeur, sans triangle de plus.
 - Vérifié : quête 9 gagnée de bout en bout (vol puis abordage), quatre formes de géants photographiées.
+- Chasseurs, éclaireurs, lourds et soutiens : flammes en carton remplacées par des jets fondus ; un appareil abîmé a une flamme qui tousse.
+- Vérifié : quêtes 6 et 12 gagnées, 116 à 128 dessins par image au format téléphone.
