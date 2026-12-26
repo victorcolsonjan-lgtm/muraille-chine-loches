@@ -17,6 +17,7 @@ const PLANS = {
 };
 const LP = 2.6, HP = 2.9; // largeur et hauteur des portes
 
+const ROUGE = new THREE.Color(1, .10, .05);
 export class Interieur {
   // o : { ami, chapitre, S, vaisseau, vu, canon, coque, dire, parler, choisir, titrer, fini, tremble }
   constructor(o) {
@@ -108,7 +109,7 @@ export class Interieur {
   avancer(dt, c, cam) {
     this.t += dt; this.ph += dt; const J = this.p; if (this.th) this.th.value = this.t; this.sec = Math.max(0, this.sec - dt * 1.6); this.mal = Math.max(0, (this.mal || 0) - dt * 1.4); this.touche = (this.touche || 0) - dt; if (this.pulse) this.pulse.forEach((m, i) => { m.material.color.setHex(this.coul).multiplyScalar(1.3 + Math.sin(this.t * 2.6 + i) * .4); }); if (this.anime) this.anime.forEach(f => f(this.t, dt)); if (this.tourne) this.tourne.forEach((m, i) => { m.rotation.y = this.t * 2; m.position.y += Math.sin(this.t * 2 + i) * .0015; }); if (this.globe) this.globe.rotation.y = this.t * .3;
     const alerte = this.fuite > 0 ? .5 + .5 * Math.sin(this.t * 7) : 0; this.lum.color.setHex(this.coul).multiplyScalar(1.7 + alerte * 1.6);
-    this['etat_' + this.etat](dt, c, cam); const zi = this.zi = Math.max(0, this.zoneDe(J.x, J.z)); this.zones.forEach((z, i) => { z.g.visible = this.proches(i); }); this.lampes.forEach((l, k) => { const i = this.eclairee(k), z = this.zones[i]; if (!z) { l.intensity = 0; return; } l.position.set((z.x0 + z.x1) / 2 + (z.trou ? z.trou.r : 0), z.h * (z.roche ? .5 : .72), (z.z0 + z.z1) / 2); l.color.setHex(this.fuite > 0 ? 0xff5030 : this.style.lampe); l.intensity = z.h * z.h * (z.t === 'couloir' ? (this.ami ? 3.2 : 2.4) : this.ami ? 3.8 : 3.5) * (this.fuite > 0 ? .5 + alerte : 1) * (z.lieu ? .75 : 1); }); for (const e of this.tous || []) e.g.visible = Math.abs(e.zone - zi) < 2;
+    this['etat_' + this.etat](dt, c, cam); const zi = this.zi = Math.max(0, this.zoneDe(J.x, J.z)); this.zones.forEach((z, i) => { z.g.visible = this.proches(i); }); this.lampes.forEach((l, k) => { const i = this.eclairee(k), z = this.zones[i]; if (!z) { l.intensity = 0; return; } l.position.set((z.x0 + z.x1) / 2 + (z.trou ? z.trou.r : 0), z.h * (z.roche ? .5 : .72), (z.z0 + z.z1) / 2); l.color.setHex(this.fuite > 0 ? 0xff5030 : this.style.lampe); const ro = z.alarme > 0 ? Math.min(1, z.alarme) * (.35 + .65 * Math.abs(Math.sin(this.t * 3.4))) : 0; if (ro) l.color.lerp(ROUGE, ro * .62); l.intensity = z.h * z.h * (z.t === 'couloir' ? (this.ami ? 3.2 : 2.4) : this.ami ? 3.8 : 3.5) * (this.fuite > 0 ? .5 + alerte : 1) * (z.lieu ? .75 : 1); }); for (const e of this.tous || []) e.g.visible = Math.abs(e.zone - zi) < 2;
     for (const p of this.portes) { const pres = p.libre && Math.hypot(J.x - p.x, J.z - p.z) < 4.2 || p.ouvre > 0; const a = p.ouvert; p.ouvert = borne(p.ouvert + (pres ? dt : -dt) * 2.6, 0, 1); if (pres && a === 0) son.jouer('porte', .7); p.v[0].position.x = -p.ouvert * LP * .48; p.v[1].position.x = p.ouvert * LP * .48; p.voy.material.color.setHex(p.libre ? 0x30ff80 : 0xff2a14).multiplyScalar(2); }
     this.gererTirs(dt); this.animerGens(dt); this.ombre.target.position.copy(J); this.ombre.position.set(J.x + 5, 17, J.z + 6); this.ciel.position.copy(cam.position);
     if (this.sec > 0) { const s = this.sec * this.sec * .12; cam.position.x += (Math.random() - .5) * s; cam.position.y += (Math.random() - .5) * s; }
