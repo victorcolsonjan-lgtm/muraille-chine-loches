@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.module.min.js';
 const ou = f => new URL('../image/humains/' + f, import.meta.url).href, B = (v, a, b) => Math.max(a, Math.min(b, v));
 let I = null, O = null; // si les fichiers manquent, les anciennes formes servent encore
-await Promise.race([Promise.all([fetch(ou('corps.json')).then(r => r.ok ? r.json() : Promise.reject()), fetch(ou('corps.bin')).then(r => r.ok ? r.arrayBuffer() : Promise.reject())]).then(([a, b]) => { I = a; O = b; }).catch(() => {}), new Promise(r => setTimeout(r, 12000))]);
+await Promise.race([Promise.all([fetch(ou('corps.json')).then(r => r.ok ? r.json() : Promise.reject()), fetch(ou('corps_points.json')).then(r => r.ok ? r.json() : Promise.reject()).then(t => Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer)]).then(([a, b]) => { I = a; O = b; }).catch(() => {}), new Promise(r => setTimeout(r, 12000))]);
 const lire = n => { const [o, c, t] = I.idx[n]; return new ({ s: Int16Array, u: Uint16Array, b: Int8Array }[t])(O, o, c); };
 const G = {}, geo = (n, f, k) => { const p = lire(n + '.p'), q = lire(n + '.n'), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(p, v => v * k), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(q, v => v / 127), 3)); g.setIndex(new THREE.BufferAttribute(lire(f), 1)); return g; };
 export const pret = n => !!I && (!n || !!I.infos[n]);
