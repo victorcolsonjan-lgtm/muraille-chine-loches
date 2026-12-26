@@ -88,3 +88,9 @@
 - **Histoire** : un combat différent sur chacune des douze planètes (`COMBATS` dans `jeu.js`). **Campagne** : `genre` sur les objectifs `capital`, nouvel objectif `boss`. **Quêtes** : q16 à q20.
 - Chasseurs ennemis : quatre modèles au lieu d'un. Bulles et titres ne se chevauchent plus en vol ; le panneau de présentation d'un boss se referme bien.
 - Essais au robot : les douze combats de l'histoire sauf redites, histoire jusqu'à la fin, six quêtes de vol, morceaux des missions 1, 2, 4, 6, 9, 10. Pas essayé sur un vrai téléphone.
+
+## Passe 14 : vraies textures et combat à pied
+- 12 matières photo de Poly Haven (licence CC0), préparées par `outils/textures.py`, chargées par `js/photos.js`.
+- Tôles des vaisseaux et des salles, sols et falaises des planètes, astéroïdes, grottes, armures.
+- À pied : glissade (esquive en courant), esquive parfaite (ralenti et vie rendue), séries d'éliminations.
+- Vérifié par robot : début de l'histoire, mission 4 entière, joystick. Pas vérifié sur un vrai téléphone ni un vrai Mac.

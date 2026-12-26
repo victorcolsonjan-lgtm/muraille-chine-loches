@@ -1,20 +1,22 @@
 // Les armures d'après la planche des dix-sept personnages : plaques à facettes, arêtes usées, pointes, pistons, côtes, canons d'épaule.
 // Chaque sorte de corps a son squelette (carrure, hanches, longueur des membres). Repères : l'avant regarde -Z, le côté extérieur d'un membre est +X (l'autre est son miroir).
 import * as THREE from '../lib/three.module.min.js';
+import { photo } from './photos.js';
 import { braise } from './forge.js';
 import { nappe, tige, brut } from './tetes.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, S = Math.sin, K = Math.cos, mix = (a, b, t) => a + (b - a) * t;
 const LIN = new Map(), lin = c => { if (Array.isArray(c)) return c; let q = LIN.get(c); if (!q) { const k = new THREE.Color(c); LIN.set(c, q = [k.r, k.g, k.b]); } return q; };
 // une seule matière pour tout : la sorte (métal peint, tissu, acier nu, peau) et la rouille voyagent avec chaque sommet
 let MAT = null; export const matArmure = () => MAT ??= (() => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .5, envMapIntensity: 1.25, side: THREE.DoubleSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPA; varying vec2 vKA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPA = position; vKA = uv;');
+  const pho = [photo('usee_c'), photo('usee_n'), photo('toile_n')].map(value => ({ value })); m.onBeforeCompile = s => { [s.uniforms.phC, s.uniforms.phN, s.uniforms.phT] = pho; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNA; varying vec3 vPA; varying vec2 vKA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vPA = position; vNA = normal; vKA = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vPA; varying vec2 vKA; float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+varying vec3 vNA; uniform sampler2D phC, phN, phT; uniform mat3 normalMatrix; vec3 pdA; varying vec3 vPA; varying vec2 vKA; float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float nA(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float usA, roA, tiA;`).replace('#include <color_fragment>', `#include <color_fragment>
- usA=nA(vPA*22.)*.6+nA(vPA*61.)*.4; tiA=step(.5,vKA.x)*(1.-step(1.5,vKA.x)); float raie=smoothstep(.93,.99,nA(vec3(vPA.x*160.+vPA.y*40.,vPA.y*18.,vPA.z*150.)))*(1.-tiA)*(1.-step(2.5,vKA.x)); roA=smoothstep(.52,.72,nA(vPA*13.+4.)*.65+usA*.35)*vKA.y;
- diffuseColor.rgb*=mix(1.,.72+.5*usA,vKA.x>2.5?.25:1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.085,.03)*(.5+usA),roA*.85); diffuseColor.rgb+=raie*.09;
- if(tiA>.5) diffuseColor.rgb*=.86+.22*step(.5,fract((vPA.x+vPA.y+vPA.z)*170.));`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = vKA.x<.5 ? .3+.34*usA : vKA.x<1.5 ? .88 : vKA.x<2.5 ? .2+.2*usA : .58; roughnessFactor=mix(roughnessFactor,.9,roA);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = vKA.x<.5 ? .62 : vKA.x<1.5 ? .04 : vKA.x<2.5 ? .92 : 0.; metalnessFactor*=1.-.8*roA;'); }; m.customProgramCacheKey = () => 'armure'; return m; })();
+ pdA=pow(abs(normalize(vNA)),vec3(4.)); pdA/=pdA.x+pdA.y+pdA.z; vec3 phA=vPA*1.9; vec3 coA=texture2D(phC,phA.zy).rgb*pdA.x+texture2D(phC,phA.xz).rgb*pdA.y+texture2D(phC,phA.xy).rgb*pdA.z; usA=clamp(nA(vPA*22.)*.35+dot(coA,vec3(.333))*1.6,0.,1.2); tiA=step(.5,vKA.x)*(1.-step(1.5,vKA.x)); float raie=smoothstep(.93,.99,nA(vec3(vPA.x*160.+vPA.y*40.,vPA.y*18.,vPA.z*150.)))*(1.-tiA)*(1.-step(2.5,vKA.x)); roA=smoothstep(.52,.72,nA(vPA*13.+4.)*.65+usA*.35)*vKA.y;
+ diffuseColor.rgb*=mix(1.,.62+.62*usA,vKA.x>2.5?.2:1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.085,.03)*(.5+usA),roA*.85); diffuseColor.rgb+=raie*.09;
+ if(tiA>.5) diffuseColor.rgb*=.86+.22*step(.5,fract((vPA.x+vPA.y+vPA.z)*170.));`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = vKA.x<.5 ? .3+.34*usA : vKA.x<1.5 ? .88 : vKA.x<2.5 ? .2+.2*usA : .58; roughnessFactor=mix(roughnessFactor,.9,roA);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = vKA.x<.5 ? .62 : vKA.x<1.5 ? .04 : vKA.x<2.5 ? .92 : 0.; metalnessFactor*=1.-.8*roA;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ if(vKA.x<2.5){ vec3 q=vPA*(tiA>.5?9.:1.9); vec2 a,b,c; if(tiA>.5){ a=texture2D(phT,q.zy).xy; b=texture2D(phT,q.xz).xy; c=texture2D(phT,q.xy).xy; } else { a=texture2D(phN,q.zy).xy; b=texture2D(phN,q.xz).xy; c=texture2D(phN,q.xy).xy; } a=a*2.-1.; b=b*2.-1.; c=c*2.-1.; vec3 dA=vec3(0.,a.y,a.x)*pdA.x+vec3(b.x,0.,b.y)*pdA.y+vec3(c.x,c.y,0.)*pdA.z; float pr=smoothstep(14.,3.,length(vViewPosition)); normal=normalize(normal+normalMatrix*dA*pr*(tiA>.5?.8:.9)); }`); }; m.customProgramCacheKey = () => 'armure'; return m; })();
 
 const mel = (a, b, t) => { const A = lin(a), B = lin(b); return [0, 1, 2].map(i => mix(A[i], B[i], t)); }, noir = (c, k) => lin(c).map(q => q * k);
 class Forme {

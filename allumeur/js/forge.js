@@ -1,5 +1,6 @@
 // La forge : tous les vaisseaux sont bâtis ici, plaque par plaque. L'avant est vers -Z.
 import * as THREE from '../lib/three.module.min.js';
+import { image, photo } from './photos.js';
 import { DETAILS } from './campagne/escadres.js';
 let graine = 7; export const semer = s => { graine = s; }; export const al = (a = 1, b = 0) => { graine = (graine * 16807) % 2147483647; return b + (a - b) * (graine / 2147483647); };
 
@@ -61,13 +62,13 @@ export class Coque { // rassemble des centaines de pièces en un seul maillage
 const toile = n => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const texture = (c, couleur) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (couleur) t.colorSpace = THREE.SRGBColorSpace; return t; };
 // clair : luminosité moyenne des plaques ; fen : couleurs des fenêtres allumées
-function plaques(n, clair, fen, net) { // net : grands panneaux propres, pour l'intérieur
+function plaques(n, clair, fen, net, vrai = 'tole', rep = 1, fort = 1) { // net : grands panneaux propres, pour l'intérieur
   const geant = !!fen;
   const [ch, h] = toile(n), [cc, c] = toile(n), [cr, r] = toile(n), [ce, e] = toile(n);
   h.fillStyle = '#808080'; h.fillRect(0, 0, n, n); c.fillStyle = '#6d6f75'; c.fillRect(0, 0, n, n); r.fillStyle = '#6a6a6a'; r.fillRect(0, 0, n, n); e.fillStyle = '#000'; e.fillRect(0, 0, n, n);
   const coupe = (x, y, w, l, k) => {
-    if (k > 0 && (w > n / (net ? 2.6 : 7) || l > n / (net ? 2.6 : 7) || al() < (net ? .13 : .55)) && Math.max(w, l) > n / 26) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
-    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * (net ? 9 : 62)), b = Math.round(60 + al() * 75), E = Math.max(1, n / 512);
+    if (k > 0 && (w > n / (net ? 2.6 : geant ? 6 : 3.2) || l > n / (net ? 2.6 : geant ? 6 : 3.2) || al() < (net ? .13 : geant ? .5 : .3)) && Math.max(w, l) > n / (geant ? 22 : 12)) { const q = (.3 + al() * .4), v = w > l * (.7 + al() * .6); if (v) { const m = Math.round(w * q); coupe(x, y, m, l, k - 1); coupe(x + m, y, w - m, l, k - 1); } else { const m = Math.round(l * q); coupe(x, y, w, m, k - 1); coupe(x, y + m, w, l - m, k - 1); } return; }
+    const g = Math.round(118 + al() * 30), t = Math.round(clair + (al() - .5) * (net ? 9 : geant ? 34 : 20)), b = Math.round(geant ? 60 + al() * 75 : 82 + al() * 34), E = Math.max(1, n / 512);
     h.fillStyle = `rgb(${g},${g},${g})`; h.fillRect(x + E, y + E, w - 2 * E, l - 2 * E); h.fillStyle = '#1c1c1c'; h.fillRect(x, y, w, E); h.fillRect(x, y, E, l);
     c.fillStyle = `rgb(${t},${t + 1},${t + 5})`; c.fillRect(x, y, w, l); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x, y, w, E); c.fillRect(x, y, E, l); c.fillStyle = 'rgba(190,195,205,.16)'; c.fillRect(x + E, y + E, w - E, E);
     r.fillStyle = `rgb(${b},${b},${b})`; r.fillRect(x, y, w, l);
@@ -77,23 +78,26 @@ function plaques(n, clair, fen, net) { // net : grands panneaux propres, pour l'
   };
   coupe(0, 0, n, n, 9);
   for (let i = 0; i < (net ? 60 : 240); i++) { const x = al() * n, y = al() * n, l = al() * n * .1; c.strokeStyle = `rgba(${al() < .5 ? '210,210,220' : '10,10,12'},${al() * .22})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + (al() - .5) * 5); c.stroke(); r.strokeStyle = 'rgba(30,30,30,.4)'; r.beginPath(); r.moveTo(x, y); r.lineTo(x + l, y); r.stroke(); }
-  for (let i = 0; i < (net ? 0 : 26); i++) { const x = al() * n, y = al() * n, q = n * (.03 + al() * .09), d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(8,8,9,.42)'); d.addColorStop(1, 'rgba(8,8,9,0)'); c.fillStyle = d; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
+  for (let i = 0; i < (net ? 0 : geant ? 26 : 7); i++) { const x = al() * n, y = al() * n, q = n * (.03 + al() * .09), d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(8,8,9,.42)'); d.addColorStop(1, 'rgba(8,8,9,0)'); c.fillStyle = d; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
+  // la vraie matière par-dessus : usure et rouille photographiées, rugosité et relief mesurés
+  const d = n / rep, poser = (g, s, m, a) => { const i = image(vrai + '_' + s); if (!i) return; g.save(); g.globalCompositeOperation = m; g.globalAlpha = a; for (let y = 0; y < rep; y++) for (let x = 0; x < rep; x++) g.drawImage(i, x * d, y * d, d, d); g.restore(); };
+  poser(c, 'c', 'hard-light', net ? .5 : .8); poser(r, 'r', 'overlay', .9); let V = null; if (image(vrai + '_n')) { const [, g] = toile(n); poser(g, 'n', 'source-over', 1); V = g.getImageData(0, 0, n, n).data; }
   const H = h.getImageData(0, 0, n, n).data, [cn, N] = toile(n), I = N.createImageData(n, n), a = (x, y) => H[(((y + n) % n) * n + (x + n) % n) * 4] / 255;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (a(x - 1, y) - a(x + 1, y)) * 2.2, dy = (a(x, y + 1) - a(x, y - 1)) * 2.2, k = 127.5 / Math.hypot(dx, dy, 1), i = (y * n + x) * 4; I.data[i] = 127.5 + dx * k; I.data[i + 1] = 127.5 + dy * k; I.data[i + 2] = 127.5 + k; I.data[i + 3] = 255; }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; let dx = (a(x - 1, y) - a(x + 1, y)) * 2.2, dy = (a(x, y + 1) - a(x, y - 1)) * 2.2; if (V) { const z = fort / Math.max(40, V[i + 2] - 127.5); dx += (V[i] - 127.5) * z; dy += (V[i + 1] - 127.5) * z; } const k = 127.5 / Math.hypot(dx, dy, 1); I.data[i] = 127.5 + dx * k; I.data[i + 1] = 127.5 + dy * k; I.data[i + 2] = 127.5 + k; I.data[i + 3] = 255; }
   N.putImageData(I, 0, 0);
   return { map: texture(cc, true), roughnessMap: texture(cr), normalMap: texture(cn), ...(geant ? { emissiveMap: texture(ce, true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 5 } : {}) };
 }
 let DEDANS = null;
 export function matieresDedans() { // panneaux de coursive, sol antidérapant, mobilier
-  if (DEDANS) return DEDANS; matieres(); semer(23); const n = 768, N = (m, clair, d) => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, ...m, ...plaques(n, clair, null, true) }); q.normalScale.set(d, d); q.onBeforeCompile = MAT.clair.onBeforeCompile; return q; };
-  return DEDANS = { mur: N({ color: 0xc3cad6, metalness: .22, roughness: 1, envMapIntensity: .7 }, 190, .45), noir: N({ color: 0xa39ea0, metalness: .16, roughness: 1, envMapIntensity: .55 }, 158, .45), sol: N({ color: 0x70757f, metalness: .2, roughness: .8, envMapIntensity: .6 }, 146, .4), meuble: N({ color: 0x9299a6, metalness: .35, roughness: .7, envMapIntensity: .8 }, 150, .5) };
+  if (DEDANS) return DEDANS; matieres(); semer(23); const n = 768, N = (m, clair, d, vrai = 'mur', rep = 1, fort = 1.6) => { const q = new THREE.MeshStandardMaterial({ vertexColors: true, ...m, ...plaques(n, clair, null, true, vrai, rep, fort) }); q.normalScale.set(d, d); q.onBeforeCompile = MAT.clair.onBeforeCompile; return q; };
+  return DEDANS = { mur: N({ color: 0xc3cad6, metalness: .22, roughness: 1, envMapIntensity: .7 }, 190, .45), noir: N({ color: 0xa39ea0, metalness: .16, roughness: 1, envMapIntensity: .55 }, 158, .45, 'usee'), sol: N({ color: 0x70757f, metalness: .2, roughness: .8, envMapIntensity: .6 }, 146, .5, 'damier', 3, 1.5), meuble: N({ color: 0x9299a6, metalness: .35, roughness: .7, envMapIntensity: .8 }, 150, .5) };
 }
 let MAT = null;
 export function matieres(petit) {
   if (MAT) return MAT; semer(5); const n = petit ? 768 : 1024;
   const base = { vertexColors: true, metalness: .62, roughness: .95, envMapIntensity: 1.25 }, chaud = [[255, 176, 96], [255, 70, 36], [255, 226, 190]], froid = [[90, 176, 255], [170, 220, 255], [255, 214, 160]], N = (m, ...a) => new THREE.MeshStandardMaterial({ ...base, ...m, ...plaques(...a) });
   const ps = document.createElement('canvas'); ps.width = 256; ps.height = 128; { const c = ps.getContext('2d'); c.fillStyle = '#c9ced8'; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { c.fillStyle = `rgb(${10 + (i * 7 + j * 5) % 14},${34 + (i * 5 + j * 11) % 22},${96 + (i * 13 + j * 7) % 40})`; c.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); } }
-  MAT = { chasse: N({ color: 0x868a96, metalness: .8, roughness: .8 }, n, 128), noir: N({ color: 0x8a7f7c }, n, 118), geant: N({ color: 0x7d7a7a, metalness: .5 }, n, 120, chaud), bleu: N({ color: 0x858b99, metalness: .5 }, n, 132, froid),
+  MAT = { chasse: N({ color: 0x868a96, metalness: .8, roughness: .8 }, n, 128), noir: N({ color: 0x8a7f7c }, n, 118, null, false, 'usee'), geant: N({ color: 0x7d7a7a, metalness: .5 }, n, 120, chaud, false, 'usee', 3), bleu: N({ color: 0x858b99, metalness: .5 }, n, 132, froid, false, 'tole', 3),
     clair: N({ color: 0xa9aebb, metalness: .35, roughness: .8 }, n >> 1, 190), or: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xe0a648, metalness: .95, roughness: .34, envMapIntensity: 1.8 }),
     solaire: new THREE.MeshStandardMaterial({ map: texture(ps, true), metalness: .75, roughness: .25, envMapIntensity: 1.6 }), dome: new THREE.MeshStandardMaterial({ color: 0xa8dcff, metalness: .3, roughness: .05, transparent: true, opacity: .3, envMapIntensity: 2.4 }),
     verre: new THREE.MeshStandardMaterial({ color: 0x142c44, metalness: .95, roughness: .06, envMapIntensity: 3 }) };
@@ -271,15 +275,16 @@ export function station() { // la cité en anneaux : ponts blindés, tours, serr
 // une roche lisse : les sommets confondus partagent la même normale, sinon chaque triangle prend sa propre lumière
 export function lisser(g) { g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal, T = new Map(), K = []; for (let i = 0; i < P.count; i++) { const c = Math.round(P.getX(i) * 2e3) + ',' + Math.round(P.getY(i) * 2e3) + ',' + Math.round(P.getZ(i) * 2e3); let e = T.get(c); if (!e) T.set(c, e = [0, 0, 0]); e[0] += N.getX(i); e[1] += N.getY(i); e[2] += N.getZ(i); K.push(e); } K.forEach((e, i) => { const l = Math.hypot(...e) || 1; N.setXYZ(i, e[0] / l, e[1] / l, e[2] / l); }); return g; }
 // le grain : bosses, fissures et poussière calculées au pixel, à la taille du rocher
-export function matiereRoche(o, ech = 1) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: .04, ...o }); m.onBeforeCompile = s => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoc;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRoc = position * ${ech.toFixed(3)};\n#ifdef USE_INSTANCING\nvRoc *= clamp(length(instanceMatrix[0].xyz) * .09, 1., 3.2); vRoc += fract(float(gl_InstanceID) * .37) * 9.;\n#endif`);
+export function matiereRoche(o, ech = 1) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: .04, ...o }), pho = { value: photo('roche_c') }; m.onBeforeCompile = s => { s.uniforms.pho = pho;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoc, vNro;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvNro = normal; vRoc = position * ${ech.toFixed(3)};\n#ifdef USE_INSTANCING\nvRoc *= clamp(length(instanceMatrix[0].xyz) * .09, 1., 3.2); vRoc += fract(float(gl_InstanceID) * .37) * 9.;\n#endif`);
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRoc;
+varying vec3 vRoc, vNro; uniform sampler2D pho; vec3 poids;
+vec3 rocP(vec3 p) { p *= .85; return texture2D(pho, p.zy).rgb * poids.x + texture2D(pho, p.xz).rgb * poids.y + texture2D(pho, p.xy).rgb * poids.z; }
 float rh(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float rn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(rh(i), rh(i + vec3(1, 0, 0)), f.x), mix(rh(i + vec3(0, 1, 0)), rh(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(rh(i + vec3(0, 0, 1)), rh(i + vec3(1, 0, 1)), f.x), mix(rh(i + vec3(0, 1, 1)), rh(i + 1.), f.x), f.y), f.z); }
-float rocH(vec3 p) { float a = rn(p * 3.1), b = rn(p * 7.3 + a * 1.5), c = rn(p * 19.), r = 1. - abs(2. * b - 1.); return a * .56 + r * .2 + c * .2; }
+float rocH(vec3 p) { return rn(p * 3.1) * .42 + dot(rocP(p), vec3(.36)); }
 float rocV;`).replace('#include <color_fragment>', `#include <color_fragment>
-rocV = rocH(vRoc); { float veine = smoothstep(.62, .75, rn(vRoc * 2.3 + 7.)); diffuseColor.rgb *= .45 + 1.05 * rocV; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.02, .78), veine * .6); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+poids = pow(abs(normalize(vNro)), vec3(4.)); poids /= poids.x + poids.y + poids.z; vec3 ph = rocP(vRoc); rocV = rn(vRoc * 3.1) * .42 + dot(ph, vec3(.36)); diffuseColor.rgb *= mix(vec3(1.), ph / max(.05, dot(ph, vec3(.333))), .8); { float veine = smoothstep(.62, .75, rn(vRoc * 2.3 + 7.)); diffuseColor.rgb *= .12 + 1.9 * rocV * rocV * 2.; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.02, .78), veine * .6); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition), qx = dFdx(vRoc), qy = dFdy(vRoc); float pas = length(qx) + length(qy), loin = 1. - smoothstep(.05, .22, pas);
 if (loin > .01) { vec3 r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1) * faceDirection, u = (length(px) + length(py)) / max(1e-6, pas) * .13; vec3 gr = sign(dt) * u * ((rocH(vRoc + qx) - rocV) * r1 + (rocH(vRoc + qy) - rocV) * r2); normal = normalize(abs(dt) * normal - gr * loin); } }`); }; m.customProgramCacheKey = () => 'roche' + ech; return m; }
 export function rocher(k, fin = 5) { // astéroïde : boule bosselée à cratères
