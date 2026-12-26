@@ -167,3 +167,9 @@
 - Affiches : le texte ne dépasse plus du panneau. Vapeur : un jet au lieu d'une boule.
 - Bug corrigé : un meuble trop près d'une porte coupait parfois le niveau en deux (1 fois sur 25 sur la passerelle) ; ennemis et guidage ne passaient plus.
 - Testé : missions 4, 5 et 8 finies, 0 erreur ; 25 passerelles et 8 autres ponts sans coupure. Contrôle des ponts des missions 6 et 7 pas terminé (temps dépassé).
+
+## Passe 27 : le jeu en main (sans nouveau bouton)
+- Vol : esquive juste avant un tir = ralenti, bouclier +25 %, canons renforcés 3,5 s. Victoires à la suite : bouclier, puis missile et coque toutes les trois. Rocher frôlé à pleine vitesse : canons refroidis.
+- À pied : parade (tirer au contact quand l'ennemi lève le bras), élimination par surprise au contact, glissade qui fauche.
+- Conseils : esquive, parade et glissade sont expliquées une seule fois, au ralenti, au moment utile.
+- Testé geste par geste (y compris tir trop loin ou à côté : rien ne se déclenche) ; missions 2 et 3 finies, 0 erreur. Frôlement et série de victoires vérifiés à part.

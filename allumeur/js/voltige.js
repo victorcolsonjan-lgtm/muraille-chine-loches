@@ -1,0 +1,10 @@
+// Récompenser le beau vol : esquive au dernier moment, victoires enchaînées, rochers frôlés. Aucun bouton de plus.
+import * as THREE from '../lib/three.module.min.js';
+const D = new THREE.Vector3(), U = new THREE.Vector3();
+// un tir ennemi allait-il nous toucher dans moins d'une demi-seconde ?
+export function tirProche(J, tirs) { for (const l of tirs) { if (l.ami || l.vie <= 0) continue; D.copy(J.p).sub(l.p); U.copy(l.v).sub(J.v); const v2 = U.lengthSq(); if (v2 < 1) continue; const t = D.dot(U) / v2; if (t > -.03 && t < .5 && D.addScaledVector(U, -t).lengthSq() < 484) return true; } return false; }
+// J.furie : secondes de canons renforcés ; J.suite : victoires à la suite
+export function esquiveParfaite(J, X) { J.furie = 3.5; J.bouclier = Math.min(1, J.bouclier + .25); J.repos = Math.min(J.repos, .4); X.ralentir(.3, .5); X.son.jouer('tinte', 1); X.dire(75, 'Esquive parfaite'); }
+export function victoire(J, t, X) { J.suite = t - (J.suiteT ?? -99) < 6 ? J.suite + 1 : 1; J.suiteT = t; const n = J.suite; if (n < 2) return; J.bouclier = Math.min(1, J.bouclier + .05 * Math.min(5, n)); if (n % 3 === 0) { J.coque = Math.min(1, J.coque + .08); J.missiles = Math.min(X.soute, J.missiles + 1); J.furie = Math.max(J.furie || 0, 2.5); X.ralentir(.35, .35); X.son.jouer('etincelle', .6); } X.dire(25 * Math.min(8, n), 'Série de ' + n); }
+// passer tout près d'un rocher à pleine vitesse sans le toucher
+export function froler(J, dt, rochers, X) { J.furie = Math.max(0, (J.furie || 0) - dt); if (J.furie > 0) J.chaud.bonus = Math.max(J.chaud.bonus, .1); J.frolT = (J.frolT || 0) - dt; let pres = null; if (J.turbo > .55) for (const c of rochers) { if (c.r < 9) continue; const l = c.r + 26; if (J.p.distanceToSquared(c.p) < l * l) { pres = c; break; } } if (J.chocT > 0) J.frole = null; else if (J.frole && pres !== J.frole && J.frolT <= 0) { J.frolT = 1.2; J.frole = null; J.chaud.v = Math.max(0, J.chaud.v - .35); X.son.jouer('passage', .8); X.dire(40, 'Frôlé'); } if (pres) J.frole = pres; else if (J.turbo <= .55) J.frole = null; }

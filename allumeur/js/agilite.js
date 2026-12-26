@@ -3,6 +3,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import * as son from './son.js';
 import { tenter, assaut } from './corps.js';
+import { conseil } from './conseils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x)), al = (a, b) => a + Math.random() * (b - a);
 import { roule as enBoule } from './allures.js';
 export const ROULADE = .55, VROULE = 8.6;
@@ -32,7 +33,7 @@ export function tactique(I, e, dt, c, d) {
   const A = adresse(I, e), m = c.p, joueur = c === I;
   // coup de crosse, annoncé par le bras levé
   if (e.frappe > 0) { const a = e.frappe; e.frappe -= dt / .6; e.v = 0; if (a > .45 && e.frappe <= .45 && d < 2.2) { son.jouer('crosse', joueur ? 1 : .3); if (joueur) I.blesser(e.boss ? .2 : .14); else I.frapper(c, 26, false); } return 'bouge'; }
-  if (d < 1.75 && e.crosseT <= 0) { e.frappe = 1; e.crosseT = 1.9 - A * .5; e.charge = 0; return 'bouge'; }
+  if (d < 1.75 && e.crosseT <= 0) { e.frappe = 1; e.crosseT = 1.9 - A * .5; e.charge = 0; if (joueur && !I.lenteur) conseil('parade', () => { I.lenteur = [.22, 1.3]; I.titrer('Tire !', 'Il lève le bras : frappe avant lui.', 1.6); }); return 'bouge'; }
   // tir chargé : la lueur grossit au bout du canon, puis un gros trait
   if (e.charge > 0) { e.charge -= dt; const k = 1 - Math.max(0, e.charge) / .95, b = canon(e), g = .07 + .26 * k; if (I.vue.halo) I.vue.halo(b, new THREE.Quaternion(), g, g, g, new THREE.Color(e.camp === 0 ? 0x48b0ff : 0xff7a20), 1.4 + k); if (e.charge <= 0) { e.charge = 0; e.tir = Math.max(e.tir, 1.1); if (I.voit(b, m.clone().setY(joueur ? I.torse() : torse(c)))) I.tirLourd(e, c, b, d); } e.v = 0; return 'bouge'; }
   e.chT = (e.chT ?? al(3, 8)) - dt; if (e.chT <= 0 && !(e.bas > 0) && d > 5 && d < 26 && !(e.abri && e.abri.cache > 0)) { e.chT = al(6, 12) - A * 3; if (Math.random() < A) { e.charge = .95; if (joueur) son.jouer('cran', borne(1 - d / 30, .1, .7), e.p); return 'bouge'; } }
