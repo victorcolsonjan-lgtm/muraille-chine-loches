@@ -48,3 +48,13 @@
 - Grenades : la boule plate est remplacée par une vraie explosion.
 - Astéroïdes : surface lisse et grain de roche au lieu de facettes.
 - Défaut corrigé : à l'angle d'un bloc, le grimpeur montait dans le vide.
+
+## Passe 9 : l'alarme et la vraie histoire
+- `js/alarme.js` : trente secondes avant l'explosion d'un vaisseau. Sirène, voix de bord, compte à rebours à l'écran, gyrophares et écran qui bat en rouge.
+- À pied : la fuite dure 30 s (histoire, quêtes à abordage). Dans l'espace : un géant vaincu brûle, l'alarme sonne, et il saute à zéro ; trop près, son souffle abîme la coque.
+- La caméra se retourne pour montrer l'explosion du vaisseau dont on vient de s'échapper.
+- Coque du joueur sous 30 % : l'alarme sonne en continu.
+- Histoire réécrite autour d'Alma, la mère de Sacha (voir `js/histoire.js`) ; les soleils à rallumer ont disparu. Trois codes ouvrent une porte. 67 répliques refaites.
+- Alma est un personnage : branchée à la Machine au chapitre 4, puis elle court derrière le joueur.
+- Défaut corrigé : après le choix du chapitre 4, le jeu plantait.
+- Défauts corrigés grâce aux parties jouées par le robot : après une fuite, on était renvoyé dans le même vaisseau ; à pied, on pouvait rester coincé contre une porte ou dans un recoin fermé par des meubles.

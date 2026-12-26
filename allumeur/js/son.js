@@ -50,6 +50,8 @@ const S = {
   degat: v => { ton('square', 180, 60, .22, .3 * v, { q: 900 }); souffle(1500, 200, .25, .4 * v); },
   verrou: v => { ton('sine', 1180, 1180, .05, .12 * v); ton('sine', 1560, 1560, .07, .12 * v, { retard: .08 }); },
   alarme: v => { ton('square', 440, 430, .16, .1 * v, { q: 1400 }); ton('square', 350, 345, .16, .1 * v, { q: 1400, retard: .2 }); },
+  sirene: v => { ton('sawtooth', 390, 800, 1.05, .17 * v, { q: 1900, a: .04, echo: .5 }); ton('square', 196, 400, 1.05, .08 * v, { q: 900, a: .04, echo: .4 }); },
+  bip: v => { ton('square', 1040, 1040, .13, .15 * v, { q: 3200, echo: .3 }); },
   porte: v => { souffle(500, 2600, .45, .3 * v, { a: .05, type: 'bandpass', echo: .5 }); ton('sawtooth', 70, 46, .4, .2 * v, { q: 500, echo: .3 }); ton('sine', 90, 50, .16, .5 * v, { retard: .36 }); },
   pas: v => { souffle(900 + Math.random() * 500, 160, .06, .2 * v, { echo: .25 }); ton('sine', 110, 60, .06, .22 * v); },
   clic: v => ton('triangle', 620, 420, .05, .2 * v),
@@ -68,6 +70,8 @@ export const jouer = (n, v = 1) => { if (A && A.state === 'running' && v > .02) 
 const paroles = {}; let enCours = null;
 export const preparer = k => paroles[k] ??= fetch(`voix/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => A.decodeAudioData(b)).catch(() => { delete paroles[k]; return null; });
 export function taire() { if (enCours) { try { enCours.stop(); } catch (e) { /* déjà finie */ } enCours = null; if (A) musique.gain.setTargetAtTime(reglage.musique * .55, A.currentTime, .3); } }
+// les annonces de bord passent par-dessus tout, sans couper personne
+export async function annoncer(k) { if (!A || A.state !== 'running') return; const b = await preparer(k); if (!b) return; const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = .95 * reglage.voix; s.connect(g).connect(sortie); s.start(); }
 export async function parler(k) { if (!A) return 0; const b = await preparer(k); if (!b) return 0; taire(); const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = 1.25 * reglage.voix; s.connect(g).connect(sortie); s.start(); enCours = s; musique.gain.setTargetAtTime(reglage.musique * .22, A.currentTime, .2); s.onended = () => { if (enCours === s) taire(); }; return b.duration; }
 // musique : l'orgue en voyage, « Nuit rouge peur » (Vorakh) quand ça chauffe ; fondu de l'une à l'autre
 let theme = 'orgue'; const pistes = {}; let veille = false; export const tendre = v => { theme = v > .5 ? combat : 'orgue'; }; let combat = 'nuit_rouge'; export const musiqueCombat = n => { combat = n; };

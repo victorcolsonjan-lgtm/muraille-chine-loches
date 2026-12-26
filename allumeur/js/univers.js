@@ -21,12 +21,12 @@ export const SYSTEMES = [
       { nom: 'Safran', type: 5, r: 460, pos: [3600, 100, 2400], c: [0x7a3b1c, 0xc97a34, 0xeab564, 0xfbe6b8], lueur: 0x000000, air: 0xf2b06a, nuages: .15, graine: 3.8, gardes: 6, mot: 'Des villes dorment sous ce sable.' },
       { nom: 'Grenat', type: 1, r: 380, pos: [-3300, 520, 1500], c: [0x1c0410, 0x4a0f24, 0x8a2338, 0xd9727a], lueur: 0xff2f6a, air: 0xd9486a, nuages: .3, graine: 11.6, gardes: 8, mot: 'Ils sont plus nombreux, ici.' },
       { nom: 'Ambre', type: 2, r: 860, pos: [-1500, -800, -6000], c: [0x8a4a18, 0xd99a3c, 0xf8dfa0, 0xb0642c], lueur: 0x000000, air: 0xffd48a, nuages: 0, anneaux: 0xe8c98a, graine: 9.9, gardes: 9, mot: 'La plus grande. Ses anneaux chantent.' } ] },
-  { nom: 'Nadir', phrase: 'Le premier soleil à être mort. Il a tout avalé.',
+  { nom: 'Nadir', phrase: 'Un trou noir. Et au bord, la prison.',
     ciel: { a: 0x141226, b: 0x33305c, c: 0xa04038, graine: 21.4 }, soleil: { mort: 0x000000, vif: 0xffffff, r: 520, trou: true }, accord: [82.4, 123.5, 155.6, 233.1],
     planetes: [
       { nom: 'Écorce', type: 6, r: 380, pos: [3900, 600, -2300], c: [0x141018, 0x2c2433, 0x51465a, 0x8d8198], lueur: 0xa24bff, air: 0x6a3fa0, nuages: .2, graine: 14.2, gardes: 8, mot: 'Le trou noir a commencé à la briser.' },
       { nom: 'Dernière', type: 0, r: 400, pos: [-4200, -300, -1900], c: [0x0a1020, 0x24405a, 0x5a5a66, 0xd8dce6], lueur: 0xffc070, air: 0x7a8fc0, nuages: .7, graine: 17.5, gardes: 9, mot: 'Des lampes brillent encore. Quelqu\'un attend.' },
-      { nom: 'Linceul', type: 2, r: 760, pos: [600, 900, 6400], c: [0x1a1426, 0x4a3a66, 0x8d7aa8, 0x2c1c3c], lueur: 0x000000, air: 0x9a80d0, nuages: 0, anneaux: 0xb9a4dc, graine: 19.8, gardes: 11, mot: 'La dernière étincelle.' } ] }
+      { nom: 'Linceul', type: 2, r: 760, pos: [600, 900, 6400], c: [0x1a1426, 0x4a3a66, 0x8d7aa8, 0x2c1c3c], lueur: 0x000000, air: 0x9a80d0, nuages: 0, anneaux: 0xb9a4dc, graine: 19.8, gardes: 11, mot: 'Le vaisseau de la Machine. Elle est à l\'intérieur.' } ] }
 ];
 export const VAISSEAUX = [
   { id: 'corbeau', nom: 'Le Corbeau', dit: 'Trois réacteurs, bon partout.', vitesse: 95, turbo: 300, vire: 1.25, coque: 100, missiles: 8, cadence: .13, force: 1, teinte: 0xff0c10 },

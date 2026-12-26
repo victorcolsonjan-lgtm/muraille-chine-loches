@@ -17,6 +17,7 @@ const TENUES = {
   vipere: { mat: 'chasse', ton: .82, tissu: 0x18240e, lueur: 0x6dff2a, visiere: 0x8dff4a, taille: 1.86, arme: true, large: .94 },
   reine: { mat: 'chasse', ton: .95, tissu: 0x101a0c, lueur: 0x8dff3a, visiere: 0xb8ff6a, taille: 2.2, arme: true, cape: 0x1c3a14, large: 1 },
   regent: { mat: 'noir', ton: 1.35, tissu: 0x100a0a, lueur: 0xffa030, visiere: 0xffd070, taille: 2.5, arme: true, cape: 0x5a1408, large: 1.16 },
+  alma: { mat: 'clair', ton: .5, tissu: 0x6e665c, lueur: 0xffb48a, visiere: 0xffe0c8, taille: 1.7 },
   sol: { mat: 'clair', ton: .92, tissu: 0x7a4312, lueur: 0xffd060, visiere: 0xffe2a0, taille: 1.7 },
 };
 // manchon : plaques en couronne autour d'un os. Couches : [y, demi-largeur, demi-profondeur, décalage z]
