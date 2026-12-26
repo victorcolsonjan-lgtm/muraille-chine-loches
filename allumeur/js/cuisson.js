@@ -52,7 +52,17 @@ vec4 peindre(vec3 d){
 const MONDE = /* glsl */`
 uniform int type; uniform vec3 c0,c1,c2,c3; uniform float graine,relief;
 float crateres(vec3 p){ float s=0.; for(int k=0;k<3;k++){ float e=k==0?2.6:k==1?6.:13.; vec3 c=cellule(p*e+float(k)*9.); float r=c.x/(.22+.3*c.z); s+=(lisse(1.,.55,r)*-1.+lisse(.7,1.,r)*lisse(1.5,1.,r)*.7)/(1.+float(k)*1.5); } return s; }
+uniform float bio;
+float dent(float x){ return abs(fract(x)-.5)*2.; }
+// cristal : de grandes facettes planes, chacune penchée à sa façon
+vec2 facettes(vec3 p,vec3 d){ vec3 w=vec3(gn(p*2.3),gn(p*2.3+4.),gn(p*2.3+8.))*.35; vec3 a=cellule(p*1.7+w),b=cellule(p*5.2+w*2.),c=cellule(p*13.); vec3 ta=normalize(h3(vec3(a.z*91.7,3.1,a.z*17.))),tb=normalize(h3(vec3(b.z*53.1,7.7,b.z*31.))),tc=normalize(h3(vec3(c.z*77.,1.7,c.z*13.)));
+  float h=.1+.3*a.z+.34*dent(dot(ta,d)*3.1+a.z)+.16*dent(dot(tb,d)*9.+b.z)+.06*dent(dot(tc,d)*26.+c.z); return vec2(h*lisse(0.,.07,a.y-a.x)+.02,min((a.y-a.x)*1.,(b.y-b.x)*1.9)); }
+// forteresse : des blindages emboîtés, une tranchée à l'équateur, des enceintes aux pôles
+vec4 blinde(vec3 d){ vec3 a=abs(d); vec2 q=a.x>a.y&&a.x>a.z?d.yz/a.x:a.y>a.z?d.xz/a.y+3.:d.xy/a.z+7.; float h=.5,joint=1.,id=0.; float e=5.; for(int k=0;k<4;k++){ vec2 g=q*e+float(k)*1.7; float r=h1(vec3(floor(g.y)*3.1,float(k)+graine,1.)); g.x=g.x*(r>.5?.5:1.)+r*5.; vec2 i=floor(g),f=g-i; id=h1(vec3(i,float(k)*5.+graine)); float b=min(min(f.x,1.-f.x)*(r>.5?2.:1.),min(f.y,1.-f.y)); float am=k==0?.16:k==1?.11:k==2?.07:.035; h+=(id-.5)*am*2.*lisse(.0,.035,b); joint=min(joint,lisse(.0,.05,b)+float(k)*.12); e*=k==0?2.7:2.9; }
+  float y=abs(d.y); float tr=lisse(.045,.036,y); h=mix(h,.12+.1*step(.5,fract(atan(d.z,d.x)*38.)),tr); float mur=0.; for(int k=0;k<3;k++){ float r=.70+float(k)*.09; mur=max(mur,lisse(.016,.009,abs(y-r))); } h=mix(h,.92,mur); return vec4(h,joint,id,tr); }
 float haut(vec3 d){
+  if(type==7) return clamp(facettes(d*2.+graine,d).x,0.,1.);
+  if(type==8){ float n=fbm(d*2.4+graine,6); return clamp(blinde(d).x-lisse(.10,.24,n)*.42,0.,1.); }
   vec3 p=d*2.+graine; vec3 w=vec3(fbm(p*1.3,4),fbm(p*1.3+5.,4),fbm(p*1.3+9.,4));
   if(type==0){ float c=fbm(p*.9+w*.9,7)*1.25+.42; float m=crete(p*2.4+w,7); return clamp(max(.4,c+lisse(.45,.75,c)*(m-.25)*.75),0.,1.); }
   if(type==1){ float m=crete(p*1.6+w*.8,8); return clamp(.12+m*.75-.25*lisse(.1,0.,abs(fbm(p*2.+w,5)))*1.,0.,1.); }
@@ -64,10 +74,13 @@ float haut(vec3 d){
 }
 vec3 rampe(float t){ return t<.33?mix(c0,c1,t*3.):t<.66?mix(c1,c2,(t-.33)*3.):mix(c2,c3,clamp((t-.66)*3.,0.,1.)); }`;
 export const COULEUR = MONDE + /* glsl */`
+float b1(vec3 d){ vec3 b=cellule((d*2.+graine)*5.2); return b.z; }
 vec4 peindre(vec3 d){ float h=haut(d); vec3 p=d*2.+graine; vec3 c; float g=fbm(p*11.,5);
   if(type==0){ float cote=lisse(.4,.43,h); float fond=fbm(p*.9,6)+.5; c=mix(mix(c0,c1,pow(lisse(.25,.75,fond),2.)*.6),vec3(0.),0.); float lat=abs(d.y); vec3 terre=mix(vec3(.78,.68,.46),c2,lisse(.42,.48,h)); terre=mix(terre,c2*.45,lisse(-.1,.35,g)); terre=mix(terre,vec3(.36,.31,.28),lisse(.62,.75,h+g*.1)); terre=mix(terre,c3,lisse(.76,.84,h+g*.12+lat*.12)); c=mix(c,terre,cote); c=mix(c,c3,lisse(.83,.9,lat+g*.12)); }
   else if(type==2){ vec3 w=vec3(fbm(d*vec3(2.,5.,2.)+graine,6),fbm(d*vec3(3.,9.,3.)+graine+4.,6),0.); float y=d.y+w.x*.10; float b=sin(y*17.+graine)+.6*sin(y*41.+w.y*3.)+w.y*1.4; c=rampe(.5+b*.26); c*=.88+.3*fbm(d*vec3(6.,34.,6.)+w*5.,6);
     vec3 o=normalize(vec3(cos(graine),-.32,sin(graine))); vec3 q=d-o; float r=length(q*vec3(1.,1.9,1.)); c=mix(c,mix(c3,c0,.5+.5*sin(r*70.+atan(q.y*1.9,q.x)*2.)),lisse(.24,.12,r)*.75); }
+  else if(type==7){ vec2 f=facettes(p,d); vec3 a=cellule(p*1.7+vec3(gn(p*2.3),gn(p*2.3+4.),gn(p*2.3+8.))*.35); c=rampe(clamp(h*1.15+g*.06,0.,1.)); c=mix(c,c.gbr,lisse(.55,.95,a.z)*.5); c=mix(c,c.brg,lisse(.4,.05,a.z)*.35); c*=.5+.6*fbm(p*vec3(9.,3.,9.),4)+.1; c*=.55+.6*b1(d); c=mix(c0*.35,c,lisse(.0,.06,f.y)); }
+  else if(type==8){ vec4 b=blinde(d); float n=fbm(d*2.4+graine,6),br=lisse(.10,.24,n); c=mix(c1,c2,b.z); c=mix(c,c3,step(.93,b.z)*.6); c*=(.45+.55*b.y)*(.8+.6*fbm(p*7.,5)); c=mix(c,c0*1.6+vec3(.03),br*.85); c*=1.-.3*lisse(.0,.2,fbm(p*vec3(14.,2.,14.),4)); }
   else { c=rampe(clamp((h-.12)*1.25+g*.22,0.,1.)); if(type==5)c*=.86+.28*fbm(p*vec3(3.,22.,3.),5); if(type==3)c=mix(c0,c,lisse(.2,.34,h)); }
   return vec4(sqrt(clamp(c,0.,1.)),h); }`;
 export const NORMALE = MONDE + /* glsl */`
@@ -77,6 +90,9 @@ vec4 peindre(vec3 d){ vec3 t=normalize(cross(abs(d.y)<.9?vec3(0.,1.,0.):vec3(1.,
   if(type==4){ vec3 c=cellule(p*17.); l=lisse(.34,.05,c.x)*step(.45,c.z)*lisse(.2,.45,h)+pow(crete(p*3.2,6),5.)*1.3; }
   if(type==6) l=lisse(.3,.17,h)*.95;
   if(type==0){ vec3 c=cellule(p*26.); l=lisse(.3,.04,c.x)*step(.55,c.z)*lisse(.44,.47,h)*lisse(.66,.55,h)*lisse(.0,.25,fbm(p*3.+2.,4)); }
+  if(type==0&&bio>0.&&h<.415){ vec3 w=vec3(fbm(p*1.6,5),fbm(p*1.6+4.,5),fbm(p*1.6+8.,5)); float f=pow(crete(p*1.5+w*1.8,7),2.2),pl=lisse(-.12,.3,fbm(p*.9+w,5)); vec3 c=cellule(p*34.+w*3.); l=bio*(f*1.5*pl+lisse(.3,.02,c.x)*step(.62,c.z)*pl*.9+lisse(.405,.4145,fbm(p*.9,3)*.0+h)*.0); }
+  if(type==7){ vec2 f=facettes(p,d); l=lisse(.055,.0,f.y)*(.45+.8*lisse(-.1,.3,fbm(p*1.3,4)))+pow(crete(p*4.,5),7.)*.8; }
+  if(type==8){ vec4 b=blinde(d); vec3 a=abs(d); vec2 q=a.x>a.y&&a.x>a.z?d.yz/a.x:a.y>a.z?d.xz/a.y:d.xy/a.z; vec2 g=q*230.; float br=lisse(.10,.24,fbm(d*2.4+graine,6)); float fen=step(.72,h1(vec3(floor(g),2.)))*step(.45,b.z)*step(.3,fract(g.y))*(1.-br); l=fen*.6+(1.-b.y)*.35*step(.6,h1(vec3(floor(q*9.),4.)))+b.w*.75*step(.35,fract(atan(d.z,d.x)*19.))+br*pow(crete(d*9.+graine,6),2.6)*1.6; }
   return vec4(n*.5+.5,clamp(l,0.,1.)); }`;
 export const NUAGES = /* glsl */`
 uniform float graine; vec4 peindre(vec3 d){ vec3 p=d*2.6+graine; vec3 w=vec3(fbm(p,5),fbm(p+3.,5),fbm(p+7.,5)); float n=fbm(p*vec3(1.,1.7,1.)+w*2.2,8)+.5; return vec4(vec3(n),n); }`;

@@ -41,19 +41,19 @@ export function faireTrou(s, ciel, vu) { // vu : direction d'où on le regarde, 
 }
 
 export async function fairePlanete(rendu, p, taille, bruit2, souffle) {
-  const r = p.r * ECHELLE, un = { type: u(p.type), graine: u(p.graine), relief: u({ 0: .09, 1: .13, 2: 0, 3: .08, 4: .1, 5: .1, 6: .16 }[p.type]), c0: u(C(p.c[0])), c1: u(C(p.c[1])), c2: u(C(p.c[2])), c3: u(C(p.c[3])) };
+  const r = p.r * ECHELLE, un = { type: u(p.type), graine: u(p.graine), relief: u({ 0: .09, 1: .13, 2: 0, 3: .08, 4: .1, 5: .1, 6: .16, 7: .15, 8: .05 }[p.type]), bio: u(p.bio || 0), c0: u(C(p.c[0])), c1: u(C(p.c[1])), c2: u(C(p.c[2])), c3: u(C(p.c[3])) };
   const col = await cuire(rendu, COULEUR, un, taille, souffle), nor = await cuire(rendu, NORMALE, un, taille, souffle), nua = p.nuages ? await cuire(rendu, NUAGES, { graine: u(p.graine) }, taille >> 1, souffle) : null;
   const g = new THREE.Group(); g.position.set(...p.pos).multiplyScalar(ECART);
   const soleil = g.position.clone().negate().normalize(), air = C(p.air || 0);
   const com = { centre: u(g.position), R: u(r), soleil: u(soleil), lum: u(C(0xffffff)), force: u(.8), air: u(air), aAir: u(p.air ? 1 : 0), temps: u(0), appoint: u(V(0, 1, 0)) };
-  const sol = new THREE.Mesh(new THREE.SphereGeometry(r, 160, 100), new THREE.ShaderMaterial({ uniforms: { ...com, tc: u(col.texture), tn: u(nor.texture), tu: u(nua ? nua.texture : null), grain: u(bruit2), lueur: u(C(p.lueur)), nuages: u(p.nuages), type: u(p.type) },
+  const sol = new THREE.Mesh(new THREE.SphereGeometry(r, 160, 100), new THREE.ShaderMaterial({ uniforms: { ...com, tc: u(col.texture), tn: u(nor.texture), tu: u(nua ? nua.texture : null), grain: u(bruit2), bio: u(p.bio || 0), foudre: u(p.foudre || 0), cn: u(C(p.brume || 0xffffff)), lueur: u(C(p.lueur)), nuages: u(p.nuages), type: u(p.type) },
     defines: nua ? { NUAGE: 1 } : {},
     vertexShader: 'varying vec3 d,w; void main(){ d=normalize(position); vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }',
-    fragmentShader: `precision highp float; ${LISSE} varying vec3 d,w; uniform samplerCube tc,tn,tu; uniform sampler2D grain; uniform vec3 soleil,lum,air,lueur,appoint; uniform float force,aAir,nuages,R,temps; uniform int type;
-    vec3 tourne(vec3 p,float a){ float c=cos(a),s=sin(a); return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x); }
+    fragmentShader: `precision highp float; ${LISSE} varying vec3 d,w; uniform samplerCube tc,tn,tu; uniform sampler2D grain; uniform vec3 soleil,lum,air,lueur,appoint; uniform vec3 cn; uniform float force,aAir,nuages,R,temps,bio,foudre; uniform int type; float hz(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+    float carre2(float x){ return x*x; } vec3 tourne(vec3 p,float a){ float c=cos(a),s=sin(a); return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x); }
     void main(){ vec3 n=normalize(d); vec4 k=textureCube(tc,n); vec3 c=k.rgb*k.rgb; vec4 m=textureCube(tn,n); vec3 nn=normalize(m.xyz*2.-1.); vec3 v=normalize(cameraPosition-w); float dist=length(cameraPosition-w);
       vec3 an=abs(n); vec2 q=an.y>an.x&&an.y>an.z?n.xz:an.x>an.z?n.yz:n.xy; float g=texture2D(grain,q*26.).r*.6+texture2D(grain,q*97.).r*.4; c*=mix(1.,.55+.9*g,lisse(R*2.2,R*.25,dist)*(type==2?.12:.8));
-      bool mer=type==0&&k.a<.415; if(mer) nn=normalize(n+(vec3(texture2D(grain,q*60.+temps*.004).rg,texture2D(grain,q*51.-temps*.003).r)-.5)*.10);
+      bool mer=type==0&&k.a<.415; if(mer) nn=normalize(n+(vec3(texture2D(grain,q*60.+temps*.004).rg,texture2D(grain,q*51.-temps*.003).r)-.5)*.05);
       float j=dot(nn,soleil), J=dot(n,soleil); float jour=lisse(-.06,.5,j)*lisse(-.12,.12,J); vec3 couchant=mix(vec3(1.,.42,.18),vec3(1.),lisse(-.02,.42,J));
       float ombre=0.,nu=0.;
       #ifdef NUAGE
@@ -61,8 +61,15 @@ export async function fairePlanete(rendu, p, taille, bruit2, souffle) {
       #endif
       vec3 L=lum*couchant*force; float ap=max(0.,dot(nn,appoint)*.85+.15)*(1.-jour*.7); vec3 AP=vec3(.62,.74,1.)*ap; vec3 r=c*(L*jour*2.5*(1.-ombre*.6)+AP*.8*(1.-ombre*.5)+air*.05+.01);
       if(mer){ vec3 h=normalize(v+soleil); r+=L*pow(max(0.,dot(nn,h)),130.)*3.5*(1.-nu)*step(0.,J); r+=air*.10*pow(1.-max(0.,dot(n,v)),4.)*jour; }
-      float nuit=type==0?lisse(.12,-.12,J):type==4?mix(.35,1.,lisse(.3,-.1,J)):1.; r+=lueur*m.a*nuit*(type==0?1.5:type==1?3.2:2.2)*(1.-nu*.8);
-      float relief=.65+.7*clamp(nu-.35*ombre+.3,0.,1.); r=mix(r,vec3(1.)*L*lisse(-.12,.45,J)*1.5*relief+AP*.32*relief+air*.02,nu*.9);
+      float nuit=type==0?lisse(.12,-.12,J):type==4?mix(.35,1.,lisse(.3,-.1,J)):1.; vec3 LU=lueur; float el=type==0?1.5:type==1?3.2:2.2;
+      if(type==1){ float o=texture2D(grain,q*5.+vec2(temps*.0021,-temps*.0013)).r*texture2D(grain,q*11.-temps*.0017).r; el*=.65+1.5*o; LU=mix(lueur,vec3(1.,.72,.28),clamp(m.a*o*1.6,0.,1.)); }
+      if(mer&&bio>0.){ LU=mix(vec3(.02,.55,1.),vec3(.12,1.,.72),texture2D(grain,q*3.+.3).r); nuit=mix(.16,1.,lisse(.35,-.1,J)); el=2.6*(.7+.6*sin(temps*.35+q.x*40.+q.y*23.)*.5+.3); }
+      if(type==7){ vec3 h=normalize(v+soleil); float sp=pow(max(0.,dot(nn,h)),46.)+pow(max(0.,dot(nn,h)),420.)*5.; r*=.72; r+=L*sp*1.8*step(-.05,J)*(1.-nu); vec3 iris=.5+.5*cos(6.283*(dot(nn,v)*2.2+vec3(0.,.33,.67))); r=mix(r,r*iris*1.9,.55)+c*iris*(L*jour*.45+.10); nuit=mix(.4,1.,lisse(.3,-.1,J)); el=2.1; }
+      if(type==8){ vec3 h=normalize(v+soleil); r+=L*c*pow(max(0.,dot(nn,h)),18.)*3.*step(0.,J); nuit=mix(.4,1.,lisse(.25,-.1,J)); el=2.3; }
+      r+=LU*m.a*nuit*el*(1.-nu*.8);
+      if(type==3){ float la=abs(n.y),lo=atan(n.z,n.x); float on=texture2D(grain,vec2(lo*.9,temps*.003)).r; float bd=exp(-carre2((la-.78-on*.10)/.035)); float st=.35+.65*texture2D(grain,vec2(lo*9.,la*.7+temps*.01)).r; r+=mix(vec3(.1,1.,.55),vec3(.45,.35,1.),lisse(.8,.9,la))*bd*st*lisse(.25,-.25,J)*1.5; }
+      float relief=.65+.7*clamp(nu-.35*ombre+.3,0.,1.); r=mix(r,cn*(L*lisse(-.12,.45,J)*1.5*relief+AP*.32*relief)+air*.02,nu*.9);
+      if(foudre>0.){ for(int k=0;k<3;k++){ float tk=floor(temps*(1.3+float(k)*.37)+float(k)*7.3),fk=fract(temps*(1.3+float(k)*.37)+float(k)*7.3); vec3 o=normalize(vec3(hz(vec3(tk,1.,float(k))),hz(vec3(tk,5.,float(k)))*.8+.1,hz(vec3(tk,9.,float(k))))*2.-1.); if(dot(o,v)<0.)o=normalize(o+v*1.2); float a=max(0.,1.-length(n-o)/.30); float cl=exp(-fk*7.)*(.6+.4*step(.5,fract(fk*9.))); float tx=texture2D(grain,q*7.+tk*.13).r; r+=mix(vec3(.75,.85,1.),cn,.35)*foudre*cl*a*a*(.25+1.9*tx*tx)*2.4*(type==2?1.:.35+nu); } }
       float rase=1.-max(0.,dot(n,v)); r=mix(r,(air*L*lisse(-.2,.35,J)+air*.2)*1.2,aAir*clamp(pow(rase,3.2)*.95+.05,0.,1.)); gl_FragColor=vec4(r,1.); }` }));
   g.add(sol);
   if (p.air) g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: com,
