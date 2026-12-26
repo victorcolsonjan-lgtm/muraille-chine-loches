@@ -148,3 +148,12 @@
 - Boss de vol : plaques de blindage, bords usés, énergie dans les fentes, qui déborde quand ils perdent de la vie.
 - Croiseurs et géants : vraies tuyères au lieu de disques blancs. Rayons du soleil : seules les lumières proches du soleil en envoient.
 - Testé : missions 2, 6 et 7 finies, 0 erreur (les 10 missions sauf 3, 9 et 10 depuis la passe 21).
+
+## Passe 24 : le ciel de l'espace
+- Ciel refait : trois nappes de gaz éclairées de côté, voie lactée avec ses rivières de poussière, étoiles de couleurs, petites galaxies.
+- Champ d'épaves : grands piliers de gaz sombre. Anneaux : bandes de glace et de roche, assez sombres pour voir les ennemis.
+- Bug corrigé : la brume de certains secteurs gardait son rose d'origine, deux fois trop épais, et délavait l'écran.
+- Aide renforcée quand on tombe plusieurs fois sur le même objectif : coups reçus jusqu'à ×0,22, tirs jusqu'à ×2.
+- Coût mesuré du ciel (préparé une fois par décor) : ×1,75, ramené à ×1,45 sur téléphone avec deux nappes.
+- Testé : missions 3, 9 et 10 finies, 0 erreur. Pas vérifié : fluidité sur un vrai téléphone ou un M1.
+- Mission 10, « Bombarder encore » : 29 chutes du robot avant l'aide, 12 après (une partie de chaque). Les 8 anneaux sont dégagés ; le robot fonce dans la coque au lieu de contourner.

@@ -14,7 +14,7 @@ export const SECTEURS = [
     ciel: { a: 0x20283c, b: 0x5a5a70, c: 0x8fb0b8, graine: 8.8 }, soleil: so(0xc8dcff, 0x3a2a40, 480), merveille: { type: 'gouffre', r: 240, ou: [7600, 2300, 1700] },
     planetes: [{ nom: 'Cendrillon', type: 6, r: 420, pos: [3400, 260, -1700], c: [0x141018, 0x2c2c38, 0x51515f, 0x9d98a8], lueur: 0x5a7aff, air: 0x4a5a90, nuages: .15, graine: 18.2 }],
     lieux: { entree: [300, 0, 0], epaves: [2400, -200, 0], coeur: [3900, 700, -200], phare: [3200, -1900, 260], fond: [5600, -200, 100] }, decors: [{ t: 'cimetiere', ou: 'epaves', n: 5 }, { t: 'cimetiere', ou: 'coeur', n: 5 }, { t: 'cimetiere', ou: 'phare', n: 3 }] },
-  { nom: 'Le Voile', phrase: 'Une nébuleuse pourpre. La foudre y dure depuis mille ans.', fond: 'orage', eveil: .4,
+  { nom: 'Le Voile', phrase: 'Une nébuleuse en orage. La foudre y dure depuis mille ans.', fond: 'orage', eveil: .4,
     ciel: { a: 0x4a0f5a, b: 0xa8204a, c: 0xff7a9a, graine: 41.9 }, soleil: so(0xff9ad0, 0x5a1030, 520),
     planetes: [{ nom: 'Améthyste', type: 2, foudre: 1, r: 700, pos: [3600, 300, -1500], c: [0x3a1458, 0x8a3a90, 0xe08ab8, 0x5a1a4a], lueur: 0, air: 0xd070d0, nuages: 0, anneaux: 0xd890c8, graine: 12.4 }],
     lieux: { entree: [300, 0, 0], bord: [1900, 300, 100], oeil: [4100, -300, 0], relais: [3300, 1700, 300], sortie: [6400, 200, -100] }, decors: [{ t: 'nebuleuse', ou: 'oeil', r: 2600, a: 0x8a1a6a, b: 0xff3a4a }, { t: 'nebuleuse', ou: 'bord', r: 1500, a: 0x5a1a9a, b: 0xff5aa0 }, { t: 'orage', ou: 'oeil', r: 1900 }, { t: 'rochers', ou: 'relais', n: .7 }] },

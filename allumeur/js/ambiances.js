@@ -25,7 +25,9 @@ export function choisir() { // la palette d'avant est exclue, les deux matières
 }
 
 // ---- le ciel : la recette de base (js/cuisson.js), puis le grand motif de la matière, devant le joueur
-const base = CIEL.slice(CIEL.indexOf('vec4 peindre')).replace('vec4 peindre(vec3 d){', 'vec3 fond(vec3 d){').replace('return vec4(sqrt(clamp(c*(.55+c*1.6)+vec3(.003,.004,.008),0.,1.)),1.);', 'return c;');
+const base = CIEL.slice(CIEL.indexOf('// le gaz')).replace('vec4 peindre(vec3 d){', 'vec3 fond(vec3 d){').replace('return vec4(sqrt(clamp(c*(.55+c*1.6)+vec3(.003,.004,.008),0.,1.)),1.);', 'return c;');
+// l'étalonnage du ciel : couleurs tenues, noirs profonds
+export const ETALON = 'float l=dot(c,vec3(.3,.5,.2)); float hi=max(c.r,max(c.g,c.b)),sa=1.-min(c.r,min(c.g,c.b))/max(hi,.001); c=mix(vec3(l),c,mix(.84,.58,smoothstep(.55,.97,sa)*smoothstep(.03,.25,hi)))*mix(.5,1.08,smoothstep(.03,.5,l));';
 export const CIEL2 = /* glsl */`
 uniform vec3 ca,cb,cc,ce; uniform float graine; uniform int genre;
 ${base}
@@ -33,7 +35,7 @@ ${base}
 vec3 phares(vec3 d){ vec3 s=vec3(0.); for(int k=0;k<2;k++){ float e=k==0?7.:13.; vec3 g=d*e,i=floor(g); for(int j=0;j<7;j++){ vec3 q=i+(j==0?vec3(0.):j==1?vec3(1,0,0):j==2?vec3(-1,0,0):j==3?vec3(0,1,0):j==4?vec3(0,-1,0):j==5?vec3(0,0,1):vec3(0,0,-1)); float h=h1(q+graine+float(k)*31.); if(h<.955)continue; vec3 o=normalize(q+.5+h3(q+5.)*.3); vec3 X=normalize(cross(vec3(.02,1.,.01),o)),Y=cross(o,X); if(dot(d,o)<.9)continue; vec2 p=vec2(dot(d,X),dot(d,Y))*(k==0?90.:150.); float r=length(p); float f=exp(-r*2.2)*2.6+exp(-abs(p.x)*9.)*exp(-abs(p.y)*.75)*.6+exp(-abs(p.y)*9.)*exp(-abs(p.x)*.75)*.6; s+=mix(vec3(1.,.8,.6),vec3(.7,.86,1.),h1(q+9.))*f*(.5+(h-.955)*14.); } } return s; }
 vec4 peindre(vec3 d){
   vec3 F=normalize(vec3(.34,.30,-1.)),X=normalize(cross(F,vec3(0.,1.,0.))),Y=cross(X,F); float av=dot(d,F); vec2 p=vec2(dot(d,X),dot(d,Y))/max(av,.05); float devant=lisse(.05,.35,av);
-  vec3 c=fond(d); vec3 q=d*2.3+graine; vec3 w=vec3(fbm(q,4),fbm(q+4.,4),fbm(q+8.,4));
+  float libre=1.; vec3 c=fond(d); vec3 q=d*2.3+graine; vec3 w=vec3(fbm(q,4),fbm(q+4.,4),fbm(q+8.,4));
   if(genre==0){ // nébuleuse annulaire : un œil de gaz, son anneau en feu, ses rayons
     c*=.42; float an=atan(p.y,p.x); mat2 t=mat2(.94,-.34,.34,.94); vec2 e=t*p*vec2(1.,1.28)/.62; float r=length(e)+w.x*.22; vec3 pn=vec3(p*7.,graine); float fil=crete(pn+w*2.,6),gr=fbm(pn*2.6,5)+.5;
     float rays=pow(max(0.,gn(vec3(cos(an)*9.,sin(an)*9.,graine))+.55),3.); float anneau=exp(-carre((r-.80)/.17)),ourlet=exp(-carre((r-1.02)/.085)),oeil=lisse(.86,.1,r);
@@ -41,16 +43,20 @@ vec4 peindre(vec3 d){
   else if(genre==1){ // nuage dense, percé par une étoile qui explose
     float n=fbm(q*.8+w*1.7,8)+.5,f=crete(q*1.3+w*1.4,7),n2=fbm(q*1.9-w*2.,7)+.5; float m=lisse(.3,.82,n); c=c*(.55+.5*(1.-m))+mix(ca*1.3,cb,lisse(.35,.7,n2))*m*(.16+f*.95)*.95+cc*pow(lisse(.5,.95,n2),2.)*f*.75; c*=1.-.8*lisse(.52,.78,fbm(q*1.5+w*2.6+20.,7)+.5);
     float r=length(p); float an=atan(p.y,p.x); vec3 pe=vec3(p*9.,graine); float bo=lisse(.17,.03,r+w.x*.09)*(.4+1.5*crete(pe,5)); float jet=exp(-carre((p.y-p.x*-.32+w.y*.05)*17.))*lisse(1.7,.08,abs(p.x)); float traits=pow(max(0.,gn(vec3(cos(an)*16.,sin(an)*16.,graine))+.5),5.)*exp(-r*1.5);
-    c+=devant*(ce*(exp(-r*r*420.)*3.+bo*.9)+cc*(exp(-r*5.)*.5+jet*.75)+mix(cb,cc,.4)*traits*1.7); }
+    c+=devant*(ce*(exp(-r*r*900.)*3.+bo*.6)+cc*(exp(-r*5.)*.5+jet*(.25+.7*crete(vec3(p*vec2(3.,11.)+w.xy,graine),5)))+mix(cb,cc,.4)*traits*.8); }
   else if(genre==2){ // bande de poussière, en travers du ciel
     vec3 N=normalize(vec3(.22,1.,.12)); float h=dot(d,N)+w.x*.05+.06; float b=exp(-carre(h*7.5)); float g=crete(vec3(d.x*5.,h*34.,d.z*5.)+graine,6); float po=0.; for(int k=0;k<2;k++){ vec3 z=cellule(d*(k==0?46.:85.)+graine); po+=lisse(.27,.1,z.x)*step(.45,z.z)*(k==0?.7:.45); } c=c*(.7-.35*b)+b*(mix(cb,cc,.35)*(.10+.32*g)+mix(cc,vec3(.8),.5)*po*.34); }
   else if(genre==3){ // les anneaux d'une géante traversent tout le ciel
-    vec3 N=normalize(vec3(-.30,1.,.22)); float dn=dot(d,N); if(dn<-.012){ vec3 P=d*(-.42/dn)-vec3(-3.4,0.,-2.2); float r=length(P-N*dot(P,N)); float l=lisse(1.6,1.85,r)*lisse(6.6,5.4,r); float s=.5+.5*gn(vec3(r*9.,graine,1.)),t=.5+.5*gn(vec3(r*41.,graine,4.)); float o=l*lisse(.18,.62,s*.65+t*.5)*(1.-.85*lisse(.05,0.,abs(r-3.35))); o*=lisse(-.012,-.05,dn); vec3 k=mix(cb,mix(cc,ce,t),lisse(.2,.8,s)); float gr=.88+.24*gn(P*34.); k=mix(k,vec3(dot(k,vec3(.33))),.35); c=mix(c,k*(.10+.42*t)*gr*(.45+.55*lisse(6.2,2.,r)),o*.8); } }
+    vec3 N=normalize(vec3(-.30,1.,.22)); float dn=dot(d,N); if(dn<-.012){ vec3 P=d*(-.42/dn)-vec3(-3.4,0.,-2.2); float r=length(P-N*dot(P,N)); float l=lisse(1.6,1.85,r)*lisse(6.6,5.4,r); float s=.5+.5*gn(vec3(r*9.,graine,1.)),t=.5+.5*mix(gn(vec3(r*13.,graine,4.)),gn(vec3(r*41.,graine,4.)),.5*lisse(.03,.25,-dn)); float o=l*lisse(.18,.62,s*.65+t*.5)*(1.-.85*lisse(.05,0.,abs(r-3.35))); o*=lisse(-.012,-.05,dn); float fi=.5+.5*gn(vec3(r*150.,graine,9.)); vec3 k=mix(vec3(.80,.72,.62),mix(cc,vec3(1.),.45),lisse(.25,.8,s)); k=mix(k,vec3(.42,.36,.33),lisse(.55,.3,t)*.55); float net=lisse(.03,.22,-dn); fi=mix(.5,fi,net); float gr=1.+.16*gn(P*46.)*net; float av3=pow(max(0.,dot(d,normalize(vec3(.8,-.06,-.55)))),6.); o*=1.-.8*lisse(.035,.0,abs(r-4.45)); c=mix(c,mix(k,vec3(dot(k,vec3(.33))),.3)*(.13+.24*t)*(.8+.2*fi)*gr*(.34+.32*lisse(6.2,2.,r)+1.1*av3),o*.93); libre=1.-o*.9; } }
   else if(genre==4){ // champ de bataille : fumées noires, braises au loin
-    float h=d.y+w.y*.3; float f=fbm(q*1.2+w*2.2,7)+.5; float bas=lisse(.35,-.45,h); c=c*(.5+.3*f)+mix(cb,cc,lisse(.5,.8,f))*bas*pow(f,2.)*.62; c*=1.-.72*lisse(.45,.72,fbm(q*1.8-w*2.+11.,7)+.5); float r=length(p-vec2(.1,-.22)+w.xy*.24); c+=devant*mix(cb,cc,exp(-r*4.))*exp(-r*2.6)*(.5+f)*.95; vec3 z=cellule(d*30.+graine); c+=cc*lisse(.12,0.,z.x)*step(.72,z.z)*lisse(.2,-.4,h)*1.5; }
+    // de grands piliers de gaz sombre, ourlés par la lumière d'un amas d'étoiles juste au-dessus
+    float f=fbm(q*1.2+w*2.2,6)+.5; vec2 am=vec2(.30,.62); float r=length(p-am); vec3 lu=mix(cc,ce,.45); c=c*.75+devant*(mix(cb,cc,exp(-r*1.4))*exp(-r*1.15)*(.18+.62*f*f)+lu*exp(-r*5.)*.5);
+    float M[2]; for(int k=0;k<2;k++){ vec2 o=p+(k==1?normalize(am-p)*.035:vec2(0.)); vec3 z=vec3(o.x*2.3+.5*gn(vec3(o.y*1.7,graine,2.)),o.y*.42,graine*.37); float co=fbm(z,3)*1.25+fbm(vec3(o*5.5+w.xy*.5,graine),6)*.42+crete(vec3(o*3.1,graine+3.),5)*.12; M[k]=co+.10-o.y*.62-.25*lisse(.5,1.5,abs(o.x-.1)); }
+    float mas=lisse(.05,.15,M[0])*devant, ou=clamp((M[0]-M[1])*3.2+.12,0.,1.); vec3 corps=mix(ca*.16,cb*.30,f*.7)*(.3+.9*crete(vec3(p*7.+w.xy,graine),5)); corps+=lu*pow(ou,2.)*exp(-r*.6)*1.35+lu*lisse(.30,.06,M[0])*ou*.9*exp(-r*.6); c=mix(c,corps,mas*.96); libre=1.-mas;
+  }
   else { // le vide : presque rien, mais des milliers d'étoiles et une galaxie posée au loin
     c*=.36; vec2 g=mat2(.85,-.53,.53,.85)*(p-vec2(.05,.05))*vec2(1.,3.1); float r=length(g),an=atan(g.y,g.x); float br=.5+.5*cos(an*2.-log(r+.02)*5.2+w.x*3.); c+=devant*(ce*exp(-r*r*95.)*1.3+mix(cb,cc,.6)*exp(-r*4.6)*(.12+.9*pow(br,2.)*(.4+crete(vec3(g*8.,graine),5)))); for(int k=0;k<2;k++){ vec3 z=d*(k==0?165.:300.),i=floor(z); float h=h1(i+graine+float(k)*7.); if(h>.93) c+=vec3(.85,.92,1.)*lisse(.24,0.,length(z-i-.5-h3(i)*.25))*(h-.93)*11.; } }
-  c+=phares(d)*(genre==5?.95:.7);
+  c+=phares(d)*libre*(genre==5?.95:.7);
   return vec4(sqrt(clamp(c*(.55+c*1.5)+mix(ca,vec3(.4),.3)*.012,0.,1.)),1.);
 }`;
 const plan = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); plan.frustumCulled = false; const sceneC = new THREE.Scene(), camC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); sceneC.add(plan);
@@ -82,16 +88,16 @@ export class Cieux {
   async premier(souffle) { const p = this.proch || this.lancer(); while (p.i < 96) { for (let k = 0; k < 16 && p.i < 96; k++) this.tuile(p); await souffle(); } this.finir(p); this.proch = null; return p; }
   // le maillage du ciel : deux cubes, pour passer de l'un à l'autre en fondu
   dome(p) { const un = { t: u(p.rt.texture), t2: u(p.rt.texture), m: u(0), y: u(0), y2: u(0), vie: u(0) }, mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: un, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: 'varying vec3 d; uniform samplerCube t,t2; uniform float vie,m,y,y2; vec3 to(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x-s*v.z,v.y,s*v.x+c*v.z); } void main(){ vec3 e=normalize(d); vec3 c=textureCube(t,to(e,y)).rgb; c*=c; if(m>.001){ vec3 b=textureCube(t2,to(e,y2)).rgb; c=mix(c,b*b,m); } float l=dot(c,vec3(.3,.5,.2)); float hi=max(c.r,max(c.g,c.b)),sa=1.-min(c.r,min(c.g,c.b))/max(hi,.001); c=mix(vec3(l),c,mix(.7,.4,smoothstep(.55,.97,sa)*smoothstep(.03,.25,hi)))*mix(.45,1.05,smoothstep(.04,.6,l)); gl_FragColor=vec4(c*(.66+.3*vie),1.); }' });
+    fragmentShader: 'varying vec3 d; uniform samplerCube t,t2; uniform float vie,m,y,y2; vec3 to(vec3 v,float a){ float c=cos(a),s=sin(a); return vec3(c*v.x-s*v.z,v.y,s*v.x+c*v.z); } void main(){ vec3 e=normalize(d); vec3 c=textureCube(t,to(e,y)).rgb; c*=c; if(m>.001){ vec3 b=textureCube(t2,to(e,y2)).rgb; c=mix(c,b*b,m); } ' + ETALON + ' gl_FragColor=vec4(c*(.66+.3*vie),1.); }' });
     const o = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat); o.frustumCulled = false; o.renderOrder = -10; o.userData.rt = p.rt; return o; }
   installer(S, cap, p) { this.arreter(); this.S = S; this.amb = S.amb; this.n++; this.orienter(S.ciel.material.uniforms, 'y', cap); this.reflets(cap); this.matiere(S.amb, p, cap, 1); this.L = this.cible(S.amb); this.k = 1; this.poser(); this.att = 2.5; }
-  placer(p, cap) { if (!this.S) return; this.arreter(); this.orienter(this.S.ciel.material.uniforms, 'y', cap); this.reflets(cap); const g = this.mat.g; g.position.copy(p); if (!['nuage', 'annulaire'].includes(this.amb.mat)) g.position.y -= 420; g.rotation.y = cap; g.updateMatrixWorld(true); }
+  placer(p, cap) { if (!this.S) return; this.arreter(); this.poser(); this.orienter(this.S.ciel.material.uniforms, 'y', cap); this.reflets(cap); const g = this.mat.g; g.position.copy(p); if (!['nuage', 'annulaire'].includes(this.amb.mat)) g.position.y -= 420; g.rotation.y = cap; g.updateMatrixWorld(true); }
   orienter(un, k, cap) { un[k].value = cap; for (const y of this.S.lentilles || []) y.value = cap; }
   reflets(cap) { this.scene.environment = this.S.env.texture; this.scene.environmentRotation.set(0, cap, 0); this.scene.environmentIntensity = 1.05; }
   matiere(amb, p, cap, vis = 0) { if (this.mat) this.mat.jeter(); this.mat = matiere(amb, this.petit); this.mat.g.position.copy(p); this.mat.g.position.y -= amb.mat === 'nuage' || amb.mat === 'annulaire' ? 0 : 420; this.mat.g.rotation.y = cap; this.mat.un.vis.value = vis; this.S.g.add(this.mat.g); this.mat.g.updateMatrixWorld(true); }
   cible(a) { const P = PALETTES[a.pal]; return { jour: C(P.jour), haut: C(P.haut), bas: C(P.bas), dos: C(P.dos), grain: C(P.grain), ga: C(P.a).lerp(C(P.b), .4), gb: C(P.b).lerp(C(P.c), .5) }; }
   // la lumière du décor sur les coques ; jour0 vient de l'état du soleil
-  poser() { const { L, jour, contre, appoint, poudre } = this; if (this.jour0) jour.color.copy(this.jour0).lerp(L.jour, .6); contre.color.copy(L.haut); contre.groundColor.copy(L.bas); contre.intensity = .62; appoint.color.copy(L.dos).lerp(C(0xffffff), .25); poudre.c.value.copy(L.grain); for (const g of this.gaz) { g.a.value.copy(L.ga); g.b.value.copy(L.gb); g.v.value = .5; } if (this.S) for (const p of this.S.planetes) p.userData.com.lum.value.copy(jour.color); }
+  poser() { const { L, jour, contre, appoint, poudre } = this; if (this.jour0) jour.color.copy(this.jour0).lerp(L.jour, .6); contre.color.copy(L.haut); contre.groundColor.copy(L.bas); contre.intensity = .62; appoint.color.copy(L.dos).lerp(C(0xffffff), .25); poudre.c.value.copy(L.grain); for (const g of this.gaz) { g.a.value.copy(L.ga); g.b.value.copy(L.gb); g.v.value = .42; } if (this.S) for (const p of this.S.planetes) p.userData.com.lum.value.copy(jour.color); }
   soleil(c) { (this.jour0 ??= C(0)).copy(c); this.poser(); }
   get pret() { return !!this.proch && !!this.proch.env; }
   couleurSaut() { const p = this.proch || this.lancer(); return PALETTES[p.amb.pal].couloir; }

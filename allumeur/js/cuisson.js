@@ -33,19 +33,31 @@ export async function cuire(rendu, corps, uniformes, taille, souffle = null) {
   mat.dispose();
   return rt;
 }
+const leger = matchMedia('(pointer:coarse)').matches || location.search.includes('petit'); // téléphone : deux nappes de gaz au lieu de trois, un peu moins fines
 export const CIEL = /* glsl */`
 uniform vec3 ca,cb,cc; uniform float graine;
+// le gaz : un seul champ de densité, relu un peu plus loin vers la lumière pour savoir quel flanc est éclairé
+vec3 remous(vec3 p){ return vec3(fbm(p,3),fbm(p+4.7,3),fbm(p+9.1,3)); }
+float gaz(vec3 p,vec3 w){ vec3 q=p+w; return fbm(q,${leger ? 6 : 7})+.5+.13*(crete(q*1.9+3.,${leger ? 3 : 5})-.35); }
+// des étoiles en masse : petites et serrées dans la voie lactée, rares et colorées ailleurs
+vec3 semis(vec3 d,float voie){ vec3 c=vec3(0.); for(int k=0;k<4;k++){ float e=k==0?60.:k==1?120.:k==2?210.:330.; vec3 g=d*e+float(k)*3.7,i=floor(g); float h=h1(i+float(k)*17.+graine); float seuil=(k==0?.990:k==1?.968:k==2?.93:.90)-voie*(k<2?.02:.16); if(h>seuil){ vec3 o=h3(i+5.)*.3+.5; float r=length(g-i-o),f=(h-seuil)/(1.-seuil),z=h1(i+9.); vec3 t=z<.18?vec3(1.,.55,.34):z<.45?vec3(1.,.84,.64):z<.75?vec3(1.,.97,.95):vec3(.62,.78,1.); c+=t*lisse(k==0?.17:k==1?.24:.36,0.,r)*(k==0?.5+5.5*pow(f,4.):k==1?.35+2.2*f*f*f:.12+.75*f*f); } } return c; }
+// quelques galaxies minuscules, chacune penchée à sa façon
+vec3 galaxies(vec3 d){ vec3 c=vec3(0.); vec3 g=d*6.5,i=floor(g); for(int x=0;x<2;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++){ vec3 q=i+vec3(x,y,z)-step(fract(g),vec3(.5)); float h=h1(q+graine*1.3); if(h<.86)continue; vec3 o=normalize(q+.5+h3(q+2.)*.25); if(dot(o,d)<.98)continue; vec3 X=normalize(cross(o,h3(q+7.)+.01)),Y=cross(o,X); vec2 p=vec2(dot(d,X),dot(d,Y)*(1.6+3.*h1(q+3.)))*(38.+60.*h1(q+4.)); float r=length(p); if(r>3.)continue; float a=atan(p.y,p.x),b=.5+.5*cos(a*2.-log(r+.05)*4.5); c+=(mix(cc,vec3(1.,.86,.7),.7)*exp(-r*r*7.)*1.1+mix(cb,vec3(.6,.75,1.),.6)*exp(-r*2.)*(.1+.5*b))*(.35+(h-.86)*4.); } return c; }
 vec4 peindre(vec3 d){
-  vec3 axe=normalize(vec3(sin(graine),1.2,cos(graine*1.7))); float bande=dot(d,axe); 
-  vec3 p=d*1.7+graine; vec3 w=vec3(fbm(p,5),fbm(p+4.7,5),fbm(p+9.1,5)); vec3 q=p+w*1.9;
-  float n=fbm(q,8)+.5, fil=crete(q*.9+w,6), n2=fbm(q*1.6+11.,7)+.5;
-  float voie=exp(-carre(bande+.35*fbm(d*2.+graine,4))*9.);
-  float dens=lisse(.42,.95,n+voie*.28), poussiere=lisse(.35,.8,fbm(q*2.3-5.,6)+.5)*voie;
-  vec3 c=ca*.02+ca*.34*pow(lisse(.3,.95,n),1.5)*(.4+fil)+cb*pow(dens,2.4)*(.12+fil*1.15)*.85+cc*pow(lisse(.55,1.05,n2),2.6)*(.1+dens)*.8;
-  c+=mix(cb,vec3(1.,.9,.8),.6)*voie*.07*(.5+n2); c*=1.-.85*poussiere;
-  float coeur=pow(max(0.,dot(d,normalize(vec3(cos(graine*2.),.25,sin(graine*2.))))),18.); c+=mix(cc,vec3(1.),.35)*coeur*(.3+fil*.7);
-  for(int k=0;k<3;k++){ float e=k==0?70.:k==1?130.:240.; vec3 g=d*e,i=floor(g); float h=h1(i+float(k)*17.+graine); 
-    float seuil=(k==0?.988:k==1?.965:.93)-voie*.03; if(h>seuil){ vec3 o=h3(i+5.)*.3+.5; float r=length(g-i-o); float f=(h-seuil)/(1.-seuil); vec3 t=mix(vec3(1.,.72,.5),vec3(.65,.8,1.),h1(i+9.)); c+=t*lisse(k==0?.19:.25,0.,r)*(.4+f*f*(k==0?5.:1.6)); } }
+  vec3 axe=normalize(vec3(sin(graine),1.2,cos(graine*1.7))),S=normalize(vec3(cos(graine*2.),.25,sin(graine*2.))); float bande=dot(d,axe);
+  vec3 w=remous(d*2.9+graine+5.);
+  // la voie lactée : une bande claire, un renflement chaud, des rivières de poussière qui la découpent
+  float bo=bande+.10*w.x+.05*w.y,voie=exp(-carre(bo*3.4)),mince=exp(-carre(bo*8.)),bulbe=pow(max(0.,dot(d,normalize(S-axe*dot(S,axe)))),7.)*voie;
+  float riv=lisse(.47,.70,fbm(d*3.3+w*1.1+axe*bande*9.,7)+.5)*exp(-carre((bo+.02)*6.)),gr=fbm(d*13.+w*3.,5)+.5;
+  // le gaz : trois nappes l'une derrière l'autre, chacune éclairée de côté et faisant de l'ombre aux suivantes
+  float place=lisse(.34,.68,fbm(d*1.05+graine*.7,4)+.5+.14*dot(d,S)+.13*dot(d,vec3(.32,.28,-.9))); vec3 T=normalize(S-d*dot(S,d)+1e-4); vec3 neb=vec3(0.); float reste=1.,n=0.;
+  for(int k=0;k<${leger ? 2 : 3};k++){ float e=1.5+float(k)*.75; vec3 p=d*e+graine+float(k)*6.3,r=remous(p*.9)*(1.7-.3*float(k)); float a=gaz(p,r),b=gaz(p+T*.16,r); float de=lisse(.40,.98,a)*mix(.12,1.,place); float jour=clamp(.42+(a-b)*2.6,0.,1.); jour*=jour*1.35; float mi=exp(-max(0.,a-.5)*2.4);
+    vec3 t=mix(ca*.55,mix(cb,cc,lisse(.35,1.05,jour+.25*float(2-k)*.5)),clamp(jour*1.25+.12,0.,1.)); neb+=reste*de*t*(.2+2.3*jour)*(.45+.55*mi)*(k==0?1.:.8); reste*=1.-de*.72; n=max(n,de); }
+  vec3 c=ca*.014; float dens=1.-reste;
+  vec3 lait=mix(mix(vec3(.72,.80,1.),cc,.3),vec3(1.,.83,.6),lisse(.1,.8,bulbe+mince*.3)); c+=lait*(voie*.09+mince*.24+bulbe*.42)*(.3+1.4*gr*gr);
+  c*=1.-.88*riv; c=c*reste+neb;
+  c+=mix(cc,vec3(1.),.35)*pow(max(0.,dot(d,S)),22.)*(.25+gr*.5)*reste;
+  float cache=(1.-.8*riv)*reste; c+=(semis(d,voie*(1.-riv))+galaxies(d)*(1.-voie))*max(.12,cache);
   return vec4(sqrt(clamp(c*(.55+c*1.6)+vec3(.003,.004,.008),0.,1.)),1.);
 }`;
 
