@@ -94,3 +94,8 @@
 - Tôles des vaisseaux et des salles, sols et falaises des planètes, astéroïdes, grottes, armures.
 - À pied : glissade (esquive en courant), esquive parfaite (ralenti et vie rendue), séries d'éliminations.
 - Vérifié par robot : début de l'histoire, mission 4 entière, joystick. Pas vérifié sur un vrai téléphone ni un vrai Mac.
+
+## Passe 15 : effets au maximum, plus de vie
+- `js/cinema.js` : ombres de contact, rayons du soleil, reflets d'objectif, flou de vitesse, couleurs, grain. C'est la première chose coupée si l'appareil peine.
+- `js/meteo.js` : neige, braises, sable, spores, cendre selon la planète ; poussière dans les vaisseaux.
+- Dégâts reçus presque divisés par deux en vol et par deux à pied ; la vie remonte plus tôt et plus vite.

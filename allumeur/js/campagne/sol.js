@@ -2,6 +2,7 @@
 // Même combat que dans les vaisseaux (front.js), mais sans murs ni plafond : relief, ciel, tranchées, ruines, canons, obus et navettes.
 import * as THREE from '../../lib/three.module.min.js';
 import { photo } from '../photos.js';
+import { meteo } from '../meteo.js';
 import { Front } from './front.js';
 import { Coque, matieresDedans, braise, semer, al, chasseur, matiereJet, battre } from '../forge.js';
 import { matieresSalle, SALLES } from '../salles.js';
@@ -16,12 +17,12 @@ const NOMS = ['Zone de pose', 'La plaine', 'Les tranchées', 'Les ruines', 'Le f
 // ce que chaque sorte de planète a de particulier : soleil, ciel, et ce qui pousse au bord
 const CLIMATS = {
   0: { vrai: ['sable', 'falaise'], haut: 0x2f6fc0, bas: 0xbfd8e8, jour: 0xfff0d0, sol: [0x7d6a48, 0xb59a6a, 0x55703c], mer: 0x0d5c7c, nuages: .55 },
-  1: { vrai: ['cendre', 'cendre'], haut: 0x3a1a18, bas: 0xe0703a, jour: 0xffb47a, sol: [0x2c2422, 0x54423c, 0x7a5c4c], lave: 0xff5a14, nuages: .7 },
-  3: { vrai: ['neige', 'roche'], haut: 0x3f86bc, bas: 0xdcecf4, jour: 0xf4faff, sol: [0x6f93aa, 0xb4cbd8, 0xe8f2f8], pics: 0x9fdcff, nuages: .5, neige: true },
-  4: { vrai: ['herbe', 'roche'], haut: 0x4c7a68, bas: 0xd6cf98, jour: 0xfff0b8, sol: [0x3c3426, 0x6e6440, 0x7c8a3c], plantes: 0xb060e0, nuages: .75 },
-  5: { vrai: ['sable', 'falaise'], haut: 0x5a7fae, bas: 0xf2cf9c, jour: 0xffe2b0, sol: [0x8a5630, 0xc88a4e, 0xe8bc82], nuages: .25 },
-  6: { vrai: ['lune', 'roche'], haut: 0x2c3a62, bas: 0xa8a4c0, jour: 0xe4dcff, sol: [0x44424c, 0x77727e, 0xa8a2aa], nuages: .3 },
-  8: { vrai: ['cendre', 'cendre'], haut: 0x2a1c22, bas: 0xc8684a, jour: 0xffc4a0, sol: [0x3a3233, 0x6a5c58, 0x94786a], lave: 0xff5a1c, nuages: .6 },
+  1: { air: 'braise', vrai: ['cendre', 'cendre'], haut: 0x3a1a18, bas: 0xe0703a, jour: 0xffb47a, sol: [0x2c2422, 0x54423c, 0x7a5c4c], lave: 0xff5a14, nuages: .7 },
+  3: { air: 'neige', vrai: ['neige', 'roche'], haut: 0x3f86bc, bas: 0xdcecf4, jour: 0xf4faff, sol: [0x6f93aa, 0xb4cbd8, 0xe8f2f8], pics: 0x9fdcff, nuages: .5, neige: true },
+  4: { air: 'spore', vrai: ['herbe', 'roche'], haut: 0x4c7a68, bas: 0xd6cf98, jour: 0xfff0b8, sol: [0x3c3426, 0x6e6440, 0x7c8a3c], plantes: 0xb060e0, nuages: .75 },
+  5: { air: 'sable', vrai: ['sable', 'falaise'], haut: 0x5a7fae, bas: 0xf2cf9c, jour: 0xffe2b0, sol: [0x8a5630, 0xc88a4e, 0xe8bc82], nuages: .25 },
+  6: { air: 'cendre', vrai: ['lune', 'roche'], haut: 0x2c3a62, bas: 0xa8a4c0, jour: 0xe4dcff, sol: [0x44424c, 0x77727e, 0xa8a2aa], nuages: .3 },
+  8: { air: 'braise', vrai: ['cendre', 'cendre'], haut: 0x2a1c22, bas: 0xc8684a, jour: 0xffc4a0, sol: [0x3a3233, 0x6a5c58, 0x94786a], lave: 0xff5a1c, nuages: .6 },
 };
 const hs = (x, y) => { const q = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return q - Math.floor(q); };
 const br = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = doux(x - i), v = doux(y - j), a = hs(i, j), b = hs(i + 1, j), c = hs(i, j + 1), d = hs(i + 1, j + 1); return a + (b - a) * u + (c - a + (a - b - c + d) * u) * v; };
@@ -50,8 +51,8 @@ export class Sol extends Front {
     // le ciel, le soleil, la brume : il fait jour, on voit loin
     const D = V(.42, .62, .5).normalize(), bas = new THREE.Color(C.bas), haut = new THREE.Color(C.haut); this.ciel = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: haut }, b: { value: bas }, j: { value: new THREE.Color(C.jour) }, d: { value: V(.42, .3, -.72).normalize() }, n: { value: C.nuages }, t: this.th }, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 v; uniform vec3 a,b,j,d; uniform float n,t; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); } float r(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){ vec3 w=normalize(v); float y=max(0.,w.y); vec3 c=mix(b,a,pow(min(1.,y*1.5),.62)); float s=max(0.,dot(w,d)); c+=j*(pow(s,900.)*6.+pow(s,24.)*.28+pow(s,5.)*.12); if(y>.015){ vec2 p=w.xz/(y+.12)*1.5+vec2(t*.012,t*.004); float q=r(p)*.55+r(p*2.1+3.)*.28${petit ? '' : '+r(p*4.3)*.12+r(p*8.7)*.06'}; float m=smoothstep(1.02-n*.75,1.3-n*.6,q+.25)*smoothstep(.015,.2,y); c=mix(c,mix(b*.72,j,.35+.5*r(p*1.3+.4)),m*.8); } gl_FragColor=vec4(c,1.); }` })); this.ciel.renderOrder = -10; this.ciel.frustumCulled = false; sc.add(this.ciel); sc.fog = new THREE.FogExp2(bas.clone().multiplyScalar(.92), petit ? .0052 : .0042); sc.background = bas.clone();
-    sc.add(new THREE.HemisphereLight(bas.clone().lerp(new THREE.Color(0xffffff), .45), c0.clone().lerp(c1, .4), 1.25)); this.ombre = new THREE.DirectionalLight(C.jour, 3.1); const e = petit ? 16 : 24; Object.assign(this.ombre.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 1, far: 60 }); this.ombre.castShadow = true; this.ombre.shadow.mapSize.set(petit ? 1024 : 2048, petit ? 1024 : 2048); this.ombre.shadow.bias = -.0015; this.ombre.shadow.normalBias = .04; sc.add(this.ombre, this.ombre.target); this.dirJour = D; sc.environment = this.S.env.texture; sc.environmentIntensity = .55;
-    this.lampes = []; this.etinc = []; this.vue = new Effets(sc, (this.maxTirs || 90) * 3 + 120); this.main = new Main(sc); this.monter(); this.anneau = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .5, .1), transparent: true, depthWrite: false })); this.anneau.visible = false; sc.add(this.anneau);
+    sc.add(new THREE.HemisphereLight(bas.clone().lerp(new THREE.Color(0xffffff), .45), c0.clone().lerp(c1, .4), 1.25)); this.ombre = new THREE.DirectionalLight(C.jour, 3.1); const e = petit ? 16 : 24; Object.assign(this.ombre.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 1, far: 60 }); this.ombre.castShadow = true; this.ombre.shadow.mapSize.setScalar(petit ? 1024 : 4096); this.ombre.shadow.bias = -.0015; this.ombre.shadow.normalBias = .04; sc.add(this.ombre, this.ombre.target); this.dirJour = D; sc.environment = this.S.env.texture; sc.environmentIntensity = .55;
+    this.lampes = []; this.etinc = []; this.vue = new Effets(sc, (this.maxTirs || 90) * 3 + (petit ? 120 : 280)); this.soleilVu = V(.42, .3, -.72).normalize(); this.meteo = meteo(C.air || 'poussiere', petit ? 420 : 1700); sc.add(this.meteo); this.main = new Main(sc); this.monter(); this.anneau = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .5, .1), transparent: true, depthWrite: false })); this.anneau.visible = false; sc.add(this.anneau);
     // le vaisseau posé, avant de poser les abris
     this.scene.add(this.vaisseau); this.vaisseau.rotation.set(0, 0, 0); this.vaisseau.position.set(-3.5, 3.6, 2); this.murs.push({ x0: -7.4, x1: .4, z0: -5, z1: 7.4, h: 6 });
     const f = (c, m, o = 0) => { if (!c.p.length) return; const r = c.finir(m); r.castShadow = !!o; r.receiveShadow = true; g0.add(r); };
