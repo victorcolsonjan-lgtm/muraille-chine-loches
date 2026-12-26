@@ -32,3 +32,9 @@
 - Vérifié : quête 9 gagnée de bout en bout (vol puis abordage), quatre formes de géants photographiées.
 - Chasseurs, éclaireurs, lourds et soutiens : flammes en carton remplacées par des jets fondus ; un appareil abîmé a une flamme qui tousse.
 - Vérifié : quêtes 6 et 12 gagnées, 116 à 128 dessins par image au format téléphone.
+
+## Passe 7 : explosions, chantier, ouverture
+- Boules de feu : elles brûlaient en blanc ; on voit maintenant le cœur jaune, les flammes orange et la suie.
+- Convois et vaisseaux lointains : mêmes vrais jets, plus aucun cône uni.
+- Chantier spatial : caisses jaunes lisses remplacées par des conteneurs à cadre et nervures ; citernes à dômes, cerclages et passerelle.
+- Ouverture : la bande noire est assez haute pour deux lignes de texte.
