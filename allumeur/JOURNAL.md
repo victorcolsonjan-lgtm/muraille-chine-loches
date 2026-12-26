@@ -15,3 +15,13 @@
 ## Passe 3 : failles temporelles
 - Les escadrons et les croiseurs de renfort sortent d'une faille. Le saut du joueur en ouvre une aussi.
 - Défaut corrigé : les failles existaient mais n'étaient pas reliées aux escadrons.
+
+## Passe 4 : intérieurs et soldats
+- Alarme visible : gyrophares rouges et lampes qui pulsent quand un soldat donne l'alerte.
+- Soldats éloignés dessinés plus légers, au téléphone comme sur ordinateur. Soute : 491 000 → 309 000 triangles, armurerie : 468 000 → 303 000.
+- Pièces ennemies éclaircies : on repère mieux les soldats au fond.
+- Vérifié : deux quêtes complètes gagnées, alerte en soute (7 soldats sur 7), 400 gestes au hasard sans blocage.
+
+## Passe 5 : le script Blender
+- Défauts du script d'origine : un cylindre lumineux cachait toute la vue, les corps n'avaient aucun poids (ils ne bougeaient pas), les rotations animées étaient ignorées.
+- `outils/univers_blender.py` : six mondes, flotte, faille temporelle, passerelle, 17 personnages à squelette commun, 51 actions (déplacement, esquive, impact).
