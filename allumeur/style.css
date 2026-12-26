@@ -7,7 +7,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud,#voile,#bandes,#titre,#mot,#dit{pointer-events:none}
 #voile{position:absolute;inset:0;background:#fff;opacity:0}
 #bandes i{position:absolute;left:0;right:0;height:11%;background:#000;transition:transform .6s;top:0;transform:translateY(-101%)}
-#bandes i+i{top:auto;height:max(17%,62px);bottom:0;transform:translateY(101%)}#bandes.vif i{transform:none}
+#bandes i+i{top:auto;height:max(20%,80px);bottom:0;transform:translateY(101%)}#bandes.vif i{transform:none}
 #titre{position:absolute;left:0;right:0;top:33%;text-align:center;opacity:0;transition:opacity .9s}
 #titre.vif,#mot.vif{opacity:1}
 #titre b{display:block;font:300 clamp(44px,calc(11*var(--h)),92px)/1 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.16em;padding-left:.16em}

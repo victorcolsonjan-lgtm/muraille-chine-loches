@@ -119,8 +119,8 @@ void main(){ vec3 V=normalize(v); float A=dot(normalize(x),V), f=clamp(abs(dot(n
 }
 
 // les réacteurs des géants, tous dans une seule géométrie. l : [x, y, z, rayon, longueur]
-export function jets(l) {
-  const P = [], N = [], K = []; for (const [x, y, z, r, L] of l) { const g = new THREE.CylinderGeometry(r, r * .1, L, 16, 9, true).rotateX(Math.PI / 2).translate(0, 0, L / 2).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const k = p.getZ(i) / L, e = 1 + .5 * k * (1 - k); P.push(x + p.getX(i) * e, y + p.getY(i) * e, z + p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(k, Math.atan2(p.getY(i), p.getX(i))); } }
+export function jets(l, tours = 16) {
+  const P = [], N = [], K = []; for (const [x, y, z, r, L] of l) { const g = new THREE.CylinderGeometry(r, r * .1, L, tours, tours > 9 ? 9 : 4, true).rotateX(Math.PI / 2).translate(0, 0, L / 2).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const k = p.getZ(i) / L, e = 1 + .5 * k * (1 - k); P.push(x + p.getX(i) * e, y + p.getY(i) * e, z + p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(k, Math.atan2(p.getY(i), p.getX(i))); } }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('kh', new THREE.Float32BufferAttribute(K, 2)); return G;
 }
 const temps = { value: 0 }; export const battre = m => { m.onBeforeRender = () => { temps.value = performance.now() / 1000 % 1000; }; return m; };
