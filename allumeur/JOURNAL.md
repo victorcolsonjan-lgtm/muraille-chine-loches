@@ -108,3 +108,16 @@
 - Qui est qui : Tarek plaisante quand il a honte, il était l'un des deux cents sauvés par Alma ; Nour donne des ordres pour ne pas s'excuser, elle garde la montre ; Sol fait plus confiance aux machines, elle a soudé le siège d'Alma ; Ilena, la Reine, a attendu Nour neuf jours ; le Décompte était le fils du Régent. Alma parle enfin dans la campagne ; Vesk aussi, s'il a été épargné.
 - 67 répliques enregistrées en plus (Supertonic), relues par Whisper.
 - Vérifié par robot : les quatre visites de l'Aurore, les deux réponses de chaque aveu, les deux fins, début de l'histoire, missions 4 et 8 entières, manette à pied et en vol, 400 gestes au hasard, retour au menu : 0 erreur. Menu affiché après 6,2 Mo. Pas essayé sur un vrai téléphone ni un vrai Mac.
+
+## Passe 17 : sons et décors
+- Chaque lieu a son fond, son écho et ses bruits de pas ; les sons viennent de la gauche, de la droite, de près ou de loin.
+- Murs et sols habillés : coffrets, vannes, câbles, affiches, vapeur, étincelles ; dehors, herbes, cristaux, braises, barbelés.
+
+## Passe 18 : lisibilité et finesse
+- Corrigé : le combat contre le Faucheur s'arrêtait dès son premier tir (variable inexistante).
+- Ciels moins saturés, avec de vrais noirs ; voile rouge des blessures limité aux bords et proportionnel au coup.
+- Tirs au cœur blanc et au halo coloré, plus fins de près ; réacteurs en plasma animé.
+- Première salle de l'histoire : lumière neutre, on distingue les gardes.
+- Visages : lisière de cheveux en mèches fines, peau plus lisse.
+- Menu Batailles : les boutons de lancement tiennent sur un téléphone couché.
+- Vérifié par le robot : les 16 quêtes démarrent et se jouent, missions 6, 8 et 9 finies, 0 erreur. Non mesuré : la fluidité sur un vrai téléphone.

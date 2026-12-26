@@ -7,13 +7,13 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const SALLES = {
   passerelle: { nom: 'Passerelle', coul: 0xffa24a, blanc: 0xa8c0ff, mur: 0x7a7c84, sol: 0x5a5c64, meuble: 0x74767e, lampe: 0xd4e0ff, haut: 0x9fb4e0, bas: 0x241c16, brume: 0x0a0d16, ami: 1 },
   neon: { nom: 'Salle de commandement', coul: 0x20c4ff, blanc: 0x8fdcff, mur: 0x5c7ea0, sol: 0x46607c, meuble: 0x5a7490, lampe: 0x7cc8ff, haut: 0x58a8e8, bas: 0x0a1626, brume: 0x04111e, ami: 1 },
-  ambre: { nom: 'Pont inférieur', coul: 0xff8c1c, blanc: 0xffc88a, mur: 0x7a6a60, sol: 0x5c544e, meuble: 0x7c6a58, lampe: 0xffb468, haut: 0xc88a50, bas: 0x18120e, brume: 0x120a04 },
+  ambre: { nom: 'Pont inférieur', coul: 0xff8c1c, blanc: 0xffc88a, mur: 0x7a6a60, sol: 0x5c544e, meuble: 0x7c6a58, lampe: 0xffdcb4, haut: 0xb0a8a4, bas: 0x18120e, brume: 0x120a04 },
   parade: { nom: 'Grand hangar', coul: 0x3a92ff, blanc: 0xdceaff, mur: 0x7e94bc, sol: 0x3c4a66, meuble: 0x7c8caa, lampe: 0xbcd6ff, haut: 0x7cacff, bas: 0x101c3a, brume: 0x050d20, ami: 1 },
   batterie: { nom: 'Batterie', coul: 0xff9a34, blanc: 0xffe2b0, mur: 0xe0d2b4, sol: 0x9a6a40, meuble: 0x9a7c58, lampe: 0xffe0b0, haut: 0xe8d8b8, bas: 0x3a2412, brume: 0x140c06 },
   chantier: { nom: 'Cale de montage', coul: 0xffc020, blanc: 0xe8f0ff, mur: 0x9c988e, sol: 0x6c6a66, meuble: 0x9c9078, lampe: 0xeef0ea, haut: 0xb8c4cc, bas: 0x2a2620, brume: 0x0c0e10, ami: 1 },
   reacteur: { nom: 'Cœur du réacteur', coul: 0x2cf0e4, blanc: 0x9cfff0, mur: 0x7ca0a8, sol: 0x5a7c84, meuble: 0x7a949a, lampe: 0x8cf0ec, haut: 0x5cc8c8, bas: 0x0c2226, brume: 0x03141a },
   // les lieux des planches : choisis par le vaisseau, pas au hasard
-  lave: { nom: 'Croiseur lourd', coul: 0x38b4ff, blanc: 0xffd8b8, mur: 0x8a7a74, sol: 0x6c5c58, meuble: 0x86807e, lampe: 0xffa070, haut: 0xff9a68, bas: 0x2a1410, brume: 0x160a06, lieu: 1 },
+  lave: { nom: 'Croiseur lourd', coul: 0x38b4ff, blanc: 0xffd8b8, mur: 0x8a7a74, sol: 0x6c5c58, meuble: 0x86807e, lampe: 0xffe6d8, haut: 0xc4c8dc, bas: 0x2a1410, brume: 0x160a06, lieu: 1 },
   debarquement: { nom: 'Navire de débarquement', coul: 0x8ab84a, blanc: 0xeaf4ff, mur: 0x8c9090, sol: 0x6e706c, meuble: 0x80847a, lampe: 0xe0ecf4, haut: 0xb4c4d0, bas: 0x24281e, brume: 0x0a0e10, lieu: 1 },
   envol: { nom: 'Porte-chasseurs', coul: 0xc8e030, blanc: 0xf4f6e8, mur: 0x90907c, sol: 0x74726a, meuble: 0x8c8c80, lampe: 0xf0f0d0, haut: 0xc8cc90, bas: 0x28281a, brume: 0x0e1006, lieu: 1 },
   amiral: { nom: 'Vaisseau amiral', coul: 0x30d0ff, blanc: 0xe4ecff, mur: 0x7c84a0, sol: 0x565e78, meuble: 0x7c8498, lampe: 0xb8c8ff, haut: 0x9a98e8, bas: 0x181a30, brume: 0x080a18, lieu: 1 },
