@@ -37,6 +37,7 @@ const S = {
   laserEnnemi: v => { zip(1250, 130, .2, v * .8, 55); },
   ancien: v => { ton('sawtooth', 700, 120, .2, .13 * v, { q: 1800, echo: .3 }); souffle(1800, 300, .1, .08 * v); },
   roche: v => { ton('sine', 95, 26, .55, .95 * v, { a: .003, echo: .3 }); souffle(1500, 90, .5, .7 * v, { echo: .35 }); for (let i = 0; i < 6; i++) souffle(2600 + Math.random() * 2200, 700, .05, .22 * v, { retard: .04 + Math.random() * .4, type: 'bandpass' }); },
+  alerte: v => { ton('square', 620, 640, .09, .16 * v, { q: 2400 }); setTimeout(() => ton('square', 930, 960, .16, .2 * v, { q: 2800, echo: .25 }), 95); },
   cran: v => { ton('sine', 420 + 500 * v, 460 + 560 * v, .08, .16 * v); },
   lance: v => { ton('sawtooth', 2600, 90, .34, .24 * v, { q: 4200, echo: .4 }); ton('sine', 180, 34, .4, .5 * v); souffle(7000, 400, .18, .3 * v, { echo: .3 }); },
   nova: v => { ton('sawtooth', 320, 40, .8, .34 * v, { q: 1500, echo: .6 }); ton('sine', 120, 24, .9, .8 * v); ton('square', 1900, 140, .4, .12 * v, { q: 3000, echo: .5 }); souffle(5200, 90, .8, .5 * v, { echo: .6 }); },

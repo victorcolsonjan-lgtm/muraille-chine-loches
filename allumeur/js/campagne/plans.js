@@ -18,10 +18,15 @@ export const CARTES = {
     [[0, 1], [1, 2], [0, 3], [3, 4], [0, 5, 0], [5, 6, 0], [0, 7, 0], [7, 8, 0], [6, 9, -54], [9, 10, -54], [10, 2, 56], [8, 11, 54], [11, 12, 54], [12, 2, 56], [6, 13, -54], [13, 14, -54], [14, 4, -56], [8, 15, 54], [15, 16, 54], [16, 4, -56]], { bases: [2, 4], postes: [2, 6, 0, 8, 4] }),
 };
 
+// les salles fixes sont resserrées d'un tiers ; les coursives, le hangar et l'ascenseur gardent leur largeur
+const resserrer = (c, k = .7) => { const axe = (a, b) => { const S = c.zones.filter(z => /couloir|hangar|ascenseur/.test(z.t) && (z.t !== 'couloir' || z[b] - z[a] <= 5.01)).map(z => [z[a], z[b]]), dur = m => S.some(([p, q]) => m > p && m < q), P = [...new Set([0, ...c.zones.flatMap(z => [z[a], z[b]])])].sort((p, q) => p - q), M = new Map([[0, 0]]), i0 = P.indexOf(0), pas = (p, q) => (q - p) * (dur((p + q) / 2) ? 1 : k), arr = v => Math.round(v * 100) / 100; for (let i = i0 + 1; i < P.length; i++) M.set(P[i], arr(M.get(P[i - 1]) + pas(P[i - 1], P[i]))); for (let i = i0 - 1; i >= 0; i--) M.set(P[i], arr(M.get(P[i + 1]) - pas(P[i], P[i + 1]))); return v => { if (M.has(v)) return M.get(v); const i = P.findIndex(p => p > v); return arr(M.get(P[i - 1]) + (v - P[i - 1]) / (P[i] - P[i - 1]) * (M.get(P[i]) - M.get(P[i - 1]))); }; }, X = axe('x0', 'x1'), Y = axe('z0', 'z1'); return { ...c, zones: c.zones.map(z => ({ ...z, x0: X(z.x0), x1: X(z.x1), z0: Y(z.z0), z1: Y(z.z1) })), portes: c.portes.map(p => ({ ...p, x: X(p.x), z: Y(p.z) })) }; };
+for (const k of ['quai', 'machines', 'passerelle', 'station']) CARTES[k] = resserrer(CARTES[k]);
+
 // ---- plans tirés au sort : un hangar, puis des salles qui poussent dans tous les sens. Jamais deux fois le même vaisseau.
 // salles : liste de genres. La salle numéro k de la liste est la zone k du plan (la zone 0 est le hangar), les coursives viennent après.
 const TAILLES = { soute: [30, 38, 26, 32, 9], armurerie: [22, 26, 24, 26, 6], caserne: [22, 26, 24, 26, 6], generateur: [22, 26, 24, 26, 8], machines_petites: [24, 28, 30, 32, 9],
   transport: [16, 18, 30, 38, 6.4], feu: [30, 34, 28, 32, 9], envol: [40, 46, 32, 36, 12], amiral: [32, 36, 30, 34, 11], saut: [30, 34, 32, 36, 11], rade: [40, 46, 32, 36, 12], poste: [32, 36, 30, 32, 9], puits: [36, 40, 36, 40, 15], batterie: [36, 42, 28, 32, 10] };
+for (const [k, t] of Object.entries(TAILLES)) for (let i = 0; i < 4; i++) t[i] = Math.max(k === 'transport' ? 13 : 17, Math.round(t[i] * (k === 'puits' ? .84 : .8))); // salles plus petites d'un tiers
 export const LIEUX = { transport: 'Soute de débarquement', feu: 'Passerelle de commandement', envol: 'Pont d\'envol', amiral: 'Pont d\'observation', saut: 'Cœur de saut', rade: 'Hangar d\'astéroïde', poste: 'Poste de commandement', puits: 'Générateur principal', batterie: 'Batterie d\'artillerie' };
 const VERS = { n: [0, -1], s: [0, 1], e: [1, 0], o: [-1, 0] }, FENETRE = { feu: 1, envol: 1, amiral: 1, transport: 1, rade: 1, poste: 1, batterie: 1 };
 export function fabriquer(nom, salles, { roche = false, h = Math.random } = {}) {
