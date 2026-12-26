@@ -152,13 +152,18 @@ void main(){ vec3 r=normalize(p-o); r.z=min(r.z,-.02); vec3 a=(sign(r)*d-vec3(p.
  q*=1.15-.45*z; q+=c*.10; gl_FragColor=vec4(q,1.); }` }));
 }
 
+// au fond de la tuyère : des ailettes sombres qui tournent devant la chambre, un cœur blanc qui gonfle avec la poussée
+const chambre = (u, r) => new THREE.ShaderMaterial({ uniforms: { c: u.c, t: u.t, p: u.p, r: { value: r * .7 } }, vertexShader: 'varying vec3 v; varying vec2 q; uniform float r; void main(){ q=position.xy/r; vec4 w=modelViewMatrix*vec4(position,1.); v=transpose(normalMatrix)*w.xyz; gl_Position=projectionMatrix*w; }',
+  fragmentShader: `uniform vec3 c; uniform float t,p; varying vec3 v; varying vec2 q; void main(){ vec3 V=normalize(v); vec2 d=-V.xy/max(.25,abs(V.z)); float R=length(q), k=min(1.,.45+p*.35);
+ vec2 f=q-d*.9; float F=length(f), a=atan(f.y,f.x); float al=smoothstep(.15,.75,abs(fract(a*2.0690143+F*.55-t*.7)-.5)*2.); // la chambre, plus loin derrière
+ float co=exp(-F*F*(9.-3.*k)), an=exp(-pow((F-.62)*9.,2.)), vib=.92+.08*sin(t*41.+R*9.);
+ vec3 o=c*(.05+.55*al*exp(-F*1.7)+.75*an*(.5+.5*al))*k*vib*1.5; o+=mix(c,vec3(1.),.8)*co*2.1*k*vib; vec2 m=q-d*.25; float moy=smoothstep(.17,.14,length(m)); o=mix(o,c*.10+.02,moy*(1.-.75*k)); o*=smoothstep(1.02,.9,R); gl_FragColor=vec4(o,1.); }` });
 function reacteur(co, g, x, y, z, r, teinte, feux) { // tuyère à huit pans, anneaux et cœur
   co.tube(x, y, z - r * 1.6, r * .72, r * 1.02, r * 2.2, 14, .8); co.tube(x, y, z - r * .35, r * 1.16, r * 1.16, r * .5, 14, 1.2); for (let i = 0; i < 14; i++) { const a = (i + .5) / 14 * 6.2832, b = a + .36, R = r * 1.1, q = r * .88, p = (w, k, e) => [x + Math.cos(w) * k, y + Math.sin(w) * k, z + e]; co.loft([p(a, R, -r * .1), p(b, R, -r * .1), p(b, r * .96, -r * .1), p(a, r * .96, -r * .1)], [p(a, q * 1.08, r * .55), p(b, q * 1.08, r * .55), p(b, q, r * .55), p(a, q, r * .55)], i % 2 ? .7 : 1.1); }
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; co.boite(x + Math.cos(a) * r * 1.12, y + Math.sin(a) * r * 1.12, z - r * .7, r * .34, r * .34, r * 1.7, 1.1, { fin: .5 }); }
   const an = new THREE.Mesh(new THREE.TorusGeometry(r * .74, r * .09, 6, 20), braise(teinte, 1.6)); an.rotation.z = Math.PI / 8; an.position.set(x, y, z + r * .4);
-  const di = new THREE.Mesh(new THREE.CircleGeometry(r * .66, 16), braise(teinte, 1.25)); di.position.set(x, y, z + r * .385);
-  const co2 = new THREE.Mesh(new THREE.CircleGeometry(r * .33, 16), braise(new THREE.Color(teinte).lerp(new THREE.Color(1, 1, 1), .25), 2.2)); co2.position.set(x, y, z + r * .42);
-  const fl = flamme(teinte, r * .7, r * 11); fl.position.set(x, y, z + r * .4); g.add(an, di, co2, fl); feux.push(fl);
+  const fl = flamme(teinte, r * .7, r * 11); fl.position.set(x, y, z + r * .4);
+  const di = new THREE.Mesh(new THREE.CircleGeometry(r * .7, 24), chambre(fl.material.uniforms, r)); di.position.set(x, y, z + r * .385); g.add(an, di, fl); feux.push(fl);
 }
 const trait = (g, a, b, e, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.BoxGeometry(e, e, A.distanceTo(B)), braise(c, 1.9)); m.position.copy(A).lerp(B, .5); m.lookAt(B); g.add(m); };
 

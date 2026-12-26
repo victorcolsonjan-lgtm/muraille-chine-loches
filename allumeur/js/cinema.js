@@ -16,7 +16,7 @@ export class Cinema extends Pass {
         if(P.z<fin){ vec3 n=normalize(cross(dFdy(P),dFdx(P))); if(n.z>0.) n=-n; float r=pied>.5?min(.75,P.z*.22):P.z*.05, s=0.; float e=r/(P.z*tan2.y*2.);
           for(int i=0;i<${N};i++){ float k=(float(i)+br)/float(${N}), a=(float(i)*2.399963+br*6.2831853); vec2 p=v+vec2(cos(a)/ratio,sin(a))*e*sqrt(k); vec3 w=lieu(p)-P; float l=dot(w,w); s+=max(0.,dot(w,n)-.03*r-.0018*P.z)*max(0.,1.-l/(r*r))/(l+.0004*r)*r; }
           ao=clamp(1.-s*1.35/float(${N}),0.,1.); ao=mix(ao,1.,smoothstep(fin*.4,fin,P.z)); }
-        vec3 c=vec3(0.); if(vu>.01){ vec2 d=(soleil-v)*.82/float(${R}), p=v+d*br; float k=1.; for(int i=0;i<${R};i++){ if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){ vec3 q=texture2D(tc,p).rgb; float l=max(q.r,max(q.g,q.b)); c+=q/max(l,.001)*min(max(l-1.15,0.),2.2)*k; } k*=${petit ? '.9' : '.955'}; p+=d; } c*=vu*${petit ? '.09' : '.042'}; }
+        vec3 c=vec3(0.); if(vu>.01){ vec2 d=(soleil-v)*.82/float(${R}), p=v+d*br; float k=1.; for(int i=0;i<${R};i++){ if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){ vec3 q=texture2D(tc,p).rgb; float l=max(q.r,max(q.g,q.b)); if(l>=0.&&l<6e4) c+=q/max(l,.001)*min(max(l-1.15,0.),2.2)*k; } k*=${petit ? '.9' : '.955'}; p+=d; } c*=vu*${petit ? '.09' : '.042'}; }
         // le sol des vaisseaux est ciré : il renvoie l'image de ce qui est devant, plus net dans les zones humides
         if(sol>.5&&P.z<40.){ vec3 W=(monde*vec4(P.xy,-P.z,1.)).xyz, U=(vec4(0.,1.,0.,0.)*monde).xyz; if(abs(W.y)<.09&&dot(normalize(vec3(P.xy,-P.z)),U)<-.02){ vec3 E=normalize(vec3(P.xy,-P.z)); float eau=smoothstep(.42,.72,gr(W.xz*.55)*.65+gr(W.xz*1.9)*.35); vec3 nU=normalize(U+(vec3(gr(W.xz*9.),gr(W.xz*9.+31.),gr(W.xz*9.+77.))-.5)*mix(.07,.012,eau)); vec3 R=reflect(E,nU); float t=.12+.1*br, pas=.14; vec3 tr=vec3(0.); float k=0.;
           for(int i=0;i<${petit ? 16 : 34};i++){ vec3 q=vec3(P.xy,-P.z)+R*t; if(q.z>-.05) break; vec2 p=q.xy/(-q.z*tan2)*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.) break; float e=-q.z-loin(p); if(e>0.&&e<pas*1.6+.12){ vec2 b=smoothstep(vec2(0.),vec2(.09),p)*smoothstep(vec2(0.),vec2(.09),1.-p); tr=min(texture2D(tc,p).rgb,vec3(3.)); k=b.x*b.y*exp(-t*.09); break; } pas*=${petit ? '1.24' : '1.11'}; t+=pas; }
@@ -24,12 +24,13 @@ export class Cinema extends Pass {
         gl_FragColor=vec4(c,ao); }` }));
     this.q2 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform sampler2D td; uniform vec2 pas; uniform float vite, riche; uniform vec3 teinte;
       float disque(vec2 p,vec2 c,float r){ return smoothstep(r,r*.55,length((p-c)*vec2(ratio,1.))); }
-      void main(){ vec3 c=texture2D(tc,v).rgb; float z=loin(v);
+      void main(){ vec3 c=texture2D(tc,v).rgb; if(!(c.r+c.g+c.b>=0.&&c.r+c.g+c.b<2e5)) c=vec3(0.); float z=loin(v);
         if(vite>.01){ vec2 d=(vec2(.5,.52)-v)*vite*.085*smoothstep(.12,.7,length(v-.5)); if(z>45.||pied>.5){ vec3 s=c; float w=1.; for(int i=1;i<7;i++){ vec2 p=v+d*float(i)/6.; float q=pied>.5?1.:step(45.,loin(p)); s+=texture2D(tc,p).rgb*q; w+=q; } c=s/w; } }
         if(riche>.5){ vec3 ray=vec3(0.); float ao=0., W=0.; for(int j=0;j<2;j++) for(int i=0;i<2;i++){ vec2 p=v+(vec2(float(i),float(j))*2.-1.)*pas; vec4 q=texture2D(td,p); float w=1./(.02+abs(loin(p)-z)/z); ray+=q.rgb*.25; ao+=q.a*w; W+=w; } ao/=W; float cl=max(c.r,max(c.g,c.b)); ao=mix(ao,1.,smoothstep(.9,2.,cl)); c*=mix(vec3(ao),vec3(1.),vec3(.1,.13,.17)); c+=ray; }
         if(vu>.01){ float o=0.; for(int i=0;i<5;i++){ float a=float(i)*1.2566; vec2 p=soleil+vec2(cos(a)/ratio,sin(a))*.012; vec3 q=texture2D(tc,clamp(p,.001,.999)).rgb; o+=smoothstep(1.2,2.4,max(q.r,max(q.g,q.b)))*.2; } o*=vu*smoothstep(-.02,.03,min(min(soleil.x,1.-soleil.x),min(soleil.y,1.-soleil.y)));
           if(o>.01){ vec2 g=vec2(.5)-soleil, f=(v-soleil)*vec2(ratio,1.); c+=teinte*o*(.32*exp(-abs(f.y)*95.)*exp(-abs(f.x)*2.1)+.05*exp(-length(f)*3.));
             c+=o*(vec3(.05,.09,.14)*disque(v,soleil+g*1.35,.05)+vec3(.10,.05,.03)*disque(v,soleil+g*1.7,.028)+vec3(.03,.07,.05)*disque(v,soleil+g*2.15,.085)); } }
+        { float h=max(c.r,max(c.g,c.b)); if(h>1.4) c*=(1.4+(h-1.4)*2.2/(h+.8))/h; } // une lumière trop forte éclaire, elle n'efface pas l'image
         gl_FragColor=vec4(c,1.); }` }));
     this.D = new THREE.Vector3();
   }
