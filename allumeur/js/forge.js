@@ -222,12 +222,12 @@ export function vaisseau(id, teinte, plus = {}) {
 }
 
 let TOLE2 = null; const modeles = {}; // chasseurs : une géométrie par camp
-export function chasseur(ami) {
-  const k = ami ? 'ami' : 'noir'; if (!modeles[k]) {
+export function chasseur(ami, type = 'ch1') {
+  const k = ami ? 'ami' : type === 'ch1' ? 'noir' : type; if (!modeles[k]) {
     const g = new THREE.Group(), co = new Coque(3.4), feux = [], T = ami ? 0x2f9bff : 0xff2a10; semer(ami ? 91 : 77);
-const lum = new Coque(1); DETAILS[ami ? 'ch0' : 'ch1'](co, lum); const m = co.finir(TOLE2 ??= (() => { const q = matieres().chasse.clone(); q.onBeforeCompile = matieres().chasse.onBeforeCompile; q.side = THREE.DoubleSide; return q; })()), e = lum.finir(braise(T, 2.2)); m.geometry.scale(.58, .58, .58); e.geometry.scale(.58, .58, .58); if (!ami) { const C = m.geometry.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * 1.15, C.getY(i) * .8, C.getZ(i) * .78); } g.add(m, e); for (const s of [-1, 1]) { const f = flamme(ami ? 0x3fa8ff : 0xff4a18, .5, 6.5); f.position.set(s * (ami ? 1.45 : 1.02), 0, ami ? 3.75 : 3.2); g.add(f); feux.push(f); } modeles[k] = g;
+const lum = new Coque(1); DETAILS[ami ? 'ch0' : type](co, lum); const m = co.finir(TOLE2 ??= (() => { const q = matieres().chasse.clone(); q.onBeforeCompile = matieres().chasse.onBeforeCompile; q.side = THREE.DoubleSide; return q; })()), e = lum.finir(braise(T, 2.2)); m.geometry.scale(.58, .58, .58); e.geometry.scale(.58, .58, .58); if (!ami) { const C = m.geometry.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * 1.15, C.getY(i) * .8, C.getZ(i) * .78); } g.add(m, e); for (const s of [-1, 1]) { const f = flamme(ami ? 0x3fa8ff : 0xff4a18, .5, 6.5); f.position.set(s * (ami ? 1.45 : 1.02), 0, ami ? 3.75 : 3.2); g.add(f); feux.push(f); } modeles[k] = g;
   }
-  const c = modeles[k].clone(true); c.scale.setScalar(1.7); return c;
+  const c = modeles[k].clone(true); c.userData = { nom: k }; c.scale.setScalar(type === 'commandant' ? 2.1 : 1.7); return c;
 }
 
 // ---- les géants : croiseur et station. Rend { groupe, moities, boites, noyaux }

@@ -81,3 +81,10 @@
 - Le Décompte (js/decompte.js) : son visage est un écran qui affiche sa vie, de 100 à 1. Il annonce ses coups : cercle, charge, anneaux. Trois phases ; à chaque tiers il éteint la lumière et revient dans le dos.
 - Vérifié : robot jusqu'à la sortie trois fois, histoire entière jusqu'à la fin, mort et reprise dans chaque état du boss, retour au menu. Pas essayé sur un vrai téléphone.
 
+## Passe 13 — de l'action dès la première seconde, des combats de vaisseaux tous différents
+
+- **Ouverture** : on commence dans le hangar de la prison, sous le feu, avec trois équipiers (Tarek crie, les murs sautent). Le placard devient un souvenir de quelques secondes, juste avant le Décompte. L'évasion se fait sous les explosions.
+- **`js/duels.js`** : cinq géants (super-canon, bombardement dans les anneaux, torpilles à renvoyer, bouclier à brèche, fuyard) et quatre vaisseaux boss (Le Bélier, La Murène, Les Jumelles, Le Faucheur). Les trois boules à toucher ont disparu de l'histoire, des missions et des quêtes.
+- **Histoire** : un combat différent sur chacune des douze planètes (`COMBATS` dans `jeu.js`). **Campagne** : `genre` sur les objectifs `capital`, nouvel objectif `boss`. **Quêtes** : q16 à q20.
+- Chasseurs ennemis : quatre modèles au lieu d'un. Bulles et titres ne se chevauchent plus en vol ; le panneau de présentation d'un boss se referme bien.
+- Essais au robot : les douze combats de l'histoire sauf redites, histoire jusqu'à la fin, six quêtes de vol, morceaux des missions 1, 2, 4, 6, 9, 10. Pas essayé sur un vrai téléphone.

@@ -3,17 +3,20 @@
 // Dix ans plus tard, Sacha retrouve le Décompte. En sortant, Sacha entend la voix de sa mère à la radio.
 // Ce que Sacha ne sait pas : Alma est branchée à la Machine qui commande la flotte. Des fois c'est elle qui parle, des fois ce n'est plus elle (« maman »).
 // La Machine dit « mon trésor ». La vraie Alma, jamais : elle, elle compte. role : montré à côté du nom
-export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, enfant: { nom: 'Sacha', role: 'neuf ans', c: '#ffc27a' }, decompte: { nom: 'Le Décompte', role: 'bourreau de la Flotte Noire', c: '#ff5a48' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, alma: { nom: 'Alma', role: 'ta mère', c: '#ffe2b8' }, maman: { nom: 'Maman', role: 'la voix', c: '#ff9ab0' } };
+export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, enfant: { nom: 'Sacha', role: 'neuf ans', c: '#ffc27a' }, decompte: { nom: 'Le Décompte', role: 'bourreau de la Flotte Noire', c: '#ff5a48' }, tarek: { nom: 'Tarek', role: 'ton ami', c: '#9ff0b0' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, alma: { nom: 'Alma', role: 'ta mère', c: '#ffe2b8' }, maman: { nom: 'Maman', role: 'la voix', c: '#ff9ab0' } };
 export const LIGNES = {
   // la nuit du placard, vue par Sacha à neuf ans
-  o1: ['alma', 'Sacha, écoute-moi. Cache-toi ici. Compte jusqu\'à cent, et ne sors pas avant.'],
+  o1: ['alma', 'Cache-toi, Sacha. Compte jusqu\'à cent.'],
   o2: ['enfant', 'Un. Deux. Trois. Quatre.'],
   o3: ['vesk', 'C\'est l\'heure, Alma. Viens.'],
   o4: ['enfant', 'Quatre-vingt-dix-sept. Quatre-vingt-dix-huit.'],
   o5: ['decompte', 'Quatre-vingt-dix-neuf.'],
   o6: ['vesk', 'Laisse. Il n\'y a personne, ici.'],
   // dix ans plus tard, dans la prison du Décompte
-  k1: ['sacha', 'Je m\'appelle Sacha. Celui qui a pris ma mère est au bout de ce vaisseau.'],
+  t1: ['tarek', 'Ils sont partout ! Fonce, Sacha, on te couvre !'],
+  t2: ['tarek', 'Encore eux ! Ne t\'arrête pas !'],
+  t3: ['tarek', 'Tout va sauter ! Cours, Sacha, cours !'],
+  k1: ['sacha', 'L\'homme qui a pris ma mère est ici. Cette fois, c\'est moi qui viens le chercher.'],
   k2: ['sacha', 'C\'est sa prison. Il garde tout le monde ici.'],
   b1: ['decompte', 'Quatre-vingt-dix-huit. Quatre-vingt-dix-neuf.'],
   b2: ['decompte', 'L\'enfant du placard. Il manquait un chiffre.'],
@@ -41,7 +44,7 @@ export const LIGNES = {
   // radio
   r1: ['nour', 'Ici Nour, de l\'Aurore. Ces vaisseaux portent un code de leur prison. Abats-les et prends-le !'],
   r2: ['nour', 'Bien joué, Sacha. Viens te poser sur l\'Aurore. Il faut que je te parle de ta mère.'],
-  r3: ['nour', 'Voilà le vaisseau amiral. Détruis ses six noyaux, et il ne pourra plus bouger.'],
+  r3: ['nour', 'Voilà le vaisseau amiral. Arrête-le, et on pourra monter à bord.'],
   r4: ['nour', 'Il est bloqué. Pose-toi dans son hangar : le dernier code est à l\'intérieur.'],
   r5: ['nour', 'Ils font sauter le vaisseau ! Tu as trente secondes. Retourne au hangar, cours !'],
   r7: ['nour', 'La Machine s\'éteint, et le vaisseau avec. Trente secondes ! Ramène-la, Sacha !'],
@@ -88,7 +91,7 @@ export const LIGNES = {
   z3: ['alma', 'Quatre-vingt-dix-huit. Quatre-vingt-dix-neuf. Cent. Tu peux sortir, maintenant.'],
 };
 // la première scène, dans l'ordre (voir prologue.js), puis ce que la radio dit après l'évasion
-export const NUIT = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'], RADIO = ['i5', 'i7'];
+export const NUIT = ['o1', 'o3', 'o5'], RADIO = ['i5', 'i7'];
 // chapitre = système. voix : ce que Sacha se dit en arrivant ; appel : la voix à la radio, après le deuxième code ; salle : ce qu'on traverse au milieu du vaisseau amiral
 export const CHAPITRES = [
   { titre: 'Chapitre 1', nom: 'La voix de maman', appel: 'c1', aurore: ['a11', 's11', 'a12', 'a13'], salle: 'reacteur', fin: ['v11', 'v12'], boss: 'Le capitaine', gardes: [2, 1, 3] },
