@@ -7,7 +7,7 @@ import { OutputPass } from '../lib/OutputPass.js';
 import { SYSTEMES, VAISSEAUX } from './univers.js';
 import { Failles } from './failles.js';
 import { faireCiel, faireSoleil, faireTrou, fairePulsar, fairePlanete, grain, ECART, ECHELLE } from './astres.js';
-import { matieres, vaisseau, chasseur, croiseur, station, rocher } from './forge.js';
+import { matieres, vaisseau, chasseur, croiseur, station, rocher, matiereRoche } from './forge.js';
 import { Lasers, Feux, poussiere, portail } from './feu.js';
 import { aFront, cmd, vibrer, options, brancher, pied, lire, placer, taille, echelle, surveiller, viseur, debout } from './commandes.js';
 import { Tunnel } from './tunnel.js';
@@ -94,7 +94,7 @@ function arrivee(pl, cote = 1, biais = 0) { const { r, soleil: s, p } = pl.userD
 
 // ---- flotte
 let F = null;
-const rochers = (() => { const a = [], mat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x5a5450, roughness: .96, metalness: .05 }); for (let k = 0; k < 4; k++) { const m = new THREE.InstancedMesh(rocher(k), mat, petit ? 34 : 60); m.frustumCulled = false; m.count = 0; scene.add(m); a.push(m); } return a; })(); let cailloux = [];
+const rochers = (() => { const a = [], mat = matiereRoche({ color: 0x86796e }); for (let k = 0; k < 4; k++) { const m = new THREE.InstancedMesh(rocher(k, petit ? 5 : 8), mat, petit ? 34 : 60); m.frustumCulled = false; m.count = 0; scene.add(m); a.push(m); } return a; })(); let cailloux = [];
 function lacherFlotte() { casse.vider(); if (!F) return; F.ch.forEach(c => c.g && c.g.removeFromParent()); F.amis.forEach(c => c.g.removeFromParent()); if (F.allie) jeter(F.allie); F.gros.forEach(c => jeter(c.g)); if (F.st) jeter(F.st); F = null; cailloux = []; rochers.forEach(r => r.count = 0); }
 function lancerFlotte(i) {
   if (F && F.i === i) return; lacherFlotte(); const pl = S.planetes[i], p = pl.userData.p; if (p.lune) return; const A = arrivee(pl), rang = S.n * 3 + (S.d.planetes.filter(p => !p.lune).indexOf(pl.userData.p)), fait = partie.faits.includes(i), haut = V(0, 1, 0);

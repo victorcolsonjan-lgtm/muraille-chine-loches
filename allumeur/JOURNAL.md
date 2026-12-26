@@ -39,3 +39,12 @@
 - Chantier spatial : caisses jaunes lisses remplacées par des conteneurs à cadre et nervures ; citernes à dômes, cerclages et passerelle.
 - Ouverture : la bande noire est assez haute pour deux lignes de texte.
 - Film de décollage : 68 images calculées, joué quand on touche Histoire ; un toucher le passe. Vérifié sur écran de téléphone simulé.
+
+## Passe 8 : les corps bougent pour de vrai (d'après la vidéo envoyée)
+- Chute physique : treize points reliés, genoux et coudes qui ne plient que dans un sens, arme lâchée. Direction et force viennent du tir ou de l'explosion.
+- Jetés à terre par une explosion ou un gros coup, les survivants se relèvent.
+- Franchir un abri bas, grimper un bloc plus haut : le joueur (il suffit de pousser vers l'obstacle) et les soldats, qui montent aussi à l'assaut.
+- Glissade vers l'abri, corps penché dans les virages.
+- Grenades : la boule plate est remplacée par une vraie explosion.
+- Astéroïdes : surface lisse et grain de roche au lieu de facettes.
+- Défaut corrigé : à l'angle d'un bloc, le grimpeur montait dans le vide.

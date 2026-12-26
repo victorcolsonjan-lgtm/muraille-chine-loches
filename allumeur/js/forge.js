@@ -268,9 +268,23 @@ export function station() { // la cité en anneaux : ponts blindés, tours, serr
   const L = new THREE.InstancedMesh(new THREE.SphereGeometry(1.5, 8, 6), braise(0x49b4ff, 5), 104), m4 = new THREE.Matrix4(); for (let i = 0; i < 104; i++) { const a = i / 104 * 6.2832; L.setMatrixAt(i, m4.makeTranslation(Math.cos(a) * 263, i % 2 ? 6 : -5, Math.sin(a) * 263)); } g.add(L);
   g.add(co.finir(M.bleu), clair.finir(M.clair), or.finir(M.or)); g.userData = { rayon: 262, boites: [[0, 100, 0, 46, 260, 46]] }; return g;
 }
-export function rocher(k) { // astéroïde : boule bosselée à cratères
-  const g = new THREE.IcosahedronGeometry(1, 5), p = g.attributes.position, v = new THREE.Vector3(), cr = []; semer(300 + k * 19); for (let i = 0; i < 13; i++) cr.push([new THREE.Vector3(al() - .5, al() - .5, al() - .5).normalize(), al(.55, .16)]);
+// une roche lisse : les sommets confondus partagent la même normale, sinon chaque triangle prend sa propre lumière
+export function lisser(g) { g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal, T = new Map(), K = []; for (let i = 0; i < P.count; i++) { const c = Math.round(P.getX(i) * 2e3) + ',' + Math.round(P.getY(i) * 2e3) + ',' + Math.round(P.getZ(i) * 2e3); let e = T.get(c); if (!e) T.set(c, e = [0, 0, 0]); e[0] += N.getX(i); e[1] += N.getY(i); e[2] += N.getZ(i); K.push(e); } K.forEach((e, i) => { const l = Math.hypot(...e) || 1; N.setXYZ(i, e[0] / l, e[1] / l, e[2] / l); }); return g; }
+// le grain : bosses, fissures et poussière calculées au pixel, à la taille du rocher
+export function matiereRoche(o, ech = 1) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: .04, ...o }); m.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoc;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRoc = position * ${ech.toFixed(3)};\n#ifdef USE_INSTANCING\nvRoc *= clamp(length(instanceMatrix[0].xyz) * .09, 1., 3.2); vRoc += fract(float(gl_InstanceID) * .37) * 9.;\n#endif`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRoc;
+float rh(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float rn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(rh(i), rh(i + vec3(1, 0, 0)), f.x), mix(rh(i + vec3(0, 1, 0)), rh(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(rh(i + vec3(0, 0, 1)), rh(i + vec3(1, 0, 1)), f.x), mix(rh(i + vec3(0, 1, 1)), rh(i + 1.), f.x), f.y), f.z); }
+float rocH(vec3 p) { float a = rn(p * 3.1), b = rn(p * 7.3 + a * 1.5), c = rn(p * 19.), r = 1. - abs(2. * b - 1.); return a * .56 + r * .2 + c * .2; }
+float rocV;`).replace('#include <color_fragment>', `#include <color_fragment>
+rocV = rocH(vRoc); { float veine = smoothstep(.62, .75, rn(vRoc * 2.3 + 7.)); diffuseColor.rgb *= .45 + 1.05 * rocV; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.02, .78), veine * .6); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition), qx = dFdx(vRoc), qy = dFdy(vRoc); float pas = length(qx) + length(qy), loin = 1. - smoothstep(.05, .22, pas);
+if (loin > .01) { vec3 r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1) * faceDirection, u = (length(px) + length(py)) / max(1e-6, pas) * .13; vec3 gr = sign(dt) * u * ((rocH(vRoc + qx) - rocV) * r1 + (rocH(vRoc + qy) - rocV) * r2); normal = normalize(abs(dt) * normal - gr * loin); } }`); }; m.customProgramCacheKey = () => 'roche' + ech; return m; }
+export function rocher(k, fin = 5) { // astéroïde : boule bosselée à cratères
+  const g = new THREE.IcosahedronGeometry(1, fin), p = g.attributes.position, v = new THREE.Vector3(), cr = []; semer(300 + k * 19); for (let i = 0; i < 13; i++) cr.push([new THREE.Vector3(al() - .5, al() - .5, al() - .5).normalize(), al(.55, .16)]);
   const on = (x, y, z) => Math.sin(x * 2.1 + k) * Math.cos(y * 2.7 - k * 2) * .16 + Math.sin(z * 4.3 + y * 3.1 + k) * .08 + Math.sin(x * 9 + z * 7) * Math.cos(y * 8) * .035 + Math.sin(x * 21 + y * 17) * Math.sin(z * 19) * .014, c = [];
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let r = 1 + on(v.x, v.y, v.z), o = 0; for (const [d, s] of cr) { const a = v.angleTo(d) / s; if (a < 1.3) { r += (a < 1 ? -.16 * (1 - a * a) : 0) * s * 1.6 + Math.exp(-((a - 1) ** 2) * 40) * .05 * s; if (a < 1) o += .3 * (1 - a); } } v.multiplyScalar(r); p.setXYZ(i, v.x * 1.15, v.y * .86, v.z); const t = .85 - o + (Math.sin(v.x * 31 + v.y * 27) * Math.sin(v.z * 29)) * .09; c.push(t, t * .95, t * .9); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return lisser(g);
 }

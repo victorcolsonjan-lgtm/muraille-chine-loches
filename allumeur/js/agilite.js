@@ -2,12 +2,13 @@
 // Roulade (0,55 s, intouchable, puis récupération), accroupi, couverture, tir chargé, coup de crosse, grenade ; bouclier pour les chefs.
 import * as THREE from '../lib/three.module.min.js';
 import * as son from './son.js';
+import { tenter, assaut } from './corps.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x)), al = (a, b) => a + Math.random() * (b - a);
 import { roule as enBoule } from './allures.js';
 export const ROULADE = .55, VROULE = 8.6;
 // hauteur que l'on peut toucher : debout, accroupi
-export const taille = e => ((e.g && e.g.userData.haute) || (e.boss ? 2.4 : 1.95)) - (e.bas > 0 ? (e.boss ? .75 : .62) : 0);
-export const torse = e => e.roul > 0 ? .7 : e.bas > 0 ? .85 : e.boss ? 1.5 : 1.25;
+export const taille = e => ((e.g && e.g.userData.haute) || (e.boss ? 2.4 : 1.95)) * (e.chute && !e.chute.leve ? .35 : 1) - (e.bas > 0 ? (e.boss ? .75 : .62) : 0);
+export const torse = e => e.chute ? .3 : e.roul > 0 ? .7 : e.bas > 0 ? .85 : e.boss ? 1.5 : 1.25;
 // 0 : maladroit, 1 : aussi vif que le joueur
 export function adresse(I, e) { if (e.boss) return 1; const b = I.gens ? .3 + (I.dur || 0) * .075 : .38 + (I.chapitre || 0) * .16; return borne((e.camp === 0 ? .5 : b) + (e.grade ? .2 : 0), .2, .95); }
 const libre = (I, e, w, l) => I.libreEn(e.p.x + w.x * l, e.p.z + w.z * l, .4) && I.libreEn(e.p.x + w.x * l * .5, e.p.z + w.z * l * .5, .4);
@@ -37,11 +38,11 @@ export function tactique(I, e, dt, c, d) {
   e.chT = (e.chT ?? al(3, 8)) - dt; if (e.chT <= 0 && !(e.bas > 0) && d > 5 && d < 26 && !(e.abri && e.abri.cache > 0)) { e.chT = al(6, 12) - A * 3; if (Math.random() < A) { e.charge = .95; if (joueur) son.jouer('cran', borne(1 - d / 30, .1, .7)); return 'bouge'; } }
   // grenade : une seule à la fois en face, un cercle montre où elle va éclater
   if (I.lancer && e.camp && joueur) { e.grT = (e.grT ?? al(5, 14)) - dt; if (e.grT <= 0) { e.grT = al(9, 16) - A * 3; if ((e.boss || e.grade || A > .55) && d > 7 && d < 19 && Math.random() < A && !I.grenades.some(g => g.camp)) { I.lancer(e, m, d); return 'muet'; } } }
-  if (e.boss) return '';
+  if (e.boss) return ''; if (!(e.haute || e.g.userData.haute > 2.4) && !(e.abri && e.abri.cache > 0) && assaut(I, e, dt, m, d)) return 'bouge';
   const P = e.abri; e.abT = (e.abT ?? al(0, 1.5)) - dt;
   if (!P) { if (e.abT <= 0) { e.abT = al(1.5, 3.5); if (d > 6 && Math.random() < .35 + A * .6) e.abri = abri(I, e, m); } return ''; }
-  const x = P.x - e.p.x, z = P.z - e.p.z, l = Math.hypot(x, z); P.t += dt; if (d < 4 || P.t > 14 || P.n > 3) { e.abri = null; e.abT = al(2.5, 5); return ''; }
-  if (l > .45 && !P.la) { if (P.t > 4) { e.abri = null; e.abT = 3; return ''; } const x0 = e.p.x, z0 = e.p.z; if (l > 1.7 && I.vers) I.vers(e, P.x, P.z, dt, 4.6); else I.bouger(e.p, x / l * Math.min(l, 4.6 * dt), z / l * Math.min(l, 4.6 * dt), .34); e.v = Math.hypot(e.p.x - x0, e.p.z - z0) / dt; P.bl = e.v < .6 ? (P.bl || 0) + dt : 0; if (P.bl > .5) { e.abri = null; e.abT = 3; } e.av = Math.cos(Math.atan2(-x, -z) - e.face); return 'bouge'; }
+  const x = P.x - e.p.x, z = P.z - e.p.z, l = Math.hypot(x, z); P.t += dt; if (d < 4 || P.t > 14 || P.n > (P.nm ??= 1 + Math.floor(Math.random() * 3))) { const la = P.la; e.abri = null; e.abT = al(2.5, 5); if (la && d > 4 && tenter(I, e, m.x - e.p.x, m.z - e.p.z)) return 'bouge'; return ''; }
+  if (l > .45 && !P.la) { if (P.t > 4) { e.abri = null; e.abT = 3; return ''; } const x0 = e.p.x, z0 = e.p.z; if (l > 1.7 && I.vers) I.vers(e, P.x, P.z, dt, 4.6); else { if (l < 1.7 && l > .9 && !P.gl && (e.v || 0) > 3) { P.gl = true; e.gliss = .55; } const g = (e.gliss > 0 ? 6 : 4.6) * dt; I.bouger(e.p, x / l * Math.min(l, g), z / l * Math.min(l, g), .34); } e.v = Math.hypot(e.p.x - x0, e.p.z - z0) / dt; P.bl = e.v < .6 ? (P.bl || 0) + dt : 0; if (P.bl > .5) { e.abri = null; e.abT = 3; } e.av = Math.cos(Math.atan2(-x, -z) - e.face); return 'bouge'; }
   if (!P.la) { P.la = true; P.cache = al(.5, 1); } e.v = 0;
   if (P.cache > 0) { P.cache -= dt; e.bas = .12; if (P.cache <= 0) { P.sort = al(1.5, 2.6); P.n++; e.tir = al(.3, .5); } return 'bouge'; }
   P.sort -= dt; if (!(e.bas > 0)) e.haut = 1.52; if (P.sort <= 0) P.cache = al(.9, 2) - A * .4; return 'fixe'; }
