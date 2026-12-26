@@ -9,7 +9,7 @@ export class Degats {
     this.I = I; this.barils = []; this.l = []; this.k = 0; this.attente = [];
     this.nm = I.petit ? 40 : 90; this.np = I.petit ? 60 : 130;
     this.m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: brule(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), this.nm);
-    this.p = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .55, metalness: .35 }), this.np);
+    this.p = new THREE.InstancedMesh(new THREE.CylinderGeometry(.62, .4, 1, 5), new THREE.MeshStandardMaterial({ roughness: .55, metalness: .35 }), this.np);
     this.p.setColorAt(0, C.set(0xffffff)); for (const q of [this.m, this.p]) { q.count = 0; q.frustumCulled = false; I.scene.add(q); } this.m.renderOrder = 1;
   }
   marque(p, n, s) { M.compose(P.copy(p).addScaledVector(n, .035), Q.setFromUnitVectors(HAUT, n).multiply(new THREE.Quaternion().setFromAxisAngle(HAUT, R() * 6.28)), E.set(s, s, s)); this.m.setMatrixAt(this.k % this.nm, M); this.k++; this.m.count = Math.min(this.k, this.nm); this.m.instanceMatrix.needsUpdate = true; }

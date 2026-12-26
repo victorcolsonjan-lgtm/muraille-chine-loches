@@ -137,3 +137,9 @@
 - Astéroïdes : blocs taillés (cassures planes, arêtes, cratères) au lieu de boules molles.
 - Salles : quatre styles de murs ; dans les grandes salles, passerelle, garde-corps, gros tuyaux, hublots éclairés.
 - Testé : missions 1, 4 et 8 finies, quête 3 (indice 2) finie, conquête lancée, 0 erreur.
+
+## Passe 22 : dehors et explosions
+- Sols : montagnes et grands vaisseaux visibles à travers la brume, cailloux taillés.
+- Explosions et fumées : plus de coupure nette au ras du sol.
+- Téléphone : grandes salles allégées (+3 % de triangles par rapport à la passe 20, au lieu de +28 %).
+- Testé : mission 5 finie, début de l'histoire et une quête au sol jouées, 0 erreur.
