@@ -42,8 +42,8 @@ export class Cinema extends Pass {
     U.vu.value = vu;
   }
   render(rendu, ecrit, lit) {
-    const U = this.un; U.tc.value = lit.texture; U.tp.value = lit.depthTexture; U.riche.value = this.riche ? 1 : 0; U.td.value = this.demi.texture; const a = rendu.autoClear; rendu.autoClear = false;
-    if (this.riche) { U.td.value = null; rendu.setRenderTarget(this.demi); this.q1.render(rendu); U.td.value = this.demi.texture; }
+    const U = this.un; U.tc.value = lit.texture; U.tp.value = lit.depthTexture; const riche = this.riche && !this.sans; U.riche.value = riche ? 1 : 0; U.td.value = this.demi.texture; const a = rendu.autoClear; rendu.autoClear = false;
+    if (riche) { U.td.value = null; rendu.setRenderTarget(this.demi); this.q1.render(rendu); U.td.value = this.demi.texture; }
     rendu.setRenderTarget(this.renderToScreen ? null : ecrit); this.q2.render(rendu); rendu.autoClear = a;
   }
 }

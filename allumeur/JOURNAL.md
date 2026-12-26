@@ -173,3 +173,10 @@
 - À pied : parade (tirer au contact quand l'ennemi lève le bras), élimination par surprise au contact, glissade qui fauche.
 - Conseils : esquive, parade et glissade sont expliquées une seule fois, au ralenti, au moment utile.
 - Testé geste par geste (y compris tir trop loin ou à côté : rien ne se déclenche) ; missions 2 et 3 finies, 0 erreur. Frôlement et série de victoires vérifiés à part.
+
+## Passe 28 : le passage (d'après la vidéo envoyée)
+- L'hyper-vitesse devient un passage : une porte bleue s'ouvre droit devant, on plonge dans un tunnel de membranes percées qui ondule, éclat blanc, sortie dorée. Formes et code à nous.
+- Le manche déplace le vaisseau dans le tunnel.
+- Premier saut de la partie et portails : 7,7 s. Les suivants : 4,7 s (avant : 2,75 s).
+- Ombrage et reflet du soleil coupés dans le tunnel (ils faisaient des rayures).
+- Testé : missions 1 et 6 finies, 0 erreur ; images ordinateur et téléphone. Fluidité sur un vrai appareil non mesurée.
