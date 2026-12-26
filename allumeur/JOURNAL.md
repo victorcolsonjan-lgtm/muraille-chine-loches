@@ -157,3 +157,6 @@
 - Coût mesuré du ciel (préparé une fois par décor) : ×1,75, ramené à ×1,45 sur téléphone avec deux nappes.
 - Testé : missions 3, 9 et 10 finies, 0 erreur. Pas vérifié : fluidité sur un vrai téléphone ou un M1.
 - Mission 10, « Bombarder encore » : 29 chutes du robot avant l'aide, 12 après (une partie de chaque). Les 8 anneaux sont dégagés ; le robot fonce dans la coque au lieu de contourner.
+
+## Passe 25 : le soleil
+- Cœur blanc brûlant, bord coloré, couronne plus large avec des jets, à la place de la boule pâle et granuleuse. Testé : mission 1 finie, 0 erreur.
