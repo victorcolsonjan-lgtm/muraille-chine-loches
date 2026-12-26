@@ -63,3 +63,13 @@
 - `js/campagne/sol.js` (`Sol`, tiré de `Front`) : champ de bataille en plein air, cinq bandes (pose, plaine, tranchées, ruines, fort), couleurs et ciel selon la planète du secteur ; canons à piéger, obus annoncés par un cercle rouge, navettes de renfort, chasseurs en rase-mottes.
 - Objectif `aborder` avec `quoi: 'sol'` (`auSol` et `TS` dans `missions.js`) : missions 1, 2, 5, 7 et 9 ; quêtes q14 et q15. Pas en mission 4 : Améthyste est une géante gazeuse, sans sol.
 - Vérifié par robot : q14, q15, missions 1, 2, 5, 7, 9 jusqu'au bilan, histoire jusqu'à la fin, 400 gestes à pied, 0 erreur. Pas d'essai sur un vrai téléphone.
+
+## Passe 11 : plus clair, plus fort
+- Explosions refaites : `outils/feu.py` calcule deux vraies boules de feu (fluide en 3D), rangées dans `image/feu.jpg` ; `js/feu.js` les joue dans l'espace et à pied. La lumière de l'explosion éclaire les vaisseaux.
+- Vaisseaux : combats plus proches, le vaisseau rejoint la cible verrouillée ; une cible abattue à moins de 420 m explose en grand, avec ralenti et secousse.
+- Bouton Recharger (touche C), munitions sur le bouton de tir, bouton d'arme en haut à droite.
+- Écran allégé : une seule flèche, quatre repères au plus, plus de boussole, titres plus hauts et plus petits. Murs et sols calmés, moins de reflets.
+- Quatre salles de plus (`js/campagne/salles_plus.js`) : prison, serre, salle de sommeil, carte des étoiles. Les vaisseaux des quêtes passent de 2 à 4 ou 5 salles (la base : 6). Dans `quetes.js`, `num` donne la place des salles importantes.
+- Des soldats au travail dans toutes les salles, vagues plus grosses.
+- `js/degats.js` : brûlures aux murs, éclats, plaques d'armure qui volent, barils rouges qui explosent.
+- Défauts corrigés : les alliés tuaient tout à la place du joueur dans les batailles ; ils se plantaient devant lui à pied ; la colonne de l'objectif remplissait l'écran de jaune quand on était dessus.
