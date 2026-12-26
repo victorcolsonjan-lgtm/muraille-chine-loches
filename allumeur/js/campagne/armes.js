@@ -1,6 +1,9 @@
 // L'arsenal à pied : ce que fait chaque arme, comment elle se débloque, comment elle s'améliore, à quoi elle ressemble.
 import * as THREE from '../../lib/three.module.min.js';
 import { sorte, matieresKit, peindre, PALETTE } from '../kit.js';
+import { Forme, matArmure } from '../armures.js';
+import { membre as vraiMembre } from '../humain.js';
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 import { braise, semer } from '../forge.js';
 // mode : coup (un appui, un tir), rafale, pluie (tant qu'on appuie), lache (on vise en tenant, on tire en lâchant), rayon (continu)
 // charge : en gardant appuyé, le tir suivant est bien plus fort
@@ -61,15 +64,21 @@ const F = {
 const LONG = { fusil: .6, braise: .36, averse: .63, tonnerre: .57, trident: .56, aiguille: .92, bolide: .5, foudre: .54, ricochet: .46, soleil: .53 }, garde = {};
 export const bouche = id => LONG[id];
 const couche = (s, K, W, d) => { const X = DESIGNS[d] || DESIGNS.origine; return peindre([[s.a, X.a ?? (W.c === 0x22d8ff ? PALETTE.armure : new THREE.Color(PALETTE.armure).lerp(new THREE.Color(W.c), .16).getHex()), X.a ? 1.1 : 1.25], [s.f, X.f, 1.6], [s.h, X.h]], K.tole); };
+// les deux bras du joueur : de vraies mains gantées fermées sur l'arme, un avant-bras, un brassard à plaques
+function brasVus(id, W, design) { const F = new Forme(), L = new Forme(), X = V3(), Y = V3(), Z = V3(), l = [], C = 0x3a4252, A = 0x9aa6b8, N = 0x1b1d22;
+  const G = [[1, V3(0, -.05, .022), V3(-1, .06, .02), V3(.3, -.62, .8)], [-1, V3(0, W.mode === 'coup' && id === 'braise' ? -.075 : -.022, id === 'braise' ? -.03 : id === 'aiguille' ? -.32 : -.29), V3(.55, .8, .05), V3(-.75, -.95, .3)]];
+  for (const [c, prise, paume, vers] of G) { X.copy(paume).negate().normalize(); Y.copy(vers).addScaledVector(X, -vers.dot(X)).normalize(); Z.crossVectors(X, Y).multiplyScalar(c); const M = new THREE.Matrix4().makeBasis(X.clone().multiplyScalar(c), Y, Z), sens = new THREE.Matrix4().makeBasis(X, Y, Z), O = prise.clone().sub(V3(-.034, -.078, -.004).applyMatrix4(sens)); // le poignet
+    const T = new Forme(), E = new Forme(); T.geo(vraiMembre('poing'), 0, 0, 0, N, 1); for (let i = 0; i < 4; i++) T.bte(.021, -.082 + Math.abs(i - 1.5) * .003, -.033 + i * .0215, .012, .03, .017, C, A); T.plaque([[.022, -.022, -.03], [.022, -.022, .028], [.026, -.062, .03], [.026, -.062, -.034]], C, A, { e: .006, f: .01, o: [0, null, 0] });
+    // avant-bras : de la main vers le coude, un peu relevé au poignet
+    T.rond([[-.03, .031, .033], [.0, .034, .036], [.05, .034, .037], [.14, .043, .047], [.27, .049, .053], [.3, .046, .05], [.34, .056, .06], [.6, .066, .07]], 0x23262c, 1, { n: 22, m: 26, pli: .03 }); T.bloc([[.012, .037, .041], [.03, .041, .045], [.045, .039, .043]], N, A, { k: 2, ch: .3 }); T.bloc([[.065, .043, .047], [.085, .049, .054], [.2, .052, .057], [.225, .048, .053]], C, A, { ch: .3 }); T.plaque([[-.03, .09, -.058], [.03, .09, -.058], [.036, .19, -.066], [-.036, .19, -.066]], 0x4a5468, A, { e: .008, f: .01 }); T.plaque([[.054, .085, -.03], [.054, .085, .03], [.064, .2, .036], [.064, .2, -.036]], 0x4a5468, A, { e: .008, f: .01 }); for (const y of [.075, .24]) T.tor(0, y, 0, .05 + y * .03, .004, 'y', 0x15161a, 2);
+    for (let i = 0; i < 3; i++) E.bte(0, .115 + i * .026, -.0735 - i * .002, .03 - i * .005, .01, .004, 0xffffff);
+    for (const [q, mat] of [[T, matArmure()], [E, braise(0x40c8ff, 2.2)]]) { const m = q.finir(mat), g = m.geometry; if (q === E) g.deleteAttribute('color'); if (c < 0) for (const n in g.attributes) { const a = g.attributes[n], t = a.itemSize; for (let i = 0; i < a.count; i += 3) for (let k = 0; k < t; k++) { const u = a.array[(i + 1) * t + k]; a.array[(i + 1) * t + k] = a.array[(i + 2) * t + k]; a.array[(i + 2) * t + k] = u; } } g.applyMatrix4(c < 0 ? new THREE.Matrix4().makeBasis(X, Y, Z) : M).translate(O.x, O.y, O.z); l.push(m); } }
+  return l; }
 export function modeleArme(id, bras = false, design = 'origine') { // bras : avec les deux gants, pour la vue à la première personne
   const cle = id + (bras ? 'B' : '') + design; if (!garde[cle]) { semer(77); const s = sorte(.42), g = new THREE.Group(), K = matieresKit(), W = ARMES[id]; for (const k of ['a', 'f', 'h', 't', 'e']) s[k].mince = .004;
     F[id](s); s.f.geo(new THREE.CapsuleGeometry(.022, .085, 5, 14), 0, -.035, .02, 1.15, { rx: -.2 }); for (let i = 0; i < 4; i++) s.f.tore(0, -.01 - i * .02, .016 + i * .004, .0225, .003, 1.7, { rx: Math.PI / 2 - .2 }); s.f.tore(0, -.004, -.045, .026, .005, 1.5, { ry: Math.PI / 2 });
     g.add(couche(s, K, W, design), s.e.finir(braise(W.c, 2.4)));
-    if (bras) { const b = sorte(.45), M = [[.034, -.03, .035, .5, -.22, .42, 1], [-.02, W.mode === 'coup' && id === 'braise' ? -.055 : .0, id === 'braise' ? -.0 : id === 'aiguille' ? -.3 : -.27, -.62, -.2, .42, -1]]; for (const [x, y, z, , , , c] of M) { // main, poignet, avant-bras jusqu'au bas de l'image
-        b.f.geo(new THREE.SphereGeometry(.042, 18, 14), x, y - .01, z, 1.15, { s: [.82, 1.12, 1] }); for (let i = 0; i < 4; i++) b.f.capsule(x - c * .02, y + .018 - i * .021, z - .03, .0112, .062, 1.4, 'x', 8); b.f.capsule(x - c * .028, y + .03, z + .005, .0125, .06, 1.35, 'z', 8);
-        const P = new THREE.Vector3(x + c * .012, y - .02, z + .035), Q = new THREE.Vector3(x + c * .17, y - .26, z + .46), d = Q.clone().sub(P), l = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())), mets = (co, r0, r1, t0, t1, te) => { const m = P.clone().addScaledVector(d, (t0 + t1) / 2); co.geo(new THREE.CylinderGeometry(r1, r0, l * (t1 - t0), 20, 1), m.x, m.y, m.z, te, { rx: e.x, ry: e.y, rz: e.z }); }, bague = (co, r, t, te, ep = .006) => { const m = P.clone().addScaledVector(d, t), q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize())); co.tore(m.x, m.y, m.z, r, ep, te, { rx: q.x, ry: q.y, rz: q.z }); };
-        mets(b.t, .034, .052, -.02, 1, 1.5); bague(b.f, .038, .04, 1.6, .009); mets(b.a, .045, .06, .14, .56, 1.15); bague(b.f, .046, .14, 1.5); bague(b.e, .054, .35, 1, .0035); bague(b.f, .061, .56, 1.5); mets(b.a, .058, .068, .62, 1, 1.05); }
-      g.add(peindre([[b.a, PALETTE.armure, 1.15], [b.f, PALETTE.chassis, 1.7]], K.tole), peindre([[b.t, PALETTE.chassis, 1.3]], K.tissu), b.e.finir(K.energie)); }
+    if (bras) for (const m of brasVus(id, W, design)) g.add(m);
     g.traverse(m => { m.userData.garde = true; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; }); garde[cle] = g; }
   return garde[cle].clone(); }
 

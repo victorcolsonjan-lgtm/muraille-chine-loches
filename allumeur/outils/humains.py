@@ -81,10 +81,10 @@ for nom, (sx, eth, age, mu, gr, plus, peau, poil, barbe, rides) in GENS.items():
     infos[nom] = dict(oeil=[round(float(x), 5) for x in ce], r=round(r * ech, 5))
     # ---- la peau
     att = np.concatenate([Vt[vi], lev[vi][:, None], ore[vi][:, None].astype(float)], 1); I, Z = etaler(att); x, y, z, le, oo = [I[..., k] for k in range(5)]; X = np.abs(x); av = sm(.0, -.05, z) * Z; ey = ce[1]; ex = abs(ce[0]); bou = lev > .5; pb = Vt[np.where(bou)[0]]; yb = pb[pb[:, 2] < pb[:, 2].min() + .02][:, 1].mean(); yn = yb + .021
-    base = lin(peau); som = 1 - np.dot(base, [.3, .59, .11]) ** .5; col = np.ones((L, L, 3), 'f4') * base; rouge = np.array([1.28, .74, .68]); g1, g2, g3 = grain(60), grain(14), grain(3.2)
+    base = lin(peau); som = 1 - np.dot(base, [.3, .59, .11]) ** .5; col = np.ones((L, L, 3), 'f4') * base; rouge = np.array([1.1, .78, .74]); g1, g2, g3 = grain(60), grain(14), grain(3.2)
     col *= (1 + .045 * g1 + .035 * g2 + .03 * g3)[..., None]
     def vers(k, mult): col[:] = col * (1 + np.clip(k, 0, 1)[..., None] * (np.asarray(mult) - 1))
-    vers(.55 * av * (B(X - .042, .02) * B(y - (ey - .036), .022) + B(x, .014) * B(y - (yn + .012), .014) * 1.1) + .5 * oo + .2 * B(y - (yb - .03), .012) * B(x, .02) * av, rouge)
+    vers(.42 * av * (B(X - .042, .015) * B(y - (ey - .036), .016) + B(x, .014) * B(y - (yn + .012), .014) * 1.1) + .5 * oo + .2 * B(y - (yb - .03), .012) * B(x, .02) * av, rouge)
     vers(.75 * av * B(np.hypot((X - ex) / 1.35, y - ey + .002), .014), [.72, .6, .6]); vers(.3 * av * B(y - (ey - .017), .005) * B(X - ex + .004, .013), [.72, .66, .74])
     vers(av * B(X - .0075, .0042) * B(y - (yn + .002), .003), [.35, .22, .2])
     if som < .75: tac = (cv2.GaussianBlur((rng.random((L, L)) > .9988).astype('f4'), (0, 0), 1.5) * 9).clip(0, 1); vers(tac * av * (.55 if sx == F else .3), [.72, .55, .45])
@@ -113,10 +113,11 @@ for s_, sx, mu in (('h', M, .85), ('f', F, .6)):
     for nom, a, b, os_, lo in (('bras', 'upperarm01', 'lowerarm01', ('shoulder01', 'upperarm01', 'upperarm02', 'lowerarm01'), .3), ('avant', 'lowerarm01', 'wrist', ('upperarm02', 'lowerarm01', 'lowerarm02', 'wrist'), .3), ('cuisse', 'upperleg01', 'lowerleg01', ('pelvis', 'upperleg01', 'upperleg02', 'lowerleg01'), .37), ('tibia', 'lowerleg01', 'foot', ('upperleg02', 'lowerleg01', 'lowerleg02', 'foot'), .41)):
         d = J[b + g] - J[a + g]; l = np.linalg.norm(d); P = (V - J[a + g]) @ tourner(d, np.array([0, -1., 0])).T * (lo / l); P[:, 0] *= l / lo; P[:, 2] *= l / lo; w = poids(*[o + g for o in os_]); mk = (w > .5) & (P[:, 1] < .06) & (P[:, 1] > -lo - .045); ecrire(f'{s_}.{nom}', P, mk)
     # la main : doigts repliés comme pour tenir une arme
-    Pm = V.copy(); ax0 = J['finger5-1' + g] - J['finger2-1' + g]
-    for f in range(1, 6):
-        for j in (3, 2, 1):
-            b = f'finger{f}-{j}{g}'; bs = [x for x in fils(b)]; w = np.minimum(1, poids(*bs))[:, None]; k = ax0 if f > 1 else J['finger2-1' + g] - J['finger1-1' + g]; ang = {1: .5, 2: .75, 3: .55}[j] if f > 1 else .22; R1 = axe(k, ang); Pm = Pm * (1 - w) + ((Pm - J[b]) @ R1.T + J[b]) * w
-    y_ = J['wrist' + g] - J['finger3-1' + g]; y_ /= np.linalg.norm(y_); z_ = ax0 - (ax0 @ y_) * y_; z_ /= np.linalg.norm(z_); x_ = np.cross(y_, z_); P = (Pm - J['wrist' + g]) @ np.stack([x_, y_, z_]).T; w = poids(*fils('wrist' + g)) + W['lowerarm02' + g]; ecrire(f'{s_}.main', P, (w > .5) & (P[:, 1] < .05))
+    for nm, C1, pc in (('main', {1: .5, 2: .75, 3: .55}, .22), ('poing', {1: .95, 2: 1.2, 3: .75}, .38)):
+        Pm = V.copy(); ax0 = J['finger5-1' + g] - J['finger2-1' + g]
+        for f in range(1, 6):
+            for j in (3, 2, 1):
+                b = f'finger{f}-{j}{g}'; bs = [x for x in fils(b)]; w = np.minimum(1, poids(*bs))[:, None]; k = ax0 if f > 1 else J['finger2-1' + g] - J['finger1-1' + g]; ang = C1[j] if f > 1 else pc; R1 = axe(k, -ang); Pm = Pm * (1 - w) + ((Pm - J[b]) @ R1.T + J[b]) * w
+        y_ = J['wrist' + g] - J['finger3-1' + g]; y_ /= np.linalg.norm(y_); z_ = ax0 - (ax0 @ y_) * y_; z_ /= np.linalg.norm(z_); x_ = np.cross(y_, z_); P = (Pm - J['wrist' + g]) @ np.stack([x_, y_, z_]).T; w = poids(*fils('wrist' + g)) + W['lowerarm02' + g]; ecrire(f'{s_}.{nm}', P, (w > .5) & (P[:, 1] < .05))
     tr = poids('spine01', 'spine02', 'spine03', 'spine04', 'spine05', 'root', 'breast.L', 'breast.R', 'clavicle.L', 'clavicle.R', 'shoulder01.L', 'shoulder01.R', 'pelvis.L', 'pelvis.R', 'neck01'); o = J['spine05']; o = np.array([0, (J['upperleg01.R'][1]), J['upperleg01.R'][2]]); ecrire(f'{s_}.torse', V - o, tr > .5); infos[f'{s_}.ep'] = [round(float(x), 4) for x in (J['upperarm01.R'] - o)]; infos[f'{s_}.hx'] = round(float(abs(J['upperleg01.R'][0])), 4)
 open(S + '/corps.bin', 'wb').write(bin_); json.dump(dict(idx=idx, infos=infos), open(S + '/corps.json', 'w'), separators=(',', ':')); print(len(bin_) // 1024, 'Ko', len(vi), 'points par tête', infos['maelle'], infos['basile'])

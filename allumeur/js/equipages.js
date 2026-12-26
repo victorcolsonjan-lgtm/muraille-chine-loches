@@ -45,7 +45,8 @@ export const EQUIPIERS = [
   ['Juno', 0xa040ff, { allure: 17, corps: 'humain', fem: 1, taille: 1.76, c: 0x2c3124, b: 0x68704f, d: 0x1c2018, toile: 1, pant: 0x2c3024, torse: 'fin', bandouliere: 1, sens: 1, outil: 1, picsA: 0, pics: 1, cuir: 0x5a5236, harnais: 0x6a6240, etuiC: 0x3e4230, col: .05 }, P(0xa87050, 0x18161a, 'dreads', { x: .97, monocle: 1, iris: 0x8a50c0, levre: 0x7a4438 })],
 ];
 const faits = new Set(), cle = s => 'x_' + s.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
-const vetir = (id, t, visage) => { coiffer(id, { casque: visage ? 'visage' : t.casque, tons: t.tons, visage }); enroler(id, { arme: true, base: 'garde', ...t, lueur: t.l }); };
+const VRAIS = ['tarek', 'suzu', 'pavel', 'naia', 'basile', 'juno', 'oren', 'ivo', 'maelle', 'varn', 'orsene', 'sirrah'];
+const vetir = (id, t, visage) => { if (visage) visage = { ...visage, vrai: VRAIS.find(n => id.includes(n)) }; coiffer(id, { casque: visage ? 'visage' : t.casque, tons: t.tons, visage }); enroler(id, { arme: true, base: 'garde', ...t, lueur: t.l }); };
 function preparer(k) { const E = EQUIPAGES[k]; if (E.soldat || faits.has(k)) return; faits.add(k); vetir(cle(k), E.t); for (const [nom, t] of E.chefs) vetir(cle(nom), { ...t, base: 'chef' }, t.casque === 'visage' ? FACES[nom] : null); }
 const lire = c => { try { return JSON.parse(localStorage.getItem(c) || '[]'); } catch (e) { return []; } }, noter = (c, l) => { try { localStorage.setItem(c, JSON.stringify(l)); } catch (e) { /* stockage fermé */ } };
 // tire au sort en évitant les derniers vus
