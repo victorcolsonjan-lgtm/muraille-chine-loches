@@ -13,7 +13,7 @@ export const torse = e => e.chute ? .3 : e.roul > 0 ? .7 : e.bas > 0 ? .85 : e.b
 export function adresse(I, e) { if (e.boss) return 1; const b = I.gens ? .3 + (I.dur || 0) * .075 : .38 + (I.chapitre || 0) * .16; return borne((e.camp === 0 ? .5 : b) + (e.grade ? .2 : 0), .2, .95); }
 const libre = (I, e, w, l) => I.libreEn(e.p.x + w.x * l, e.p.z + w.z * l, .4) && I.libreEn(e.p.x + w.x * l * .5, e.p.z + w.z * l * .5, .4);
 export function rouler(I, e, de, A) { // de : d'où vient le danger
-  const w = e.p.clone().sub(de).setY(0).normalize(), c = Math.random() < .5 ? 1 : -1; for (const [a, l] of [[1.45 * c, 3], [-1.45 * c, 3], [.7 * c, 3], [-.7 * c, 3], [1.45 * c, 1.7], [-1.45 * c, 1.7]]) { const d = w.clone().applyAxisAngle(V(0, 1, 0), a); if (!libre(I, e, d, l)) continue; e.rd = d; e.roul = ROULADE; e.rpause = 1 + (1 - A) * 2.6 + Math.random() * .5; e.charge = 0; if (e.p.distanceTo(I.p) < 16) son.jouer('pas', .7); return true; } return false; }
+  const w = e.p.clone().sub(de).setY(0).normalize(), c = Math.random() < .5 ? 1 : -1; for (const [a, l] of [[1.45 * c, 3], [-1.45 * c, 3], [.7 * c, 3], [-.7 * c, 3], [1.45 * c, 1.7], [-1.45 * c, 1.7]]) { const d = w.clone().applyAxisAngle(V(0, 1, 0), a); if (!libre(I, e, d, l)) continue; e.rd = d; e.roul = ROULADE; e.rpause = 1 + (1 - A) * 2.6 + Math.random() * .5; e.charge = 0; if (e.p.distanceTo(I.p) < 16) son.jouer('pas', .7, e.p); return true; } return false; }
 // à appeler à chaque image ; vrai si le geste en cours prend toute la place
 export function reflexes(I, e, dt, menace) {
   e.haut0 ??= e.haut; e.rpause = (e.rpause ?? al(.3, 1.4)) - dt; e.alerte = (e.alerte || 0) - dt; e.bas = Math.max(0, (e.bas || 0) - dt); e.crosseT = (e.crosseT || 0) - dt; e.haut = e.bas > 0 ? e.haut0 * .7 : e.haut0;
@@ -35,7 +35,7 @@ export function tactique(I, e, dt, c, d) {
   if (d < 1.75 && e.crosseT <= 0) { e.frappe = 1; e.crosseT = 1.9 - A * .5; e.charge = 0; return 'bouge'; }
   // tir chargé : la lueur grossit au bout du canon, puis un gros trait
   if (e.charge > 0) { e.charge -= dt; const k = 1 - Math.max(0, e.charge) / .95, b = canon(e), g = .07 + .26 * k; if (I.vue.halo) I.vue.halo(b, new THREE.Quaternion(), g, g, g, new THREE.Color(e.camp === 0 ? 0x48b0ff : 0xff7a20), 1.4 + k); if (e.charge <= 0) { e.charge = 0; e.tir = Math.max(e.tir, 1.1); if (I.voit(b, m.clone().setY(joueur ? I.torse() : torse(c)))) I.tirLourd(e, c, b, d); } e.v = 0; return 'bouge'; }
-  e.chT = (e.chT ?? al(3, 8)) - dt; if (e.chT <= 0 && !(e.bas > 0) && d > 5 && d < 26 && !(e.abri && e.abri.cache > 0)) { e.chT = al(6, 12) - A * 3; if (Math.random() < A) { e.charge = .95; if (joueur) son.jouer('cran', borne(1 - d / 30, .1, .7)); return 'bouge'; } }
+  e.chT = (e.chT ?? al(3, 8)) - dt; if (e.chT <= 0 && !(e.bas > 0) && d > 5 && d < 26 && !(e.abri && e.abri.cache > 0)) { e.chT = al(6, 12) - A * 3; if (Math.random() < A) { e.charge = .95; if (joueur) son.jouer('cran', borne(1 - d / 30, .1, .7), e.p); return 'bouge'; } }
   // grenade : une seule à la fois en face, un cercle montre où elle va éclater
   if (I.lancer && e.camp && joueur) { e.grT = (e.grT ?? al(5, 14)) - dt; if (e.grT <= 0) { e.grT = al(9, 16) - A * 3; if ((e.boss || e.grade || A > .55) && d > 7 && d < 19 && Math.random() < A && !I.grenades.some(g => g.camp)) { I.lancer(e, m, d); return 'muet'; } } }
   if (e.boss) return ''; if (!(e.haute || e.g.userData.haute > 2.4) && !(e.abri && e.abri.cache > 0) && assaut(I, e, dt, m, d)) return 'bouge';
