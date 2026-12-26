@@ -13,7 +13,7 @@ const TON = { rouge: '#a3180f', jaune: '#c99a12', noir: '#0d0e10', blanc: '#c9cc
 let A = null;
 function atlas() {
   if (A) return A; const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = g.lineCap = 'round';
-  const dans = (n, f) => { const [x, y, w, h] = C[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); }, txt = (t, x, y, s, k, p = 700) => { g.fillStyle = k; g.font = `${p} ${s}px "Saira Condensed","Arial Narrow",Arial,sans-serif`; g.fillText(t, x, y); }, fond = (k, w, h) => { g.fillStyle = k; g.fillRect(0, 0, w, h); };
+  const dans = (n, f) => { const [x, y, w, h] = C[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); }, txt = (t, x, y, s, k, p = 700) => { g.fillStyle = k; g.font = `${p} ${s}px "Saira Condensed","Arial Narrow",Arial,sans-serif`; g.fillText(t, x, y, 2 * Math.min(x, 256 - x) - 40); /* jamais plus large que son panneau */ }, fond = (k, w, h) => { g.fillStyle = k; g.fillRect(0, 0, w, h); };
   const user = (w, h, n = 60) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '20,18,16' : '190,185,175'},${H(.22, .04)})`; g.fillRect(H(w), H(h), H(26, 1), H(3, 1)); } };
   dans('tension', (w, h) => { fond('#c79a14', w, h); g.fillStyle = '#121212'; g.beginPath(); g.moveTo(128, 22); g.lineTo(226, 188); g.lineTo(30, 188); g.closePath(); g.fill(); g.fillStyle = '#c79a14'; g.beginPath(); g.moveTo(140, 62); g.lineTo(98, 130); g.lineTo(126, 130); g.lineTo(112, 176); g.lineTo(160, 108); g.lineTo(132, 108); g.closePath(); g.fill(); txt('HAUTE TENSION', 128, 222, 36, '#121212'); user(w, h); });
   dans('oxygene', (w, h) => { fond('#1c5a86', w, h); txt('O₂', 128, 102, 130, '#e4edf4'); txt('RÉSERVE', 128, 208, 42, '#e4edf4'); user(w, h); });
@@ -92,7 +92,7 @@ export const matieresDetails = () => A ? [A.mat, A.vif] : [];
 export function vivre(I, dt) {
   const J = I.p, pres = (l, d) => (l || []).filter(q => q.z.g.visible && Math.hypot(q.p.x - J.x, q.p.z - J.z) < d);
   if ((I.jetT = (I.jetT ?? 1.5) - dt) <= 0) { I.jetT = H(5, 2); const l = pres(I.jets, 13); if (l.length) { I.jet = { q: un(l), t: H(1.5, .8) }; son.jouer('vapeur', .7, I.jet.q.p); } }
-  if (I.jet) { const { q } = I.jet; if ((I.jet.t -= dt) <= 0) I.jet = null; else if (Math.random() < dt * 34) I.vue.bouffee(q.p.clone(), V(q.v.x * 5 + H(.5, -.5), H(.9, .1), q.v.z * 5 + H(.5, -.5)), H(1.1, .6), .8, 1.1); }
+  if (I.jet) { const { q } = I.jet; if ((I.jet.t -= dt) <= 0) I.jet = null; else if (Math.random() < dt * 34) I.vue.bouffee(q.p.clone(), V(q.v.x * 6.5 + H(.5, -.5), H(1.1, .2), q.v.z * 6.5 + H(.5, -.5)), H(.62, .3), .75, .62); }
   if ((I.courtT = (I.courtT ?? 2.5) - dt) <= 0) { I.courtT = H(4, 1.2); const l = pres(I.courts, 15); if (l.length) { const q = un(l); I.gerbe(q.p, 5, .5); I.vue.eclair(q.p, q.v, 0x9fd0ff, .8); son.jouer('grille', .6, q.p); } }
   let n = 0; for (const e of I.tous || []) { if (!(e.vie > 0) || !(e.v > .8)) continue; e.pasT = (e.pasT ?? Math.random()) - dt * e.v; if (e.pasT > 0) continue; e.pasT = 1.55; const d = e.p.distanceTo(J); if (d < 12 && n++ < 3) son.jouer('pas', .55 * (1 - d / 13), e.p); }
   if (!I.mort && !I.ami && I.vie < .32 && I.etat === 'jeu' && (I.coeurT = (I.coeurT || 0) - dt) <= 0) { I.coeurT = .62 + I.vie; son.jouer('coeur', .55 + .5 * (1 - I.vie / .32)); }

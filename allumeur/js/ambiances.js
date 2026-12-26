@@ -95,7 +95,7 @@ export class Cieux {
   orienter(un, k, cap) { un[k].value = cap; for (const y of this.S.lentilles || []) y.value = cap; }
   reflets(cap) { this.scene.environment = this.S.env.texture; this.scene.environmentRotation.set(0, cap, 0); this.scene.environmentIntensity = 1.05; }
   matiere(amb, p, cap, vis = 0) { if (this.mat) this.mat.jeter(); this.mat = matiere(amb, this.petit); this.mat.g.position.copy(p); this.mat.g.position.y -= amb.mat === 'nuage' || amb.mat === 'annulaire' ? 0 : 420; this.mat.g.rotation.y = cap; this.mat.un.vis.value = vis; this.S.g.add(this.mat.g); this.mat.g.updateMatrixWorld(true); }
-  cible(a) { const P = PALETTES[a.pal]; return { jour: C(P.jour), haut: C(P.haut), bas: C(P.bas), dos: C(P.dos), grain: C(P.grain), ga: C(P.a).lerp(C(P.b), .4), gb: C(P.b).lerp(C(P.c), .5) }; }
+  cible(a) { const P = PALETTES[a.pal]; const B = C(0xffffff); /* lumière teintée, pas trempée : la roche et les coques gardent leur couleur */ return { jour: C(P.jour).lerp(B, .35), haut: C(P.haut).lerp(B, .45), bas: C(P.bas).lerp(C(0x3c4048), .35), dos: C(P.dos).lerp(B, .4), grain: C(P.grain), ga: C(P.a).lerp(C(P.b), .4), gb: C(P.b).lerp(C(P.c), .5) }; }
   // la lumière du décor sur les coques ; jour0 vient de l'état du soleil
   poser() { const { L, jour, contre, appoint, poudre } = this; if (this.jour0) jour.color.copy(this.jour0).lerp(L.jour, .6); contre.color.copy(L.haut); contre.groundColor.copy(L.bas); contre.intensity = .62; appoint.color.copy(L.dos).lerp(C(0xffffff), .25); poudre.c.value.copy(L.grain); for (const g of this.gaz) { g.a.value.copy(L.ga); g.b.value.copy(L.gb); g.v.value = .42; } if (this.S) for (const p of this.S.planetes) p.userData.com.lum.value.copy(jour.color); }
   soleil(c) { (this.jour0 ??= C(0)).copy(c); this.poser(); }

@@ -160,3 +160,10 @@
 
 ## Passe 25 : le soleil
 - Cœur blanc brûlant, bord coloré, couronne plus large avec des jets, à la place de la boule pâle et granuleuse. Testé : mission 1 finie, 0 erreur.
+
+## Passe 26 : planètes, lisibilité et un vrai blocage
+- Planètes : reliefs plus fins (elles paraissent immenses), glace et côtes qui ne brûlent plus de blanc, atmosphère douce au lieu du bord fluo.
+- Espace : lumières colorées moins trempées et gaz moins vifs, la première quête se lit mieux.
+- Affiches : le texte ne dépasse plus du panneau. Vapeur : un jet au lieu d'une boule.
+- Bug corrigé : un meuble trop près d'une porte coupait parfois le niveau en deux (1 fois sur 25 sur la passerelle) ; ennemis et guidage ne passaient plus.
+- Testé : missions 4, 5 et 8 finies, 0 erreur ; 25 passerelles et 8 autres ponts sans coupure. Contrôle des ponts des missions 6 et 7 pas terminé (temps dépassé).
