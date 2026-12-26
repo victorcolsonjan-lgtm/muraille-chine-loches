@@ -131,3 +131,9 @@
 ## Passe 20 : planètes et objets
 - Au sol : roche grise et sombre, terre nuancée par plaques, brume moins colorée. Champignons, caisses de transport et tissus refaits.
 - Reste à mesurer : la fluidité sur un vrai téléphone et sur le Mac M1.
+
+## Passe 21 : planètes, astéroïdes, grandes salles
+- Planètes : cratères irréguliers, falaises en strates, ravines, dunes fines.
+- Astéroïdes : blocs taillés (cassures planes, arêtes, cratères) au lieu de boules molles.
+- Salles : quatre styles de murs ; dans les grandes salles, passerelle, garde-corps, gros tuyaux, hublots éclairés.
+- Testé : missions 1, 4 et 8 finies, quête 3 (indice 2) finie, conquête lancée, 0 erreur.

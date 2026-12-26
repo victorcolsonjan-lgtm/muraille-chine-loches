@@ -51,7 +51,9 @@ vec4 peindre(vec3 d){
 
 const MONDE = /* glsl */`
 uniform int type; uniform vec3 c0,c1,c2,c3; uniform float graine,relief;
-float crateres(vec3 p){ float s=0.; for(int k=0;k<3;k++){ float e=k==0?2.6:k==1?6.:13.; vec3 c=cellule(p*e+float(k)*9.); float r=c.x/(.22+.3*c.z); s+=(lisse(1.,.55,r)*-1.+lisse(.7,1.,r)*lisse(1.5,1.,r)*.7)/(1.+float(k)*1.5); } return s; }
+float crateres(vec3 p){ float s=0.,e=2.1,a=1.; p+=vec3(gn(p*5.),gn(p*5.+7.),gn(p*5.+13.))*.05; for(int k=0;k<5;k++){ vec3 c=cellule(p*e+float(k)*9.); float t=.1+.34*c.z*c.z,q=c.x/t; float use=.35+.65*fract(c.z*7.3); s+=step(.35,fract(c.z*13.7))*use*a*(lisse(1.,.45,q)*-.9+lisse(.72,1.,q)*lisse(1.7,1.,q)*.55+lisse(.2,.0,q)*.35*step(.3,t)); e*=2.15; a*=.56; } return s; }
+// falaises en strates, ravines creusées par l'érosion
+float strates(float x,float n){ float i=floor(x*n),f=fract(x*n); return (i+lisse(.55,.95,f))/n; }
 uniform float bio;
 float dent(float x){ return abs(fract(x)-.5)*2.; }
 // cristal : de grandes facettes planes, chacune penchée à sa façon
@@ -69,7 +71,7 @@ float haut(vec3 d){
   if(type==2) return 0.;
   if(type==3){ vec3 c=cellule(p*1.5+w*.5); float f=lisse(.0,.11,c.y-c.x); return clamp(.22+.3*f*(.5+c.z)+crete(p*3.5+w,6)*.4*c.z,0.,1.); }
   if(type==4){ float m=fbm(p*1.4+w*1.2,7)+.5; return clamp(pow(m,1.4)*.8+crete(p*5.,5)*.14,0.,1.); }
-  if(type==5){ float t=fbm(p*1.1+w*.7,6)+.5; float dune=1.-abs(sin(dot(p,vec3(7.,3.,5.))*3.2+w.x*9.)); float mesa=lisse(.56,.62,t)*.35; return clamp(.25+t*.25+dune*dune*.06*(1.-mesa*2.)+mesa+crateres(p*.6)*.13+fbm(p*9.,4)*.06,0.,1.); }
+  if(type==5){ float t=fbm(p*1.1+w*.7,7)+.5; float plaine=lisse(.56,.4,t); vec3 v=p+w*.55; float dune=1.-abs(sin(dot(v,vec3(23.,9.,15.))+gn(p*6.)*2.5)); float mesa=strates(lisse(.5,.74,t+fbm(p*7.,5)*.07),4.)*.3; float ravin=pow(crete(p*2.7+w*1.3,7),2.)*.16*(1.-plaine); return clamp(.27+t*.2+dune*dune*.018*plaine*lisse(-.05,.2,fbm(p*3.+4.,4))+mesa-ravin+crateres(p*.8)*.075+fbm(p*14.,5)*.05,0.,1.); }
   vec3 c=cellule(p*1.1+w*.6); return clamp(.15+lisse(0.,.16,c.y-c.x)*(.25+c.z*.4)+crete(p*3.,6)*.2+crateres(p)*.1,0.,1.);
 }
 vec3 rampe(float t){ return t<.33?mix(c0,c1,t*3.):t<.66?mix(c1,c2,(t-.33)*3.):mix(c2,c3,clamp((t-.66)*3.,0.,1.)); }`;
@@ -81,7 +83,7 @@ vec4 peindre(vec3 d){ float h=haut(d); vec3 p=d*2.+graine; vec3 c; float g=fbm(p
     vec3 o=normalize(vec3(cos(graine),-.32,sin(graine))); vec3 q=d-o; float r=length(q*vec3(1.,1.9,1.)); c=mix(c,mix(c3,c0,.5+.5*sin(r*70.+atan(q.y*1.9,q.x)*2.)),lisse(.24,.12,r)*.75); }
   else if(type==7){ vec2 f=facettes(p,d); vec3 a=cellule(p*1.7+vec3(gn(p*2.3),gn(p*2.3+4.),gn(p*2.3+8.))*.35); c=rampe(clamp(h*1.15+g*.06,0.,1.)); c=mix(c,c.gbr,lisse(.55,.95,a.z)*.5); c=mix(c,c.brg,lisse(.4,.05,a.z)*.35); c*=.5+.6*fbm(p*vec3(9.,3.,9.),4)+.1; c*=.55+.6*b1(d); c=mix(c0*.35,c,lisse(.0,.06,f.y)); }
   else if(type==8){ vec4 b=blinde(d); float n=fbm(d*2.4+graine,6),br=lisse(.10,.24,n); c=mix(c1,c2,b.z); c=mix(c,c3,step(.93,b.z)*.6); c*=(.45+.55*b.y)*(.8+.6*fbm(p*7.,5)); c=mix(c,c0*1.6+vec3(.03),br*.85); c*=1.-.3*lisse(.0,.2,fbm(p*vec3(14.,2.,14.),4)); }
-  else { c=rampe(clamp((h-.12)*1.25+g*.22,0.,1.)); if(type==5)c*=.86+.28*fbm(p*vec3(3.,22.,3.),5); if(type==3)c=mix(c0,c,lisse(.2,.34,h)); }
+  else { c=rampe(clamp((h-.12)*1.25+g*.22,0.,1.)); if(type==5){ c*=.66+.45*fbm(p*vec3(3.,22.,3.),5)+.6*fbm(p*2.2+3.,6); c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.92,.8,.7),lisse(-.05,.3,fbm(p*1.7+11.,6))*.6); } if(type==3)c=mix(c0,c,lisse(.2,.34,h)); }
   return vec4(sqrt(clamp(c,0.,1.)),h); }`;
 export const NORMALE = MONDE + /* glsl */`
 vec4 peindre(vec3 d){ vec3 t=normalize(cross(abs(d.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.),d)),b=cross(d,t); float e=.0032; float h=haut(d),x=haut(normalize(d+t*e))-h,y=haut(normalize(d+b*e))-h; vec3 n=normalize(d-(t*x+b*y)/e*relief); vec3 p=d*2.+graine; float l=0.;
