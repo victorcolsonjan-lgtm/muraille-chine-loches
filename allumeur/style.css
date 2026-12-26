@@ -156,6 +156,7 @@ section button:active:not(:disabled){background:rgba(238,245,252,.9);color:#0a11
 #affiche:before{content:"";position:absolute;inset:0;background:#000;opacity:0;z-index:2;transition:opacity .25s;pointer-events:none}#affiche.noir:before{opacity:1}
 
 #dit.alarme:not(.bas) { margin-top: 62px; }
+#scene.jeu.apied #dit:not(.bas) { top: auto; bottom: 23%; left: 26%; right: 26%; margin-top: 0; }
 
 /* en jeu : le titre se fait petit et laisse voir le combat, les voix passent tout en haut */
 #scene.jeu #titre:not(.fiche){top:22%}#scene.jeu #titre:not(.fiche) b{font-size:clamp(28px,calc(7.4*var(--h)),54px)}

@@ -475,7 +475,7 @@ function avancer(dt0) {
 // l'appareil peine : on baisse la netteté, puis on enlève lissage, ombres et halo, dans cet ordre
 // ce que l'étage cinéma doit savoir à chaque image : où est le soleil, si l'on file, si l'on vient d'être touché
 function filmer(vol) {
-  const I = D && passe.scene === D.scene ? D : null, dehors = passe.scene === scene; sortieI.uniforms.fT.value = temps; if (eclat.enabled) rendu.toneMappingExposure = I && I.sol ? 1.1 : 1.24; sortieI.uniforms.fMal.value = Math.min(1, Math.max(I ? I.mal || 0 : dehors ? mal : 0, secousse * .5));
+  const I = D && passe.scene === D.scene ? D : null, dehors = passe.scene === scene; sortieI.uniforms.fT.value = temps; if (eclat.enabled) rendu.toneMappingExposure = I && I.sol ? I.expo || 1.1 : 1.24; sortieI.uniforms.fMal.value = Math.min(1, Math.max(I ? I.mal || 0 : dehors ? mal : 0, secousse * .5));
   cinema.regler(cam, { pied: !dehors, sol: !!I && !I.sol && passe.scene === I.scene, soleil: dehors && S && S.soleil && S.soleil.visible !== false ? ZERO : null, direction: I && I.soleilVu, fort: dehors ? .35 + .65 * (S && S.vie || 0) : 1, vite: vol && dehors && etape !== 'cine' ? Math.min(1, etape === 'voyage' ? 1 : (J.turbo || 0) * .8) : 0, teinte: I && I.soleilVu ? I.ombre.color : null });
 }
 const ZERO = V();
