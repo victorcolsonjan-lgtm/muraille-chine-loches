@@ -26,10 +26,10 @@
   </div>
   <button id="bVoyage" hidden><span></span></button>
   <button id="bPause" hidden aria-label="Pause"><svg class="plein" viewBox="0 0 24 24"><path d="M7.200 5h3.200v14H7.200zM13.600 5h3.200v14h-3.200z"/></svg></button>
+  <div id="affiche" aria-hidden="true"><div><img src="image/ciel.jpg" alt=""><i></i><img src="image/lune.webp" alt=""><video id="film" src="image/depart.mp4" muted playsinline preload="auto"></video></div></div>
   <section id="menu" hidden>
     <h1>Soleil et Nuit</h1><p id="accroche">Les étoiles s'éteignent. Bats-toi pour la dernière.</p>
-    <div id="hangar"><button id="versVaisseau">Vaisseau</button><button id="versArmes">Armes</button><button id="versPersos">Personnages</button></div>
-    <div id="lancer"><button id="quetes">Quêtes</button><button id="jouer">Histoire</button><button id="campagne">Campagne</button><button id="neuf" hidden>Nouvelle partie</button></div>
+    <div id="lancer"><button id="jouer">Histoire</button><button id="campagne">Campagne</button></div>
   </section>
   <section id="choix" hidden><h2 id="choixT"></h2><div id="cartes"></div></section>
   <section id="pause" hidden>
@@ -44,7 +44,7 @@
     <div><button id="reprendre">Reprendre</button><button id="quitter">Menu</button></div>
     <p id="touches">Souris ou ZQSD : piloter. Clic ou Espace : tirer, garder appuyé pour charger. Molette : moteurs. X : couper les moteurs. E : missile. Maj : turbo. R : esquive, garder appuyé pour se baisser. F : rejoindre, se poser, agir. À pied : clic droit pour viser, molette, Tab ou 1 et 2 pour changer d'arme, E et G pour les capacités. Pendant la recharge, tire dans la zone dorée ou bleue pour finir plus vite.</p>
   </section>
-  <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="quetes">Quêtes</button><button data-p="campagne">Missions</button><button data-p="batailles">Batailles</button><button data-p="vaisseau">Vaisseau</button><button data-p="armes">Armes</button><button data-p="coffres">Coffres</button><button data-p="soldat">Soldat</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
+  <section id="qg" hidden><header><button id="qgRetour" aria-label="Retour">‹</button><nav id="qgNav"><button data-p="campagne">Missions</button><button data-p="quetes">Quêtes</button><button data-p="batailles">Batailles</button><button data-p="vaisseau">Vaisseau</button><button data-p="armes">Armes</button><button data-p="coffres">Coffres</button><button data-p="soldat">Soldat</button><button data-p="persos">Personnages</button><button data-p="journal">Journal</button></nav><span id="qgCredits"></span></header><div id="qgCorps"></div></section>
   <div id="galerie" hidden><header><button id="galRetour" aria-label="Retour">‹</button><nav id="galNav"><button>Ennemis</button><button>Équipiers</button></nav></header><b id="galNom"></b><div id="galGestes" hidden><button data-g="marche">Marche</button><button data-g="esquive">Esquive</button><button data-g="choc">Impact</button></div></div>
   <section id="bilan" hidden></section>
   <section id="charge"><h1>Soleil et Nuit</h1><div><i id="barre"></i></div></section>

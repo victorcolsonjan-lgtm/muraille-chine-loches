@@ -43,11 +43,10 @@ svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-l
 #bPause{position:absolute;left:max(14px,var(--g));top:84px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-color:transparent;background:none}
 section{position:absolute;inset:0;display:flex;flex-direction:column;z-index:5}
 h1{margin:0;font:300 clamp(50px,calc(15*var(--h)),124px)/.95 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.05em}
-#menu{justify-content:space-between;padding:calc(6*var(--h)) max(calc(6*var(--w)),var(--g));background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.1) 55%,transparent)}
+#menu{padding:calc(8*var(--h)) max(calc(6*var(--w)),var(--g))}
 #accroche{margin:0 0 auto;font-weight:300;font-size:clamp(15px,calc(3.8*var(--h)),22px)}
-#hangar{display:flex;gap:12px;margin-bottom:14px}#hangar button{min-height:46px;padding:0 28px;font-size:16px}
 #lancer,#pause div{display:flex;gap:12px}
-#quetes,#reprendre{background:#eef6ff;color:#07101b;font-weight:600;border-color:#fff}
+#jouer,#reprendre{background:#eef6ff;color:#07101b;font-weight:600;border-color:#fff}
 #lancer button,#pause div button{min-height:50px;padding:0 34px;font-size:17px}
 #pause{display:grid;grid-template-columns:repeat(2,minmax(0,310px));align-content:center;justify-content:center;gap:10px 44px;padding:12px max(18px,var(--d)) 12px max(18px,var(--g));background:rgba(2,6,12,.86)}#pause h2,#pause div,#touches{grid-column:1/-1;justify-self:center}#pause div{margin-top:12px}
 h2{margin:0;font:300 40px/1 "Saira Extra Condensed",Saira,sans-serif;letter-spacing:.1em}
@@ -142,3 +141,16 @@ section button:active:not(:disabled){background:rgba(238,245,252,.9);color:#0a11
 #galerie{position:absolute;inset:0;pointer-events:none;z-index:6;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}#galerie[hidden]{display:none}#galerie button{pointer-events:auto}
 #galerie header{display:flex;align-items:center;gap:14px}#galRetour{width:44px;height:44px;font-size:24px;line-height:1}#galNav{display:flex;gap:4px}#galNav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;min-height:44px;padding:0 14px;color:#b9cadb}#galNav button.vif{color:#fff;border-color:#ffc75a}
 #galNom{margin-top:auto;text-align:center;font-size:22px;letter-spacing:.02em;color:#fff;text-shadow:0 1px 10px #000}#galGestes{display:flex;justify-content:center;gap:10px;margin-top:10px}#galGestes[hidden]{display:none}#galGestes button{min-height:46px;min-width:112px}
+/* l'affiche : deux calques, le ciel et la lune, qui glissent très lentement l'un devant l'autre */
+#affiche{position:absolute;inset:0;overflow:hidden;z-index:4;background:#05070c;display:none}:is(#scene,body):has(#menu:not([hidden])) #affiche,:is(#scene,body):has(#charge:not([hidden])) #affiche{display:block}
+#affiche div{--l:max(calc(103*var(--w)),calc(103*2.1*var(--h)));position:absolute;width:var(--l);height:calc(var(--l)/2.1);left:calc((100*var(--w) - var(--l))*.5);top:calc((100*var(--h) - var(--l)/2.1)*.6)}
+#affiche img{position:absolute;inset:0;width:100%;height:100%;animation:derive 34s ease-in-out infinite alternate}#affiche img+i+img{animation-name:derive2}
+#affiche i{position:absolute;left:47.6%;top:29.7%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,196,130,.34),rgba(255,150,80,.1) 34%,transparent 66%);mix-blend-mode:screen;animation:souffle 7s ease-in-out infinite alternate}
+#affiche:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,5,10,.62),rgba(3,5,10,.18) 38%,transparent 56%),linear-gradient(0deg,rgba(3,5,10,.5),transparent 34%)}
+@keyframes derive{from{transform:translate(.35%,0)}to{transform:translate(-.35%,0)}}@keyframes derive2{from{transform:translate(-.7%,.15%) scale(1.012)}to{transform:translate(.7%,.15%) scale(1.012)}}@keyframes souffle{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#affiche img,#affiche i{animation:none}}
+#charge{background:none;align-items:flex-start;justify-content:space-between;padding:calc(8*var(--h)) max(calc(6*var(--w)),var(--g))}#menu h1{text-shadow:0 2px 26px rgba(0,0,0,.55)}#accroche{margin-top:6px;text-shadow:0 1px 10px #000}
+#menu #lancer{flex-direction:column;align-items:flex-start;gap:12px}#menu #lancer button{min-height:56px;width:clamp(180px,calc(24*var(--w)),260px);font-size:19px}#accroche{max-width:calc(31*var(--w))}
+@media(max-width:900px){#qgNav{gap:0}#qgNav button{padding:0 8px;font-size:14px}}
+#film{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .3s}#affiche.part{display:block!important}#affiche.part #film{opacity:1}#affiche.part i{opacity:0;animation:none}#affiche.part:after{opacity:0;transition:opacity .5s}
+#affiche:before{content:"";position:absolute;inset:0;background:#000;opacity:0;z-index:2;transition:opacity .25s;pointer-events:none}#affiche.noir:before{opacity:1}
