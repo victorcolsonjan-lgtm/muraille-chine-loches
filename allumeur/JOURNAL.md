@@ -126,4 +126,8 @@
 - Tuyères : chambre animée avec ailettes et cœur blanc qui suit la poussée. Cristaux de glace profonde. Nébuleuses moins fluo.
 - Corrigé : traînées noires dans les rayons du soleil (un sommet de caillou sans normale), rayon de boss qui blanchissait l'écran, mort possible après la victoire.
 - Aide discrète : à chaque mort sur la même étape, les coups pèsent 15 % de moins (jusqu'à 40 % du coup normal). Mission 10, même robot : 31 morts avant, 7 après.
-- Les 10 missions ont été finies par le robot sur les passes 18 et 19, 0 erreur (3 et 5 avant la passe 18).
+- Les 10 missions ont été finies par le robot pendant les passes 18 à 20, 0 erreur.
+
+## Passe 20 : planètes et objets
+- Au sol : roche grise et sombre, terre nuancée par plaques, brume moins colorée. Champignons, caisses de transport et tissus refaits.
+- Reste à mesurer : la fluidité sur un vrai téléphone et sur le Mac M1.
