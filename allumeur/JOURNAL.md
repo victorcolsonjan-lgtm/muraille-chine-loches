@@ -73,3 +73,11 @@
 - Des soldats au travail dans toutes les salles, vagues plus grosses.
 - `js/degats.js` : brûlures aux murs, éclats, plaques d'armure qui volent, barils rouges qui explosent.
 - Défauts corrigés : les alliés tuaient tout à la place du joueur dans les batailles ; ils se plantaient devant lui à pied ; la colonne de l'objectif remplissait l'écran de jaune quand on était dessus.
+
+## Passe 12 : un vrai début
+
+- Première scène (js/prologue.js) : la nuit où Alma est emmenée, vue par Sacha à neuf ans entre les lattes d'un placard. Le Décompte s'arrête devant.
+- Dix ans plus tard : on joue tout de suite. Hangar, cellules, salle de l'horloge, puis la fuite avant l'explosion. La voix de la mère arrive à la radio en sortant.
+- Le Décompte (js/decompte.js) : son visage est un écran qui affiche sa vie, de 100 à 1. Il annonce ses coups : cercle, charge, anneaux. Trois phases ; à chaque tiers il éteint la lumière et revient dans le dos.
+- Vérifié : robot jusqu'à la sortie trois fois, histoire entière jusqu'à la fin, mort et reprise dans chaque état du boss, retour au menu. Pas essayé sur un vrai téléphone.
+

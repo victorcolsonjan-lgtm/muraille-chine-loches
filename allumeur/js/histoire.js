@@ -1,16 +1,34 @@
 // L'histoire. Chaque réplique a sa voix dans voix/<clé>.mp3 (fabriquée par outils/voix.py).
-// Il y a dix ans, la Flotte Noire a pris Alma, la mère de Sacha. Hier soir, Sacha a entendu sa voix à la radio.
+// Il y a dix ans, la Flotte Noire a pris Alma, la mère de Sacha. Sacha, neuf ans, était dans un placard. Le Décompte, le bourreau, s'est arrêté devant. Vesk l'a vu aussi, et n'a rien dit.
+// Dix ans plus tard, Sacha retrouve le Décompte. En sortant, Sacha entend la voix de sa mère à la radio.
 // Ce que Sacha ne sait pas : Alma est branchée à la Machine qui commande la flotte. Des fois c'est elle qui parle, des fois ce n'est plus elle (« maman »).
 // La Machine dit « mon trésor ». La vraie Alma, jamais : elle, elle compte. role : montré à côté du nom
-export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, alma: { nom: 'Alma', role: 'ta mère', c: '#ffe2b8' }, maman: { nom: 'Maman', role: 'la voix', c: '#ff9ab0' } };
+export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, enfant: { nom: 'Sacha', role: 'neuf ans', c: '#ffc27a' }, decompte: { nom: 'Le Décompte', role: 'bourreau de la Flotte Noire', c: '#ff5a48' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, alma: { nom: 'Alma', role: 'ta mère', c: '#ffe2b8' }, maman: { nom: 'Maman', role: 'la voix', c: '#ff9ab0' } };
 export const LIGNES = {
-  // ouverture : Sacha raconte
-  i1: ['sacha', 'Je m\'appelle Sacha. J\'avais neuf ans quand la Flotte Noire est venue prendre ma mère.'],
-  i2: ['sacha', 'Elle m\'a caché dans un placard. Elle m\'a dit : compte jusqu\'à cent, et sors.'],
-  i3: ['sacha', 'J\'ai compté jusqu\'à cent. Quand je suis sorti, il n\'y avait plus personne.'],
-  i4: ['sacha', 'Celui qui l\'a emmenée s\'appelle Vesk. Il commande des milliers de vaisseaux. Tout le monde m\'a dit qu\'elle était morte.'],
+  // la nuit du placard, vue par Sacha à neuf ans
+  o1: ['alma', 'Sacha, écoute-moi. Cache-toi ici. Compte jusqu\'à cent, et ne sors pas avant.'],
+  o2: ['enfant', 'Un. Deux. Trois. Quatre.'],
+  o3: ['vesk', 'C\'est l\'heure, Alma. Viens.'],
+  o4: ['enfant', 'Quatre-vingt-dix-sept. Quatre-vingt-dix-huit.'],
+  o5: ['decompte', 'Quatre-vingt-dix-neuf.'],
+  o6: ['vesk', 'Laisse. Il n\'y a personne, ici.'],
+  // dix ans plus tard, dans la prison du Décompte
+  k1: ['sacha', 'Je m\'appelle Sacha. Celui qui a pris ma mère est au bout de ce vaisseau.'],
+  k2: ['sacha', 'C\'est sa prison. Il garde tout le monde ici.'],
+  b1: ['decompte', 'Quatre-vingt-dix-huit. Quatre-vingt-dix-neuf.'],
+  b2: ['decompte', 'L\'enfant du placard. Il manquait un chiffre.'],
+  b3: ['sacha', 'Cent.'],
+  d3: ['decompte', 'Trois.'],
+  d2: ['decompte', 'Deux.'],
+  d1: ['decompte', 'Un.'],
+  d66: ['decompte', 'Éteignez les lumières.'],
+  d33: ['decompte', 'Je n\'ai jamais perdu le compte.'],
+  b4: ['decompte', 'Ta mère compte encore. Toutes les nuits. Jusqu\'à cent.'],
+  b5: ['sacha', 'Où est-elle ?'],
+  b6: ['decompte', 'Demande à Vesk. Si tu sors d\'ici.'],
+  // de retour dans l'espace : la voix
   i5: ['maman', 'Sacha ? C\'est maman. Je suis vivante. Viens me chercher, mon trésor.'],
-  i6: ['sacha', 'C\'était hier soir. C\'était sa voix. Alors j\'ai pris un vaisseau, et je pars la chercher.'],
+  i7: ['sacha', 'C\'est sa voix. Elle est vivante. J\'arrive, maman.'],
   // début des chapitres
   s2: ['sacha', 'Vesk dit que ce n\'est pas ma mère qui m\'appelle. Il ment. Il ment forcément.'],
   s3: ['sacha', 'Ma mère commande les vaisseaux qui me tirent dessus. Et c\'est elle qui me demande de venir.'],
@@ -69,8 +87,8 @@ export const LIGNES = {
   z2: ['nour', 'Elle respire, Sacha. Mais il y a une petite fille qui attend son père. Et je ne sais pas quoi lui dire.'],
   z3: ['alma', 'Quatre-vingt-dix-huit. Quatre-vingt-dix-neuf. Cent. Tu peux sortir, maintenant.'],
 };
-// l'ouverture : ce qu'on voit pendant chaque réplique, et la fiche affichée
-export const OUVERTURE = [['i1', 'heros', 'Sacha', 'Dix ans sans sa mère'], ['i2', 'soleil'], ['i3', 'vide'], ['i4', 'amiral', 'Vesk', 'Chef de la Flotte Noire'], ['i5', 'monde', 'Signal inconnu', 'Hier soir'], ['i6', 'depart']];
+// la première scène, dans l'ordre (voir prologue.js), puis ce que la radio dit après l'évasion
+export const NUIT = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'], RADIO = ['i5', 'i7'];
 // chapitre = système. voix : ce que Sacha se dit en arrivant ; appel : la voix à la radio, après le deuxième code ; salle : ce qu'on traverse au milieu du vaisseau amiral
 export const CHAPITRES = [
   { titre: 'Chapitre 1', nom: 'La voix de maman', appel: 'c1', aurore: ['a11', 's11', 'a12', 'a13'], salle: 'reacteur', fin: ['v11', 'v12'], boss: 'Le capitaine', gardes: [2, 1, 3] },
