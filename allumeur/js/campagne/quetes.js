@@ -1,5 +1,6 @@
 // Les quêtes : une à trois minutes, un seul but chacune, toutes ouvertes. Pour découvrir le jeu.
 // ---- des vaisseaux à enchaîner : on aborde, on fait le travail, on décolle, il explose, et on file au suivant
+import { TS } from './missions.js';
 const melange = l => l.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]), un = l => l[Math.floor(Math.random() * l.length)];
 // ce que chaque sorte de vaisseau a dans le ventre ; la dernière salle est la plus belle
 const NAVIRES = {
@@ -28,6 +29,9 @@ export const QUETES = [
   vol('q10', 'Cœur volé', 'Du rocher au coursier. Reprends le cœur du réacteur.', 3, 2, [...arret('base', [nettoyer(1, 4, 'Prendre le hangar'), activer(3, 'Couper le générateur', 'Coupure', 'Couper le générateur'), chef(4)]), ...arret('coursier', [nettoyer(1, 4, 'Avancer'), activer(2, 'Prendre le cœur', 'Extraction', 'Reprendre le cœur', 7, 5)])], { image: ['nef', 'croiseur'], par: 8 }),
   vol('q11', 'Trois vaisseaux', 'Trois abordages à la suite.', 6, 3, [...arret('chasseurs', [activer(2, 'Saboter', 'Sabotage', 'Clouer les chasseurs au sol')]), ...arret('coursier', [nettoyer(2, 5, 'Prendre le cœur de saut')]), ...arret('amiral', [nettoyer(1, 4, 'Avancer'), chef(2, 4)])], { image: ['nef', 'noir'], par: 10 }),
   vol('q12', 'Les canons du rocher', 'Fais taire la batterie des Vipères.', 7, 2, [...arret('base', [nettoyer(1, 4, 'Prendre le hangar'), activer(2, 'Piéger les canons', 'Pose', 'Piéger les canons', 6, 4), chef(3)], { camp: 2, salles: ['rade', 'batterie', 'poste'] }), ...arret('debarquement', [{ t: 'tenir', z: 2, s: 35, n: 4, pause: 11, txt: 'Tenir la soute' }], { camp: 2 })], { image: ['perso', 'vipere'], camps: [2], par: 8 }),
+  // au sol : en plein air, avec toute une troupe
+  { id: 'q14', image: ['perso', 'heros'], nom: 'La plage', dit: 'Une grande bataille au sol, sur Thalassa.', secteur: 4, dur: 1, sol: { canons: [3] }, camps: [1], taches: [TS.plaine(8), TS.tranchees(7), TS.canon(3)] },
+  { id: 'q15', image: ['perso', 'garde'], nom: 'Le fort de Mousse', dit: 'Prends le fort, puis tiens-le.', secteur: 7, dur: 2, sol: { canons: [2] }, camps: [1], taches: [TS.plaine(7), TS.canon(2), TS.ruines(7), TS.fort('Le seigneur du fort'), TS.tenir(4, 40)] },
   // jamais les mêmes : tout est tiré au sort
   { ...vol('q13', 'Mission surprise', 'Tout change à chaque fois.', 6, 2, []), image: ['perso', 'heros'], tirage() { const camp = Math.random() < .35 ? 2 : 1, l = melange(Object.keys(NAVIRES)).slice(0, 2 + (Math.random() < .5)), fin = l.length - 1; return { camps: [camp], secteur: un([1, 3, 6, 7]), par: 4 * l.length, obj: l.flatMap((k, i) => { const n = NAVIRES[k].salles.length; return arret(k, [un([nettoyer(1, 4, 'Avancer'), activer(1, 'Pirater', 'Piratage', 'Pirater la salle')]), i === fin ? chef(n) : un([activer(n, 'Poser la charge', 'Pose', 'Poser la charge'), nettoyer(n, 5, 'Prendre la grande salle'), { t: 'tenir', z: n, s: 30, n: 4, pause: 10, txt: 'Tenir la salle' }])], { camp }); }) }; } },
 ];

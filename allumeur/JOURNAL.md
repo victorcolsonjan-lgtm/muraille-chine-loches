@@ -58,3 +58,8 @@
 - Alma est un personnage : branchée à la Machine au chapitre 4, puis elle court derrière le joueur.
 - Défaut corrigé : après le choix du chapitre 4, le jeu plantait.
 - Défauts corrigés grâce aux parties jouées par le robot : après une fuite, on était renvoyé dans le même vaisseau ; à pied, on pouvait rester coincé contre une porte ou dans un recoin fermé par des meubles.
+
+## Passe 10 : batailles au sol
+- `js/campagne/sol.js` (`Sol`, tiré de `Front`) : champ de bataille en plein air, cinq bandes (pose, plaine, tranchées, ruines, fort), couleurs et ciel selon la planète du secteur ; canons à piéger, obus annoncés par un cercle rouge, navettes de renfort, chasseurs en rase-mottes.
+- Objectif `aborder` avec `quoi: 'sol'` (`auSol` et `TS` dans `missions.js`) : missions 1, 2, 5, 7 et 9 ; quêtes q14 et q15. Pas en mission 4 : Améthyste est une géante gazeuse, sans sol.
+- Vérifié par robot : q14, q15, missions 1, 2, 5, 7, 9 jusqu'au bilan, histoire jusqu'à la fin, 400 gestes à pied, 0 erreur. Pas d'essai sur un vrai téléphone.

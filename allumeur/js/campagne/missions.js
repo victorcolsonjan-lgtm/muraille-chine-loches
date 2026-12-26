@@ -6,6 +6,8 @@ export const LIGNES2 = {
   im1b: ['nour', 'Une balise vient de s\'allumer là-bas. Elle dit ton nom.'],
   rm1a: ['nour', 'Escadron Aurore, formation. On avance ensemble.'], rm1b: ['sol', 'C\'est un message militaire. Quelqu\'un nous a tendu un piège !'], rm1c: ['nour', 'Contacts verts. Ce sont les Vipères, des pirates. Elles tirent sur tout le monde.'], rm1d: ['sol', 'Leur croiseur protège les données. Fais-le tomber.'],
   zm1a: ['sol', 'J\'ai lu les données. La Flotte Noire construit un vaisseau grand comme une lune.'],
+  // les batailles au sol
+  rs1: ['nour', 'Leurs canons tirent depuis le sol. Pose-toi, on va les faire taire.'], rs1b: ['nour', 'Les soldats sont avec toi. Avance d\'abri en abri !'], rs2: ['sol', 'Leur fonderie est en bas, au milieu de la lave. Il faut la fermer.'], rs5: ['nour', 'Ils débarquent sur la plage. Si la plage tombe, la ville tombe.'], rs7: ['sol', 'Un fort bloque la route, sous la neige. Ouvre-nous le passage.'], rs9: ['nour', 'Karn. Cette fois, on la prend à pied. Tous ensemble !'], rsf: ['nour', 'Tenez bon ! Leurs navettes arrivent.'],
   im2a: ['sol', 'Voilà les Forges. Cent mille ouvriers, et un seul chantier.'], im2b: ['nour', 'On entre, on casse, on ressort. Personne ne doit nous suivre.'],
   rm2a: ['nour', 'D\'abord les tourelles. Sans elles, la porte est ouverte.'], rm2b: ['sol', 'Je t\'ouvre un quai. Trouve la salle de commande et pose les charges.'], rm2c: ['sol', 'Les charges sont armées. Cours !'], rm2d: ['nour', 'Des cargos s\'enfuient avec les plans. Arrête-les !'],
   zm2a: ['regent', 'L\'enfant d\'Alma, chez moi. Je t\'attendais.'], zm2b: ['nour', 'Cette voix. C\'est le Régent, le premier chef de la Flotte Noire. Je le croyais mort.'],
@@ -35,6 +37,9 @@ export const LIGNES2 = {
   zm10a: ['nour', 'Tout le monde se réveille, Sacha. C\'est fini.'], zm10b: ['sol', 'Non. Regarde bien. Là-bas, une balise vient de s\'allumer.'],
 };
 const v = (...x) => x;
+// ---- au sol : on se pose sur la planète et on se bat en plein air. Bandes : 0 pose, 1 plaine, 2 tranchées, 3 ruines, 4 fort
+export const auSol = (txt, voix, taches, canons = [], camps = [1]) => ({ t: 'aborder', quoi: 'sol', txt, voix, ponts: [{ sol: { canons }, camps, taches }] });
+export const TS = { plaine: (n = 7, voix) => ({ t: 'nettoyer', z: 1, n, txt: 'Traverser la plaine', voix }), tranchees: (n = 7) => ({ t: 'prendre', z: 2, n, txt: 'Prendre les tranchées' }), ruines: (n = 7) => ({ t: 'nettoyer', z: 3, n, txt: 'Nettoyer les ruines' }), canon: (z, renfort = 5) => ({ t: 'activer', z, act: 'Piéger le canon', enCours: 'Charge', txt: 'Canons à détruire', s: 5, renfort, boum: true }), tenir: (z, s = 45, n = 5) => ({ t: 'tenir', z, s, n, pause: 12, txt: 'Tenir la position', voix: v('rsf') }), fort: (nom, n = 5) => ({ t: 'chef', z: 4, n, nom, txt: 'Prendre le fort' }) };
 export const MISSIONS = [
   { id: 'm1', nom: 'Premier contact', camps: [1, 2], allies: { ailiers: 3, capital: 1 }, intro: [['im1a', 'planete'], ['im1b', 'lieu:balise']], fin: [['zm1a', 'vaisseau']], par: 13, obj: [
     { t: 'aller', ou: 'avantposte', de: 'entree', loin: 1500, txt: 'Rejoindre l\'escadron', voix: v('rm1a') },
@@ -42,6 +47,7 @@ export const MISSIONS = [
     { t: 'bataille', ou: 'balise', camps: { 0: 4, 1: 7 }, n: 14, txt: 'Repousser la Flotte Noire', voix: v('rm1b') },
     { t: 'poursuivre', camp: 1, de: 'balise', route: ['avant', 'station', 'entree', 'flotte'], txt: 'Rattraper l\'éclaireur', nom: 'L\'éclaireur' },
     { t: 'defendre', ou: 'station', quoi: 'generateur', s: 100, camps: [1], txt: 'Défendre la station' },
+    auSol('Se poser sur Sahel', v('rs1'), [TS.plaine(7, v('rs1b')), TS.tranchees(6), TS.canon([2, 3])], [2, 3]),
     { t: 'aller', ou: 'avant', txt: 'Rejoindre l\'avant-poste' },
     { t: 'bataille', ou: 'avant', camps: { 0: 5, 1: 5, 2: 6 }, n: 18, txt: 'Survivre aux deux flottes', voix: v('rm1c') },
     { t: 'cible', ou: 'avant', type: 'transport', camp: 2, n: 3, garde: 5, txt: 'Détruire les cargos pirates' },
@@ -50,6 +56,7 @@ export const MISSIONS = [
     { t: 'cible', ou: 'chantier', type: 'tourelle', camp: 1, n: 5, garde: 5, txt: 'Détruire les tourelles', voix: v('rm2a') },
     { t: 'bataille', ou: 'chantier', camps: { 0: 4, 1: 7 }, n: 14, txt: 'Nettoyer le chantier' },
     { t: 'cible', ou: 'cales', type: 'generateur', camp: 1, n: 3, garde: 6, txt: 'Couper l\'énergie des cales' },
+    auSol('Se poser sur Fournaise', v('rs2'), [TS.plaine(7), TS.canon(1), TS.ruines(7), TS.fort('Le maître de forge')], [1]),
     { t: 'capital', ou: 'fonderie', camp: 1, taille: 1.15, noyaux: 4, abord: true, txt: 'Immobiliser le ravitailleur', nom: 'Ravitailleur' },
     { t: 'aborder', txt: 'Se poser dans le ravitailleur', voix: v('rm2b'), ponts: [{ carte: 'quai', camps: [1], taches: [
       { t: 'nettoyer', z: 2, n: 5, txt: 'Prendre la soute' }, { t: 'activer', z: [4, 6], act: 'Poser la charge', enCours: 'Charge', txt: 'Charges à poser', s: 6 }, { t: 'chef', z: 8, n: 4, nom: 'Le contremaître', txt: 'Prendre la salle de commande' }, { t: 'activer', z: 8, act: 'Pirater', enCours: 'Piratage', txt: 'Voler les plans', s: 14, renfort: 6 }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm2c') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
@@ -77,6 +84,7 @@ export const MISSIONS = [
     { t: 'cible', ou: 'ligne', type: 'lourd', camp: 1, n: 7, garde: 5, txt: 'Abattre les bombardiers' },
     { t: 'escorter', de: 'ville', vers: 'entree', n: 4, camps: [1], txt: 'Escorter les navettes', voix: v('rm5b') },
     { t: 'bataille', ou: 'ville', camps: { 0: 6, 1: 9 }, n: 20, txt: 'Défendre la ville' },
+    auSol('Se poser sur la plage', v('rs5'), [TS.plaine(8), TS.tenir(1, 50, 6), TS.tranchees(7), TS.canon(3)], [3]),
     { t: 'capital', ou: 'ligne', camp: 1, taille: 1.2, noyaux: 4, nb: 2, txt: 'Arrêter les croiseurs', nom: 'Croiseurs d\'invasion', voix: v('rm5c'), front: { 0: 5, 1: 6 } },
     { t: 'defendre', ou: 'bouclier', quoi: 'generateur', s: 90, camps: [1], txt: 'Dernière vague', voix: v('rm5d'), allies: 5 },
     { t: 'poursuivre', camp: 1, de: 'bouclier', route: ['ligne', 'ville', 'flotte'], txt: 'Abattre leur commandant', nom: 'Le commandant', dur: 1.8, garde: 5 }] },
@@ -94,6 +102,7 @@ export const MISSIONS = [
     { t: 'cible', ou: 'cristaux', type: 'generateur', camp: 1, n: 5, garde: 5, txt: 'Détruire les émetteurs', voix: v('rm7a') },
     { t: 'bataille', ou: 'cristaux', camps: { 0: 4, 1: 6, 2: 5 }, n: 15, txt: 'Nettoyer les cristaux' },
     { t: 'scanner', ou: 'antenne', n: 3, s: 6, txt: 'Pirater les antennes', garde: 4 },
+    auSol('Se poser sur Boréale', v('rs7'), [TS.plaine(7), TS.tranchees(7), TS.ruines(7), TS.fort('Le commandant du fort')], [3]),
     { t: 'aborder', quoi: 'station', ou: 'station', txt: 'Se poser sur la station', ponts: [{ carte: 'station', camps: [1, 2], taches: [
       { t: 'nettoyer', z: 2, n: 5, txt: 'Fouiller la caserne', voix: v('rm7b') }, { t: 'prendre', z: 4, n: 5, camp: 2, txt: 'Prendre l\'entrepôt' }, { t: 'activer', z: 9, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit est', s: 9, renfort: 5, voix: v('rm7c') }, { t: 'nettoyer', z: 6, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'activer', z: 10, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit ouest', s: 9, renfort: 5 }, { t: 'chef', z: 11, n: 4, camp: 1, nom: 'Le gardien du réacteur', txt: 'Atteindre le réacteur' }, { t: 'tenir', z: 11, s: 60, n: 5, pause: 14, txt: 'Tenir le réacteur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm7d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'sortie', camps: { 0: 5, 1: 8 }, n: 15, txt: 'Briser l\'encerclement' }] },
@@ -113,6 +122,7 @@ export const MISSIONS = [
     { t: 'cible', ou: 'canons', type: 'tourelle', camp: 1, n: 7, garde: 6, txt: 'Faire taire les canons', voix: v('rm9b') },
     { t: 'capital', ou: 'flanc', camp: 1, taille: 1.3, noyaux: 4, nb: 2, txt: 'Briser le flanc', nom: 'Gardiens de Karn', voix: v('rm9c'), front: { 0: 8, 1: 9 } },
     { t: 'cible', ou: 'forteresse', type: 'generateur', camp: 1, n: 4, garde: 8, txt: 'Détruire le bouclier de Karn' },
+    auSol('Se poser sur Karn', v('rs9'), [TS.plaine(9), TS.canon([1, 2], 6), TS.ruines(8), TS.fort('Le gardien des portes', 7), TS.tenir(4, 40, 6)], [1, 2]),
     { t: 'capital', ou: 'forteresse', camp: 1, taille: 1.9, noyaux: 6, abord: true, txt: 'Immobiliser la citadelle', nom: 'La Citadelle', voix: v('rm9d'), front: { 0: 8, 1: 9 } },
     { t: 'aborder', txt: 'Entrer dans la citadelle', ponts: [
       { carte: 'station', camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 40, n: 5, pause: 11, txt: 'Tenir le hangar' }, { t: 'prendre', z: [2, 4], n: 6, txt: 'Prendre les salles' }, { t: 'nettoyer', z: 9, n: 6, txt: 'Avancer' }, { t: 'chef', z: 11, n: 5, nom: 'Le bourreau', txt: 'Vaincre le bourreau' }, { t: 'monter', z: 11, txt: 'Prendre l\'ascenseur' }] },
