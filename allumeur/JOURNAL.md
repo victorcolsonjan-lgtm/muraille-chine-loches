@@ -185,3 +185,12 @@
 - Salles : tôles et lampes presque neutres, la couleur vient des néons ; couloirs éclairés d'une teinte opposée. Affiches, extincteurs et tuyaux ressortent.
 - Arme : plus près du corps, vue avec un objectif plus long que le décor ; lunette dans l'axe du viseur en visée.
 - Testé : 4 ambiances de salles en images, visée, départ des tirs ; missions 4 et 7 finies, 0 erreur.
+
+## Passe 30 : trois ennemis qui attaquent autrement
+- `js/campagne/roles.js`. Environ un soldat ennemi sur trois a un rôle, en plus de la conduite habituelle.
+- Sniper : mire rouge 1,5 s puis un tir fort (20 % de vie) ; bouger l'évite, le toucher l'interrompt. Un seul vise le joueur à la fois.
+- Rempart : bouclier de face, avance lentement ; tête, dos ou grenade. Bouclier brisé = sonné 1,8 s.
+- Fonceur : court en zigzag, lame ; parade quand il lève le bras. Deux à la fois au plus.
+- Un conseil à l'écran, une seule fois par type.
+- Bug corrigé : `Effets.dessiner` effaçait les lueurs demandées avant lui (annonce des tirs chargés ennemis invisible).
+- Testé : chaque rôle et sa parade un par un ; missions 2, 3 et 8 finies, 0 erreur (la 3 avant les derniers réglages).
