@@ -2,7 +2,7 @@
 // Répliques : voix/<clé>.mp3, fabriquées par outils/voix.py
 export const GENS2 = { regent: { nom: 'Le Régent', role: 'premier chef de la Flotte Noire', c: '#ffb04a' }, reine: { nom: 'La Reine', role: 'chef des Vipères', c: '#9dff6a' } };
 export const LIGNES2 = {
-  im1a: ['nour', 'On croyait la guerre finie, Sacha. Mais dans dix secteurs, des gens disparaissent.'],
+  im1a: ['nour', 'Le jour est revenu, Sacha. Mais dans dix secteurs, des gens disparaissent en plein soleil.'],
   im1b: ['nour', 'Une balise vient de s\'allumer là-bas. Elle dit ton nom.'],
   rm1a: ['nour', 'Escadron Aurore, formation. On avance ensemble.'], rm1b: ['sol', 'C\'est un message militaire. Quelqu\'un nous a tendu un piège !'], rm1c: ['nour', 'Contacts verts. Ce sont les Vipères, des pirates. Elles tirent sur tout le monde.'], rm1d: ['sol', 'Leur croiseur protège les données. Fais-le tomber.'],
   zm1a: ['sol', 'J\'ai lu les données. La Flotte Noire construit un vaisseau grand comme une lune.'],
@@ -10,7 +10,7 @@ export const LIGNES2 = {
   rs1: ['nour', 'Leurs canons tirent depuis le sol. Pose-toi, on va les faire taire.'], rs1b: ['nour', 'Les soldats sont avec toi. Avance d\'abri en abri !'], rs2: ['sol', 'Leur fonderie est en bas, au milieu de la lave. Il faut la fermer.'], rs5: ['nour', 'Ils débarquent sur la plage. Si la plage tombe, la ville tombe.'], rs7: ['sol', 'Un fort bloque la route, sous la neige. Ouvre-nous le passage.'], rs9: ['nour', 'Karn. Cette fois, on la prend à pied. Tous ensemble !'], rsf: ['nour', 'Tenez bon ! Leurs navettes arrivent.'],
   im2a: ['sol', 'Voilà les Forges. Cent mille ouvriers, et un seul chantier.'], im2b: ['nour', 'On entre, on casse, on ressort. Personne ne doit nous suivre.'],
   rm2a: ['nour', 'D\'abord les tourelles. Sans elles, la porte est ouverte.'], rm2b: ['sol', 'Je t\'ouvre un quai. Trouve la salle de commande et pose les charges.'], rm2c: ['sol', 'Les charges sont armées. Cours !'], rm2d: ['nour', 'Des cargos s\'enfuient avec les plans. Arrête-les !'],
-  zm2a: ['regent', 'L\'enfant d\'Alma, chez moi. Je t\'attendais.'], zm2b: ['nour', 'Cette voix. C\'est le Régent, le premier chef de la Flotte Noire. Je le croyais mort.'],
+  zm2a: ['regent', 'Le livreur de soleils, chez moi. Je t\'attendais.'], zm2b: ['nour', 'Cette voix. C\'est le Régent, le premier chef de la Flotte Noire. Je le croyais mort.'],
   im3a: ['nour', 'L\'Ossuaire. La première flotte de l\'Aurore s\'est battue ici. J\'y ai perdu tous mes amis.'], im3b: ['sol', 'Leurs boîtes noires savent où se cache le Régent.'],
   rm3a: ['sol', 'Approche-toi des épaves, je lis leur mémoire.'], rm3b: ['reine', 'Ces morts m\'appartiennent, petit oiseau. Tout ce qui brille m\'appartient.'], rm3c: ['nour', 'Un survivant ! Son vaisseau appelle à l\'aide.'], rm3d: ['sol', 'La dernière boîte est dans le grand croiseur. Il faut monter à bord.'],
   zm3a: ['nour', 'Le Régent se cache dans une forteresse, Karn. Il nous manque les codes pour y entrer.'],
@@ -25,7 +25,7 @@ export const LIGNES2 = {
   zm6a: ['sol', 'On a tous les codes. Et le nom de leur grand vaisseau : le Dévoreur. Il avale des villes entières.'],
   im7a: ['sol', 'Banquise. Une station vide depuis vingt ans. Et son réacteur tourne encore.'], im7b: ['nour', 'Il envoie sa puissance au Dévoreur. On le coupe.'],
   rm7a: ['sol', 'Les cristaux cachent leurs émetteurs. Détruis-les.'], rm7b: ['nour', 'Je n\'aime pas ce silence. Restez groupés.'], rm7c: ['sol', 'Il me faut les deux circuits, puis le cœur du réacteur.'], rm7d: ['sol', 'C\'est instable. Tout va exploser, partez !'],
-  zm7a: ['regent', 'Tu coupes mes machines une par une. Ta mère faisait pareil.'],
+  zm7a: ['regent', 'Tu coupes mes machines une par une. Fais donc. J\'en ai mille.'],
   im8a: ['nour', 'Des vaisseaux morts se sont remis à voler dans la Ceinture.'], im8b: ['sol', 'Quelqu\'un les réveille. Et je crois savoir qui.'],
   rm8a: ['reine', 'Bienvenue dans mon nid. Tu vas y rester.'], rm8b: ['sol', 'Elle les pilote à distance. Trouve ses antennes !'], rm8c: ['reine', 'Approche. Je t\'attends depuis longtemps.'], rm8d: ['reine', 'Assez. Je déteste le Régent plus que toi. Prends mes vaisseaux.'],
   zm8a: ['nour', 'Les Vipères se battront à nos côtés. Je n\'aurais jamais cru dire ça.'],
@@ -35,16 +35,16 @@ export const LIGNES2 = {
   im10a: ['regent', 'J\'ai vu trois guerres. Les gens libres finissent toujours par se faire du mal.'], im10b: ['regent', 'Branchés tous ensemble, ils n\'auront plus jamais mal.'], im10c: ['nour', 'Des millions de gens dorment derrière nous, Sacha. Et il n\'y a plus que nous.'],
   rm10a: ['sol', 'Quatre générateurs protègent le Dévoreur. Commence par eux.'], rm10b: ['nour', 'Bouclier à terre ! Tous les vaisseaux, feu !'], rm10c: ['sol', 'Il est immobile. À toi d\'entrer.'], rm10d: ['regent', 'Regarde-moi. J\'étais un bon père, moi aussi. J\'ai branché mon fils le premier.'], rm10e: ['nour', 'Il s\'effondre ! Reviens-nous !'],
   // ---- le passé des uns et des autres. Ilena, la Reine, volait avec Nour : elle l'a attendue neuf jours. Le Décompte était le fils du Régent.
-  rm1e: ['tarek', 'Escadron Aurore, présent ! J\'ai apporté des sandwichs.'], zm1b: ['alma', 'Grand comme une lune. J\'en rêvais, quand j\'étais branchée. Je croyais que c\'était un cauchemar.'],
+  rm1e: ['tarek', 'Escadron Aurore, présent ! J\'ai apporté des sandwichs.'], zm1b: ['alma', 'Grand comme une lune. La Nuit en rêvait. Moi, branchée à elle, je voyais ses rêves.'],
   rm3e: ['nour', 'Cette voix. Non. C\'est impossible.'], zm3b: ['sol', 'Nour, tu trembles.'], zm3c: ['nour', 'Je viens d\'entendre une morte.'],
-  rm4d: ['tarek', 'Je ne vois rien, je n\'entends rien, et j\'ai faim. Tout est normal.'], zm5b: ['alma', 'J\'ai dix ans de retard sur ta vie, Sacha. Tu me raconteras ? Tout ?'],
+  rm4d: ['tarek', 'Je ne vois rien, je n\'entends rien, et j\'ai faim. Tout est normal.'], zm5b: ['alma', 'Dix ans dans le noir, Sacha. Apprends-moi quelque chose. Une danse. N\'importe quoi.'],
   rm6f: ['tarek', 'Trois ponts à pied. Et personne n\'a pensé à me prévenir.'], rm7e: ['tarek', 'Je peux chanter, si tu veux.'], rm7f: ['sol', 'Non.'],
   zm7b: ['alma', 'Ne l\'écoute pas. Le Régent parle doucement quand il a peur.'],
   rm8e: ['nour', 'Ilena ? C\'est toi ? J\'ai vu ton vaisseau brûler.'], rm8f: ['reine', 'Oui. Tu l\'as vu brûler, et tu es partie. Je t\'ai attendue neuf jours, Nour.'],
   zm8b: ['nour', 'Je l\'ai laissée là-bas. Je laisse toujours quelqu\'un.'], rm9f: ['nour', 'Ilena. Tu es venue.'], rm9g: ['reine', 'Pas pour toi. Enfin. Pas que pour toi.'],
   rm9h: ['vesk', 'Ici Vesk. J\'ai gardé Karn pendant vingt ans. Leur canon de gauche tire toujours en premier.'],
   rm10f: ['regent', 'Mon fils, tu l\'as déjà rencontré. Il comptait si bien.'], rm10g: ['sacha', 'Le Décompte. C\'était votre fils.'], rm10h: ['tarek', 'Après ça, tu me dois onze repas. Alors tu reviens.'],
-  zm10c: ['alma', 'Elle compte, Sacha. Écoute. Et cette fois, ce n\'est pas moi.'],
+  zm10c: ['alma', 'Je connais ce signal, Sacha. Pépin n\'était pas la dernière graine.'],
   zm10a: ['nour', 'Tout le monde se réveille, Sacha. C\'est fini.'], zm10b: ['sol', 'Non. Regarde bien. Là-bas, une balise vient de s\'allumer.'],
 };
 const v = (...x) => x;

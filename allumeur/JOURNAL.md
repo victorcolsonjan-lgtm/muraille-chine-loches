@@ -226,3 +226,9 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Mission 10 : moins d'ennemis. Partout en vol : 5 s de protection après une mort (on remourait aussitôt sous les tirs).
 - Testé : 6 planètes en images ; missions 2 et 10, quêtes 14 et 15 finies, 0 erreur. Fin de la mission 10 jouée trois fois : 2, 0 et 0 morts au deuxième bombardement.
 - Poids au sol : 1,75 million de triangles sur ordinateur (0,83 avant), 0,54 en version téléphone. Fluidité non mesurée sur un vrai Mac ou téléphone.
+
+## Passe 35 : nouvelle histoire, vraie voix, difficulté qui monte
+- Histoire réécrite : un livreur, un colis qui parle (Pépin, dernière graine de soleil), la Nuit qui prend la voix de celui qui l'écoute. Les annonces changent à chaque chapitre (`varie`), plus jamais deux fois la même.
+- 118 répliques refaites en voix de synthèse. `outils/ma_voix.py` pose une vraie voix sur Sacha et la Nuit. Les enregistrements réels ne sont pas dans ce dépôt, qui est public.
+- Difficulté : les coups font de plus en plus mal jusqu'à la mission 6, puis les ennemis plus nombreux prennent le relais. Après plusieurs chutes, les coups s'adoucissent.
+- Correction : après une mort en vol, on pouvait revenir dans la coque d'un vaisseau géant et mourir en boucle (63 fois dans un essai). Vérifié sur 14 retours : plus aucune mort dans les 7 secondes.
