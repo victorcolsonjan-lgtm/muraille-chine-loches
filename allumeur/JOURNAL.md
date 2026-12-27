@@ -243,3 +243,10 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - **Descentes sur les planètes dans l'histoire** (`js/campagne/escales.js`) : cinq planètes ont leur bataille au sol, sans passer par un menu : on vole, on se pose, on se bat dehors, on remonte. Brasille (la forge), Lichen (l'épave du livreur : aucun combat spatial, on descend tout de suite), Safran (défendre la rue de Tarek), Grenat (trois leviers et un gardien), Dernière (le village de Lise). Aucune n'a les mêmes étapes.
 - 41 nouvelles répliques, dont Lise, la fille de Vesk ; Vesk en entend parler à la fin (`f3`).
 - Vérifié par un robot qui se pose, gagne et remonte : voir la passe. L'arrivée est du côté éclairé et les rochers sont écartés du trajet.
+
+## Passe 37 : nouvelles salles, nouvelles missions à bord, quatre boss de couloir
+- Neuf salles d'après des images : cœur, infirmerie, salon, observatoire, atrium, verrière, néons, salle de contrôle, quartiers d'équipage. Étages, escaliers, galeries, équipement mural partout.
+- Sept façons de jouer à bord : discrétion, noir, brèche d'air, code de couleurs, charge à porter, prisonniers, officier à rattraper. L'histoire passe par quatre ponts différents.
+- Quatre boss : le Bourreau (deux lames, garde, ruées), la Fantôme (invisible, se cherche aux étincelles), la Tisseuse (plafond, bond, petits), le Limier (bouclier, canon, queue électrique).
+- Vérifié par un robot, abordages seulement : missions 2, 3, 6, 7, 8, 9, 10 et les quêtes « Le prisonnier », « Cœur volé » en partie. Pas vérifié : vrai téléphone, vrai Mac, sons à l'oreille, fluidité.
+- Voix des amis : Kyutai TTS (CC BY 4.0). Les répliques de Sacha arrivent au fur et à mesure.
