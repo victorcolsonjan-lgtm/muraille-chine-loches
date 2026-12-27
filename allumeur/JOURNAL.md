@@ -194,3 +194,10 @@
 - Un conseil à l'écran, une seule fois par type.
 - Bug corrigé : `Effets.dessiner` effaçait les lueurs demandées avant lui (annonce des tirs chargés ennemis invisible).
 - Testé : chaque rôle et sa parade un par un ; missions 2, 3 et 8 finies, 0 erreur (la 3 avant les derniers réglages).
+
+## Passe 31 : trois pilotes ennemis à part
+- `js/campagne/roles_vol.js`, branché dans `guerre.js` (missions avec grande bataille ; pas les gardes `F.ch` de l'histoire). Un pilote à part au plus par escadron de trois ou plus ; point jaune au radar.
+- Mineur : poursuivi, il sème des mines. Une mine enlève environ un quart du bouclier ; tirée, elle blesse les ennemis voisins.
+- Gardien : bulle bleue sur quatre voisins au plus, qui ne prennent que 15 % des dégâts des lasers tant qu'il vit.
+- As : un seul à la fois, se place dans le dos ; un looping le fait passer devant, 4 s sans riposte.
+- Testé : chaque rôle un par un ; missions 1 et 5 finies, 0 erreur (0 et 2 morts en vol).
