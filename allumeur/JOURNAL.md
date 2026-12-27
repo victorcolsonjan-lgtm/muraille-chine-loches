@@ -218,3 +218,9 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Un court conseil la première fois seulement. Le Décompte garde son combat à lui.
 - Mesuré, joueur simulé qui bouge : premier chef 53 s au lieu de 87, Vesk 92 s au lieu de 154, avec moins de dégâts reçus. La bonne parade donne 0 dégât.
 - Testé : missions 6, 8 et 10 finies ; duels des chapitres 1 et 4 finis, 0 erreur. Chapitres 2 et 3 non joués.
+
+## Passe 34 (en cours, pas encore en ligne) : vrais sols des planètes
+- Cinq nouvelles photos de sol de Poly Haven (CC0) : terre, craquele, brule, galets, boue. Chaque planète a son sol, avec des plaques d'un deuxième sol.
+- Les photos sont demandées dès la construction du décor, plus à la première image.
+- Mission 10 : moins d'ennemis aux deux bombardements et aux réparations (3 à 12 morts du robot avant).
+- Reste à faire : revoir les images après la réduction des plaques, rejouer les missions 10 et 2, puis la végétation.

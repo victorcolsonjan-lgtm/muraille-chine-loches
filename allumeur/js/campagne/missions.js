@@ -143,10 +143,10 @@ export const MISSIONS = [
   { id: 'm10', nom: 'Le dernier vaisseau', camps: [1], allies: { ailiers: 4, capital: 2 }, intro: [['im10a', 'soleil'], ['im10b', 'titan'], ['im10c', 'vaisseau']], fin: [['zm10a', 'soleil'], ['zm10b', 'vaisseau'], ['zm10c', 'soleil']], par: 24, titan: true, obj: [
     { t: 'bataille', ou: 'ligne', camps: { 0: 9, 1: 12 }, n: 22, txt: 'Atteindre le Dévoreur' },
     { t: 'cible', ou: 'titan', type: 'generateur', camp: 1, n: 4, garde: 8, haut: 420, txt: 'Détruire les générateurs', voix: v('rm10a') },
-    { t: 'titan', ou: 'titan', part: .5, txt: 'Bombarder le Dévoreur', nom: 'Le Dévoreur', voix: v('rm10b'), front: { 0: 8, 1: 10 } },
-    { t: 'cible', ou: 'flanc', type: 'soutien', camp: 1, n: 5, garde: 8, txt: 'Empêcher les réparations' },
+    { t: 'titan', ou: 'titan', part: .5, txt: 'Bombarder le Dévoreur', nom: 'Le Dévoreur', voix: v('rm10b'), front: { 0: 9, 1: 8 } },
+    { t: 'cible', ou: 'flanc', type: 'soutien', camp: 1, n: 5, garde: 6, txt: 'Empêcher les réparations' },
     { t: 'defendre', ou: 'fuite', quoi: 'capital', s: 100, camps: [1], txt: 'Protéger l\'Aurore', allies: 5 },
-    { t: 'titan', ou: 'titan', part: 0, txt: 'Bombarder encore', nom: 'Le Dévoreur', front: { 0: 8, 1: 10 } },
+    { t: 'titan', ou: 'titan', part: 0, txt: 'Bombarder encore', nom: 'Le Dévoreur', front: { 0: 9, 1: 7 } },
     { t: 'aborder', quoi: 'titan', txt: 'Entrer dans le Dévoreur', voix: v('rm10c', 'rm10h'), ponts: [
       { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 4], n: 6, txt: 'Prendre le hangar' }, { t: 'chef', z: 8, n: 5, nom: 'Le garde rouge', txt: 'Atteindre l\'ascenseur' }] },
       { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 8, txt: 'Prendre le cœur' }, { t: 'activer', z: [4, 6], act: 'Surcharger', enCours: 'Surcharge', txt: 'Réacteurs à surcharger', s: 9, renfort: 6 }, { t: 'tenir', z: 8, s: 50, n: 6, pause: 12, txt: 'Attendre l\'ascenseur' }] },
