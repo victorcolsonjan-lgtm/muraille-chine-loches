@@ -296,3 +296,6 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 
 ## Passe 44 : une entrée pour chaque chapitre
 - `js/entrees.js` : 13 s presque sans mots au début des chapitres 2 (l'épave d'un livreur, neuf boîtes qui s'éteignent), 3 (un jumeau noir vole à côté de nous puis disparaît), 4 (le trou noir et les vaisseaux morts). Jouées une seule fois, passables.
+
+## Passe 45 : commandes du vaisseau visibles
+- Ordinateur : les touches de vol n'étaient écrites que dans la pause ; elles sont maintenant à l'écran (`#clavier`). Tactile : le premier doigt posé fait apparaître les boutons, même si l'appareil se dit « souris » (`manette`). Vérifié sur les dix missions de campagne et les vingt quêtes, en téléphone.
