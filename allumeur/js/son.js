@@ -127,7 +127,10 @@ export function sortir(q) { if (!lieu || q !== lieu) return; lieu = null; terrai
 export function vivre(dt, calme = 1) { if (!lieu || !A || A.state !== 'running') return; lieu.L.vie.forEach(([n, s, v], i) => { if ((lieu.t[i] -= dt) > 0) return; lieu.t[i] = s * (.6 + Math.random() * .9); const a = Math.random() * 6.283, d = n === 'front' || n === 'tonnerre' ? 60 : 9 + Math.random() * 12; jouer(n, v * calme * (.7 + Math.random() * .3), { x: oreille.x + Math.cos(a) * d, y: oreille.y, z: oreille.z + Math.sin(a) * d }); }); }
 // voix : chargées à la demande, gardées en mémoire
 const paroles = {}; let enCours = null;
-export const preparer = k => paroles[k] ??= fetch(`voix/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => A.decodeAudioData(b)).catch(() => { delete paroles[k]; return null; });
+// les voix voyagent par paquets (voix/table.json : clé → paquet, début, longueur) ; sans table, un fichier par réplique
+const octets = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)), paquets = {}; let table = null;
+const voix = async k => { const q = (await (table ??= fetch('voix/table.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))))[k]; if (!q) return octets(`voix/${k}.mp3`); const [n, d, l] = q; paquets[n] ??= octets(`voix/paquet${n}.mp3`).catch(e => { delete paquets[n]; throw e; }); return (await paquets[n]).slice(d, d + l); };
+export const preparer = k => paroles[k] ??= voix(k).then(b => A.decodeAudioData(b)).catch(() => { delete paroles[k]; return null; });
 export function taire() { if (parole) { parole = 0; volumes(); } if (enCours) { try { enCours.stop(); } catch (e) { /* déjà finie */ } enCours = null; if (A) musique.gain.setTargetAtTime(reglage.musique * .55, A.currentTime, .3); } }
 // les annonces de bord passent par-dessus tout, sans couper personne
 export async function annoncer(k) { if (!A || A.state !== 'running') return; const b = await preparer(k); if (!b) return; const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = .95 * reglage.voix; s.connect(g).connect(sortie); s.start(); }
