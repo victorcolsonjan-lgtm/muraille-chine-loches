@@ -180,3 +180,8 @@
 - Premier saut de la partie et portails : 7,7 s. Les suivants : 4,7 s (avant : 2,75 s).
 - Ombrage et reflet du soleil coupés dans le tunnel (ils faisaient des rayures).
 - Testé : missions 1 et 6 finies, 0 erreur ; images ordinateur et téléphone. Fluidité sur un vrai appareil non mesurée.
+
+## Passe 29 : intérieurs et arme en main
+- Salles : tôles et lampes presque neutres, la couleur vient des néons ; couloirs éclairés d'une teinte opposée. Affiches, extincteurs et tuyaux ressortent.
+- Arme : plus près du corps, vue avec un objectif plus long que le décor ; lunette dans l'axe du viseur en visée.
+- Testé : 4 ambiances de salles en images, visée, départ des tirs ; missions 4 et 7 finies, 0 erreur.

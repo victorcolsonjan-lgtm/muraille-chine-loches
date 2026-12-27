@@ -33,15 +33,16 @@ export class Effets {
 const CH = new THREE.Color(1, .55, .2), CT = new THREE.Color();
 
 // l'arme en main : elle respire, se balance, recule, bascule quand elle recharge ou qu'on en change
+const OBJ = 1.12, TA = .84;
 export class Main {
-  constructor(scene) { this.scene = scene; this.g = new THREE.Group(); this.g.visible = false; scene.add(this.g); this.rec = 0; this.b = 0; this.sx = this.sy = 0; this.ech = 0; this.z = 0; this.leve = 0; this.coup = 0; this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); }
+  constructor(scene) { this.scene = scene; this.g = new THREE.Group(); this.g.visible = false; /* l'arme est vue comme à travers un objectif plus long que le décor : elle garde ses vraies proportions au bord de l'écran */ this.o = new THREE.Group(); this.o.add(this.g); scene.add(this.o); this.rec = 0; this.b = 0; this.sx = this.sy = 0; this.ech = 0; this.z = 0; this.leve = 0; this.coup = 0; this.e = new THREE.Euler(0, 0, 0, 'YXZ'); }
   prendre(id, design) { this.prochain = [id, design]; if (!this.id) { this.poser(); this.ech = 0; } else this.ech = 1; }
   poser() { const [id, d] = this.prochain; if (this.m) this.m.removeFromParent(); this.m = modeleArme(id, true, d); this.id = id; this.g.add(this.m); this.prochain = null; }
-  bout(o = V()) { this.g.updateMatrixWorld(true); return this.g.localToWorld(o.set(0, .062, -bouche(this.id))); }
+  bout(o = V()) { this.o.updateMatrixWorld(true); return this.g.localToWorld(o.set(0, .062, -bouche(this.id))); }
   suivre(dt, cam, e) { // e : { vu, vit, rx, ry, zoom, surch, mur, roule }
     this.g.visible = !!e.vu; if (!e.vu) return; const k = Math.min(1, dt * 12); if (this.ech > 0) { this.ech -= dt * 3.6; if (this.ech < .5 && this.prochain) this.poser(); } this.z += ((e.zoom ? 1 : 0) - this.z) * Math.min(1, dt * 14); this.leve += (Math.max(e.mur || 0, e.roule ? 1 : 0) - this.leve) * k; this.rec *= Math.exp(-dt * 11); this.coup = Math.max(0, this.coup - dt * 3.4); this.b += dt * (1.6 + e.vit * 1.75); this.sx += (Math.max(-.09, Math.min(.09, -e.rx * 1.4)) - this.sx) * k; this.sy += (Math.max(-.07, Math.min(.07, e.ry * 1.4)) - this.sy) * k;
-    const z = this.z, m = Math.min(1, e.vit / 5) * (1 - z * .8), chg = this.ech > 0 ? Math.sin(Math.min(1, this.ech) * Math.PI) : 0, r = this.rec, s = e.surch > 0 ? Math.min(1, e.surch * 5) : 0, c = this.coup > 0 ? Math.sin(this.coup * Math.PI) : 0; this.g.position.set(.185 * (1 - z) + Math.cos(this.b) * .011 * m + this.sx * .35 - c * .2 - s * .02, -.2 + z * .052 + Math.abs(Math.sin(this.b)) * -.013 * m + Math.sin(this.b * .32) * .0025 + this.sy * .3 - chg * .3 - this.leve * .05 - s * .05, -.47 + z * .08 + r * .05 - c * .26 + this.leve * .13).applyQuaternion(cam.quaternion).add(cam.position);
-    this.e.set(r * .075 + this.sy + this.leve * .9 - chg * .9 + s * .3 + c * .25, (1 - z) * .055 + this.sx * 1.2 + c * 1.1 + this.leve * .35, -(1 - z) * .02 + this.sx * 1.6 + Math.cos(this.b) * .012 * m + s * .5 + c * .9); this.g.quaternion.copy(cam.quaternion).multiply(this.q.setFromEuler(this.e)); this.g.updateMatrixWorld(true); }
+    const z = this.z, m = Math.min(1, e.vit / 5) * (1 - z * .8), chg = this.ech > 0 ? Math.sin(Math.min(1, this.ech) * Math.PI) : 0, r = this.rec, s = e.surch > 0 ? Math.min(1, e.surch * 5) : 0, c = this.coup > 0 ? Math.sin(this.coup * Math.PI) : 0; this.g.position.set(.142 * (1 - z) + Math.cos(this.b) * .011 * m + this.sx * .35 - c * .2 - s * .02, -.166 + z * .042 + Math.abs(Math.sin(this.b)) * -.013 * m + Math.sin(this.b * .32) * .0025 + this.sy * .3 - chg * .3 - this.leve * .05 - s * .05, -.385 + z * .02 + r * .05 - c * .26 + this.leve * .13); this.o.position.copy(cam.position); this.o.quaternion.copy(cam.quaternion); this.o.scale.set(OBJ, OBJ, 1); this.g.scale.setScalar(TA);
+    this.e.set(r * .075 + this.sy + this.leve * .9 - chg * .9 + s * .3 + c * .25, (1 - z) * .03 + this.sx * 1.2 + c * 1.1 + this.leve * .35, -(1 - z) * .02 + this.sx * 1.6 + Math.cos(this.b) * .012 * m + s * .5 + c * .9); this.g.quaternion.setFromEuler(this.e); this.o.updateMatrixWorld(true); }
 }
 
 // le sol mouillé : flaques lisses où se reflètent les néons des murs et les dalles du plafond

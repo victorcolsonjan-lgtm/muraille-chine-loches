@@ -20,6 +20,8 @@ export const SALLES = {
   saut: { nom: 'Coursier du vide', coul: 0x5ac8ff, blanc: 0xd8f0ff, mur: 0x788ca4, sol: 0x586878, meuble: 0x78889c, lampe: 0x94ccff, haut: 0x78b0e8, bas: 0x121e2c, brume: 0x06101a, lieu: 1 },
   roche: { nom: 'Base d\'astéroïde', coul: 0x3ad0f4, blanc: 0xffdca8, mur: 0x807870, sol: 0x666260, meuble: 0x86847e, lampe: 0xffd8a8, haut: 0x9cb4bc, bas: 0x2c221a, brume: 0x0a0c0e, lieu: 1 },
 };
+// la couleur vient des néons ; les tôles et les lampes restent presque neutres, sinon tout se confond
+{ const c = new THREE.Color(), N = { lampe: .62, haut: .62, mur: .55, sol: .5, meuble: .3 }; for (const s of Object.values(SALLES)) for (const k in N) { c.setHex(s[k]); const l = c.r * .3 + c.g * .59 + c.b * .11; s[k] = c.setRGB(c.r + (l - c.r) * N[k], c.g + (l - c.g) * N[k], c.b + (l - c.b) * N[k]).getHex(); } for (const s of Object.values(SALLES)) { c.setHex(s.coul); s.lampe2 = c.b > c.r ? 0xffcf9a : 0xa9cbff; } }
 let suite = []; try { suite = JSON.parse(localStorage.getItem('soleil-nuit-salles') || '[]').filter(k => SALLES[k]); } catch (e) { /* stockage fermé */ }
 export const essaiS = {};
 export function choisirSalle(ami) { const l = Object.keys(SALLES).filter(k => !SALLES[k].lieu && (!ami || SALLES[k].ami) && !suite.slice(-2).includes(k)), vu = k => suite.filter(q => q === k).length, n = Math.min(...l.map(vu)), m = l.filter(k => vu(k) === n), k = essaiS.id || m[Math.floor(Math.random() * m.length)]; suite.push(k); if (suite.length > 8) suite.shift(); try { localStorage.setItem('soleil-nuit-salles', JSON.stringify(suite)); } catch (e) { /* stockage fermé */ } return { id: k, ...SALLES[k] }; }
