@@ -7,6 +7,7 @@ import { personnage, animer } from '../personnage.js';
 import { CARTES, varier } from './plans.js';
 import { installer, rocher, dehors } from './lieux.js';
 import { installerPlus } from './salles_plus.js';
+import { TACHES_PLUS, jouerPlus } from './taches_plus.js';
 import { installerImages, PALETTES } from './salles_images.js';
 import { equipage, equipiers } from '../equipages.js';
 import { navette } from '../kit.js';
@@ -141,6 +142,7 @@ export class Front extends Interieur {
     else if (T.t === 'escorter') { if (!T.vip) { T.vip = this.soldat(0, this.centres[T.de ?? this.zi].x, this.centres[T.de ?? this.zi].z, { tenue: T.tenue || 'sol', chef: false, ordre: null }); T.vip.vie = T.vip.max = 260; T.vip.r = .45; } const v = T.vip, p = this.centres[T.z], suit = v.p.distanceTo(J) < 9, ch = this.tous.some(e => e.vie > 0 && e.cible === v); v.ordre = suit && !ch ? { x: p.x, z: p.z, r: 1, pres: 2 } : null; v.cible = null; v.voitT = 9; T.vagueT -= dt; if (T.vagueT <= 0) { T.vagueT = T.pause || 17; if (T.n0 !== 0) this.vague(T.camp, T.n || 4, { x: v.p.x, z: v.p.z, r: 5 }, null); } but = v.p.clone().setY(2); txt = suit ? T.txt : 'Revenir près d\'elle'; if (v.vie <= 0) { v.parti = true; T.vip = null; this.titrer('Protège-la', '', 2); this.vie = 0; this.mort = 1.6; } else if (v.p.distanceTo(p) < 4.5) { v.ordre = { x: p.x, z: p.z, r: 2 }; return this.suivante(); } }
     else if (T.t === 'fuir') { this.tache = null; if (this.toutSaute(dt)) { this.suivante(); this.partir(); } return; }
     else if (T.t === 'partir') { but = V(5.4, 1.5, 2.5); if (this.zi === 0 && pres({ x: 4, z: 2.5 }, 5.5)) act = ['Décoller', () => this.partir()]; }
+    else if (TACHES_PLUS[T.t]) { const r = jouerPlus(this, T, dt); if (r === 'fini') return this.suivante(); txt = r.txt || txt; but = r.but || null; act = r.act || null; rouge = !!r.rouge; }
     else if (T.t === 'monter') { but = versSalle(T.z); if (this.zi === T.z && pres(this.centres[T.z], 4)) return this.suivante(); }
     this.tache = { txt, but: act ? null : but, act: act && act[0], rouge }; if (act && c.action) act[1](); this.elitePossible(c);
   }

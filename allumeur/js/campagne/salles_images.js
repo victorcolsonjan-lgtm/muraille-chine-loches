@@ -39,7 +39,17 @@ const HOLO = (I, z, x, y, w, R, n, v) => { const g = new THREE.Group(), m = verr
 const pontHaut = (z, O, a, b, larg = 1.8) => { const d = z.deco, dir = V(b.x - a.x, 0, b.z - a.z), l = dir.length(), r = Math.atan2(-dir.z, dir.x), m = new THREE.Matrix4().makeRotationY(r).setPosition((a.x + b.x) / 2, a.y, (a.z + b.z) / 2); dans([d, O, z.lum, z.bl], m, () => { const n = Math.max(2, Math.round(l / 1.6)); for (let i = 0; i < n; i++) d.boite(-l / 2 + (i + .5) * l / n, 0, 0, l / n - .04, .08, larg, i % 2 ? .8 : 1); for (const s of [-1, 1]) { d.boite(0, -.14, s * larg / 2, l, .3, .12, 1.2); for (const e of [.5, 1]) O.capsule(0, e, s * larg / 2, e > .8 ? .035 : .024, l, 1, 'x', 8); for (let i = 0; i <= n; i++) O.capsule(-l / 2 + i * l / n, .5, s * larg / 2, .026, 1, 1, 'y', 6); } z.bl.boite(0, -.1, 0, l * .7, .04, .14, 1); }); };
 const lampadaire = (z, x, y, w, c = null) => { z.deco.tube(x, y + .05, w, .1, .13, .1, 12, 1, 'y'); z.bl.capsule(x, y + .28, w, .08, .34, 1, 'y', 10); z.deco.tube(x, y + .5, w, .11, .08, .07, 12, 1, 'y'); };
 
-const FAIRE = {
+const bras = (I, x, y, w, f, m) => { const g = new THREE.Group(), c = new Coque(2); c.rond = .4; c.boite(0, 0, 0, 1.2, .3, 1.2, 1); c.tube(0, -.3, 0, .28, .34, .36, 18, .7, 'y'); barre(c, V(0, -.45, 0), V(.8, -1.15, 0), .14); c.geo(new THREE.SphereGeometry(.2, 14, 10), .8, -1.15, 0, .6); barre(c, V(.8, -1.15, 0), V(.15, -2, .2), .1); c.geo(new THREE.SphereGeometry(.14, 14, 10), .15, -2, .2, .6); for (const s of [-1, 1]) barre(c, V(.15, -2, .2), V(.3 + s * .12, -2.4, .3), .04); g.add(c.finir(m)); g.position.set(x, y, w); (I.anime ??= []).push(f(g)); return g; };
+// un peu de chaque image dans les salles ordinaires : un bac de plantes, un hologramme, un bras qui travaille
+function touches(z) {
+  const F = [], B = [], cx = (z.x0 + z.x1) / 2, cz = (z.z0 + z.z1) / 2, essai = (a, b, e, f) => { for (let k = 0; k < 24; k++) { const x = z.x0 + 2 + A() * (z.x1 - z.x0 - 4), w = z.z0 + 2 + A() * (z.z1 - z.z0 - 4); if (degage(this, z, x, w, a, b, e)) { f(x, w); return; } } }, L = lg(z);
+  if (A() < .6 && z.t !== 'serre') essai(L ? .55 : 1.6, L ? 1.6 : .55, 1.6, (x, w) => { bac(this, z, F, x, w, L ? .55 : 1.6, L ? 1.6 : .55); if (z.h > 5.5 && A() < .6) B.push([x, .7, w, 2.6]); });
+  if (A() < .5) essai(.8, .8, 1.6, (x, w) => { z.deco.tube(x, .45, w, .5, .7, .9, 28, 1.2, 'y'); z.deco.tube(x, .92, w, .75, .68, .07, 32, 1.5, 'y'); z.lum.tore(x, .06, w, .74, .03, 1, { rx: Math.PI / 2 }, T, 32); this.murs.push({ x0: x - .7, x1: x + .7, z0: w - .7, z1: w + .7, h: 1 }); HOLO(this, z, x, 1.75, w, .75, 4, .35); });
+  if (z.h > 4.6 && !z.trou && A() < .6) { const y = z.h - .6, s = A() < .5 ? -1 : 1, q = z.h > 7 ? 1.7 : 1, g = bras(this, cx, y, cz, g => t => { if (!z.g.visible) return; g.rotation.y = Math.sin(t * .5 + s) * 1.4; g.position.set(cx + (L ? s * 2.4 : Math.sin(t * .22) * 4), y, cz + (L ? Math.sin(t * .22) * 4 : s * 2.4)); }, matieresDedans().meuble); g.scale.setScalar(q); z.g.add(g); z.deco.boite(cx + (L ? s * 2.4 : 0), z.h - .35, cz + (L ? 0 : s * 2.4), L ? .8 : 10, .22, L ? 10 : .8, .9); }
+  plantes(this, z, F, B);
+}
+
+const FAIRE = { touches,
   // image 1 : une colonne d'énergie de quatorze mètres dans sa cage, une plateforme et deux ponts en l'air
   meuble_coeur(z) {
     const [cx, cz] = this.mil(z), d = z.deco, l = z.lum, O = jaune(this), H = z.h, R = 1.75, u = this.th ??= { value: 0 };

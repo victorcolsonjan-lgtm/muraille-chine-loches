@@ -102,8 +102,8 @@ export const MISSIONS = [
     { t: 'cible', ou: 'cales', type: 'generateur', camp: 1, n: 3, garde: 6, txt: 'Couper l\'énergie des cales' },
     auSol('Se poser sur Fournaise', v('rs2'), [TS.plaine(7), TS.canon(1), TS.ruines(7), TS.fort('Le maître de forge')], [1]),
     { t: 'capital', ou: 'fonderie', camp: 1, taille: 1.15, genre: 'fuite', abord: true, txt: 'Immobiliser le ravitailleur', nom: 'Ravitailleur' },
-    { t: 'aborder', txt: 'Se poser dans le ravitailleur', voix: v('rm2b'), ponts: [{ carte: 'quai', camps: [1], taches: [
-      { t: 'nettoyer', z: 2, n: 5, txt: 'Prendre la soute' }, { t: 'activer', z: [4, 6], act: 'Poser la charge', enCours: 'Charge', txt: 'Charges à poser', s: 6 }, { t: 'chef', z: 8, n: 4, nom: 'Le contremaître', txt: 'Prendre la salle de commande' }, { t: 'activer', z: 8, act: 'Pirater', enCours: 'Piratage', txt: 'Voler les plans', s: 14, renfort: 6 }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm2c') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
+    { t: 'aborder', txt: 'Se poser dans le ravitailleur', voix: v('rm2b'), ponts: [{ carte: 'quai', nomV: 'Le ravitailleur', style: 'chantier', salles: ['soute', 'envol', 'coeur', 'carte'], camps: [1], taches: [
+      { t: 'discret', z: 1, txt: 'Entrer sans être vu' }, { t: 'activer', z: [2, 3], act: 'Poser la charge', enCours: 'Charge', txt: 'Charges à poser', s: 6 }, { t: 'suite', z: 4, txt: 'Trouver le code des plans', renfort: 5 }, { t: 'chef', z: 4, n: 4, nom: 'Le contremaître', txt: 'Vaincre le contremaître' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm2c') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'cible', ou: 'sortie', type: 'transport', camp: 1, n: 4, garde: 7, fuite: true, txt: 'Arrêter les cargos', voix: v('rm2d') },
     { t: 'capital', ou: 'sortie', camp: 1, taille: 1.3, genre: 'canon', txt: 'Détruire le croiseur du chantier', nom: 'Le Marteau', front: { 0: 5, 1: 7 } }] },
   { id: 'm3', nom: 'La flotte perdue', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im3a', 'lieu:epaves'], ['im3b', 'lieu:coeur']], fin: [['zm3b', 'vaisseau'], ['zm3c', 'lieu:epaves'], ['zm3a', 'vaisseau']], par: 17, obj: [
@@ -112,8 +112,8 @@ export const MISSIONS = [
     { t: 'escorter', de: 'phare', vers: 'epaves', n: 2, camps: [2], txt: 'Ramener le survivant', voix: v('rm3c') },
     { t: 'cible', ou: 'phare', type: 'tourelle', camp: 2, n: 4, garde: 5, txt: 'Faire taire les pièges' },
     { t: 'capital', ou: 'coeur', camp: 2, taille: 1.2, genre: 'bouclier', abord: true, txt: 'Immobiliser le pilleur', nom: 'Pilleur d\'épaves', voix: v('rm3d'), front: { 0: 4, 2: 6 } },
-    { t: 'aborder', txt: 'Monter à bord', ponts: [{ carte: 'quai', camps: [2, 1], taches: [
-      { t: 'nettoyer', z: 2, n: 5, txt: 'Prendre la soute' }, { t: 'prendre', z: 6, n: 5, txt: 'Tenir la caserne' }, { t: 'activer', z: 4, act: 'Lire la boîte noire', enCours: 'Lecture', txt: 'Trouver la boîte noire', s: 12, renfort: 5 }, { t: 'chef', z: 8, n: 4, camp: 2, nom: 'Le pilleur', txt: 'Vaincre le pilleur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir' }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
+    { t: 'aborder', txt: 'Monter à bord', ponts: [{ carte: 'quai', nomV: 'Le pilleur d\'épaves', style: 'neon', salles: ['cryo', 'observatoire', 'caserne', 'neons'], camps: [2, 1], taches: [
+      { t: 'air', z: 2, txt: 'Fermer la brèche' }, { t: 'activer', z: 3, act: 'Lire la boîte noire', enCours: 'Lecture', txt: 'Trouver la boîte noire', s: 12, renfort: 5 }, { t: 'chef', z: 4, n: 4, camp: 2, nom: 'Le pilleur', txt: 'Vaincre le pilleur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir' }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'survivre', ou: 'fond', s: 100, camps: [1, 2], txt: 'Tenir jusqu\'au saut' }] },
   { id: 'm4', nom: 'Tempête cosmique', camps: [1, 2], allies: { ailiers: 3 }, intro: [['im4a', 'lieu:oeil'], ['im4b', 'planete']], fin: [['zm4a', 'vaisseau']], par: 14, obj: [
     { t: 'aller', ou: 'bord', txt: 'Entrer dans la nébuleuse', voix: v('rm4a', 'rm4d') },
@@ -137,8 +137,8 @@ export const MISSIONS = [
     { t: 'cible', ou: 'croiseur', type: 'tourelle', camp: 1, n: 4, garde: 4, txt: 'Détruire les tourelles' },
     { t: 'capital', ou: 'croiseur', camp: 1, taille: 1.9, genre: 'renvoi', abord: true, txt: 'Immobiliser la Couronne', nom: 'La Couronne', voix: v('rm6a'), front: { 0: 5, 1: 6 } },
     { t: 'aborder', txt: 'Se poser dans la Couronne', ponts: [
-      { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 45, n: 4, pause: 12, txt: 'Tenir le hangar', voix: v('rm6b', 'rm6f') }, { t: 'nettoyer', z: [2, 4], n: 4, txt: 'Prendre la soute' }, { t: 'chef', z: 8, n: 4, nom: 'L\'officier de pont', txt: 'Atteindre l\'ascenseur' }] },
-      { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Prendre les machines', voix: v('rm6c') }, { t: 'activer', z: [4, 6], act: 'Couper', enCours: 'Coupure', txt: 'Générateurs à couper', s: 8, renfort: 5 }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter à la passerelle' }] },
+      { carte: 'quai', nomV: 'La Couronne', style: 'parade', salles: ['atrium', 'salon', 'verriere'], camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 45, n: 4, pause: 12, txt: 'Tenir le hangar', voix: v('rm6b', 'rm6f') }, { t: 'traquer', z: 2, txt: 'Rattraper l\'officier de pont' }, { t: 'monter', z: 3, txt: 'Prendre l\'ascenseur' }] },
+      { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Prendre les machines', voix: v('rm6c') }, { t: 'noir', z: [4, 6], txt: 'Rallumer les machines', renfort: 5 }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter à la passerelle' }] },
       { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie', voix: v('rm6d') }, { t: 'prendre', z: 5, n: 7, txt: 'Prendre la salle de garde' }, { t: 'chef', z: 7, n: 3, nom: 'L\'amiral', txt: 'Vaincre l\'amiral' }, { t: 'activer', z: 7, act: 'Prendre les codes', enCours: 'Copie', txt: 'Prendre les codes', s: 9, renfort: 5 }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm6e') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'aller', ou: 'repli', txt: 'S\'éloigner de la Couronne' }] },
@@ -148,7 +148,7 @@ export const MISSIONS = [
     { t: 'scanner', ou: 'antenne', n: 3, s: 6, txt: 'Pirater les antennes', garde: 4 },
     auSol('Se poser sur Boréale', v('rs7'), [TS.plaine(7), TS.tranchees(7), TS.ruines(7), TS.fort('Le commandant du fort')], [3]),
     { t: 'aborder', quoi: 'station', ou: 'station', txt: 'Se poser sur la station', ponts: [{ carte: 'station', camps: [1, 2], taches: [
-      { t: 'nettoyer', z: 2, n: 5, txt: 'Fouiller la caserne', voix: v('rm7b', 'rm7e', 'rm7f') }, { t: 'prendre', z: 4, n: 5, camp: 2, txt: 'Prendre l\'entrepôt' }, { t: 'activer', z: 9, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit est', s: 9, renfort: 5, voix: v('rm7c') }, { t: 'nettoyer', z: 6, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'activer', z: 10, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit ouest', s: 9, renfort: 5 }, { t: 'chef', z: 11, n: 4, camp: 1, nom: 'Le gardien du réacteur', txt: 'Atteindre le réacteur' }, { t: 'tenir', z: 11, s: 60, n: 5, pause: 14, txt: 'Tenir le réacteur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm7d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
+      { t: 'discret', z: 2, txt: 'Entrer sans être vu', voix: v('rm7b', 'rm7e', 'rm7f') }, { t: 'liberer', z: 4, txt: 'Libérer les nôtres' }, { t: 'activer', z: 9, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit est', s: 9, renfort: 5, voix: v('rm7c') }, { t: 'nettoyer', z: 6, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'activer', z: 10, act: 'Couper le circuit', enCours: 'Coupure', txt: 'Couper le circuit ouest', s: 9, renfort: 5 }, { t: 'chef', z: 11, n: 4, camp: 1, nom: 'Le gardien du réacteur', txt: 'Atteindre le réacteur' }, { t: 'tenir', z: 11, s: 60, n: 5, pause: 14, txt: 'Tenir le réacteur' }, { t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm7d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'boss', ou: 'sortie', camp: 1, genre: 'faucheur', txt: 'Vaincre le Faucheur', front: { 0: 5, 1: 6 } }] },
   { id: 'm8', nom: 'La flotte fantôme', camps: [2, 1], allies: { ailiers: 3 }, intro: [['im8a', 'lieu:champ'], ['im8b', 'lieu:epave']], fin: [['zm8a', 'vaisseau'], ['zm8b', 'lieu:epave']], par: 18, obj: [
     { t: 'aller', ou: 'champ', txt: 'Entrer dans la Ceinture', voix: v('rm8a') },
@@ -157,7 +157,7 @@ export const MISSIONS = [
     { t: 'boss', ou: 'epave', camp: 2, genre: 'serpent', txt: 'Vaincre la Murène', front: { 0: 4, 2: 5 } },
     { t: 'capital', ou: 'nid', camp: 2, taille: 1.7, genre: 'bouclier', abord: true, txt: 'Immobiliser le nid', nom: 'Le Nid', front: { 0: 5, 2: 7 } },
     { t: 'aborder', txt: 'Entrer dans le nid', voix: v('rm8c', 'rm8e'), ponts: [
-      { carte: 'quai', camps: [2], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 6], n: 5, txt: 'Avancer dans le nid' }, { t: 'prendre', z: 4, n: 5, txt: 'Prendre l\'armurerie' }, { t: 'nettoyer', z: 8, n: 6, txt: 'Atteindre l\'ascenseur' }, { t: 'monter', z: 8, txt: 'Monter' }] },
+      { carte: 'quai', nomV: 'Le Nid', style: 'neon', salles: ['serre', 'prison', 'neons'], camps: [2], enchaine: true, taches: [{ t: 'nettoyer', z: 1, n: 5, txt: 'Avancer dans le nid' }, { t: 'liberer', z: 2, txt: 'Libérer les prisonniers' }, { t: 'suite', z: 3, txt: 'Trouver le code de l\'ascenseur' }, { t: 'monter', z: 3, txt: 'Monter' }] },
       { carte: 'passerelle', camps: [2], taches: [{ t: 'nettoyer', z: 2, n: 6, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 7, txt: 'Vaincre sa garde' }, { t: 'chef', z: 7, n: 3, camp: 2, tenue: 'reine', nom: 'La Reine', txt: 'Vaincre la Reine' }] },
       { carte: 'quai', depart: 8, calme: true, camps: [1], taches: [{ t: 'chef', z: 2, n: 5, camp: 1, nom: 'Le chasseur du Régent', txt: 'Repousser la Flotte Noire', voix: v('rm8f', 'rm8d') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'sortie', camps: { 0: 5, 1: 9 }, n: 16, txt: 'Vaincre avec les Vipères' }] },
@@ -169,7 +169,7 @@ export const MISSIONS = [
     auSol('Se poser sur Karn', v('rs9'), [TS.plaine(9), TS.canon([1, 2], 6), TS.ruines(8), TS.fort('Le gardien des portes', 7), TS.tenir(4, 40, 6)], [1, 2]),
     { t: 'capital', ou: 'forteresse', camp: 1, taille: 1.9, genre: 'canon', abord: true, txt: 'Immobiliser la citadelle', nom: 'La Citadelle', voix: v('rm9d'), front: { 0: 8, 1: 9 } },
     { t: 'aborder', txt: 'Entrer dans la citadelle', ponts: [
-      { carte: 'station', camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 40, n: 5, pause: 11, txt: 'Tenir le hangar' }, { t: 'prendre', z: [2, 4], n: 6, txt: 'Prendre les salles' }, { t: 'nettoyer', z: 9, n: 6, txt: 'Avancer' }, { t: 'chef', z: 11, n: 5, nom: 'Le bourreau', txt: 'Vaincre le bourreau' }, { t: 'monter', z: 11, txt: 'Prendre l\'ascenseur' }] },
+      { carte: 'quai', nomV: 'La Citadelle', style: 'lave', salles: ['armurerie', 'infirmerie', 'atrium', 'coeur'], camps: [1], enchaine: true, taches: [{ t: 'tenir', z: 0, s: 40, n: 5, pause: 11, txt: 'Tenir le hangar' }, { t: 'air', z: 2, txt: 'Fermer la brèche' }, { t: 'prendre', z: 3, n: 6, txt: 'Prendre le grand hall' }, { t: 'chef', z: 4, n: 5, nom: 'Le bourreau', txt: 'Vaincre le bourreau' }, { t: 'monter', z: 4, txt: 'Prendre l\'ascenseur' }] },
       { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 7, txt: 'Traverser la galerie', voix: v('rm9e') }, { t: 'prendre', z: 5, n: 8, txt: 'Prendre la salle de garde' }, { t: 'nettoyer', z: 7, n: 7, txt: 'Prendre la salle du trône' }, { t: 'activer', z: 7, act: 'Ouvrir le ciel', enCours: 'Ouverture', txt: 'Ouvrir la route', s: 14, renfort: 7 }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir' }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'bataille', ou: 'ligne', camps: { 0: 9, 1: 11 }, n: 20, txt: 'Finir la bataille' }] },
@@ -182,7 +182,7 @@ export const MISSIONS = [
     { t: 'titan', ou: 'titan', part: 0, txt: 'Bombarder encore', nom: 'Le Dévoreur', front: { 0: 9, 1: 7 } },
     { t: 'aborder', quoi: 'titan', txt: 'Entrer dans le Dévoreur', voix: v('rm10c', 'rm10h'), ponts: [
       { carte: 'quai', camps: [1], enchaine: true, taches: [{ t: 'nettoyer', z: [2, 4], n: 6, txt: 'Prendre le hangar' }, { t: 'chef', z: 8, n: 5, nom: 'Le garde rouge', txt: 'Atteindre l\'ascenseur' }] },
-      { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 8, txt: 'Prendre le cœur' }, { t: 'activer', z: [4, 6], act: 'Surcharger', enCours: 'Surcharge', txt: 'Réacteurs à surcharger', s: 9, renfort: 6 }, { t: 'tenir', z: 8, s: 50, n: 6, pause: 12, txt: 'Attendre l\'ascenseur' }] },
+      { carte: 'machines', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 8, txt: 'Prendre le cœur' }, { t: 'porter', de: 4, z: 6, txt: 'Prendre la charge', txt2: 'Porter la charge au réacteur', renfort: 6 }, { t: 'tenir', z: 8, s: 50, n: 6, pause: 12, txt: 'Attendre l\'ascenseur' }] },
       { carte: 'passerelle', camps: [1], taches: [{ t: 'nettoyer', z: 2, n: 7, txt: 'Traverser la galerie' }, { t: 'nettoyer', z: 5, n: 8, txt: 'Vaincre la garde' }, { t: 'chef', z: 7, n: 3, tenue: 'regent', nom: 'Le Régent', txt: 'Vaincre le Régent', duel: v('rm10d', 'rm10f', 'rm10g') }] },
       { carte: 'quai', depart: 8, camps: [1], taches: [{ t: 'fuir', z: 0, s: 30, txt: 'Fuir', voix: v('rm10e') }, { t: 'partir', z: 0, txt: 'Décoller' }] }] },
     { t: 'aller', ou: 'fuite', txt: 'S\'éloigner du Dévoreur' }] },

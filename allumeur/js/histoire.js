@@ -158,6 +158,11 @@ export const LIGNES = {
   zn2: ['nour', 'Je pars chercher les neuf livreurs. Un par un.'],
   zt1: ['tarek', 'Toute ma rue est dehors. Les gosses courent après leur ombre.'],
   zt2: ['tarek', 'J\'ai fait à manger pour deux. Si tu as faim. Un jour.'],
+  // ---- à bord : ce qui attend Sacha avant la passerelle
+  pn1: ['sol', 'Ils ne savent pas que tu es là. Passe par les étages, sans bruit.'], ps1: ['sacha', 'Sans bruit, avec mes bottes de livreur. Facile.'],
+  pn2: ['tarek', 'Leur coque est percée, petit. Va d\'une borne d\'air à l\'autre.'], ps2: ['sacha', 'Retenir mon souffle ? J\'ai livré du poisson pendant un an.'],
+  pn3: ['nour', 'Ils ont coupé le courant. Ils t\'attendent dans le noir.'], ps3: ['sacha', 'Alors je rallume. Et je leur dis bonsoir.'],
+  pn4: ['sol', 'L\'officier a la clé du dernier étage. Et il court vite.'], ps4: ['sacha', 'Moi aussi. C\'est mon métier.'],
   // ---- les réponses de Sacha : chacune suit la réplique indiquée dans REPOND
   i9: ['sacha', 'Dix ans de métier. C\'est la première fois qu\'un colis me répond.'],
   c1s: ['sacha', 'Ce n\'est pas tout à fait le mot que je crie. Mais garde celui-là.'],
@@ -275,7 +280,7 @@ export const LIGNES = {
   u5k: ['sacha', 'Livraison spéciale. Destinataire : un père.'],
   f3: ['sacha', 'J\'ai vu Lise. Elle n\'a pas peur du noir. Elle a peur que vous ne rentriez pas.'],
 };
-export const REPOND = { u1a: 'u1b', u1c: 'u1d', u1e: 'u1f', u1g: 'u1h', u1i: 'u1j', u2a: 'u2b', u2c: 'u2d', u2g: 'u2h', u3a: 'u3b', u3c: 'u3d', u3h: 'u3i', u4a: 'u4b', u4c: 'u4d', u4e: 'u4f', u4h: 'u4i', u5a: 'u5b', u5c: 'u5d', u5e: 'u5f', u5g: 'u5h', u5j: 'u5k', f2: 'f3', i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
+export const REPOND = { pn1: 'ps1', pn2: 'ps2', pn3: 'ps3', pn4: 'ps4', u1a: 'u1b', u1c: 'u1d', u1e: 'u1f', u1g: 'u1h', u1i: 'u1j', u2a: 'u2b', u2c: 'u2d', u2g: 'u2h', u3a: 'u3b', u3c: 'u3d', u3h: 'u3i', u4a: 'u4b', u4c: 'u4d', u4e: 'u4f', u4h: 'u4i', u5a: 'u5b', u5c: 'u5d', u5e: 'u5f', u5g: 'u5h', u5j: 'u5k', f2: 'f3', i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
 // la même annonce change de phrase, et parfois de voix, à chaque chapitre
 export const varie = (k, n) => { const q = k + ['', 'b', 'c', 'd'][n]; return /^[re]\d$/.test(k) && LIGNES[q] ? q : k; };
 // la première scène, dans l'ordre (voir prologue.js), puis ce qu'on entend après l'évasion
