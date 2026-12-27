@@ -70,7 +70,7 @@ TACHES_PLUS.flaner = { debut(I, T) { T.caisses = [1, 2, 3, 4].map(i => { const c
 // marcher jusqu'au bord de l'eau, regarder, repartir : rien d'autre à faire
 TACHES_PLUS.balade = { debut(I, T) { T.b = V(I.belv.x, 0, I.belv.z); },
   pas(I, T, dt) { const J = I.p; T.apres = (T.apres || 0) + dt; if (I.admire) { T.apres = 0; return { txt: '' }; }
-    if (!T.vu) { const pres = plat(T.b, J) < 5; return { txt: 'Marcher jusqu\'au bord de l\'eau', but: haut(T.b), act: pres ? ['Regarder', () => { I.admire = { t: 0 }; T.vu = true; I.gagner(1000); if (T.vue) I.parler(T.vue, false); }] : null }; }
+    if (!T.vu) { const pres = plat(T.b, J) < 5; return { txt: I.lieu.but, but: haut(T.b), act: pres ? ['Regarder', () => { I.admire = { t: 0 }; T.vu = true; I.gagner(1000); if (T.vue) I.parler(T.vue, false); }] : null }; }
     return { txt: 'Repartir quand tu veux', act: T.apres > 2.5 ? ['Décoller', () => I.partir()] : null }; } };
 export function jouerPlus(I, T, dt) { const K = TACHES_PLUS[T.t]; if (!T.pret) { T.pret = true; if (K.debut) K.debut(I, T); } const r = K.pas(I, T, dt); if (r === 'fini') { vider(T); if (K.fin) K.fin(I); } return r; }
 

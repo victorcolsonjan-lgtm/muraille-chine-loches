@@ -270,3 +270,9 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Paysage (`js/campagne/nature.js`) : lac avec miroir (ordinateur), cascade, géants, raies du ciel, papillons, planète à anneaux ou trou noir, oiseaux et vagues.
 - Musique : six thèmes originaux (`outils/emotions.py`, instruments FluidR3, MIT) sous les répliques importantes (`js/emotions.js`).
 - Vérifié par un robot : les trois haltes du combat spatial au retour en vol, balade en campagne, écran de téléphone, un champ de bataille, musique. Pas vérifié : vrai téléphone, vrai Mac, fluidité réelle, sons à l'oreille. Voix rejouées avec émotion : en cours, pas encore en ligne.
+
+## Passe 41 : chaque planète calme a son paysage et ses bêtes
+- `js/campagne/mondes.js` : une fiche par planète (relief, ciel, plantes, décor géant, bêtes, son, objectif). 19 fiches, dont Écorce au dernier chapitre.
+- Nouveaux décors : arche et colonnes en mer, banquise et mur de glace, aurore boréale, forêt de champignons géants, îles volantes, cristaux, squelette géant, rochers aspirés par le trou noir. Nouveaux arbres : palmiers, sapins, champignons, cristaux.
+- Nouvelles bêtes : baleines qui sautent, baleines du ciel, mammouths, cerfs, échassiers, tortues-îles, méduses volantes.
+- Vérifié par un robot : les trois haltes de l'histoire, une balade en campagne, mode téléphone, un champ de bataille, 18 mondes photographiés. Poids : 130 à 302 milliers de triangles au téléphone, 536 à 661 sur ordinateur (six mondes mesurés). Pas vérifié : vrai téléphone, vrai Mac, sons à l'oreille.
