@@ -219,8 +219,10 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Mesuré, joueur simulé qui bouge : premier chef 53 s au lieu de 87, Vesk 92 s au lieu de 154, avec moins de dégâts reçus. La bonne parade donne 0 dégât.
 - Testé : missions 6, 8 et 10 finies ; duels des chapitres 1 et 4 finis, 0 erreur. Chapitres 2 et 3 non joués.
 
-## Passe 34 (en cours, pas encore en ligne) : vrais sols des planètes
-- Cinq nouvelles photos de sol de Poly Haven (CC0) : terre, craquele, brule, galets, boue. Chaque planète a son sol, avec des plaques d'un deuxième sol.
-- Les photos sont demandées dès la construction du décor, plus à la première image.
-- Mission 10 : moins d'ennemis aux deux bombardements et aux réparations (3 à 12 morts du robot avant).
-- Reste à faire : revoir les images après la réduction des plaques, rejouer les missions 10 et 2, puis la végétation.
+## Passe 34 : vrais sols, végétation au vent, falaises
+- Cinq photos de sol de Poly Haven (CC0) : terre, craquele, brule, galets, boue. Chaque planète a son sol, avec des plaques d'un deuxième sol.
+- `js/vegetation.js` : hautes herbes à épis, herbe basse et fleurs autour du joueur (carreaux replantés devant lui), buissons secs, arbres tordus. Le vent passe par vagues, l'herbe s'écarte sous les pas. Un chemin de terre reste nu. Couleurs propres à chaque planète.
+- Falaises en étages à l'horizon, épave géante à moitié enterrée, lumière dorée sur certaines planètes désertiques.
+- Mission 10 : moins d'ennemis. Partout en vol : 5 s de protection après une mort (on remourait aussitôt sous les tirs).
+- Testé : 6 planètes en images ; missions 2 et 10, quêtes 14 et 15 finies, 0 erreur. Fin de la mission 10 jouée trois fois : 2, 0 et 0 morts au deuxième bombardement.
+- Poids au sol : 1,75 million de triangles sur ordinateur (0,83 avant), 0,54 en version téléphone. Fluidité non mesurée sur un vrai Mac ou téléphone.
