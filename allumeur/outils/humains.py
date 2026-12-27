@@ -56,7 +56,11 @@ GENS = { # sexe, origines, âge, muscle, gras, traits | peau, poil, barbe rase, 
  'naia': (F, {N: .45, C: .55}, .06, .6, .42, {}, 0xc89478, 0xe4e2dc, 0, .05), 'oren': (M, {C: 1}, .12, .85, .5, {'chin/chin-width-incr': .4}, 0xc89070, 0x4a3426, .9, .3),
  'juno': (F, {A: .35, N: .25, C: .4}, .03, .5, .42, {}, 0xa87050, 0x18161a, 0, .05), 'varn': (M, {C: 1}, .3, .9, .45, {'chin/chin-prominent-incr': .5, 'head/head-square': .5}, 0xd0a088, 0x4a4040, .7, .6),
  'orsene': (F, {N: .8, C: .2}, .28, .6, .45, {}, 0x8a5236, 0x1a100c, 0, .4), 'sirrah': (F, {N: 1}, .08, .6, .4, {}, 0x6a3e28, 0x0e0a08, 0, .1),
- 'nour': (F, {C: .6, N: .15, A: .25}, .1, .5, .45, {}, 0xc98a62, 0x1a1210, 0, .15), 'alma': (F, {C: 1}, .5, .4, .5, {}, 0xc69a80, 0x6a625c, 0, .9), 'sol': (M, {N: .6, C: .4}, .02, .5, .4, {}, 0x8f5a3a, 0x120c0a, .15, .05) }
+ 'nour': (F, {C: .6, N: .15, A: .25}, .1, .5, .45, {}, 0xc98a62, 0x1a1210, 0, .15), 'alma': (F, {C: 1}, .5, .4, .5, {}, 0xc69a80, 0x6a625c, 0, .9), 'sol': (M, {N: .6, C: .4}, .02, .5, .4, {}, 0x8f5a3a, 0x120c0a, .15, .05),
+ # les visages des soldats : à la fin, pour que les autres ne changent pas
+ 'rolf': (M, {C: 1}, .18, .9, .5, {'chin/chin-width-incr': .7, 'head/head-square': .6}, 0xd2a48a, 0x6a4a30, .75, .35), 'dax': (M, {N: .9, A: .1}, .12, .85, .45, {'cheek/l-cheek-bones-incr': .3, 'cheek/r-cheek-bones-incr': .3}, 0x5e3a26, 0x14100e, .45, .2),
+ 'kell': (F, {C: .8, A: .2}, .1, .6, .4, {'cheek/l-cheek-bones-incr': .4, 'cheek/r-cheek-bones-incr': .4}, 0xd8a890, 0x8a6a48, 0, .15), 'yara': (F, {A: .4, N: .3, C: .3}, .08, .6, .45, {}, 0x9a6444, 0x1a1210, 0, .1),
+ 'bram': (M, {C: .8, N: .2}, .45, .8, .6, {'nose/nose-hump-incr': .4}, 0xb8805e, 0x4a4642, .9, .8), 'sento': (M, {A: 1}, .1, .7, .4, {'head/head-square': .3}, 0xdab08e, 0x100e0e, .35, .15) }
 L = 1024; lin = lambda h: (np.array([h >> 16 & 255, h >> 8 & 255, h & 255]) / 255.) ** 2.2; B = lambda d, r: np.exp(-(d / r) ** 2); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def etaler(att): # chaque point de la peau dans l'image, avec sa valeur interpolée
     I = np.zeros((L, L, att.shape[1]), 'f4'); Z = np.zeros((L, L), bool)

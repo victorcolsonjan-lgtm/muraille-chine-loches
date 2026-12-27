@@ -8,7 +8,7 @@ import { reflets } from './lumiere.js';
 import { Coque, matieres, matieresDedans, braise, semer, al, chasseur } from './forge.js';
 import { personnage, animer } from './personnage.js';
 import { CHAPITRES, LIENS } from './histoire.js';
-import { habiller } from './equipages.js';
+import { habiller, gardeNoir } from './equipages.js';
 import { grandCoup, calmer, force } from './chefs.js';
 import * as son from './son.js';
 import { habiller as details, vivre as petiteVie, lieuDe, matieresDetails } from './details.js';
@@ -123,7 +123,7 @@ export class Interieur {
     const [a, b, c] = this.ch.mere && this.liens && this.liens.tarek !== -1 ? [2, 3, 2] : this.ch.gardes; const poser = (i, l) => l.forEach(([x, z]) => this.garde(i, x, z)); poser(0, [[7, -7], [-9, -9.5], [2, -13.5]].slice(0, a)); poser(1, [[-1.2, -30], [1.2, -26], [.2, -33.5]].slice(0, b)); poser(2, [[-8, -54], [8, -56], [0, -61], [9, -44]].slice(0, c)); poser(3, this.chapitre ? [[26, -50.2], [29, -52.2]].slice(0, 1 + (this.chapitre > 1)) : [[27, -51]]);
     const B = this.boss = this.garde(4, 47, -51, this.chapitre === 3 ? 'vesk' : 'chef'); B.max = B.vie = 620 + this.chapitre * 170; B.r = .75; B.phase = 0; B.t = 2.2;
   }
-  garde(i, x, z, tenue = 'garde') { const g = personnage(tenue), e = { g, p: V(x, 0, z), vie: 66 + this.chapitre * 9, max: 66 + this.chapitre * 9, zone: i, r: .5, eveil: false, tir: .8 + Math.random(), but: V(x, 0, z), t: 0, face: i === 3 ? Math.PI / 2 : Math.PI, vu: 0, boss: tenue !== 'garde', touche: 0, haut: tenue === 'garde' ? 1.35 : 1.6 }; if (!this.libreEn(x, z, .45)) for (let k = 1; k < 60; k++) { const a = k * 2.4, l = .35 * Math.sqrt(k) * 1.6, X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l; if (this.libreEn(X, Z, .5) && this.zoneDe(X, Z) === i) { e.p.set(X, 0, Z); break; } } g.position.copy(e.p); this.scene.add(g); this.zones[i].gardes.push(e); (this.tous ??= []).push(e); return e; }
+  garde(i, x, z, tenue = 'garde') { const g = personnage(tenue === 'garde' ? gardeNoir() : tenue), e = { g, p: V(x, 0, z), vie: 66 + this.chapitre * 9, max: 66 + this.chapitre * 9, zone: i, r: .5, eveil: false, tir: .8 + Math.random(), but: V(x, 0, z), t: 0, face: i === 3 ? Math.PI / 2 : Math.PI, vu: 0, boss: tenue !== 'garde', touche: 0, haut: tenue === 'garde' ? 1.35 : 1.6 }; if (!this.libreEn(x, z, .45)) for (let k = 1; k < 60; k++) { const a = k * 2.4, l = .35 * Math.sqrt(k) * 1.6, X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l; if (this.libreEn(X, Z, .5) && this.zoneDe(X, Z) === i) { e.p.set(X, 0, Z); break; } } g.position.copy(e.p); this.scene.add(g); this.zones[i].gardes.push(e); (this.tous ??= []).push(e); return e; }
   // ---- où peut-on marcher
   zoneDe(x, z, m = 0) { return this.zones.findIndex(q => x > q.x0 + m && x < q.x1 - m && z > q.z0 + m && z < q.z1 - m); }
   libreEn(x, z, r) { let ok = this.zoneDe(x, z, r + .32) >= 0; if (!ok) for (const p of this.portes) { const l = p.axe === 'z' ? x - p.x : z - p.z, n = p.axe === 'z' ? z - p.z : x - p.x; if (p.ouvert > .6 && Math.abs(l) < LP / 2 - r * .8 && Math.abs(n) < 1.4 + r) { ok = true; break; } } if (!ok) return false; for (const m of this.murs) if (x > m.x0 - r && x < m.x1 + r && z > m.z0 - r && z < m.z1 + r) return false; return true; }

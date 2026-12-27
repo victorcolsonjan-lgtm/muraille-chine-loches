@@ -256,3 +256,10 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Campagne : un seul bouton, et l'on vole. 14 mondes (les 4 de l'histoire et 10 autres). Se poser sur chaque planète, monter sur l'Aurore, fouiller une station tirée au sort, lancer une mission ou une quête posée dans le ciel, changer de monde par la porte ou par Pause puis Carte.
 - Missions, quêtes, batailles, armes et coffres sont toujours là, dans la Carte.
 - Vérifié par un robot : les quatre chapitres (partie à bord), planète, Aurore, station, porte, quête, mort et retour en vol, écran de téléphone.
+
+## Passe 39 : équipement depuis le vaisseau, vrais corps, vraies plantes
+- Un bouton (touche I) ouvre l'équipement en plein vol et à bord de l'Aurore : armes, vaisseau, soldat, coffres. Le jeu se fige, puis reprend au même endroit avec le nouveau matériel. Toutes les armes et défenses sont au choix dès le début ; les coffres les renforcent.
+- Personnages : corps humains pour Nour, Sol, Alma, Vesk, les gardes et les chefs ; six nouveaux visages de soldats (MakeHuman, CC0) sous des casques ouverts ; plis dans le tissu.
+- Dehors : herbes, fougères et feuillages photographiés (Poly Haven, CC0, `outils/flore/`) à la place des triangles dessinés ; rochers sans facettes ; couleurs moins criardes. Les mêmes plantes poussent dans les vaisseaux.
+- Correction : l'objectif de l'escorte clignotait.
+- Vérifié par un robot : bouton d'équipement au clavier et au doigt, début du jeu, quatre chapitres (partie à bord), quête d'escorte au sol, mort et retour au téléphone. Pas vérifié : vrai téléphone, vrai Mac, fluidité réelle.

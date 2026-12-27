@@ -1,6 +1,7 @@
 // La première scène : la nuit où tout a commencé, vue entre les lattes d'un placard. Puis la prison du Décompte, dix ans après.
 import * as THREE from '../lib/three.module.min.js';
 import { Coque, matieresDedans, braise, semer } from './forge.js';
+import { gardeNoir } from './equipages.js';
 import { personnage, animer } from './personnage.js';
 import { visage } from './decompte.js';
 import * as son from './son.js';
@@ -26,7 +27,7 @@ export class Placard {
     this.fond = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.3), new THREE.MeshBasicMaterial({ color: 0x000000 })); this.fond.position.set(0, 1.16, -8.4); s.add(this.fond); const hb = new THREE.Mesh(new THREE.CircleGeometry(.42, 36), new THREE.MeshBasicMaterial({ color: new THREE.Color(.1, .2, .42) })); hb.position.set(-2.2, 1.85, -6.97); s.add(hb); const an = new THREE.Mesh(new THREE.TorusGeometry(.45, .06, 12, 40), M.meuble); an.position.copy(hb.position); s.add(an);
     // la poussière dans les rais de lumière
     const n = petit ? 90 : 200, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) P.set([(Math.random() - .5) * 4, Math.random() * 2.6, -.6 - Math.random() * 6], i * 3); this.pous = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(P, 3)), new THREE.PointsMaterial({ color: 0xff9a70, size: .016, transparent: true, opacity: .5, depthWrite: false })); s.add(this.pous);
-    const a = (t, x, z, r) => { const g = personnage(t); g.position.set(x, 0, z); g.rotation.y = r; s.add(g); return { g, v: 0 }; }; this.alma = a('alma', .12, -1.15, Math.PI); this.g1 = a('garde', -.7, -9.5, Math.PI); this.g2 = a('garde', .7, -10.4, Math.PI); this.vesk = a('vesk', 0, -11, Math.PI); this.boss = a('decompte', 0, -12, Math.PI); this.ecran = visage(this.boss.g); this.ecran.montrer(96); this.boss.g.scale.multiplyScalar(.86); for (const q of [this.g1, this.g2, this.vesk, this.boss]) q.g.visible = false;
+    const a = (t, x, z, r) => { const g = personnage(t === 'garde' ? gardeNoir() : t); g.position.set(x, 0, z); g.rotation.y = r; s.add(g); return { g, v: 0 }; }; this.alma = a('alma', .12, -1.15, Math.PI); this.g1 = a('garde', -.7, -9.5, Math.PI); this.g2 = a('garde', .7, -10.4, Math.PI); this.vesk = a('vesk', 0, -11, Math.PI); this.boss = a('decompte', 0, -12, Math.PI); this.ecran = visage(this.boss.g); this.ecran.montrer(96); this.boss.g.scale.multiplyScalar(.86); for (const q of [this.g1, this.g2, this.vesk, this.boss]) q.g.visible = false;
   }
   cle(k) { this.k = k; this.kt = 0; if (k === 'o3') { son.jouer('explosion', .8); this.sec = 1; this.saute = 0; } if (k === 'o6') this.sec = Math.max(this.sec, .15); }
   aller(q, x, z, v, dt, face) { const p = q.g.position, dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), s = Math.min(l, v * dt); if (l > .03) { p.x += dx / l * s; p.z += dz / l * s; } q.v = l > .05 ? v : 0; const a = l > .05 ? Math.atan2(-dx, -dz) : face ?? q.g.rotation.y; let d = a - q.g.rotation.y; d = ((d + Math.PI) % 6.28319 + 6.28319) % 6.28319 - Math.PI; q.g.rotation.y += d * Math.min(1, dt * 6); return l < .06; }

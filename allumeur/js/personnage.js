@@ -7,18 +7,17 @@ import { tete as faireTete } from './tetes.js';
 import { ALLURES, hacher, roule as enBoule, jouerAllure } from './allures.js';
 import { corps as armurer, OS, capeDechiree } from './armures.js';
 export const enroler = (id, t) => { TENUES[id] ??= t; }; // une tenue de plus, décrite dans equipages.js
-const TENUES = {
-  heros: { mat: 'chasse', ton: 1.5, tissu: 0x1a1c22, lueur: 0xff2a18, visiere: 0xff5a2a, taille: 1.8, arme: true },
-  garde: { mat: 'noir', ton: 1.0, tissu: 0x0e0d10, lueur: 0xff2010, visiere: 0xff2010, taille: 1.86, arme: true },
-  chef: { mat: 'noir', ton: 1.25, tissu: 0x140c0c, lueur: 0xff7a10, visiere: 0xff7a10, taille: 2.35, arme: true, cape: 0x3a0d0d, large: 1.12 },
-  vesk: { mat: 'noir', ton: 1.1, tissu: 0x0d0d12, lueur: 0xffc24a, visiere: 0xffd98a, taille: 2.15, arme: true, cape: 0x1b1b24, large: 1.06 },
-  nour: { mat: 'clair', ton: 1.15, tissu: 0x24344c, lueur: 0x3fa8ff, visiere: 0x8fd0ff, taille: 1.76, cape: 0x24508a },
-  marine: { kit: true, lueur: 0x29b6f6, visiere: 0x1b2631, taille: 1.88, arme: true },
-  vipere: { mat: 'chasse', ton: .82, tissu: 0x18240e, lueur: 0x6dff2a, visiere: 0x8dff4a, taille: 1.86, arme: true, large: .94 },
-  reine: { mat: 'chasse', ton: .95, tissu: 0x101a0c, lueur: 0x8dff3a, visiere: 0xb8ff6a, taille: 2.2, arme: true, cape: 0x1c3a14, large: 1 },
-  regent: { mat: 'noir', ton: 1.35, tissu: 0x100a0a, lueur: 0xffa030, visiere: 0xffd070, taille: 2.5, arme: true, cape: 0x5a1408, large: 1.16 },
-  alma: { mat: 'clair', ton: .5, tissu: 0x6e665c, lueur: 0xffb48a, visiere: 0xffe0c8, taille: 1.7 },
-  sol: { mat: 'clair', ton: .92, tissu: 0x7a4312, lueur: 0xffd060, visiere: 0xffe2a0, taille: 1.7 },
+const TENUES = { // de vrais corps : tissu qui plisse, peu de plaques, une carrure d'homme ou de femme
+  heros: { corps: 'costaud', toile: 1, c: 0x33415c, b: 0x8a98b0, v: 0xff6a1e, d: 0x1a1c22, pant: 0x20242e, l: 0xff2a18, pics: 0, picsA: 0, epauleK: .84, poches: 1, cuir: 0x2c2a2a, taille: 1.82, arme: true },
+  garde: { corps: 'costaud', toile: 1, c: 0x2c282d, b: 0x7c7478, v: 0xa81a12, d: 0x131217, pant: 0x1b191e, l: 0xff2010, pics: 0, picsA: 0, epauleK: .86, poches: 2, cuir: 0x2a2422, taille: 1.86, arme: true },
+  chef: { corps: 'costaud', c: 0x2f2624, b: 0xa08468, v: 0xff8a1a, d: 0x140c0c, l: 0xff7a10, pics: 1, epauleK: 1.12, taille: 2.16, arme: true, cape: 0x3a0d0d, modele: 'tonnerre' },
+  vesk: { corps: 'costaud', c: 0x4a4a55, b: 0xb0a890, v: 0xffc24a, d: 0x17171d, l: 0xffc24a, pics: 0, picsA: 0, torse: 'chevrons', taille: 2.04, arme: true, cape: 0x1b1b24, modele: 'trident' },
+  nour: { corps: 'humain', fem: 1, toile: 1, torse: 'fin', c: 0x9aa6b4, plastron: 0xaab4c0, b: 0xd8e0e8, v: 0x3f8ad8, d: 0x24344c, pant: 0x22304a, manche: 0x2a3c5a, l: 0x3fa8ff, pics: 0, picsA: 0, epauleK: .74, cuir: 0x4a4038, harnais: 0x5a4c3c, bretelle: 0x3a4a62, ventre: 0x2a3c5a, bv: 0x35496a, taille: 1.74, cape: 0x24508a },
+  vipere: { corps: 'humain', toile: 1, c: 0x36502a, b: 0x8aa070, v: 0x6aa030, d: 0x141c10, pant: 0x1e2a18, l: 0x6dff2a, pics: 1, picK: .7, picsA: 0, epauleK: .84, bandouliere: 1, cuir: 0x3a3a22, taille: 1.84, arme: true },
+  reine: { corps: 'humain', fem: 1, c: 0x2f5a30, b: 0xa8c070, v: 0xe0c040, d: 0x101a0c, l: 0x8dff3a, torse: 'fin', pics: 1, taille: 2.08, arme: true, cape: 0x1c3a14, modele: 'ricochet' },
+  regent: { corps: 'costaud', c: 0x3a2420, b: 0xd0a058, v: 0xffb038, d: 0x100a0a, l: 0xffa030, torse: 'chevrons', pics: 2, epauleK: 1.18, taille: 2.34, arme: true, cape: 0x5a1408, modele: 'bolide' },
+  alma: { corps: 'humain', fem: 1, toile: 1, torse: 'gilet', c: 0x7a7064, b: 0xa89c8c, v: 0x9a5a3a, d: 0x5e564c, pant: 0x4a443c, l: 0xffb48a, pics: 0, picsA: 0, epaule: 0, cuir: 0x5a4632, taille: 1.68 },
+  sol: { corps: 'humain', toile: 1, torse: 'gilet', c: 0x8a5a28, b: 0xd0b080, v: 0xffa02a, d: 0x4a3420, pant: 0x3a3630, manche: 0x7a4a1c, l: 0xffd060, pics: 0, picsA: 0, epauleK: .7, cuir: 0x4a3622, taille: 1.72 },
 };
 // manchon : plaques en couronne autour d'un os. Couches : [y, demi-largeur, demi-profondeur, décalage z]
 const couronne = ([y, a, b, z = 0], n) => Array.from({ length: n }, (_, i) => { const t = (i + .5) / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), k = 1 / Math.pow(Math.pow(Math.abs(c), 2.25) + Math.pow(Math.abs(s), 2.25), 1 / 2.25); return [c * a * k, y, s * b * k + z]; });
@@ -26,7 +25,7 @@ const manchon = (co, C, t = 1, n = 14, x = 0) => { n = Math.max(n, 16); for (let
 const modeles = {}, PEINTES = {};
 const peinte = (m, c) => PEINTES[m.uuid + c] ??= (() => { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(new THREE.Color(c).multiplyScalar(2.1)); return q; })();
 function os(tenue) {
-  const T = TENUES[tenue], genre = T.base || tenue; if (T.corps) { T.id = tenue; const pieces = armurer(T); if (!pieces.arme && T.arme) { const l = matieres()['lum' + T.l] ??= braise(T.l, 1.8), C = T.modele; if (C) { pieces.arme = []; modeleArme(C, false, T.motif || 'nuit').traverse(q => { if (q.isMesh) { q.geometry.scale(1.12, 1.12, 1.12); pieces.arme.push(q); } }); } else pieces.arme = fusil().map(q => { if (q.material.isMeshBasicMaterial) q.material = l; return q; }); } return { pieces, T }; } if (T.kit) { const pieces = soldat(manchon); pieces.tete = faireTete(tenue, T.lueur); return { pieces, T }; } const M0 = matieres(), t = T.ton, M = T.peint ? Object.create(M0) : M0; if (T.peint) M[T.mat] = peinte(M0[T.mat], T.peint); semer(tenue.length * 97 + 11); const pieces = {}, tissu = new THREE.MeshStandardMaterial({ color: T.tissu, roughness: .85, metalness: .1, vertexColors: true });
+  const T = TENUES[tenue], genre = T.base || tenue; if (T.corps) { T.id = tenue; T.lueur ??= T.l; const pieces = armurer(T); if (!pieces.arme && T.arme) { const l = matieres()['lum' + T.l] ??= braise(T.l, 1.8), C = T.modele; if (C) { pieces.arme = []; modeleArme(C, false, T.motif || 'nuit').traverse(q => { if (q.isMesh) { q.geometry.scale(1.12, 1.12, 1.12); pieces.arme.push(q); } }); } else pieces.arme = fusil().map(q => { if (q.material.isMeshBasicMaterial) q.material = l; return q; }); } return { pieces, T }; } if (T.kit) { const pieces = soldat(manchon); pieces.tete = faireTete(tenue, T.lueur); return { pieces, T }; } const M0 = matieres(), t = T.ton, M = T.peint ? Object.create(M0) : M0; if (T.peint) M[T.mat] = peinte(M0[T.mat], T.peint); semer(tenue.length * 97 + 11); const pieces = {}, tissu = new THREE.MeshStandardMaterial({ color: T.tissu, roughness: .85, metalness: .1, vertexColors: true });
   const faire = (nom, armure, dessous, lum) => { const g = []; if (armure) { const c = new Coque(.9); c.rond = .42; c.mince = .012; armure(c); g.push(c.finir(M[T.mat])); } if (dessous) { const c = new Coque(.5); c.rond = .42; c.mince = .012; dessous(c); g.push(c.finir(tissu)); } if (lum) { const c = new Coque(1); lum(c); g.push(c.finir(M0['lum' + T.lueur] ??= braise(T.lueur, 1.8))); } g.forEach(m => { m.castShadow = !m.material.isMeshBasicMaterial; m.receiveShadow = m.castShadow; m.userData.garde = true; }); pieces[nom] = g; };
   faire('bassin', c => { manchon(c, [[-.07, .15, .11], [.06, .17, .125], [.12, .165, .12]], t * .8); for (const s of [-1, 1]) { c.boite(s * .19, -.04, .0, .06, .17, .16, t * 1.2, { fin: .8 }); c.boite(s * .08, -.09, -.125, .1, .16, .03, t); } c.boite(0, .03, -.135, .1, .07, .04, t * 1.5); c.boite(0, .0, .14, .16, .1, .06, t * .8); }, c => manchon(c, [[-.12, .12, .1], [.14, .14, .11]]));
   faire('torse', c => { // plastron, dos, col, sac de survie
