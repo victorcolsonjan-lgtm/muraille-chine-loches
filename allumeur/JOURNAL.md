@@ -210,3 +210,11 @@ Mesures sur la machine de test, sans vraie carte graphique ; pas mesuré sur un 
 - Arme en main et gants : lumières moins fortes, le bout du canon ne fait plus une tache blanche.
 - Testé : missions 9 et 10 finies, 0 erreur ; trois missions lancées à la suite ; ouverture normale jusqu'à la campagne.
 - À surveiller : une dizaine de formes et de programmes de plus gardés à chaque mission lancée.
+
+## Passe 33 : chaque chef à pied a son grand coup
+Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/chefs.js` ajoute quatre styles :
+- saut : il bondit sur toi (sortir du cercle) ; charge : il fonce tout droit (s'écarter, il se cogne) ; rayon : il balaie la salle (se baisser) ; poison : flaques au sol (en sortir).
+- Après chaque grand coup, il est à découvert, à genoux, avec une lumière verte : dégâts doublés. Sous la moitié de sa vie, il enchaîne plus vite.
+- Un court conseil la première fois seulement. Le Décompte garde son combat à lui.
+- Mesuré, joueur simulé qui bouge : premier chef 53 s au lieu de 87, Vesk 92 s au lieu de 154, avec moins de dégâts reçus. La bonne parade donne 0 dégât.
+- Testé : missions 6, 8 et 10 finies ; duels des chapitres 1 et 4 finis, 0 erreur. Chapitres 2 et 3 non joués.
