@@ -43,7 +43,7 @@ const changer = (e, m, t) => { e.m = m; e.mt = t; e.m0 = t; };
 const phaseDe = e => e.vie > e.max * .66 ? 0 : e.vie > e.max * .33 ? 1 : 2;
 
 export function preparerBoss(I, e) {
-  e.max = e.vie = I.petit ? 1650 : 1800; e.face = Math.PI; e.ecran = visage(e.g); e.ecran.montrer(100); e.m = 'attend'; e.mt = 0; e.ph = 0; e.tirs = 0; e.cote = 1; e.vu = {};
+  e.max = e.vie = I.petit ? 1300 : 1450; e.face = Math.PI; e.ecran = visage(e.g); e.ecran.montrer(100); e.m = 'attend'; e.mt = 0; e.ph = 0; e.tirs = 0; e.cote = 1; e.vu = {};
   // rien ne le blesse avant le duel ; à zéro il tombe à genoux au lieu de mourir
   e.recoit = k => { if (e.m === 'attend' || e.m === 'noir' || e.m === 'fin') { return 0; } return e.m === 'sonne' ? k * 1.9 : k; };
   e.aZero = () => { if (e.m === 'fin') return; e.vie = 1; e.m = 'fin'; e.v = 0; e.genou = true; e.cible = null; e.sonne = 0; baisser(I, 1); ligne(I).visible = disque(I).visible = false; for (const w of e.vagues || []) w.m.removeFromParent(); e.vagues = []; I.tirs = []; I.sec = 1.2; e.ecran.montrer(1); son.jouer('explose', .9); if (I.surFinBoss) I.surFinBoss(e); };

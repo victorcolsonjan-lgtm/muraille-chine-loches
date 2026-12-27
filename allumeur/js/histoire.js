@@ -69,6 +69,7 @@ export const LIGNES = {
   a13: ['nour', 'Dix ans qu\'il n\'a parlé à personne. Et il te parle, à toi.'],
   a21: ['nour', 'Ta boîte. Je t\'ai menti.'],
   a22: ['nour', 'J\'ai envoyé dix livreurs. Neuf boîtes vides, et une pleine.'],
+  a23: ['nour', 'Je croyais qu\'elle était vide.'],
   s21: ['sacha', 'Vous m\'avez choisi parce que personne ne viendrait me réclamer.'],
   a24: ['nour', 'Oui. J\'y pense toutes les nuits.'],
   a31: ['sol', 'La Nuit, c\'était un soleil. On l\'a laissé tout seul. Alors il a mangé les autres.'],
@@ -326,7 +327,7 @@ export const epilogue = (main, L) => [main === false ? 'z2' : 'z1', L.nour === -
 // chapitre = système. voix : ce que Sacha se dit en arrivant ; appel : la radio, après le deuxième code ; salle : ce qu'on traverse au milieu du vaisseau amiral
 export const CHAPITRES = [
   { titre: 'Chapitre 1', nom: 'Colis fragile', appel: 'c1', aurore: ['a11n', 's11n', 'a12', 'a14', 'a13', 'a15'], tarek: () => ['ta1', 'ta2n', 'ta3'], radio: () => ['re1'], salle: 'reacteur', fin: ['v12'], boss: 'Le capitaine', gardes: [2, 1, 3] },
-  { titre: 'Chapitre 2', nom: 'Neuf boîtes vides', voix: ['s2n', 'c2'], aurore: ['a21', 'a22', 's21', 'a24'], lien: 'nour', tarek: () => ['tb1', 'tb2', 'tb3'], radio: () => ['re2'], salle: 'prison', milieu: ['p21', 'p22'], action: 'Libérer', fin: ['v21'], boss: 'Le geôlier', gardes: [3, 2, 3] },
+  { titre: 'Chapitre 2', nom: 'Neuf boîtes vides', voix: ['s2n', 'c2'], aurore: ['a21', 'a22', 'a23', 's21', 'a24'], lien: 'nour', tarek: () => ['tb1', 'tb2', 'tb3'], radio: () => ['re2'], salle: 'prison', milieu: ['p21', 'p22'], action: 'Libérer', fin: ['v21'], boss: 'Le geôlier', gardes: [3, 2, 3] },
   { titre: 'Chapitre 3', nom: 'La Nuit a ta voix', voix: ['s3n'], appel: 'c3', aurore: ['a31', 'a32', 'a33', 's31'], tarek: () => ['tc1', 'tc2', 'tc3', 'tc4'], lienT: true, sol: ['sa1', 'sa2n', 'sa3'], radio: () => ['re3'], salle: 'archives', milieu: ['p31', 'p32'], action: 'Écouter', fin: ['v31', 'v32'], boss: 'L\'archiviste', gardes: [3, 2, 4] },
   { titre: 'Chapitre 4', nom: 'Dernière livraison', voix: ['s4'], appel: 'c4', aurore: ['a41', 'sb1', 'sb2'], lien: 'sol', suite: L => ['a42', L.nour === -1 ? 'ne1' : 'nd1'], tarek: L => L.tarek === -1 ? ['tg1'] : ['tf1', 'tf2', 'tf3'], radio: L => [L.tarek === -1 ? 're5' : 're4'], salle: 'coeur', debut: ['f1'], fin: ['f2'], boss: 'Vesk', gardes: [3, 3, 4], choix: true, mere: true },
 ];

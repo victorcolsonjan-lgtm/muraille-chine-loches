@@ -292,3 +292,4 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Dialogues : 114 répliques retirées, 191 réécrites, plus de blagues (histoire, haltes, planètes, campagne).
 - Vu : ouverture, réveil du soleil, trois haltes complètes, un vaisseau (robot, 0 erreur). Pas vu : le duel du Décompte rejoué en entier, vrai téléphone, sons à l'oreille.
 - Voix : les répliques réécrites sont muettes (texte à l'écran) tant que leur nouvelle voix n'est pas faite.
+- Suite : duel du Décompte joué en entier par le robot (réglé un peu plus court), quatre visites de l'Aurore, fin du jeu jusqu'au générique, 0 erreur. Soleil d'ouverture moins aveuglant. Arbres des salles : couronne irrégulière, plus brûlés par la lampe.
