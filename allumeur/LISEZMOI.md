@@ -60,3 +60,9 @@ Pour l'ouvrir ici : `python3 -m http.server` dans ce dossier. `?sys=0..3` choisi
 - `js/allures.js` : dix-sept allures (propriété `allure` d'une tenue, dans l'ordre de la planche). Chacune associe une marche, une esquive et une réaction à l'impact, posées par `jouerAllure` après l'animation commune. Les autres équipages héritent de l'allure de leur modèle.
 - `js/galerie.js` : bouton « Personnages » du menu. Socles, caméra posée avec un très léger travelling, cycle marche / esquive / impact ; toucher un personnage l'approche et donne ses trois gestes.
 
+
+## Voix : d'où elles viennent, et ce qu'il faut citer
+
+- Personnages (sauf Sacha) : Kyutai TTS 1.6B (kyutai.org, licence CC BY 4.0), timbres de lecteurs français du jeu CML-TTS (openslr.org/146, licence CC BY 4.0). Mixage : `outils/voix_fr.py`. En cas de vente ou de partage du jeu, garder cette mention dans les crédits.
+- Sacha et la Nuit : la vraie voix du créateur du jeu ne va jamais dans ce dépôt, qui est public ; seulement dans la version privée.
+- `REPOND` (`js/histoire.js`) et `REPOND2` (`js/campagne/missions.js`) : la réponse que Sacha donne juste après une réplique, partout où elle passe.

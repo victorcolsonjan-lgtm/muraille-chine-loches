@@ -232,3 +232,9 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - 118 répliques refaites en voix de synthèse. `outils/ma_voix.py` pose une vraie voix sur Sacha et la Nuit. Les enregistrements réels ne sont pas dans ce dépôt, qui est public.
 - Difficulté : les coups font de plus en plus mal jusqu'à la mission 6, puis les ennemis plus nombreux prennent le relais. Après plusieurs chutes, les coups s'adoucissent.
 - Correction : après une mort en vol, on pouvait revenir dans la coque d'un vaisseau géant et mourir en boucle (63 fois dans un essai). Vérifié sur 14 retours : plus aucune mort dans les 7 secondes.
+
+## Passe 36 : tout saute tout de suite, Sacha parle, vraies voix françaises
+- Plus de compte à rebours de 30 secondes. Un géant détruit saute 1,3 à 1,5 s après le dernier coup ; à bord, 4,5 s d'explosions autour du joueur (qui ne peut plus mourir), puis décollage automatique et le vaisseau saute derrière lui.
+- Explosions : la coque éclate d'un bout à l'autre, jets de feu, fumée qui reste, cinq nouveaux sons (`outils/boum.py`). Le voyage automatique attend la fin du spectacle.
+- Histoire : les répliques des autres sont raccourcies, Sacha répond dans presque chaque scène, aussi en campagne (`REPOND`, `REPOND2`).
+- Voix refaites avec un modèle français (`outils/voix_fr.py`, voir LISEZMOI pour les crédits).
