@@ -250,3 +250,9 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Quatre boss : le Bourreau (deux lames, garde, ruées), la Fantôme (invisible, se cherche aux étincelles), la Tisseuse (plafond, bond, petits), le Limier (bouclier, canon, queue électrique).
 - Vérifié par un robot, abordages seulement : missions 2, 3, 6, 7, 8, 9, 10 et les quêtes « Le prisonnier », « Cœur volé » en partie. Pas vérifié : vrai téléphone, vrai Mac, sons à l'oreille, fluidité.
 - Voix des amis : Kyutai TTS (CC BY 4.0). Les répliques de Sacha arrivent au fur et à mesure.
+
+## Passe 38 : l'histoire s'enrichit, la campagne devient un monde libre
+- Histoire : chaque vaisseau ennemi a deux ponts à traverser au lieu d'un. Les quatre boss de couloir y gardent la sortie : Limier, Tisseuse, Fantôme, Bourreau.
+- Campagne : un seul bouton, et l'on vole. 14 mondes (les 4 de l'histoire et 10 autres). Se poser sur chaque planète, monter sur l'Aurore, fouiller une station tirée au sort, lancer une mission ou une quête posée dans le ciel, changer de monde par la porte ou par Pause puis Carte.
+- Missions, quêtes, batailles, armes et coffres sont toujours là, dans la Carte.
+- Vérifié par un robot : les quatre chapitres (partie à bord), planète, Aurore, station, porte, quête, mort et retour en vol, écran de téléphone.
