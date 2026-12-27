@@ -12,10 +12,12 @@ export class Effets {
     for (const m of [this.c, this.h]) { m.frustumCulled = false; for (let i = 0; i < n; i++) m.setColorAt(i, C); m.count = 0; m.renderOrder = m === this.h ? 6 : 5; m.userData.garde = false; scene.add(m); }
     this.fumee = new Feux(scene, 340); this.fumee.m.renderOrder = 7; this.fumee.m.material.uniforms.sol.value = 0; this.fl = []; this.ray = []; this.bou = []; this.lum = new THREE.PointLight(0xffffff, 0, 12, 1.5); scene.add(this.lum); this.hPix = 700;
   }
-  noyau(p, q, x, y, z, c, k = 1) { if (this.i >= this.n) return; M.compose(p, q, E.set(x, y, z)); this.c.setMatrixAt(this.i, M); this.c.setColorAt(this.i++, C.copy(c).lerp(BL, .04).multiplyScalar(1.35 * k)); }
-  halo(p, q, x, y, z, c, k = 1) { if (this.j >= this.n) return; M.compose(p, q, E.set(x, y, z)); this.h.setMatrixAt(this.j, M); this.h.setColorAt(this.j++, C.copy(c).multiplyScalar(k)); }
-  trait(a, b, w, c, k = 1) { D.copy(b).sub(a); const l = D.length(); if (l < .001) return; Q.setFromUnitVectors(Z, D.divideScalar(l)); P.copy(a).lerp(b, .5); this.noyau(P, Q, w, w, l, c, k); this.halo(P, Q, w * 5, w * 5, l + w * 4, c, .9 * k); }
-  eclair(p, d, c, k = 1) { this.fl.push({ p: p.clone(), d: d.clone().normalize(), c: new THREE.Color(c), t: .075, k, r: Math.random() * 6 }); if (this.lum.intensity < 9 * k) { this.lum.position.copy(p).addScaledVector(d, .2); this.lum.color.set(c); this.lum.intensity = 9 * k; } if (this.fl.length > 14) this.fl.shift(); }
+  // les étages : chaque lueur est montée à la hauteur du sol qu'elle survole
+  lever(p) { return this.niv && !this.brut ? H.copy(p).setY(p.y + this.niv(p.x, p.z)) : p; }
+  noyau(p, q, x, y, z, c, k = 1) { if (this.i >= this.n) return; M.compose(this.lever(p), q, E.set(x, y, z)); this.c.setMatrixAt(this.i, M); this.c.setColorAt(this.i++, C.copy(c).lerp(BL, .04).multiplyScalar(1.35 * k)); }
+  halo(p, q, x, y, z, c, k = 1) { if (this.j >= this.n) return; M.compose(this.lever(p), q, E.set(x, y, z)); this.h.setMatrixAt(this.j, M); this.h.setColorAt(this.j++, C.copy(c).multiplyScalar(k)); }
+  trait(a, b, w, c, k = 1) { if (this.niv) { a = V(a.x, a.y + this.niv(a.x, a.z), a.z); b = V(b.x, b.y + this.niv(b.x, b.z), b.z); } D.copy(b).sub(a); const l = D.length(); if (l < .001) return; this.brut = true; Q.setFromUnitVectors(Z, D.divideScalar(l)); P.copy(a).lerp(b, .5); this.noyau(P, Q, w, w, l, c, k); this.halo(P, Q, w * 5, w * 5, l + w * 4, c, .9 * k); this.brut = false; }
+  eclair(p, d, c, k = 1) { this.fl.push({ p: p.clone(), d: d.clone().normalize(), c: new THREE.Color(c), t: .075, k, r: Math.random() * 6 }); if (this.lum.intensity < 9 * k) { this.lum.position.copy(p).addScaledVector(d, .2); this.lum.userData.fixe = true; if (this.niv) this.lum.position.y += this.niv(p.x, p.z); this.lum.color.set(c); this.lum.intensity = 9 * k; } if (this.fl.length > 14) this.fl.shift(); }
   bouffee(p, v, t = .5, d = .9, g = .5) { this.fumee.une(p, v, C.setRGB(g * .55, g * .6, g * .68), t, d, 2); }
   rayon(a, b, c, w = .02, d = .12, zig = 0) { this.ray.push({ a: a.clone(), b: b.clone(), c: new THREE.Color(c), w, t: d, d, zig }); }
   boule(p, r, c) { const k = new THREE.Color(c); if (k.r > k.b * 1.3 && k.r > k.g) { const F = new THREE.Color(1, .45, .14), q = p.clone(), t = r * 1.5; q.y += t * .3; this.fumee.une(q, V(0, .5, 0), new THREE.Color(1, .66, .36), r * 2.4, .1, 3); this.fumee.une(q, V(0, .5, 0), F, t, .95, 1); for (let i = 0; i < 3; i++) { const h = hasard(); h.y = Math.abs(h.y) * .6; this.fumee.une(q.clone().addScaledVector(h, r * .4), h.multiplyScalar(r * .5), F, t * (.45 + Math.random() * .3), .6 + Math.random() * .5, 1); } for (let i = 0; i < 12; i++) this.fumee.une(q, hasard().multiplyScalar(r * (1.5 + Math.random() * 3)), new THREE.Color(1, .66, .3), .05 + Math.random() * .05, .3 + Math.random() * .5, 0); this.lum.position.copy(q); this.lum.color.copy(F); this.lum.intensity = 60; r *= .5; } this.bou.push({ p: p.clone(), r, c: new THREE.Color(c), t: 0 }); }
@@ -30,7 +32,7 @@ export class Effets {
     for (const [m, k] of [[this.c, this.i], [this.h, this.j]]) { m.count = k; m.visible = k > 0; if (k) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } } this.i = this.j = 0; this.lum.intensity *= Math.exp(-dt * 15); this.fumee.avancer(dt, this.hPix);
   }
 }
-const CH = new THREE.Color(1, .55, .2), CT = new THREE.Color();
+const H = V(), CH = new THREE.Color(1, .55, .2), CT = new THREE.Color();
 
 // l'arme en main : elle respire, se balance, recule, bascule quand elle recharge ou qu'on en change
 const OBJ = 1.12, TA = .84;
@@ -48,14 +50,14 @@ export class Main {
 // le sol mouillé : flaques lisses où se reflètent les néons des murs et les dalles du plafond
 export function solMouille(base, z, coul) {
   const m = base.clone(), b = new THREE.Color(coul); m.onBeforeCompile = null; m.userData = { un: { boite: { value: new THREE.Vector4(z.x0, z.x1, z.z0, z.z1) }, haut: { value: z.h }, neon: { value: b.clone().multiplyScalar(1.5) } } }; m.envMapIntensity = 1.2;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, m.userData.un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde=(modelMatrix*vec4(transformed,1.)).xyz;');
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, m.userData.un); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMonde; varying float vNiv;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMonde=transformed; vNiv=(modelMatrix*vec4(transformed,1.)).y-transformed.y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vMonde; uniform vec4 boite; uniform float haut; uniform vec3 neon;
+varying vec3 vMonde; varying float vNiv; uniform vec4 boite; uniform float haut; uniform vec3 neon;
 float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float br(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
 float flaque(){ vec2 q=vMonde.xz; float n=br(q*.42)*.6+br(q*1.15+7.)*.28+br(q*3.1)*.12; return smoothstep(.6,.76,n); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat eau=flaque(); roughnessFactor=mix(max(.62,roughnessFactor),.34,eau); diffuseColor.rgb*=mix(1.,.6,eau);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vNormal),eau*.85));')
-      .replace('#include <opaque_fragment>', `{ vec3 W=normalize(vMonde-cameraPosition),R=reflect(W,vec3(0.,1.,0.)); vec2 on=(vec2(br(vMonde.xz*5.),br(vMonde.zx*5.+3.))-.5)*mix(.3,.035,eau); R.xz+=on; float tx=((R.x>0.?boite.y:boite.x)-vMonde.x)/(abs(R.x)<1e-4?(R.x>0.?1e-4:-1e-4):R.x),tz=((R.z>0.?boite.w:boite.z)-vMonde.z)/(abs(R.z)<1e-4?(R.z>0.?1e-4:-1e-4):R.z),t=clamp(min(tx,tz),0.,200.),y=vMonde.y+R.y*t,f=mix(.16,1.,eau)*(.12+.88*pow(1.-max(0.,-W.y),3.)),l=mix(1.2,5.5,eau)/(1.+t*.05);
+      .replace('#include <opaque_fragment>', `{ vec3 W=normalize(vMonde+vec3(0.,vNiv,0.)-cameraPosition),R=reflect(W,vec3(0.,1.,0.)); vec2 on=(vec2(br(vMonde.xz*5.),br(vMonde.zx*5.+3.))-.5)*mix(.3,.035,eau); R.xz+=on; float tx=((R.x>0.?boite.y:boite.x)-vMonde.x)/(abs(R.x)<1e-4?(R.x>0.?1e-4:-1e-4):R.x),tz=((R.z>0.?boite.w:boite.z)-vMonde.z)/(abs(R.z)<1e-4?(R.z>0.?1e-4:-1e-4):R.z),t=clamp(min(tx,tz),0.,200.),y=vMonde.y+R.y*t,f=mix(.16,1.,eau)*(.12+.88*pow(1.-max(0.,-W.y),3.)),l=mix(1.2,5.5,eau)/(1.+t*.05);
  float mur=step(y,haut)*(exp(-abs(y-1.15)*l)+.35*exp(-y*l)); float tc=haut/max(R.y,.02); vec3 c=vMonde+R*tc; vec2 mi=vec2(boite.x+boite.y,boite.z+boite.w)*.5; bool lg=(boite.w-boite.z)>=(boite.y-boite.x); float u=lg?c.z-boite.z:c.x-boite.x,w=lg?abs(c.x-mi.x):abs(c.z-mi.y),L=lg?boite.w-boite.z:boite.y-boite.x,pa=L/max(2.,floor(L/4.+.5)); float da=step(haut,y)*exp(-abs(fract(u/pa)-1.*floor(fract(u/pa)+.5))*pa*2.2)*smoothstep(2.3,1.1,w);
  outgoingLight+=min(mix(neon,vec3(dot(neon,vec3(.33))),.45)*mur*f*.42+vec3(.75,.86,1.)*da*f*.5,vec3(.9)); }
 #include <opaque_fragment>`); };

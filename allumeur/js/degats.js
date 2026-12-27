@@ -12,7 +12,7 @@ export class Degats {
     this.p = new THREE.InstancedMesh(new THREE.CylinderGeometry(.62, .4, 1, 5), new THREE.MeshStandardMaterial({ roughness: .55, metalness: .35 }), this.np);
     this.p.setColorAt(0, C.set(0xffffff)); for (const q of [this.m, this.p]) { q.count = 0; q.frustumCulled = false; I.scene.add(q); } this.m.renderOrder = 1;
   }
-  marque(p, n, s) { M.compose(P.copy(p).addScaledVector(n, .035), Q.setFromUnitVectors(HAUT, n).multiply(new THREE.Quaternion().setFromAxisAngle(HAUT, R() * 6.28)), E.set(s, s, s)); this.m.setMatrixAt(this.k % this.nm, M); this.k++; this.m.count = Math.min(this.k, this.nm); this.m.instanceMatrix.needsUpdate = true; }
+  marque(p, n, s) { P.copy(p).addScaledVector(n, .035); if (this.I.niv) P.y += this.I.niv(p.x, p.z); M.compose(P, Q.setFromUnitVectors(HAUT, n).multiply(new THREE.Quaternion().setFromAxisAngle(HAUT, R() * 6.28)), E.set(s, s, s)); this.m.setMatrixAt(this.k % this.nm, M); this.k++; this.m.count = Math.min(this.k, this.nm); this.m.instanceMatrix.needsUpdate = true; }
   // un tir finit sa course : la paroi garde la trace, un peu de matière saute
   tir(p, v, ami) {
     const I = this.I, d = v.clone().normalize(); if (ami) for (const b of this.barils) if (!b.fini && Math.hypot(b.x - p.x, b.z - p.z) < .95 && p.y < 1.5) { if (--b.vie <= 0) this.sauter(b); return; }
@@ -28,7 +28,7 @@ export class Degats {
   sauter(b) { if (b.fini) return; b.fini = true; b.g.visible = false; const I = this.I, i = I.murs.indexOf(b.mur); if (i >= 0) I.murs.splice(i, 1); const G = I.G; if (G) { const c = I.case(b.x, b.z); for (const q of [c, c - 1, c + 1, c - G.w, c + G.w]) if (q >= 0 && q < G.l.length) { const x = G.x0 + q % G.w + .5, w = G.z0 + Math.floor(q / G.w) + .5; if (I.libreEn(x, w, .46)) G.l[q] = 1; } I.cache.clear(); } const p = V(b.x, .8, b.z); I.exploser(p, 4.4, 120, -1, true); }
   avancer(dt) {
     this.attente = this.attente.filter(a => { a[0] -= dt; if (a[0] > 0) return true; this.sauter(a[1]); return false; });
-    let k = 0; this.l = this.l.filter(e => (e.t -= dt) > 0); for (const e of this.l) { if (!e.pose) { e.v.y -= 12 * dt; e.p.addScaledVector(e.v, dt); e.r += e.w * dt; const y = this.I.relief ? this.I.relief(e.p.x, e.p.z) : 0; if (e.p.y < y + .03) { e.p.y = y + .03; e.v.y *= -.38; e.v.x *= .55; e.v.z *= .55; e.w *= .5; if (Math.abs(e.v.y) < .5) e.pose = true; } } const s = Math.min(1, e.t * 3); M.compose(e.p, Q.setFromAxisAngle(e.a, e.r), E.set(e.s[0] * s, e.s[1] * s, e.s[2] * s)); this.p.setMatrixAt(k, M); this.p.setColorAt(k++, C.set(e.c)); }
+    let k = 0; this.l = this.l.filter(e => (e.t -= dt) > 0); for (const e of this.l) { if (!e.pose) { e.v.y -= 12 * dt; e.p.addScaledVector(e.v, dt); e.r += e.w * dt; const y = this.I.relief ? this.I.relief(e.p.x, e.p.z) : 0; if (e.p.y < y + .03) { e.p.y = y + .03; e.v.y *= -.38; e.v.x *= .55; e.v.z *= .55; e.w *= .5; if (Math.abs(e.v.y) < .5) e.pose = true; } } const s = Math.min(1, e.t * 3); if (this.I.niv) P.copy(e.p).setY(e.p.y + this.I.niv(e.p.x, e.p.z)); else P.copy(e.p); M.compose(P, Q.setFromAxisAngle(e.a, e.r), E.set(e.s[0] * s, e.s[1] * s, e.s[2] * s)); this.p.setMatrixAt(k, M); this.p.setColorAt(k++, C.set(e.c)); }
     this.p.count = k; this.p.visible = k > 0; if (k) { this.p.instanceMatrix.needsUpdate = true; this.p.instanceColor.needsUpdate = true; }
   }
 }
