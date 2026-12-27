@@ -3,7 +3,7 @@
 // La première scène est vue par Pépin, caché dans un placard par Alma, dix ans plus tôt ; on ne le comprend qu'au chapitre 3.
 // La Nuit est un soleil laissé seul trop longtemps : il mange les autres. Elle parle avec la voix de celui qui l'écoute, donc celle de Sacha.
 // À la fin, Pépin pousse à Nadir. On ne garde pas un soleil dans un placard. role : montré à côté du nom
-export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, pepin: { nom: 'Pépin', role: 'ton colis', c: '#ffe45a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, decompte: { nom: 'Le Décompte', role: 'il éteint les soleils', c: '#ff5a48' }, tarek: { nom: 'Tarek', role: 'ton ami', c: '#9ff0b0' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, alma: { nom: 'Alma', role: 'allumeuse de soleils', c: '#ffe2b8' }, nuit: { nom: 'La Nuit', role: 'elle a pris ta voix', c: '#b08aff' } };
+export const GENS = { sacha: { nom: 'Sacha', role: 'toi', c: '#ffc27a' }, pepin: { nom: 'Pépin', role: 'ton colis', c: '#ffe45a' }, nour: { nom: 'Nour', role: 'commande l\'Aurore', c: '#8fd0ff' }, vesk: { nom: 'Vesk', role: 'chef de la Flotte Noire', c: '#ff8a7a' }, decompte: { nom: 'Le Décompte', role: 'il éteint les soleils', c: '#ff5a48' }, tarek: { nom: 'Tarek', role: 'ton ami', c: '#9ff0b0' }, sol: { nom: 'Sol', role: 'mécanicienne', c: '#ffd27a' }, lise: { nom: 'Lise', role: 'allume les lampes', c: '#ffc9e0' }, alma: { nom: 'Alma', role: 'allumeuse de soleils', c: '#ffe2b8' }, nuit: { nom: 'La Nuit', role: 'elle a pris ta voix', c: '#b08aff' } };
 export const LIGNES = {
   // il y a dix ans, entre les lattes d'un placard
   o1: ['alma', 'Pas un bruit. Et surtout, ne brille pas.'],
@@ -225,8 +225,57 @@ export const LIGNES = {
   re3s: ['sacha', 'Trop tard. J\'ai touché.'],
   re4s: ['sacha', 'Tiens bon. Ce soir, c\'est moi qui cuisine.'],
   re5s: ['sacha', 'Toi aussi. On réglera le reste après.'],
+  // ---- sur les planètes (js/campagne/escales.js). Lise est la fille de Vesk ; l'épave de Lichen est celle d'un des neuf autres livreurs ; la rue allumée est celle que Tarek a payée avec un nom
+  u1a: ['nour', 'Le code est en bas, dans leur forge. Pose-toi.'],
+  u1b: ['sacha', 'Un monde de lave. Et moi, j\'ai mis des baskets.'],
+  u1c: ['tarek', 'Je suis déjà en bas ! Je t\'ai gardé des méchants !'],
+  u1d: ['sacha', 'Trop gentil. Il ne fallait pas.'],
+  u1e: ['pepin', 'Il fait bon, ici. On dirait chez moi.'],
+  u1f: ['sacha', 'Alors prends des couleurs. Moi, je cours.'],
+  u1g: ['tarek', 'Regarde ces lampes. Dans chacune, il y a un morceau d\'étoile.'],
+  u1h: ['sacha', 'Des soleils en petits morceaux, avec une étiquette. On ferme la boutique.'],
+  u1i: ['pepin', 'J\'ai trouvé une étincelle. Elle avait froid. Je peux la garder ?'],
+  u1j: ['sacha', 'Dans le coffre. À côté des chaussettes.'],
+  u2a: ['nour', 'Pose-toi sur Lichen. Il y a une épave. Je dois savoir.'],
+  u2b: ['sacha', 'Savoir quoi ? Nour ? Elle a coupé.'],
+  u2c: ['tarek', 'Les plantes s\'allument quand on marche. Pour se cacher, c\'est raté.'],
+  u2d: ['sacha', 'Au moins, quelqu\'un nous souhaite la bienvenue.'],
+  u2e: ['sacha', 'Ce vaisseau. C\'est le même que le mien.'],
+  u2f: ['sacha', 'Un livreur, comme moi. Et sa boîte est vide.'],
+  u2g: ['pepin', 'C\'est la même boîte que la mienne. Il y avait qui, dedans ?'],
+  u2h: ['sacha', 'Personne, Pépin. C\'est bien ça, le problème.'],
+  u2i: ['sacha', 'Nour. Il y avait un livreur, sur Lichen. Vous le connaissiez ?'],
+  u2j: ['nour', 'Viens à bord. Je te dirai tout.'],
+  u3a: ['tarek', 'Safran. C\'est chez moi, en bas. Ils attaquent ma rue !'],
+  u3b: ['sacha', 'Alors pourquoi on discute ?'],
+  u3c: ['tarek', 'Les gosses sont à la cave. Rien ne passe. Rien !'],
+  u3d: ['sacha', 'Compris. On est un mur. Un petit mur, mais un mur.'],
+  u3e: ['sacha', 'Dis, Tarek. Partout il fait noir. Et ta rue, elle, est allumée.'],
+  u3f: ['tarek', 'On s\'est débrouillés. Regarde devant toi !'],
+  u3h: ['tarek', 'Les gosses ont dessiné un soleil sur ton aile. Avec des jambes.'],
+  u3i: ['sacha', 'C\'est malin. Maintenant, Pépin veut des jambes.'],
+  u4a: ['sol', 'Il y a une machine, en bas. Coupe-la. Et ne me pose pas de question.'],
+  u4b: ['sacha', 'J\'en avais une, justement. Bon. Plus tard.'],
+  u4c: ['nuit', 'Tu te bats bien, livreur. Moi aussi, avant, j\'éclairais des gens.'],
+  u4d: ['sacha', 'Alors tu sais ce qu\'ils ont perdu.'],
+  u4e: ['sol', 'Trois leviers. Et surtout, ne traîne pas à côté.'],
+  u4f: ['sacha', 'Tu la connais drôlement bien, cette machine.'],
+  u4h: ['pepin', 'Elle s\'est tue. J\'entends les étoiles respirer.'],
+  u4i: ['sacha', 'Profite. Il en reste une, et elle me parle.'],
+  u5a: ['nour', 'Des lampes brillent encore, en bas. Des gens vivent là. Et la Flotte Noire arrive.'],
+  u5b: ['sacha', 'Alors on descend. Aujourd\'hui, on n\'éteint personne.'],
+  u5c: ['lise', 'C\'est vous, le livreur ? Moi, c\'est Lise. J\'allume les lampes du village.'],
+  u5d: ['sacha', 'Reste à l\'abri, Lise. Et laisse-les allumées.'],
+  u5e: ['lise', 'Mon père éteint les étoiles pour que je dorme tranquille. Il s\'appelle Vesk.'],
+  u5f: ['sacha', 'Vesk. Et toi, tu dors bien ?'],
+  u5g: ['lise', 'Non. Je n\'ai pas peur du noir. J\'ai peur qu\'il ne rentre pas.'],
+  u5h: ['sacha', 'Je le vois tout à l\'heure. Je lui ferai la commission.'],
+  u5i: ['nour', 'Dernière charge ! Pour les lampes !'],
+  u5j: ['lise', 'Prenez celle-ci. Pour qu\'il retrouve le chemin.'],
+  u5k: ['sacha', 'Livraison spéciale. Destinataire : un père.'],
+  f3: ['sacha', 'J\'ai vu Lise. Elle n\'a pas peur du noir. Elle a peur que vous ne rentriez pas.'],
 };
-export const REPOND = { i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
+export const REPOND = { u1a: 'u1b', u1c: 'u1d', u1e: 'u1f', u1g: 'u1h', u1i: 'u1j', u2a: 'u2b', u2c: 'u2d', u2g: 'u2h', u3a: 'u3b', u3c: 'u3d', u3h: 'u3i', u4a: 'u4b', u4c: 'u4d', u4e: 'u4f', u4h: 'u4i', u5a: 'u5b', u5c: 'u5d', u5e: 'u5f', u5g: 'u5h', u5j: 'u5k', f2: 'f3', i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
 // la même annonce change de phrase, et parfois de voix, à chaque chapitre
 export const varie = (k, n) => { const q = k + ['', 'b', 'c', 'd'][n]; return /^[re]\d$/.test(k) && LIGNES[q] ? q : k; };
 // la première scène, dans l'ordre (voir prologue.js), puis ce qu'on entend après l'évasion

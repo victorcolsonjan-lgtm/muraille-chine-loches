@@ -41,7 +41,7 @@ const DORE = { ciel: 'braise', haut: 0x6a86b8, bas: 0xf0b078, jour: 0xffb878, nu
 const CLARTE = { terre: .207, craquele: .446, brule: .15, galets: .176, boue: .115, cendre: .225, lune: .216, neige: .214, roche: .225, falaise: .24 };
 export class Sol extends Front {
   // o.sol : { canons: [bandes], nuit } ; la planète du secteur donne la couleur de la terre et du ciel
-  constructor(o) { const p = o.S.planetes[0].userData.p; super({ ...o, escouade: o.escouade ?? (o.petit ? 6 : 9), astre: p, climat: { ...(CLIMATS[p.type] || CLIMATS[5]), ...(p.type === 5 && (p.nom || '').length % 2 === 1 ? DORE : {}) }, plan: PLAN(), style: 'debarquement' }); this.loinVu = 46; }
+  constructor(o) { const p = o.S.planetes[o.planeteI || 0].userData.p; super({ ...o, escouade: o.escouade ?? (o.petit ? 6 : 9), astre: p, climat: { ...(CLIMATS[p.type] || CLIMATS[5]), ...(p.type === 5 && (p.nom || '').length % 2 === 1 ? DORE : {}) }, plan: PLAN(), style: 'debarquement' }); this.loinVu = 46; }
   // ---- le terrain est plat là où l'on se bat ; autour, des collines, puis des montagnes
   relief(x, z) { const g = this.graineT, dx = Math.max(0, Math.abs(x) - DEMI), dz = Math.max(0, z - Z[0], Z[5] - z), d = Math.hypot(dx, dz), k = doux(borne(d / 16, 0, 1)), m = borne((d - 30) / 260, 0, 1); let h = k * (1.5 + 8 * fbm(x * .045 + g, z * .045)) + m * (20 + 190 * fbm(x * .0085 + g, z * .0085) ** 2); if (this.climat.mer && x > DEMI) h = -k * 4 - m * 8; else if (z > Z[0]) h *= .45 + .55 * m; return h - (d ? 0 : .05 * fbm(x * .4, z * .4)); }
   batir() {

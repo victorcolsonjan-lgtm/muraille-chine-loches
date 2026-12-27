@@ -239,3 +239,7 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Histoire : les répliques des autres sont raccourcies, Sacha répond dans presque chaque scène, aussi en campagne (`REPOND`, `REPOND2`).
 - Voix refaites avec un modèle français (`outils/voix_fr.py`, voir LISEZMOI pour les crédits).
 - Intérieurs : l'air prend la lumière des lampes (`brume`, `js/cinema.js`), une lumière à la couleur du vaisseau éclaire un bout de chaque salle (`eclairAccent`, `js/interieur.js`), ambiance plus sombre, panneaux et affiches qui n'éblouissent plus. Fluidité non mesurée sur un vrai Mac ou téléphone.
+
+- **Descentes sur les planètes dans l'histoire** (`js/campagne/escales.js`) : cinq planètes ont leur bataille au sol, sans passer par un menu : on vole, on se pose, on se bat dehors, on remonte. Brasille (la forge), Lichen (l'épave du livreur : aucun combat spatial, on descend tout de suite), Safran (défendre la rue de Tarek), Grenat (trois leviers et un gardien), Dernière (le village de Lise). Aucune n'a les mêmes étapes.
+- 41 nouvelles répliques, dont Lise, la fille de Vesk ; Vesk en entend parler à la fin (`f3`).
+- Vérifié par un robot qui se pose, gagne et remonte : voir la passe. L'arrivée est du côté éclairé et les rochers sont écartés du trajet.
