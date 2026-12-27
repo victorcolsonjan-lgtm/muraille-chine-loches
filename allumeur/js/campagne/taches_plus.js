@@ -4,18 +4,18 @@ import * as THREE from '../../lib/three.module.min.js';
 import { Coque, braise, matieresDedans } from '../forge.js';
 import { personnage, animer } from '../personnage.js';
 import * as son from '../son.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), haut = p => V(p.x, 1.8, p.z), plat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const halo = (r, h, c, o = .16) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); export const haut = p => V(p.x, 1.8, p.z), plat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const halo = (r, h, c, o = .16) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 const COUL = [['rouge', 0xff3020], ['vert', 0x30ff60], ['bleu', 0x3080ff], ['jaune', 0xffc020]];
-const poserObj = (I, T, g, p) => { g.position.set(p.x, 0, p.z); I.scene.add(g); (T.objs ??= []).push(g); return g; };
-const oter = g => { g.removeFromParent(); g.traverse(m => m.geometry && !m.userData.garde && m.geometry.dispose()); };
+export const poserObj = (I, T, g, p) => { g.position.set(p.x, 0, p.z); I.scene.add(g); (T.objs ??= []).push(g); return g; };
+export const oter = g => { g.removeFromParent(); g.traverse(m => m.geometry && !m.userData.garde && m.geometry.dispose()); };
 const vider = T => { (T.objs || []).forEach(oter); T.objs = []; };
 // une borne : socle, écran de couleur, colonne de lumière
-const borneDe = c => { const g = new THREE.Group(), s = new Coque(1.4), l = new Coque(1); s.tube(0, .5, 0, .46, .32, 1, 10, 1.2, 'y'); s.boite(0, 1.08, 0, .86, .12, .66, 1.4); l.boite(0, 1.16, 0, .62, .05, .42, 1); l.tore(0, .1, 0, .5, .04, 1, { rx: Math.PI / 2 }, Math.PI * 2, 24); g.add(s.finir(matieresDedans().meuble), l.finir(braise(c, 2.2)), Object.assign(halo(.4, 4.6, c))); g.children[2].position.y = 3.3; return g; };
+export const borneDe = c => { const g = new THREE.Group(), s = new Coque(1.4), l = new Coque(1); s.tube(0, .5, 0, .46, .32, 1, 10, 1.2, 'y'); s.boite(0, 1.08, 0, .86, .12, .66, 1.4); l.boite(0, 1.16, 0, .62, .05, .42, 1); l.tore(0, .1, 0, .5, .04, 1, { rx: Math.PI / 2 }, Math.PI * 2, 24); g.add(s.finir(matieresDedans().meuble), l.finir(braise(c, 2.2)), Object.assign(halo(.4, 4.6, c))); g.children[2].position.y = 3.3; return g; };
 const pile = () => { const g = new THREE.Group(), s = new Coque(1.4), l = new Coque(1); for (const y of [-.24, 0, .24]) s.tube(0, y, 0, .15, .15, .08, 16, 1.3, 'y'); s.capsule(.2, 0, 0, .025, .4, 1, 'y', 8); l.tube(0, 0, 0, .11, .11, .42, 16, 1, 'y'); g.add(s.finir(matieresDedans().meuble), l.finir(braise(0x50d0ff, 2.6))); return g; };
 // ce qui demande de rester là quelques secondes ; vrai quand c'est fini
 const garder = (I, T, p, dt, s, dire, geste) => { const d = plat(I.p, p); if (T.fait > 0) { if (d > 6 || I.mort) { T.fait = 0; return {}; } T.fait += dt; if (T.fait >= s) { T.fait = 0; son.jouer('etincelle', .6); I.gagner(150); return { fini: true }; } return { txt: `${dire} ${Math.min(99, Math.round(T.fait / s * 100))} %` }; } return d < 2.6 ? { act: [geste, () => { T.fait = .01; son.jouer('clic'); }] } : {}; };
-const appeler = (I, T, n) => I.vague(T.camp, I.petit ? Math.min(n, 3) : n, { joueur: true }, null);
+const appeler = (I, T, n) => !n || I.paix ? [] : I.vague(T.camp, I.petit ? Math.min(n, 3) : n, { joueur: true }, null);
 
 export function eteindre(I, k) { // k : 1 plein jour, 0 noir complet
   const B = I.jourN ??= { h: I.scene.children.find(o => o.isHemisphereLight), e: I.scene.environmentIntensity, o: I.ombre.intensity }; B.hi ??= B.h.intensity;
@@ -36,11 +36,11 @@ export const TACHES_PLUS = {
       return { txt: a.txt || (T.txt || 'Rallumer') + (T.reste.length > 1 ? ` : ${T.reste.length}` : ''), but: a.txt ? null : haut(p), act: a.act }; },
     fin(I) { eteindre(I, 1); } },
   // la coque est percée : l'air baisse, chaque bouche d'air le rend ; il faut fermer la brèche
-  air: { debut(I, T) { I.air = 1; T.bouches = []; I.zones.forEach((z, i) => { if (z.t === 'couloir' || i === T.z) return; const c = I.centres[i], q = I.pres(c.x + 2.4, c.z + 2.4, 4) || c; T.bouches.push({ x: q.x, z: q.z, i }); poserObj(I, T, borneDe(0x40e0ff), q); }); poserObj(I, T, borneDe(0xff5030), I.centres[T.z]); son.jouer('alarme'); I.titrer('Coque percée', 'Respire aux bornes bleues', 3); },
-    pas(I, T, dt) { const J = I.p; if (I.mort) { I.air = 1; return { txt: 'Coque percée' }; } const b = T.bouches.reduce((a, q) => { const d = plat(q, J) + 30 * I.dist[I.zi][q.i]; return d < a.d ? { d, q } : a; }, { d: 1e9 }).q, pres = b && plat(b, J) < 3;
+  air: { debut(I, T) { I.air = 1; T.bouches = []; I.zones.forEach((z, i) => { if (z.t === 'couloir' || i === T.z) return; const c = I.centres[i], q = I.pres(c.x + 2.4, c.z + 2.4, 4) || c; T.bouches.push({ x: q.x, z: q.z, i }); poserObj(I, T, borneDe(0x40e0ff), q); }); poserObj(I, T, borneDe(0xff5030), I.centres[T.z]); son.jouer('alarme'); I.titrer(T.titre || 'Coque percée', 'Respire aux bornes bleues', 3); },
+    pas(I, T, dt) { const J = I.p; if (I.mort) { I.air = 1; return { txt: T.titre || 'Coque percée' }; } const b = T.bouches.reduce((a, q) => { const d = plat(q, J) + 30 * I.dist[I.zi][q.i]; return d < a.d ? { d, q } : a; }, { d: 1e9 }).q, pres = b && plat(b, J) < 3;
       if (pres) { if (I.air < .95) { T.sou = (T.sou || 0) - dt; if (T.sou <= 0) { T.sou = .5; son.jouer('porte', .3); } } I.air = Math.min(1, I.air + dt * .8); } else I.air = Math.max(0, I.air - dt / (T.duree || 26)); if (I.air < .25 && !pres) { T.bip = (T.bip || 0) - dt; if (T.bip <= 0) { T.bip = .8; son.jouer('bip', .7); } }
       if (I.air <= 0) { I.vie -= dt * .16; I.mal = Math.max(I.mal || 0, .5); if (I.vie <= 0) { I.vie = 0; I.mort = 1.6; } } if (Math.random() < dt * 9) I.gerbe(J.clone().add(V((Math.random() - .5) * 7, .5 + Math.random() * 2, (Math.random() - .5) * 7)), 1, .4);
-      const p = I.centres[T.z], a = garder(I, T, p, dt, T.s || 5, 'Soudure', 'Fermer la brèche'), pc = Math.round(I.air * 100); if (a.fini) return 'fini';
+      const p = I.centres[T.z], a = garder(I, T, p, dt, T.s || 5, T.travail || 'Soudure', T.act || 'Fermer la brèche'), pc = Math.round(I.air * 100); if (a.fini) return 'fini';
       const manque = I.air < .4 && !pres && b, attend = pres && I.air < .9; return { txt: a.txt || `${manque || attend ? 'Respire' : T.txt || 'Fermer la brèche'} · air ${pc} %`, but: a.txt || attend ? null : haut(manque ? b : p), act: a.act, rouge: manque }; },
     fin(I) { I.air = undefined; } },
   // un code de couleurs à composer, une borne après l'autre
@@ -50,7 +50,7 @@ export const TACHES_PLUS = {
   // une charge lourde : on marche moins vite, on la perd en tombant
   porter: { debut(I, T) { T.g = poserObj(I, T, new THREE.Group(), I.centres[T.de]); const q = pile(), h = halo(.5, 4.6, 0x50d0ff); q.position.y = .5; h.position.y = 2.6; T.g.add(q, h); poserObj(I, T, borneDe(0xffb030), I.centres[T.z]).visible = false; },
     pas(I, T, dt) { const J = I.p, g = T.g; if (T.pris && I.mort) { T.pris = false; I.allure = 1; g.children[1].visible = true; g.children[0].position.y = .5; } if (!T.pris) return { txt: T.txt || 'Prendre la batterie', but: haut(g.position), act: plat(J, g.position) < 2.4 && !I.mort ? ['Prendre', () => { T.pris = true; I.allure = .74; g.children[1].visible = false; T.objs[1].visible = true; son.jouer('porte', .5); if (!T.lance) { T.lance = true; appeler(I, T, T.renfort ?? 5); } }] : null };
-      const s = Math.sin(I.cy), c = Math.cos(I.cy); g.position.set(J.x - s * .62 - c * .42, 0, J.z - c * .62 + s * .42); g.rotation.y = I.cy; g.children[0].position.y = 1.02 + Math.sin(I.t * 7) * .012 * Math.min(1, Math.hypot(I.vit.x, I.vit.z)); const p = I.centres[T.z], a = garder(I, T, p, dt, T.s || 2.5, 'Branchement', 'Brancher'); if (a.fini) return 'fini'; return { txt: a.txt || T.txt2 || 'Porter la batterie', but: a.txt ? null : haut(p), act: a.act }; },
+      const s = Math.sin(I.cy), c = Math.cos(I.cy); g.position.set(J.x - s * .62 - c * .42, 0, J.z - c * .62 + s * .42); g.rotation.y = I.cy; g.children[0].position.y = 1.02 + Math.sin(I.t * 7) * .012 * Math.min(1, Math.hypot(I.vit.x, I.vit.z)); const p = I.centres[T.z], a = garder(I, T, p, dt, T.s || 2.5, T.travail || 'Branchement', T.act || 'Brancher'); if (a.fini) return 'fini'; return { txt: a.txt || T.txt2 || 'Porter la batterie', but: a.txt ? null : haut(p), act: a.act }; },
     fin(I) { I.allure = 1; } },
   // des nôtres dans des cages de lumière : libres, ils prennent une arme et suivent
   liberer: { debut(I, T) { T.c = T.reste.map((i, k) => { const p = I.centres[i], g = poserObj(I, T, new THREE.Group(), p), socle = new Coque(1.4), t = (I.copains[k % Math.max(1, I.copains.length)] || {}).tenue || 'heros', h = personnage(t); for (const y of [.08, 2.75]) socle.tube(0, y, 0, .95, .95, .16, 28, 1.1, 'y'); for (let q = 0; q < 4; q++) socle.capsule(Math.cos(q * 1.571 + .785) * .9, 1.4, Math.sin(q * 1.571 + .785) * .9, .05, 2.6, 1.2, 'y', 8); const v = halo(.85, 2.6, 0xff8030, .2); v.position.y = 1.4; h.position.y = .16; g.add(socle.finir(matieresDedans().meuble), v, h); return { g, h, t, p, i }; }); },
@@ -72,7 +72,7 @@ TACHES_PLUS.balade = { debut(I, T) { T.b = V(I.belv.x, 0, I.belv.z); },
   pas(I, T, dt) { const J = I.p; T.apres = (T.apres || 0) + dt; if (I.admire) { T.apres = 0; return { txt: '' }; }
     if (!T.vu) { const pres = plat(T.b, J) < 5; return { txt: I.lieu.but, but: haut(T.b), act: pres ? ['Regarder', () => { I.admire = { t: 0 }; T.vu = true; I.gagner(1000); if (T.vue) I.parler(T.vue, false); }] : null }; }
     return { txt: 'Repartir quand tu veux', act: T.apres > 2.5 ? ['Décoller', () => I.partir()] : null }; } };
-export function jouerPlus(I, T, dt) { const K = TACHES_PLUS[T.t]; if (!T.pret) { T.pret = true; if (K.debut) K.debut(I, T); } const r = K.pas(I, T, dt); if (r === 'fini') { vider(T); if (K.fin) K.fin(I); } return r; }
+export function jouerPlus(I, T, dt) { const K = TACHES_PLUS[T.t]; if (!T.pret) { T.pret = true; if (K.debut) K.debut(I, T); } const r = K.pas(I, T, dt); if (r === 'fini') { vider(T); if (K.fin) K.fin(I, T); } return r; }
 
 // les ponts de l'histoire : chaque chapitre a son vaisseau, ses salles et son problème
 // deux ponts par vaisseau : le second est gardé par une bête, jamais la même

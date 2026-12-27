@@ -100,7 +100,7 @@ export function vivre(I, dt) {
   son.vivre(dt, I.fuite > 0 ? .4 : 1);
 }
 // le bruit de chaque lieu
-export const lieuDe = I => I.paix ? I.lieu.son || 'paix' : I.climat ? { 0: 'mer', 1: 'volcan', 2: 'prisme', 3: 'glace', 4: 'marais', 5: 'desert', 6: 'lune', 7: 'prisme', 8: 'volcan' }[I.astre.type] || 'desert' : I.ami ? 'allie' : { reacteur: 'reacteur', saut: 'reacteur', roche: 'grotte', lave: 'forge' }[I.style.id] || 'bord';
+export const lieuDe = I => I.paix && I.lieu ? I.lieu.son || 'paix' : I.climat ? { 0: 'mer', 1: 'volcan', 2: 'prisme', 3: 'glace', 4: 'marais', 5: 'desert', 6: 'lune', 7: 'prisme', 8: 'volcan' }[I.astre.type] || 'desert' : I.ami ? 'allie' : { reacteur: 'reacteur', saut: 'reacteur', roche: 'grotte', lave: 'forge' }[I.style.id] || 'bord';
 
 // ---- sur les planètes
 const br = (x, z) => .5 + .25 * Math.sin(x * .31 + 1.7 * Math.sin(z * .17)) + .25 * Math.sin(z * .27 + 1.3 * Math.sin(x * .21)); // par touffes, pas en gazon

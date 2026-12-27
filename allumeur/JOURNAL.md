@@ -276,3 +276,12 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Nouveaux décors : arche et colonnes en mer, banquise et mur de glace, aurore boréale, forêt de champignons géants, îles volantes, cristaux, squelette géant, rochers aspirés par le trou noir. Nouveaux arbres : palmiers, sapins, champignons, cristaux.
 - Nouvelles bêtes : baleines qui sautent, baleines du ciel, mammouths, cerfs, échassiers, tortues-îles, méduses volantes.
 - Vérifié par un robot : les trois haltes de l'histoire, une balade en campagne, mode téléphone, un champ de bataille, 20 mondes photographiés. Poids : 130 à 302 milliers de triangles au téléphone, 536 à 661 sur ordinateur (six mondes mesurés). Pas vérifié : vrai téléphone, vrai Mac, sons à l'oreille.
+
+## Passe 42 : la guerre et le calme sur la même planète, un scénario par monde
+
+- `js/campagne/scripts.js` : 28 planètes et lunes, 28 déroulés différents. Neuf mondes où la guerre tombe pendant la promenade, six où l'on arrive en pleine bataille avant de rendre le paysage à ses habitants, cinq toujours calmes, huit champs de bataille qui se taisent après la victoire.
+- `sol.js` : `guerre(oui)` et `ambiance(k)` font tout basculer sur place (ciel, lumière, fumée, flotte, musique, bêtes qui fuient puis reviennent).
+- Histoire : La mer (calme, attaque, calme), La neige (bataille, puis promenade), Le dernier horizon reste calme ; toutes les autres descentes finissent par un moment de paix.
+- Campagne : on peut aussi se poser sur les lunes. Une planète déjà jouée se retrouve en paix une visite sur deux.
+- 77 nouvelles répliques, leurs voix sont en préparation : en attendant, elles s'affichent en texte.
+- Vérifié par un robot : les 28 scénarios joués en entier, trois haltes de l'histoire du combat spatial au redécollage. Non vérifié : vrai téléphone, vrai Mac, difficulté ressentie.

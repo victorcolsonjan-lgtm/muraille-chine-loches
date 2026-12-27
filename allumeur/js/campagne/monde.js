@@ -10,6 +10,7 @@ import { Directeur } from './directeur.js';
 import { assaut } from './assauts.js';
 import { fabriquer, LIEUX } from './plans.js';
 import { carriere, garderCarriere, ouverte } from './qg.js';
+import { scenario } from './scripts.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), un = l => l[Math.floor(Math.random() * l.length)], melange = l => l.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 // un système de l'histoire n'a que ses astres : on lui donne des lieux et des décors
 const LIEUXH = { entree: [300, 0, 0], champ: [2300, -500, -160], epaves: [1300, 1900, 300], ligne: [2700, 900, 420] };
@@ -28,7 +29,7 @@ export class Monde extends Directeur {
   constructor(X, m, d, A, dur) {
     super(X, m, d, A, dur); const S = X.S, J = X.J; this.balade = true; this.sites = []; this.paye = 0; this.assautT = 40; for (const c of this.aurore) { c.vit = 5; c.but = null; }
     this.o = { t: 'balade', txt: 'Explorer', u: [], p: J.p, t0: 0, fait: 0 };
-    S.planetes.forEach((p, i) => { const q = p.userData.p; if (!q.lune) this.sites.push({ t: 'planete', nom: q.nom, pos: p.position, r: p.userData.r, i }); });
+    S.planetes.forEach((p, i) => { const q = p.userData.p; this.sites.push({ t: 'planete', nom: q.nom, pos: p.position, r: p.userData.r, i }); });
     if (this.aurore[0]) this.sites.push({ t: 'aurore', nom: 'L\'Aurore', pos: this.aurore[0].g.position, r: 260 }); if (this.station) this.sites.push({ t: 'station', nom: 'Station', pos: this.station.position, r: 300 });
     const balise = (nom, c, a, b, h, faire) => { const g = anneau(c), p = g.position.copy(this.dev(a, b, h)); X.guerre.bloquer(p, 110); X.S.g.add(g); this.sites.push({ t: 'balise', nom, pos: p, r: 0, g, faire }); };
     if (d.secteur !== undefined && ouverte(d.secteur)) balise(MISSIONS[d.secteur].nom, 0xffb040, 1500, 640, 160, () => X.lancer('mission', d.secteur));
@@ -54,10 +55,10 @@ export class Monde extends Directeur {
   destination() { const a = this.abordable(); if (a) return a; const s = this.vise(); if (!s || s.pos.distanceTo(this.X.J.p) < s.r + 2200) return null; return { nom: s.nom, saut: true, auto: false, pos: s.pos.clone(), r: s.r * (s.t === 'planete' ? 1.15 : 1) }; }
   // juste avant de se poser : un endroit où toucher le sol, et ce qu'on y trouvera
   preparer(q) {
-    const s = q.site, o = this.o; if (s.t === 'planete') { s.sol?.removeFromParent(); const g = s.sol = new THREE.Group(), d = this.X.J.p.clone().sub(s.pos); d.y *= .4; d.normalize(); g.position.copy(s.pos).addScaledVector(d, s.r + 190); g.quaternion.setFromUnitVectors(V(-1, 0, 0), d); g.userData.quais = [[0, 0, 0]]; this.X.S.g.add(g); g.updateMatrixWorld(true); const calme = [0, 2, 3, 4, 5, 7].includes(s.type ?? this.X.S.planetes[s.i].userData.p.type); o.ponts = [{ sol: calme ? { paix: true, canons: [] } : { canons: [1 + Math.floor(Math.random() * 3)] }, ...(calme ? { escouade: 0 } : {}), planeteI: s.i, camps: [1 + (s.i + (this.d.secteur || 0)) % 2], taches: [{ t: calme ? 'balade' : 'flaner', z: 0, txt: 'Explorer' }] }]; }
+    const s = q.site, o = this.o; this.astre = null; if (s.t === 'planete') { s.sol?.removeFromParent(); const g = s.sol = new THREE.Group(), d = this.X.J.p.clone().sub(s.pos); d.y *= .4; d.normalize(); g.position.copy(s.pos).addScaledVector(d, s.r + 190); g.quaternion.setFromUnitVectors(V(-1, 0, 0), d); g.userData.quais = [[0, 0, 0]]; this.X.S.g.add(g); g.updateMatrixWorld(true); const p = this.X.S.planetes[s.i].userData.p; this.astre = p.nom; o.ponts = [{ ...scenario(p, (carriere.astres || {})[p.nom] || 0), planeteI: s.i, camps: [1 + (s.i + (this.d.secteur || 0)) % 2] }]; }
     else o.ponts = q.ami ? [{}] : [fouille(1 + Math.floor(Math.random() * 2))];
   }
-  bordFini() { this.o.ponts = null; this.payer(); garderCarriere(); }
+  bordFini() { this.o.ponts = null; if (this.astre) { (carriere.astres ??= {})[this.astre] = (carriere.astres[this.astre] || 0) + 1; this.astre = null; } this.payer(); garderCarriere(); }
   vie(o, dt) {
     const J = this.X.J, s = this.vise(); o.txt2 = s ? s.nom : 'Explorer'; for (const q of this.sites) if (q.g) { q.g.children[0].rotation.z += dt * .4; q.g.lookAt(J.p.x, q.pos.y, J.p.z); const d = q.pos.distanceTo(J.p); q.g.scale.setScalar(Math.max(1, d / 1500)); }
     if (this.sale && (this.garde = (this.garde || 0) + dt) > 8) { this.garde = 0; this.sale = false; garderCarriere(); }
