@@ -263,3 +263,10 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Dehors : herbes, fougères et feuillages photographiés (Poly Haven, CC0, `outils/flore/`) à la place des triangles dessinés ; rochers sans facettes ; couleurs moins criardes. Les mêmes plantes poussent dans les vaisseaux.
 - Correction : l'objectif de l'escorte clignotait.
 - Vérifié par un robot : bouton d'équipement au clavier et au doigt, début du jeu, quatre chapitres (partie à bord), quête d'escorte au sol, mort et retour au téléphone. Pas vérifié : vrai téléphone, vrai Mac, fluidité réelle.
+
+## Passe 40 : des moments calmes, une musique qui ressent
+- Trois haltes sans ennemi dans l'histoire, après un combat : la mer (Océane), la neige (Verrière), le dernier horizon (Écorce, sous le trou noir). On marche jusqu'au bord de l'eau, on regarde, la caméra recule, Sacha et Pépin parlent, on repart.
+- En campagne, se poser sur une planète vivante ouvre la même balade ; les mondes de lave et de roche restent des champs de bataille.
+- Paysage (`js/campagne/nature.js`) : lac avec miroir (ordinateur), cascade, géants, raies du ciel, papillons, planète à anneaux ou trou noir, oiseaux et vagues.
+- Musique : six thèmes originaux (`outils/emotions.py`, instruments FluidR3, MIT) sous les répliques importantes (`js/emotions.js`).
+- Vérifié par un robot : les trois haltes du combat spatial au retour en vol, balade en campagne, écran de téléphone, un champ de bataille, musique. Pas vérifié : vrai téléphone, vrai Mac, fluidité réelle, sons à l'oreille. Voix rejouées avec émotion : en cours, pas encore en ligne.

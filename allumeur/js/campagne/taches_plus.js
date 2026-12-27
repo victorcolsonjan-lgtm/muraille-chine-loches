@@ -63,10 +63,15 @@ export const TACHES_PLUS = {
     pas(I, T) { const e = T.e; if (e.vie <= 0) { son.jouer('etincelle', .8); I.titrer('Clé récupérée', '', 1.8); I.gagner(300); return 'fini'; } T.objs[0].position.set(e.p.x, 0, e.p.z); return { txt: T.txt || 'Rattraper l\'officier', but: I.dist[I.zi][e.zone] > 1 ? haut(I.centres[e.zone]) : haut(e.p), rouge: true }; } },
 };
 // se promener : quelques caisses à trouver, des ennemis qui passent, et l'on repart quand on veut
-TACHES_PLUS.flaner = { debut(I, T) { T.caisses = [1, 2, 3, 4].map(i => { const c = I.centres[i], q = I.pres(c.x + (Math.random() - .5) * 44, c.z + (Math.random() - .5) * 14, 9) || c; return { p: V(q.x, 0, q.z), g: poserObj(I, T, borneDe(0xffc040), q) }; }); T.prochain = 35; for (const i of [1, 3]) for (let k = 0; k < (I.petit ? 3 : 5); k++) I.soldat(T.camp, I.centres[i].x, I.centres[i].z, { ordre: { x: I.centres[i].x, z: I.centres[i].z, r: 9 } }); },
-  pas(I, T, dt) { const J = I.p; T.prochain -= dt; if (T.prochain < 0 && I.zi > 0) { T.prochain = 55 + Math.random() * 30; appeler(I, T, 4); }
+TACHES_PLUS.flaner = { debut(I, T) { T.caisses = [1, 2, 3, 4].map(i => { const c = I.centres[i], q = I.pres(c.x + (Math.random() - .5) * 44, c.z + (Math.random() - .5) * 14, 9) || c; return { p: V(q.x, 0, q.z), g: poserObj(I, T, borneDe(0xffc040), q) }; }); T.prochain = 35; if (!I.paix) for (const i of [1, 3]) for (let k = 0; k < (I.petit ? 3 : 5); k++) I.soldat(T.camp, I.centres[i].x, I.centres[i].z, { ordre: { x: I.centres[i].x, z: I.centres[i].z, r: 9 } }); },
+  pas(I, T, dt) { const J = I.p; T.prochain -= dt; if (!I.paix && T.prochain < 0 && I.zi > 0) { T.prochain = 55 + Math.random() * 30; appeler(I, T, 4); }
     const c = T.caisses.reduce((m, q) => !m || plat(q.p, J) < plat(m.p, J) ? q : m, null), n = T.caisses.length; if (c && plat(c.p, J) < 2.6 && !I.mort) return { txt: 'Caisse', act: ['Ouvrir', () => { T.caisses.splice(T.caisses.indexOf(c), 1); oter(c.g); I.gagner(1000, 'Caisse'); son.jouer('coffre', .6); I.titrer(n > 1 ? '+100 crédits' : 'Tout est trouvé', '', 1.8); }] };
     const pret = I.zi === 0 && Math.hypot(J.x - 4, J.z - 2.5) < 5.5 && !I.mort; return { txt: n ? `Caisses à trouver : ${n}` : 'Repartir quand tu veux', but: c ? haut(c.p) : V(5.4, 1.5, 2.5), act: pret ? ['Décoller', () => I.partir()] : null }; } };
+// marcher jusqu'au bord de l'eau, regarder, repartir : rien d'autre à faire
+TACHES_PLUS.balade = { debut(I, T) { T.b = V(I.belv.x, 0, I.belv.z); },
+  pas(I, T, dt) { const J = I.p; T.apres = (T.apres || 0) + dt; if (I.admire) { T.apres = 0; return { txt: '' }; }
+    if (!T.vu) { const pres = plat(T.b, J) < 5; return { txt: 'Marcher jusqu\'au bord de l\'eau', but: haut(T.b), act: pres ? ['Regarder', () => { I.admire = { t: 0 }; T.vu = true; I.gagner(1000); if (T.vue) I.parler(T.vue, false); }] : null }; }
+    return { txt: 'Repartir quand tu veux', act: T.apres > 2.5 ? ['Décoller', () => I.partir()] : null }; } };
 export function jouerPlus(I, T, dt) { const K = TACHES_PLUS[T.t]; if (!T.pret) { T.pret = true; if (K.debut) K.debut(I, T); } const r = K.pas(I, T, dt); if (r === 'fini') { vider(T); if (K.fin) K.fin(I); } return r; }
 
 // les ponts de l'histoire : chaque chapitre a son vaisseau, ses salles et son problème

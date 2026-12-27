@@ -231,6 +231,28 @@ export const LIGNES = {
   re4s: ['sacha', 'Tiens bon. Ce soir, c\'est moi qui cuisine.'],
   re5s: ['sacha', 'Toi aussi. On réglera le reste après.'],
   // ---- sur les planètes (js/campagne/escales.js). Lise est la fille de Vesk ; l'épave de Lichen est celle d'un des neuf autres livreurs ; la rue allumée est celle que Tarek a payée avec un nom
+  // les haltes : personne ne tire, on marche, on regarde
+  w1a: ['nour', 'Plus personne ne tire. Pose-toi cinq minutes. C\'est un ordre.'],
+  w1b: ['sacha', 'Cinq minutes ? Ça fait dix ans que j\'attends ça.'],
+  w1c: ['pepin', 'C\'est quoi, toute cette eau ?'],
+  w1d: ['sacha', 'La mer. Elle ne sert à rien. C\'est pour ça qu\'elle est belle.'],
+  w1e: ['pepin', 'Les grandes bêtes n\'ont pas peur de nous.'],
+  w1f: ['sacha', 'Elles ont compris qu\'on n\'avait rien à leur livrer.'],
+  w1g: ['pepin', 'Quand je serai grand, je pourrai éclairer tout ça ?'],
+  w1h: ['sacha', 'Tout ça. Et même le dos des collines.'],
+  w2a: ['tarek', 'Le ciel est à nous. Descends donc marcher un peu, je surveille.'],
+  w2b: ['sacha', 'Toi, tu veux que je te rapporte une boule de neige.'],
+  w2c: ['pepin', 'Le silence fait du bruit, ici.'],
+  w2d: ['sacha', 'C\'est la neige. Elle range tout.'],
+  w2e: ['sacha', 'Dix ans que je survole des mondes. Je n\'en avais jamais vraiment touché un.'],
+  w2f: ['pepin', 'Et ça fait quoi ?'],
+  w2g: ['sacha', 'Froid aux pieds. Et chaud partout ailleurs.'],
+  w3a: ['nour', 'Après, c\'est la Machine. Marche un peu, Sacha. Regarde ce qu\'on protège.'],
+  w3b: ['sacha', 'J\'emmène Pépin. Il n\'a jamais vu un horizon.'],
+  w3c: ['pepin', 'Tu as peur ?'],
+  w3d: ['sacha', 'Oui. Mais je suis trop occupé à regarder.'],
+  w3e: ['pepin', 'Si je pousse, tu me reconnaîtras ?'],
+  w3f: ['sacha', 'Tu seras le seul soleil qui parle. Je devrais m\'en sortir.'],
   u1a: ['nour', 'Le code est en bas, dans leur forge. Pose-toi.'],
   u1b: ['sacha', 'Un monde de lave. Et moi, j\'ai mis des baskets.'],
   u1c: ['tarek', 'Je suis déjà en bas ! Je t\'ai gardé des méchants !'],
@@ -280,7 +302,7 @@ export const LIGNES = {
   u5k: ['sacha', 'Livraison spéciale. Destinataire : un père.'],
   f3: ['sacha', 'J\'ai vu Lise. Elle n\'a pas peur du noir. Elle a peur que vous ne rentriez pas.'],
 };
-export const REPOND = { pn1: 'ps1', pn2: 'ps2', pn3: 'ps3', pn4: 'ps4', u1a: 'u1b', u1c: 'u1d', u1e: 'u1f', u1g: 'u1h', u1i: 'u1j', u2a: 'u2b', u2c: 'u2d', u2g: 'u2h', u3a: 'u3b', u3c: 'u3d', u3h: 'u3i', u4a: 'u4b', u4c: 'u4d', u4e: 'u4f', u4h: 'u4i', u5a: 'u5b', u5c: 'u5d', u5e: 'u5f', u5g: 'u5h', u5j: 'u5k', f2: 'f3', i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
+export const REPOND = { w1a: 'w1b', w1c: 'w1d', w1e: 'w1f', w1g: 'w1h', w2a: 'w2b', w2c: 'w2d', w2f: 'w2g', w3a: 'w3b', w3c: 'w3d', w3e: 'w3f', pn1: 'ps1', pn2: 'ps2', pn3: 'ps3', pn4: 'ps4', u1a: 'u1b', u1c: 'u1d', u1e: 'u1f', u1g: 'u1h', u1i: 'u1j', u2a: 'u2b', u2c: 'u2d', u2g: 'u2h', u3a: 'u3b', u3c: 'u3d', u3h: 'u3i', u4a: 'u4b', u4c: 'u4d', u4e: 'u4f', u4h: 'u4i', u5a: 'u5b', u5c: 'u5d', u5e: 'u5f', u5g: 'u5h', u5j: 'u5k', f2: 'f3', i8: 'i9', c1: 'c1s', c3: 'c3s', c4: 'c4s', r1: 'r1s', r1b: 'r1t', r1c: 'r1u', r1d: 'r1v', r2: 'r2s', r2b: 'r2t', r2c: 'r2u', r2d: 'r2v', r3: 'r3s', r3b: 'r3t', r3c: 'r3u', r3d: 'r3v', r4: 'r4s', r4b: 'r4t', r4c: 'r4u', r4d: 'r4v', r6: 'r6s', r6b: 'r6t', r6c: 'r6u', e1: 'e1s', e1b: 'e1t', e1c: 'e1u', e4: 'e4s', a12: 's12', a14: 's13', a13: 's14', a21: 's22', a22: 's23', a31: 's32', a41: 's42', a42: 's43', p21: 's24', p22: 's25', p31: 's33', p32: 's34', v11: 's15', v12: 's16', v21: 's26', v31: 's35', v32: 's36', f1: 's44', h1: 's45', n3: 'n4', z1: 'z1s', z2: 'z2s', zn1: 'zn3', zn2: 'zn4', zt1: 'zt3', zt2: 'zt4', ta5: 'ta6', tb3: 'tb4', tc1: 'tc5', tg1: 'tg2', nd1: 'nd2', ne1: 'ne2', sa3: 'sa4', sb1: 'sb3', re1: 're1s', re2: 're2s', re3: 're3s', re4: 're4s', re5: 're5s' };
 // la même annonce change de phrase, et parfois de voix, à chaque chapitre
 export const varie = (k, n) => { const q = k + ['', 'b', 'c', 'd'][n]; return /^[re]\d$/.test(k) && LIGNES[q] ? q : k; };
 // la première scène, dans l'ordre (voir prologue.js), puis ce qu'on entend après l'évasion

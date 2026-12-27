@@ -167,3 +167,6 @@ section button:active:not(:disabled){background:rgba(238,245,252,.9);color:#0a11
 #bSac{position:absolute;left:max(14px,var(--g));top:126px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--verre);border:1.5px solid var(--anneau)}#bSac[hidden]{display:none}#bSac svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}#bSac kbd{position:absolute;right:1px;bottom:1px;font:600 10px/1 inherit;opacity:.75}
 #tactile:not([hidden])~#bSac{top:136px;border-radius:50%;background:var(--verre);border:1.5px solid var(--anneau)}#tactile:not([hidden])~#bSac kbd{display:none}
 #qg.sac #qgNav button:not([data-p=armes]):not([data-p=soldat]):not([data-p=vaisseau]):not([data-p=coffres]){display:none}
+
+/* balade : ni armes ni capacités à l'écran */
+#scene.jeu.calme #bArme,#scene.jeu.calme #bMissile,#scene.jeu.calme #bTurbo,#scene.jeu.calme #bRecharge,#scene.jeu.calme #bTir{display:none}
