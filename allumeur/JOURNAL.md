@@ -238,3 +238,4 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Explosions : la coque éclate d'un bout à l'autre, jets de feu, fumée qui reste, cinq nouveaux sons (`outils/boum.py`). Le voyage automatique attend la fin du spectacle.
 - Histoire : les répliques des autres sont raccourcies, Sacha répond dans presque chaque scène, aussi en campagne (`REPOND`, `REPOND2`).
 - Voix refaites avec un modèle français (`outils/voix_fr.py`, voir LISEZMOI pour les crédits).
+- Intérieurs : l'air prend la lumière des lampes (`brume`, `js/cinema.js`), une lumière à la couleur du vaisseau éclaire un bout de chaque salle (`eclairAccent`, `js/interieur.js`), ambiance plus sombre, panneaux et affiches qui n'éblouissent plus. Fluidité non mesurée sur un vrai Mac ou téléphone.

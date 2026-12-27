@@ -37,7 +37,7 @@ function atlas() {
   dans('chiffres', (w, h) => { fond('#c4c8cc', w, h); for (let i = 0; i < 10; i++) txt(String(i), 32 + i * 64, 52, 96, '#16181c'); user(w, h, 90); });
   tons.forEach((n, i) => { g.fillStyle = TON[n]; g.fillRect(i * 64, 960, 64, 64); g.save(); g.beginPath(); g.rect(i * 64, 960, 64, 64); g.clip(); g.translate(i * 64, 960); for (let k = 0; k < 46; k++) { g.fillStyle = `rgba(${k % 3 ? '0,0,0' : '255,250,240'},${H(.2, .04)})`; g.fillRect(H(64), H(64), H(22, 1), H(2.5, 1)); } g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.strokeRect(8, 8, 48, 48); g.restore(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  A = { t, mat: new THREE.MeshStandardMaterial({ map: t, roughness: .62, metalness: .12, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), vif: new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.5, 1.5, 1.5) }) }; return A;
+  A = { t, mat: new THREE.MeshStandardMaterial({ map: t, roughness: .62, metalness: .12, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), vif: new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(.92, .92, .92) }) }; return A;
 }
 // un maillage fait de pièces qui piochent toutes dans la grande image
 class Peint {

@@ -7,10 +7,10 @@ const PROF = `uniform sampler2D tc; uniform highp sampler2D tp; uniform vec2 tan
 export class Cinema extends Pass {
   constructor(petit) {
     super(); this.petit = petit; this.riche = true; this.demi = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
-    this.un = { tc: u(null), tp: u(null), td: u(null), tan2: u(new THREE.Vector2(1, 1)), bords: u(new THREE.Vector2(.1, 100)), soleil: u(new THREE.Vector2()), vu: u(0), pied: u(0), ratio: u(2), vite: u(0), pas: u(new THREE.Vector2()), teinte: u(new THREE.Color(1, .85, .65)), riche: u(1), sol: u(0), monde: u(new THREE.Matrix4()) };
+    this.un = { tc: u(null), tp: u(null), td: u(null), tan2: u(new THREE.Vector2(1, 1)), bords: u(new THREE.Vector2(.1, 100)), soleil: u(new THREE.Vector2()), vu: u(0), pied: u(0), ratio: u(2), vite: u(0), pas: u(new THREE.Vector2()), teinte: u(new THREE.Color(1, .85, .65)), riche: u(1), sol: u(0), monde: u(new THREE.Matrix4()), lp: u([0, 1, 2, 3].map(() => new THREE.Vector4())), lc: u([0, 1, 2, 3].map(() => new THREE.Vector3())), air: u(0) };
     const N = petit ? 7 : 14, R = petit ? 12 : 28;
     // demi-définition : a = ombre de contact, rgb = rayons
-    this.q1 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform float sol; uniform mat4 monde; float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 a=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5); return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y); }
+    this.q1 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform float sol, air; uniform mat4 monde; uniform vec4 lp[4]; uniform vec3 lc[4]; float gr(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 a=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5); return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y); }
       vec3 lieu(vec2 p){ float z=loin(p); return vec3((p*2.-1.)*tan2*z,z); }
       void main(){ float br=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 P=lieu(v); float ao=1., fin=pied>.5?160.:7000.;
         if(P.z<fin){ vec3 n=normalize(cross(dFdy(P),dFdx(P))); if(n.z>0.) n=-n; float r=pied>.5?min(.75,P.z*.22):P.z*.05, s=0.; float e=r/(P.z*tan2.y*2.);
@@ -21,6 +21,8 @@ export class Cinema extends Pass {
         if(sol>.5&&P.z<40.){ vec3 W=(monde*vec4(P.xy,-P.z,1.)).xyz, U=(vec4(0.,1.,0.,0.)*monde).xyz; if(abs(W.y)<.09&&dot(normalize(vec3(P.xy,-P.z)),U)<-.02){ vec3 E=normalize(vec3(P.xy,-P.z)); float eau=smoothstep(.42,.72,gr(W.xz*.55)*.65+gr(W.xz*1.9)*.35); vec3 nU=normalize(U+(vec3(gr(W.xz*9.),gr(W.xz*9.+31.),gr(W.xz*9.+77.))-.5)*mix(.07,.012,eau)); vec3 R=reflect(E,nU); float t=.12+.1*br, pas=.14; vec3 tr=vec3(0.); float k=0.;
           for(int i=0;i<${petit ? 16 : 34};i++){ vec3 q=vec3(P.xy,-P.z)+R*t; if(q.z>-.05) break; vec2 p=q.xy/(-q.z*tan2)*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.) break; float e=-q.z-loin(p); if(e>0.&&e<pas*1.6+.12){ vec2 b=smoothstep(vec2(0.),vec2(.09),p)*smoothstep(vec2(0.),vec2(.09),1.-p); tr=min(texture2D(tc,p).rgb,vec3(3.)); k=b.x*b.y*exp(-t*.09); break; } pas*=${petit ? '1.24' : '1.11'}; t+=pas; }
           float fr=pow(1.-max(0.,dot(-E,U)),3.); c+=tr*k*(.10+.62*fr)*mix(.5,1.15,eau)*smoothstep(40.,24.,P.z); } }
+        // l'air des salles prend la lumière : halo doux autour de chaque lampe, arrêté par ce qui est devant
+        if(air>.001){ vec3 E=normalize(vec3(P.xy,-P.z)); float D=min(length(P),45.); for(int i=0;i<4;i++){ if(lp[i].w<=0.) continue; float b=dot(lp[i].xyz,E), h=sqrt(max(dot(lp[i].xyz,lp[i].xyz)-b*b,.16)); c+=lc[i]*(atan((D-b)/h)+atan(b/h))/h*air; } }
         gl_FragColor=vec4(c,ao); }` }));
     this.q2 = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.un, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: `precision highp float; ${PROF} uniform sampler2D td; uniform vec2 pas; uniform float vite, riche; uniform vec3 teinte;
       float disque(vec2 p,vec2 c,float r){ return smoothstep(r,r*.55,length((p-c)*vec2(ratio,1.))); }
@@ -39,7 +41,11 @@ export class Cinema extends Pass {
   regler(cam, { soleil, direction, fort = 1, pied = false, sol = false, vite = 0, teinte }) {
     const U = this.un, D = this.D; U.pied.value = pied ? 1 : 0; U.sol.value = sol ? 1 : 0; cam.updateMatrixWorld(); U.monde.value.copy(cam.matrixWorld); U.vite.value += (vite - U.vite.value) * .12; const t = Math.tan(cam.fov * Math.PI / 360); U.tan2.value.set(t * cam.aspect, t); U.bords.value.set(cam.near, cam.far); if (teinte) U.teinte.value.copy(teinte); let vu = 0;
     if (fort > 0 && (soleil || direction)) { cam.updateMatrixWorld(); if (direction) D.copy(direction).multiplyScalar(100).add(cam.position); else D.copy(soleil); D.applyMatrix4(cam.matrixWorldInverse); if (D.z < 0) { D.applyMatrix4(cam.projectionMatrix); U.soleil.value.set(D.x * .5 + .5, D.y * .5 + .5); const b = Math.max(Math.abs(D.x), Math.abs(D.y)); vu = fort * Math.max(0, Math.min(1, (1.35 - b) / .35)); } }
-    U.vu.value = vu;
+    U.vu.value = vu; U.air.value = 0;
+  }
+  // lampes : des PointLight, dans la salle où l'on se trouve
+  brume(cam, lampes, k) {
+    const U = this.un; U.air.value = k; for (let i = 0; i < 4; i++) { const l = lampes[i], q = U.lp.value[i]; if (!l || l.intensity <= 0 || !l.visible) { q.w = 0; continue; } const p = this.D.copy(l.position).applyMatrix4(cam.matrixWorldInverse); q.set(p.x, p.y, p.z, 1); U.lc.value[i].set(l.color.r, l.color.g, l.color.b).multiplyScalar(Math.min(l.intensity, 90)); }
   }
   render(rendu, ecrit, lit) {
     const U = this.un; U.tc.value = lit.texture; U.tp.value = lit.depthTexture; const riche = this.riche && !this.sans; U.riche.value = riche ? 1 : 0; U.td.value = this.demi.texture; const a = rendu.autoClear; rendu.autoClear = false;
