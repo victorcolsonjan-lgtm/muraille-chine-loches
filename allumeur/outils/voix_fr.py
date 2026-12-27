@@ -4,7 +4,7 @@ toutes.json : {clé: [qui, texte]} ; choix.json : {clé: fichier wav retenu}. Ic
 TIMBRES : numéro du lecteur dans kyutai/tts-voices, dossier cml-tts/fr."""
 import sys, json, subprocess, os
 from concurrent.futures import ThreadPoolExecutor
-TIMBRES = dict(nour="5476", sol="3267", alma="7400", reine="5207", tarek="4937", vesk="7601", regent="4193", decompte="1406", pepin="10179")
+TIMBRES = dict(nour="5476", sol="3267", alma="7400", reine="5207", tarek="928", vesk="7601", regent="4193", decompte="1406", pepin="10179")
 TON = dict(pepin=3, decompte=-1.5, regent=-.6, nuit=-3)
 RADIO = "highpass=f=260,lowpass=f=5200,aecho=0.9:0.4:12:0.1"; SALLE = "aecho=0.9:0.5:34|57:0.12|0.07"; HOLO = "aecho=0.85:0.7:9|19:0.3|0.18,highpass=f=140,lowpass=f=7000"
 EFFET = dict(pepin="highpass=f=180,aecho=0.9:0.6:40|75:0.13|0.08", decompte="aecho=0.9:0.7:41|190:0.28|0.16",
