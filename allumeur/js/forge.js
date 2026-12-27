@@ -4,6 +4,9 @@ import { image, photo } from './photos.js';
 import { DETAILS } from './campagne/escadres.js';
 let graine = 7; export const semer = s => { graine = s; }; export const al = (a = 1, b = 0) => { graine = (graine * 16807) % 2147483647; return b + (a - b) * (graine / 2147483647); };
 
+// brouillons réutilisés, et moules des formes qui reviennent souvent
+const TA = new Float64Array(6000), TN = new Float64Array(6000), GM = new THREE.Matrix4(), GV = new THREE.Vector3(), GS = new THREE.Vector3(), GQ = new THREE.Quaternion(), GE = new THREE.Euler(), GN = new THREE.Matrix3(), GN2 = new THREE.Matrix3(), MOULES = new Map();
+const moule = (k, f) => { let g = MOULES.get(k); if (!g) { if (MOULES.size > 400) MOULES.clear(); g = f(); if (g.index) g = g.toNonIndexed(); MOULES.set(k, g); } return g; };
 export class Coque { // rassemble des centaines de pièces en un seul maillage
   constructor(pas) { this.p = []; this.n = []; this.t = []; this.c = []; this.pas = pas; this.m = new THREE.Matrix4(); }
   tri(a, b, c, teinte) {
@@ -34,9 +37,11 @@ export class Coque { // rassemble des centaines de pièces en un seul maillage
   }
   // polygone dont chaque sommet porte sa normale : [[position, normale], ...]
   lisse(q, teinte) {
-    this.nm ??= new THREE.Matrix3(); this.nm.getNormalMatrix(this.m); const a = q.map(([v]) => new THREE.Vector3(...v).applyMatrix4(this.m)), n = q.map(([, v]) => new THREE.Vector3(...v).applyMatrix3(this.nm).normalize()), m = n.reduce((s, v) => s.add(v), new THREE.Vector3()), A = Math.abs(m.x), B = Math.abs(m.y), D = Math.abs(m.z);
-    const uv = v => B >= A && B >= D ? [v.x, v.z] : A >= D ? [v.z, v.y] : [v.x, v.y]; for (let i = 1; i < q.length - 1; i++) for (const k of [0, i, i + 1]) { this.p.push(a[k].x, a[k].y, a[k].z); this.n.push(n[k].x, n[k].y, n[k].z); this.c.push(teinte, teinte, teinte); const [s, t] = uv(a[k]); this.t.push(s / this.pas, t / this.pas); }
+    const M = this.m.elements, N = (this.nm ??= new THREE.Matrix3()).getNormalMatrix(this.m).elements, n = q.length, a = TA, b = TN; let mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < n; i++) { const v = q[i][0], w = q[i][1], x = v[0], y = v[1], z = v[2], u = w[0], r = w[1], s = w[2], o = i * 3, W = 1 / (M[3] * x + M[7] * y + M[11] * z + M[15]); a[o] = (M[0] * x + M[4] * y + M[8] * z + M[12]) * W; a[o + 1] = (M[1] * x + M[5] * y + M[9] * z + M[13]) * W; a[o + 2] = (M[2] * x + M[6] * y + M[10] * z + M[14]) * W; const e = N[0] * u + N[3] * r + N[6] * s, f = N[1] * u + N[4] * r + N[7] * s, g = N[2] * u + N[5] * r + N[8] * s, l = 1 / (Math.sqrt(e * e + f * f + g * g) || 1); mx += b[o] = e * l; my += b[o + 1] = f * l; mz += b[o + 2] = g * l; }
+    this.poser(n, Math.abs(mx), Math.abs(my), Math.abs(mz), teinte);
   }
+  poser(n, A, B, D, teinte) { const a = TA, b = TN, pas = this.pas, U = B >= A && B >= D ? 0 : A >= D ? 2 : 0, W = B >= A && B >= D ? 2 : 1; for (let i = 1; i < n - 1; i++) for (let j = 0; j < 3; j++) { const o = (j ? i + j - 1 : 0) * 3; this.p.push(a[o], a[o + 1], a[o + 2]); this.n.push(b[o], b[o + 1], b[o + 2]); this.c.push(teinte, teinte, teinte); this.t.push(a[o + U] / pas, a[o + W] / pas); } }
   // flanc lisse entre deux contours ; bouts : disques aux extrémités
   gaine(A, B, teinte = 1, b0 = true, b1 = true) {
     const N = A.length, v = p => new THREE.Vector3(...p), a = A.map(v), b = B.map(v), ca = a.reduce((s, q) => s.add(q), new THREE.Vector3()).divideScalar(N), cb = b.reduce((s, q) => s.add(q), new THREE.Vector3()).divideScalar(N), axe = cb.clone().sub(ca).normalize();
@@ -49,9 +54,12 @@ export class Coque { // rassemble des centaines de pièces en un seul maillage
     this.gaine(c(r0, -p / 2), c(r1, p / 2), teinte);
   }
   // n'importe quelle géométrie de Three (tore, capsule, sphère), posée et teintée
-  geo(g, x, y, z, teinte = 1, { rx = 0, ry = 0, rz = 0, s = [1, 1, 1] } = {}) { const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, N = q.attributes.normal, m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s)), nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(), lire = (A, i, t) => { v.fromBufferAttribute(A, i); t ? v.applyMatrix4(m) : v.applyMatrix3(nm).normalize(); return [v.x, v.y, v.z]; }; for (let i = 0; i < P.count; i += 3) this.lisse([0, 1, 2].map(k => [lire(P, i + k, true), lire(N, i + k, false)]), teinte); }
-  capsule(x, y, z, r, l, teinte = 1, axe = 'y', n = 14) { this.geo(new THREE.CapsuleGeometry(r, Math.max(.001, l - 2 * r), n < 9 ? 2 : 5, n), x, y, z, teinte, axe === 'z' ? { rx: Math.PI / 2 } : axe === 'x' ? { rz: Math.PI / 2 } : {}); }
-  tore(x, y, z, R, r, teinte = 1, o = {}, arc = Math.PI * 2, n = 28) { this.geo(new THREE.TorusGeometry(R, r, 10, n, arc), x, y, z, teinte, o); }
+  geo(g, x, y, z, teinte = 1, { rx = 0, ry = 0, rz = 0, s = [1, 1, 1] } = {}) {
+    const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position.array, Q = q.attributes.normal.array, m = GM.compose(GV.set(x, y, z), GQ.setFromEuler(GE.set(rx, ry, rz)), GS.set(...s)), a = TA, b = TN; GN.getNormalMatrix(m); GN2.getNormalMatrix(this.m); const N1 = GN.elements, N2 = GN2.elements; m.premultiply(this.m); const M = m.elements;
+    for (let i = 0; i < P.length; i += 9) { let mx = 0, my = 0, mz = 0; for (let o = 0; o < 9; o += 3) { const X = P[i + o], Y = P[i + o + 1], Z = P[i + o + 2], u = Q[i + o], v = Q[i + o + 1], w = Q[i + o + 2]; a[o] = M[0] * X + M[4] * Y + M[8] * Z + M[12]; a[o + 1] = M[1] * X + M[5] * Y + M[9] * Z + M[13]; a[o + 2] = M[2] * X + M[6] * Y + M[10] * Z + M[14]; const e = N1[0] * u + N1[3] * v + N1[6] * w, f = N1[1] * u + N1[4] * v + N1[7] * w, h = N1[2] * u + N1[5] * v + N1[8] * w, e2 = N2[0] * e + N2[3] * f + N2[6] * h, f2 = N2[1] * e + N2[4] * f + N2[7] * h, h2 = N2[2] * e + N2[5] * f + N2[8] * h, l = 1 / (Math.sqrt(e2 * e2 + f2 * f2 + h2 * h2) || 1); mx += b[o] = e2 * l; my += b[o + 1] = f2 * l; mz += b[o + 2] = h2 * l; } this.poser(3, Math.abs(mx), Math.abs(my), Math.abs(mz), teinte); }
+  }
+  capsule(x, y, z, r, l, teinte = 1, axe = 'y', n = 14) { const L = Math.max(.001, l - 2 * r), c = n < 9 ? 2 : 5; this.geo(moule('c' + r + ',' + L + ',' + c + ',' + n, () => new THREE.CapsuleGeometry(r, L, c, n)), x, y, z, teinte, axe === 'z' ? { rx: Math.PI / 2 } : axe === 'x' ? { rz: Math.PI / 2 } : {}); }
+  tore(x, y, z, R, r, teinte = 1, o = {}, arc = Math.PI * 2, n = 28) { this.geo(moule('t' + R + ',' + r + ',' + n + ',' + arc, () => new THREE.TorusGeometry(R, r, 10, n, arc)), x, y, z, teinte, o); }
   finir(mat) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere();
     return new THREE.Mesh(g, mat);

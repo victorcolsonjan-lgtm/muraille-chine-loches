@@ -201,3 +201,12 @@
 - Gardien : bulle bleue sur quatre voisins au plus, qui ne prennent que 15 % des dégâts des lasers tant qu'il vit.
 - As : un seul à la fois, se place dans le dos ; un looping le fait passer devant, 4 s sans riposte.
 - Testé : chaque rôle un par un ; missions 1 et 5 finies, 0 erreur (0 et 2 morts en vol).
+
+## Passe 32 : le jeu s'ouvre et se lance plus vite
+Mesures sur la machine de test, sans vraie carte graphique ; pas mesuré sur un Mac ou un téléphone.
+- Menu visible tout de suite (2,3 s au lieu de 14 à 16 s) ; les planètes se peignent derrière. Un clic trop tôt montre la barre puis continue.
+- `js/memoire.js` : les programmes de la carte graphique ne sont plus jetés puis refaits. Lancer la mission 5 : 5,9 s -> 1 s.
+- `js/forge.js` : formes calculées 3 fois plus vite, 7,7 millions de valeurs identiques à avant. Entrer en bataille : 5 s -> 2,1 s.
+- Arme en main et gants : lumières moins fortes, le bout du canon ne fait plus une tache blanche.
+- Testé : missions 9 et 10 finies, 0 erreur ; trois missions lancées à la suite ; ouverture normale jusqu'à la campagne.
+- À surveiller : une dizaine de formes et de programmes de plus gardés à chaque mission lancée.
