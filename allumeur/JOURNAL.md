@@ -293,3 +293,6 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Vu : ouverture, réveil du soleil, trois haltes complètes, un vaisseau (robot, 0 erreur). Pas vu : le duel du Décompte rejoué en entier, vrai téléphone, sons à l'oreille.
 - Voix : les répliques réécrites sont muettes (texte à l'écran) tant que leur nouvelle voix n'est pas faite.
 - Suite : duel du Décompte joué en entier par le robot (réglé un peu plus court), quatre visites de l'Aurore, fin du jeu jusqu'au générique, 0 erreur. Soleil d'ouverture moins aveuglant. Arbres des salles : couronne irrégulière, plus brûlés par la lampe.
+
+## Passe 44 : une entrée pour chaque chapitre
+- `js/entrees.js` : 13 s presque sans mots au début des chapitres 2 (l'épave d'un livreur, neuf boîtes qui s'éteignent), 3 (un jumeau noir vole à côté de nous puis disparaît), 4 (le trou noir et les vaisseaux morts). Jouées une seule fois, passables.
