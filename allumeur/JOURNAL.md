@@ -285,3 +285,10 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 - Campagne : on peut aussi se poser sur les lunes. Une planète déjà jouée se retrouve en paix une visite sur deux.
 - 77 nouvelles répliques, leurs voix sont en préparation : en attendant, elles s'affichent en texte.
 - Vérifié par un robot : les 28 scénarios joués en entier, trois haltes de l'histoire du combat spatial au redécollage. Non vérifié : vrai téléphone, vrai Mac, difficulté ressentie.
+
+## Passe 43 : une vraie entrée, un ton grave, moins de mots
+- Ouverture : Sacha vole vers le soleil d'Aube, la flotte passe devant, « Trois. Deux. Un. », le soleil s'éteint. Puis la prison et le Décompte.
+- Après l'évasion : le colis parle devant le soleil mort et le rallume. La Nuit l'a vu.
+- Dialogues : 114 répliques retirées, 191 réécrites, plus de blagues (histoire, haltes, planètes, campagne).
+- Vu : ouverture, réveil du soleil, trois haltes complètes, un vaisseau (robot, 0 erreur). Pas vu : le duel du Décompte rejoué en entier, vrai téléphone, sons à l'oreille.
+- Voix : les répliques réécrites sont muettes (texte à l'écran) tant que leur nouvelle voix n'est pas faite.
