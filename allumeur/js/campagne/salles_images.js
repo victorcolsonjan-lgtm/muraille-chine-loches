@@ -6,6 +6,8 @@ const { Q, longer, mursLibres, degage, caisses, vapeur, dans, repere } = outils;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), T = Math.PI * 2, A = Math.random;
 // chaque salle a sa propre lumière ; clair : tôles blanches ; ciel : pas de plafond, on voit l'espace
 export const PALETTES = {
+  controle: { clair: 1, mur: 0x8c8a80, sol: 0x74767a, meuble: 0xa09e94, coul: 0x38b4d8, blanc: 0xfff0d4, lampe: 0xffecd0 },
+  quartiers: { clair: 1, plat: 1, mur: 0xa8a69c, sol: 0x7c7e80, meuble: 0xb4b2a8, coul: 0x40c0d8, blanc: 0xffeed0, lampe: 0xfff0d8 },
   coeur: { mur: 0x5e666c, sol: 0x4a4e52, meuble: 0x6c7276, coul: 0x46c8ff, blanc: 0xeaf4ff, lampe: 0xa8dcff },
   infirmerie: { clair: 1, plat: 1, mur: 0xc8ccce, sol: 0xb4b8ba, meuble: 0xf0f2f2, coul: 0x40e0e8, blanc: 0xf4fbff, lampe: 0xfff6ee },
   salon: { mur: 0x8a8078, sol: 0x5a4438, meuble: 0x948c84, coul: 0xffb060, blanc: 0xffe0b4, lampe: 0xffdcb0, ciel: 1 },
@@ -50,6 +52,16 @@ function touches(z) {
 }
 
 const FAIRE = { touches,
+  // image de la salle de contrôle : un îlot de pupitres en arc sous les bras robots, les grandes consoles aux murs
+  meuble_controle(z) {
+    const [cx, cz] = this.mil(z), L = lg(z), d = z.deco; for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { const x = cx + (L ? s * 3.2 : k * 3.1), w = cz + (L ? k * 3.1 : s * 3.2), r = (L ? s > 0 ? -Math.PI / 2 : Math.PI / 2 : s > 0 ? Math.PI : 0) + k * .28 * (L ? s : -s); if (degage(this, z, x, w, 1, 1, .1)) Q.poste(this, z, x, w, Math.round(r / (Math.PI / 2)) * Math.PI / 2, true); }
+    for (const s of [-1, 1]) { const q = z.h > 7 ? 1.6 : 1.1, g = bras(this, cx, z.h - .7, cz, g => t => { if (!z.g.visible) return; g.rotation.y = Math.sin(t * .45 + s * 2) * 1.5; g.position.set(cx + (L ? s * 1.4 : s * 5 + Math.sin(t * .2 + s) * 2), z.h - .7, cz + (L ? s * 5 + Math.sin(t * .2 + s) * 2 : s * 1.4)); }, matieresDedans().meuble); g.scale.setScalar(q); z.g.add(g); d.boite(cx + (L ? s * 1.4 : 0), z.h - .4, cz + (L ? 0 : s * 1.4), L ? .7 : z.x1 - z.x0 - 2, .24, L ? z.z1 - z.z0 - 2 : .7, 1); }
+    HOLO(this, z, cx, 2, cz, .9, 4, .3); d.tube(cx, .45, cz, .6, .8, .9, 28, 1.1, 'y'); this.murs.push({ x0: cx - .75, x1: cx + .75, z0: cz - .75, z1: cz + .75, h: 1 }); cadre(this, z); garnirBaie(this, z);
+  },
+  // image des quartiers d'équipage : une petite salle où tout est au mur, une table au milieu
+  meuble_quartiers(z) {
+    const [cx, cz] = this.mil(z), d = z.deco; d.boite(cx, .82, cz, 2.4, .1, 1.2, 1.3); d.boite(cx, .4, cz, .5, .8, .5, .7); for (const s of [-1, 1]) { d.boite(cx, .44, cz + s * 1.1, 2.2, .1, .42, 1.1); for (const e of [-.8, .8]) d.boite(cx + e, .22, cz + s * 1.1, .08, .44, .3, .8); } z.lum.boite(cx, .88, cz, .5, .02, .3, .8); this.murs.push({ x0: cx - 1.25, x1: cx + 1.25, z0: cz - 1.35, z1: cz + 1.35, h: 1 });
+  },
   // image 1 : une colonne d'énergie de quatorze mètres dans sa cage, une plateforme et deux ponts en l'air
   meuble_coeur(z) {
     const [cx, cz] = this.mil(z), d = z.deco, l = z.lum, O = jaune(this), H = z.h, R = 1.75, u = this.th ??= { value: 0 };

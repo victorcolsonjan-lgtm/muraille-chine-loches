@@ -4,8 +4,8 @@ import { TS } from './missions.js';
 const melange = l => l.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]), un = l => l[Math.floor(Math.random() * l.length)];
 // ce que chaque sorte de vaisseau a dans le ventre ; la dernière salle est la plus belle
 const NAVIRES = {
-  debarquement: { nom: 'Le navire de débarquement', coque: 'enclume', genre: 'survol', style: 'debarquement', salles: ['caserne', 'infirmerie', 'soute', 'prison', 'cryo'], num: [0, 1, 4] },
-  croiseur: { nom: 'Le croiseur lourd', coque: 'croiseur', genre: 'canon', style: 'lave', salles: ['armurerie', 'neons', 'carte', 'feu', 'coeur'], num: [0, 1, 4] },
+  debarquement: { nom: 'Le navire de débarquement', coque: 'enclume', genre: 'survol', style: 'debarquement', salles: ['quartiers', 'infirmerie', 'soute', 'prison', 'cryo'], num: [0, 1, 4] },
+  croiseur: { nom: 'Le croiseur lourd', coque: 'croiseur', genre: 'canon', style: 'lave', salles: ['armurerie', 'neons', 'controle', 'feu', 'coeur'], num: [0, 1, 4] },
   chasseurs: { nom: 'Le porte-chasseurs', coque: 'lance', genre: 'fuite', style: 'envol', salles: ['soute', 'verriere', 'envol', 'cryo'], num: [0, 1, 3] },
   amiral: { nom: 'Le vaisseau amiral', coque: 'cathedrale', genre: 'renvoi', style: 'amiral', salles: ['atrium', 'salon', 'carte', 'amiral', 'coeur'], num: [0, 1, 4] },
   coursier: { nom: 'Le coursier du vide', coque: 'leviathan', genre: 'bouclier', style: 'saut', salles: ['verriere', 'observatoire', 'saut', 'neons'], num: [0, 1, 3] },

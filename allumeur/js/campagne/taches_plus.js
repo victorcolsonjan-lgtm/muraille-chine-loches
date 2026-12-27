@@ -66,8 +66,8 @@ export function jouerPlus(I, T, dt) { const K = TACHES_PLUS[T.t]; if (!T.pret) {
 
 // les ponts de l'histoire : chaque chapitre a son vaisseau, ses salles et son problème
 export const PONTS = [
-  { nom: 'Le pont des voyageurs', style: 'envol', salles: ['verriere', 'salon', 'neons', 'carte'], taches: [{ t: 'discret', z: 2, txt: 'Passer sans être vu', voix: ['pn1'] }, { t: 'suite', z: 4, txt: 'Trouver le code de l\'ascenseur' }, { t: 'monter', z: 4, txt: 'Prendre l\'ascenseur' }] },
+  { nom: 'Le pont des voyageurs', style: 'envol', salles: ['quartiers', 'salon', 'verriere', 'controle'], taches: [{ t: 'discret', z: 2, txt: 'Passer sans être vu', voix: ['pn1'] }, { t: 'suite', z: 4, txt: 'Trouver le code de l\'ascenseur' }, { t: 'monter', z: 4, txt: 'Prendre l\'ascenseur' }] },
   { nom: 'Le pont percé', style: 'ambre', salles: ['soute', 'atrium', 'infirmerie'], taches: [{ t: 'air', z: 2, txt: 'Fermer la brèche', voix: ['pn2'] }, { t: 'porter', de: 2, z: 3, txt: 'Prendre la batterie', txt2: 'Porter la batterie à l\'ascenseur' }, { t: 'monter', z: 3, txt: 'Prendre l\'ascenseur' }] },
   { nom: 'Le pont éteint', style: 'saut', salles: ['neons', 'prison', 'observatoire'], taches: [{ t: 'noir', z: [1, 3], txt: 'Rallumer le vaisseau', voix: ['pn3'] }, { t: 'liberer', z: 2, txt: 'Libérer les nôtres' }, { t: 'monter', z: 3, txt: 'Prendre l\'ascenseur' }] },
-  { nom: 'Le pont du cœur', style: 'amiral', salles: ['atrium', 'serre', 'coeur'], taches: [{ t: 'traquer', z: 2, txt: 'Rattraper l\'officier', voix: ['pn4'] }, { t: 'tenir', z: 3, s: 35, n: 5, pause: 11, txt: 'Attendre l\'ascenseur' }, { t: 'monter', z: 3, txt: 'Prendre l\'ascenseur' }] },
+  { nom: 'Le pont du cœur', style: 'amiral', salles: ['controle', 'atrium', 'coeur'], taches: [{ t: 'traquer', z: 2, txt: 'Rattraper l\'officier', voix: ['pn4'] }, { t: 'tenir', z: 3, s: 35, n: 5, pause: 11, txt: 'Attendre l\'ascenseur' }, { t: 'monter', z: 3, txt: 'Prendre l\'ascenseur' }] },
 ];
