@@ -302,3 +302,7 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 
 ## Passe 46 : la galaxie spirale
 - `js/ambiances.js` : septième décor « galaxie » (spirale à deux bras, poussière, pouponnières roses, disque d'une étoile naissante, cristaux de glace) et cinquième palette « cosmos » (cyan, magenta, or). C'est le premier ciel montré à qui ne l'a pas encore vu ; ensuite il alterne avec les autres. Image de référence décrite par l'utilisateur.
+
+## Passe 47 : toutes les voix rejouées
+- 419 répliques sur 419 ont une voix (217 avant). 396 rejouées avec émotion par Chatterbox multilingue, réécoutées par transcription automatique, jusqu'à quatre prises ; répétitions coupées (`u3b`, `im5s`, `im6s`, `rm9s`, `tg2`, `sa2n`, `c4s`, `im9b`). Reste un peu flou : `c4s`, `im7a`.
+- Ce dépôt ne contient que les voix des compagnons. Celles du héros restent hors du dépôt.
