@@ -299,3 +299,6 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 
 ## Passe 45 : commandes du vaisseau visibles
 - Ordinateur : les touches de vol n'étaient écrites que dans la pause ; elles sont maintenant à l'écran (`#clavier`). Tactile : le premier doigt posé fait apparaître les boutons, même si l'appareil se dit « souris » (`manette`). Vérifié sur les dix missions de campagne et les vingt quêtes, en téléphone.
+
+## Passe 46 : la galaxie spirale
+- `js/ambiances.js` : septième décor « galaxie » (spirale à deux bras, poussière, pouponnières roses, disque d'une étoile naissante, cristaux de glace) et cinquième palette « cosmos » (cyan, magenta, or). C'est le premier ciel montré à qui ne l'a pas encore vu ; ensuite il alterne avec les autres. Image de référence décrite par l'utilisateur.
