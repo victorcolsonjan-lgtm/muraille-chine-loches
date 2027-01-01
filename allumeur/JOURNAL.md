@@ -306,3 +306,11 @@ Avant, tous les chefs faisaient la même chose (salve, puis onde de choc). `js/c
 ## Passe 47 : toutes les voix rejouées
 - 419 répliques sur 419 ont une voix (217 avant). 396 rejouées avec émotion par Chatterbox multilingue, réécoutées par transcription automatique, jusqu'à quatre prises ; répétitions coupées (`u3b`, `im5s`, `im6s`, `rm9s`, `tg2`, `sa2n`, `c4s`, `im9b`). Reste un peu flou : `c4s`, `im7a`.
 - Ce dépôt ne contient que les voix des compagnons. Celles du héros restent hors du dépôt.
+
+## Passe 48 : chasse aux bugs
+- Écran noir : si la carte graphique décroche (`webglcontextlost`), la partie est gardée, un bouton « Reprendre » relance le jeu en plus léger pendant une semaine (`allumeur-leger`).
+- Une erreur répétée 40 images de suite ramène au menu au lieu de figer le jeu.
+- `regler()` ignorait les images de plus de 95 ms : un appareil très lent n'était jamais allégé. Seuls les à-coups isolés sont ignorés maintenant.
+- `ouvrirFront()` efface la salle précédente si elle est encore là (fuite de mémoire possible).
+- Téléphone : l'onglet « Journal » passait sous les crédits.
+- Vérifié par des robots : 10 missions, 20 quêtes, trois ponts de l'histoire, prison, fin du jeu, 20 parcours au hasard, écrans sur deux téléphones et un ordinateur. Pas vérifié : vrai téléphone, vrai Mac, fluidité réelle.
